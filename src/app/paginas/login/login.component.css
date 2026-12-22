@@ -1,0 +1,21 @@
+/* Preenche o espaço acima do rodapé e centraliza o cartão */
+:host {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.tela-login {
+  flex-grow: 1;
+}
+
+.card {
+  width: 100%;
+  max-width: 380px;
+}
+
+.brasao {
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+}

@@ -1,0 +1,182 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { DatePipe, NgFor, NgIf } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+
+import { Paciente } from '../../model/paciente';
+import { AuthService } from '../../seguranca/auth.service';
+import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
+import { cnsValido, cpfValido, formatarCns, formatarCpf, hoje, preenchido } from '../../util/validacoes';
+import { PacienteService } from './paciente.service';
+
+@Component({
+  selector: 'app-paciente',
+  imports: [DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent],
+  templateUrl: './paciente.component.html',
+  styleUrl: './paciente.component.css',
+})
+export class PacienteComponent implements OnInit {
+  auth = inject(AuthService);
+  private pacienteService = inject(PacienteService);
+
+  formatarCpf = formatarCpf;
+  formatarCns = formatarCns;
+  hoje = hoje();
+
+  pacientes: Paciente[] = [];
+  novoPaciente: Paciente = this.pacienteVazio();
+  editandoId: number | null = null;
+
+  pagina = 0;
+  tamanho = 20;
+  totalPaginas = 0;
+  totalRegistros = 0;
+
+  carregando = false;
+  salvando = false;
+  mensagem = '';
+  erro = '';
+
+  busca = '';
+  private esperaBusca?: ReturnType<typeof setTimeout>;
+
+  ngOnInit(): void {
+    this.carregar();
+  }
+
+  // Espera o usuário parar de digitar e volta para a primeira página
+  buscar(): void {
+    clearTimeout(this.esperaBusca);
+    this.esperaBusca = setTimeout(() => {
+      this.pagina = 0;
+      this.carregar();
+    }, 300);
+  }
+
+  carregar(): void {
+    this.carregando = true;
+    this.pacienteService.listar(this.pagina, this.tamanho, this.busca).subscribe({
+      next: (resposta) => {
+        this.pacientes = resposta.content;
+        this.totalPaginas = resposta.page.totalPages;
+        this.totalRegistros = resposta.page.totalElements;
+        this.carregando = false;
+      },
+      error: (e: HttpErrorResponse) => {
+        this.mostrarErro(e);
+        this.carregando = false;
+      },
+    });
+  }
+
+  irParaPagina(pagina: number): void {
+    this.pagina = pagina;
+    this.carregar();
+  }
+
+  // Só marca o documento como inválido depois que o usuário digitou algo
+  cpfComErro(): boolean {
+    return preenchido(this.novoPaciente.cpf) && !cpfValido(this.novoPaciente.cpf);
+  }
+
+  cnsComErro(): boolean {
+    return preenchido(this.novoPaciente.cns) && !cnsValido(this.novoPaciente.cns);
+  }
+
+  formValido(): boolean {
+    const p = this.novoPaciente;
+    return preenchido(p.nome) && !!p.dataNascimento && p.dataNascimento <= this.hoje
+      && (preenchido(p.cpf) || preenchido(p.cns)) && !this.cpfComErro() && !this.cnsComErro();
+  }
+
+  salvarPaciente(): void {
+    if (!this.formValido()) {
+      return;
+    }
+    this.salvando = true;
+    this.limparMensagens();
+
+    // Campos opcionais vazios vão como nulo
+    const p = this.novoPaciente;
+    const paciente: Paciente = {
+      ...p,
+      cpf: p.cpf?.trim() || null,
+      cns: p.cns?.trim() || null,
+      nomeMae: p.nomeMae?.trim() || null,
+      telefone: p.telefone?.trim() || null,
+      endereco: p.endereco?.trim() || null,
+    };
+
+    const requisicao = this.editandoId !== null
+      ? this.pacienteService.atualizar(this.editandoId, paciente)
+      : this.pacienteService.salvar(paciente);
+
+    requisicao.subscribe({
+      next: () => {
+        this.mensagem = this.editandoId !== null ? 'Paciente atualizado.' : 'Paciente cadastrado.';
+        this.salvando = false;
+        this.novoPacienteForm();
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.mostrarErro(e);
+        this.salvando = false;
+      },
+    });
+  }
+
+  editarPaciente(paciente: Paciente): void {
+    this.limparMensagens();
+    this.editandoId = paciente.id!;
+    this.novoPaciente = {
+      ...paciente,
+      cpf: formatarCpf(paciente.cpf),
+      cns: formatarCns(paciente.cns),
+      nomeMae: paciente.nomeMae ?? '',
+      telefone: paciente.telefone ?? '',
+      endereco: paciente.endereco ?? '',
+    };
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  novoPacienteForm(): void {
+    this.editandoId = null;
+    this.novoPaciente = this.pacienteVazio();
+  }
+
+  inativarPaciente(paciente: Paciente): void {
+    this.limparMensagens();
+    this.pacienteService.inativar(paciente.id!).subscribe({
+      next: () => {
+        this.mensagem = `${paciente.nome} inativado.`;
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  reativarPaciente(paciente: Paciente): void {
+    this.limparMensagens();
+    this.pacienteService.atualizar(paciente.id!, { ...paciente, ativo: true }).subscribe({
+      next: () => {
+        this.mensagem = `${paciente.nome} reativado.`;
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  private pacienteVazio(): Paciente {
+    return { nome: '', cpf: '', cns: '', dataNascimento: '', nomeMae: '', telefone: '', endereco: '' };
+  }
+
+  private limparMensagens(): void {
+    this.mensagem = '';
+    this.erro = '';
+  }
+
+  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
+  private mostrarErro(e: HttpErrorResponse): void {
+    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+  }
+}

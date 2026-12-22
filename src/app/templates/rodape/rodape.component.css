@@ -1,0 +1,28 @@
+.rodape {
+  background-color: #fff;
+}
+
+/* Cada item quebra para a linha de baixo inteiro, nunca pela metade */
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.item {
+  white-space: nowrap;
+}
+
+.item + .item::before {
+  content: '·';
+  margin: 0 0.4rem;
+  color: var(--bs-secondary-color);
+}
+
+a {
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,190 @@
+<h4 class="mb-3">Dispensação</h4>
+
+<!-- MENSAGENS -->
+<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
+  {{ mensagem }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
+</div>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<!-- FORMULÁRIO -->
+<div class="card mb-4">
+  <div class="card-body">
+
+    <h6 class="card-title mb-3">Entregar ao paciente</h6>
+
+    <div class="row g-3">
+
+      <div class="col-md-5">
+        <label class="form-label" for="unidade">Unidade de saúde</label>
+        <app-busca-select inputId="unidade" [(ngModel)]="unidadeSaudeId" (ngModelChange)="trocarUnidade()"
+          [buscar]="buscarUnidades" [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+      </div>
+
+      <div class="col-md-7">
+        <label class="form-label" for="paciente">Paciente</label>
+        <app-busca-select inputId="paciente" [(ngModel)]="pacienteId" (ngModelChange)="trocarPaciente()"
+          [buscar]="buscarPacientes" [rotulo]="rotuloPaciente"
+          placeholder="Digite o nome, CPF ou cartão do SUS"></app-busca-select>
+        <div class="form-text">Não encontrou? <a routerLink="/farmacia/pacientes">Cadastrar paciente</a></div>
+      </div>
+
+      <div class="col-6 col-xl-3">
+        <label class="form-label" for="dataReceita">Data da receita</label>
+        <input id="dataReceita" type="date" class="form-control" [(ngModel)]="receita.dataReceita" [max]="hoje">
+      </div>
+
+      <div class="col-6 col-xl-2">
+        <label class="form-label" for="numeroReceita">{{ temControlado() ? 'Nº da receita' : 'Nº (opcional)' }}</label>
+        <input id="numeroReceita" type="text" class="form-control" [(ngModel)]="receita.numeroReceita" maxlength="30">
+      </div>
+
+      <div class="col-md-6 col-xl-4">
+        <label class="form-label" for="prescritor">Prescritor</label>
+        <input id="prescritor" type="text" class="form-control" [(ngModel)]="receita.prescritor" maxlength="150"
+          placeholder="Nome de quem receitou">
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label" for="registroPrescritor">{{ temControlado() ? 'Conselho' : 'Conselho (opcional)' }}</label>
+        <input id="registroPrescritor" type="text" class="form-control" [(ngModel)]="receita.registroPrescritor"
+          maxlength="30" placeholder="CRM-PR 12345">
+      </div>
+
+    </div>
+
+    <hr>
+
+    <app-itens-lote [unidadeId]="unidadeSaudeId" [comDias]="true" [itens]="itens"
+      (itensChange)="mudarItens($event)"></app-itens-lote>
+
+    <!-- CONTROLADOS -->
+    <div class="border rounded p-3 mt-3" *ngIf="temControlado()">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <strong><i class="bi bi-shield-lock"></i> Medicamento controlado: quem retira</strong>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="usarPaciente()"
+          [disabled]="!pacienteId">O próprio paciente</button>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-7">
+          <label class="form-label" for="compradorNome">Nome</label>
+          <input id="compradorNome" type="text" class="form-control" [(ngModel)]="receita.compradorNome" maxlength="150">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="compradorDocumento">Documento</label>
+          <input id="compradorDocumento" type="text" class="form-control" [(ngModel)]="receita.compradorDocumento"
+            maxlength="30" placeholder="RG ou CPF">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="justificativa">Justificativa do prescritor (só acima da quantidade máxima)</label>
+          <input id="justificativa" type="text" class="form-control" [(ngModel)]="receita.justificativa" maxlength="255"
+            placeholder="CID ou diagnóstico">
+          <div class="form-text">As listas B2 e C2 não aceitam passar do máximo.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JÁ RETIROU -->
+    <div class="alert alert-warning mt-3 mb-0" role="alert" *ngIf="retiradas.length">
+      <strong><i class="bi bi-exclamation-triangle"></i> O paciente já retirou:</strong>
+      <ul class="mb-0">
+        <li *ngFor="let r of retiradas">
+          {{ r.quantidade }} de {{ r.produto }} em {{ r.data | date:'dd/MM/yyyy' }}, {{ r.unidade }}<span
+            *ngIf="r.tratamentoAte">. Tratamento até {{ r.tratamentoAte | date:'dd/MM/yyyy' }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="mt-3">
+      <label class="form-label" for="observacao">
+        {{ retiradas.length ? 'Motivo para dispensar de novo' : 'Observação (opcional)' }}
+      </label>
+      <input id="observacao" type="text" class="form-control" [(ngModel)]="observacao" maxlength="255">
+    </div>
+
+    <div class="form-text text-danger" *ngIf="problema()">{{ problema() }}</div>
+
+    <button class="btn btn-primary mt-3" (click)="salvar()" [disabled]="!formValido() || salvando">
+      <i class="bi bi-prescription2"></i>
+      Registrar dispensação
+    </button>
+
+  </div>
+</div>
+
+<!-- HISTÓRICO -->
+<h5 class="mb-3">{{ pacienteId ? 'Histórico do paciente' : 'Últimas dispensações' }}</h5>
+
+<div class="table-responsive">
+  <table class="table table-striped table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th>Data</th>
+        <th>Paciente</th>
+        <th>Unidade</th>
+        <th>Receita</th>
+        <th>Itens</th>
+        <th>Observação</th>
+        <th>Registrado por</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let d of dispensacoes">
+        <td class="text-nowrap">{{ d.dataDispensacao | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>
+          {{ d.paciente.nome }}
+          <div class="small text-muted text-nowrap">{{ documento(d.paciente) }}</div>
+        </td>
+        <td>{{ d.unidadeSaude.nome }}</td>
+        <td>
+          <ng-container *ngIf="d.dataReceita || d.prescritor; else semReceita">
+            {{ d.dataReceita | date:'dd/MM/yyyy' }} {{ d.numeroReceita ? 'nº ' + d.numeroReceita : '' }}
+            <div class="small text-muted">{{ d.prescritor }} {{ d.registroPrescritor }}</div>
+            <div class="small text-muted" *ngIf="d.compradorNome">Retirou: {{ d.compradorNome }}, {{ d.compradorDocumento }}</div>
+            <div class="small text-muted" *ngIf="d.justificativa">Justificativa: {{ d.justificativa }}</div>
+          </ng-container>
+          <ng-template #semReceita>-</ng-template>
+        </td>
+        <td>
+          <div *ngFor="let item of d.itens" class="d-flex justify-content-between align-items-start gap-2 mb-1">
+            <span>
+              <span [class.text-decoration-line-through]="item.estornadoEm">{{ descricaoItem(item) }}</span>
+              <span class="small text-muted" *ngIf="item.diasTratamento"> ({{ item.diasTratamento }} dias)</span>
+              <span class="small text-muted d-block" *ngIf="item.estornadoEm">
+                Estornado: {{ item.motivoEstorno }} ({{ item.estornadoPor?.nome }}, {{ item.estornadoEm | date:'dd/MM/yyyy HH:mm' }})
+              </span>
+            </span>
+            <button *ngIf="!item.estornadoEm" type="button" class="btn btn-sm btn-outline-danger"
+              (click)="abrirEstorno(item)" title="Estornar" [attr.aria-label]="'Estornar ' + descricaoItem(item)">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+          </div>
+        </td>
+        <td>{{ d.observacao || '-' }}</td>
+        <td>{{ d.usuario.nome }}</td>
+      </tr>
+
+      <tr *ngIf="dispensacoes.length === 0">
+        <td colspan="7" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhuma dispensação registrada' }}</td>
+      </tr>
+
+    </tbody>
+
+  </table>
+</div>
+
+<!-- PAGINAÇÃO -->
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="dispensações" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+
+<!-- ESTORNO -->
+<app-estorno *ngIf="estornando" titulo="Estornar item" [descricao]="descricaoEstorno(estornando)"
+  [salvando]="salvandoEstorno" [erro]="erroEstorno" (confirmar)="confirmarEstorno($event)"
+  (cancelar)="estornando = null"></app-estorno>

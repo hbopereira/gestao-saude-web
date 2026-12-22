@@ -1,0 +1,92 @@
+<nav class="menu bg-dark text-white" aria-label="Menu principal">
+
+  <div class="d-flex align-items-center justify-content-between px-3 py-3">
+    <span class="fs-5 fw-semibold">
+      <i class="bi bi-heart-pulse"></i>
+      Gestão Saúde
+    </span>
+
+    <!-- Só aparece no celular -->
+    <button class="btn btn-outline-light btn-sm d-md-none" type="button" (click)="menuAberto = !menuAberto"
+      [attr.aria-expanded]="menuAberto" aria-label="Abrir ou fechar o menu">
+      <i class="bi bi-list"></i>
+    </button>
+  </div>
+
+  <div class="d-md-block pb-3" [class.d-none]="!menuAberto">
+
+    <ul class="nav flex-column mb-1">
+      <li class="nav-item">
+        <a class="nav-link nav-inicio text-white-50" routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page"
+          (click)="menuAberto = false">
+          <i class="bi bi-house"></i>
+          Início
+        </a>
+      </li>
+    </ul>
+
+    <ng-container *ngFor="let modulo of modulos">
+      <div *ngIf="podeVerAlgum(modulo)" class="mb-1">
+
+        <button type="button" class="botao-modulo w-100 d-flex align-items-center px-3 py-2"
+          (click)="alternar(modulo.titulo)" [attr.aria-expanded]="abertos.has(modulo.titulo)">
+          <i class="bi" [class]="modulo.icone"></i>
+          <span class="titulo-modulo flex-grow-1 text-start">{{ modulo.titulo }}</span>
+          <i class="bi bi-chevron-down seta" [class.girada]="abertos.has(modulo.titulo)"></i>
+        </button>
+
+        <ng-container *ngIf="abertos.has(modulo.titulo)">
+          <ng-container *ngTemplateOutlet="lista; context: { $implicit: modulo.itens }"></ng-container>
+
+          <ng-container *ngFor="let grupo of modulo.grupos">
+            <div *ngIf="podeVerAlgum(grupo)">
+              <button type="button" class="botao-grupo w-100 d-flex align-items-center"
+                (click)="alternar(grupo.titulo)" [attr.aria-expanded]="abertos.has(grupo.titulo)">
+                <i class="bi" [class]="grupo.icone"></i>
+                <span class="titulo-grupo flex-grow-1 text-start">{{ grupo.titulo }}</span>
+                <i class="bi bi-chevron-down seta" [class.girada]="abertos.has(grupo.titulo)"></i>
+              </button>
+              <div class="itens-grupo" *ngIf="abertos.has(grupo.titulo)">
+                <ng-container *ngTemplateOutlet="lista; context: { $implicit: grupo.itens }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+
+      </div>
+    </ng-container>
+
+    <!-- USUÁRIO LOGADO -->
+    <div class="usuario border-top border-secondary mt-3 pt-3 px-3">
+      <div class="small text-white-50">Conectado como</div>
+      <div class="fw-semibold text-truncate" [title]="auth.usuario?.nome">{{ auth.usuario?.nome }}</div>
+      <div class="d-flex gap-2 mt-2">
+        <a class="btn btn-outline-light btn-sm" routerLink="/trocar-senha" (click)="menuAberto = false">
+          <i class="bi bi-key"></i>
+          Senha
+        </a>
+        <button type="button" class="btn btn-outline-light btn-sm" (click)="sair()">
+          <i class="bi bi-box-arrow-right"></i>
+          Sair
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</nav>
+
+<!-- Itens de um módulo ou de um grupo -->
+<ng-template #lista let-itens>
+  <ul class="nav flex-column" *ngIf="itens">
+    <ng-container *ngFor="let item of itens">
+      <li class="nav-item" *ngIf="podeVer(item)">
+        <a class="nav-link text-white-50" [routerLink]="item.rota" routerLinkActive="ativo"
+          ariaCurrentWhenActive="page" (click)="menuAberto = false">
+          <i class="bi" [class]="item.icone"></i>
+          {{ item.titulo }}
+        </a>
+      </li>
+    </ng-container>
+  </ul>
+</ng-template>

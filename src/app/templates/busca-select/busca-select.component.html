@@ -1,0 +1,29 @@
+<div class="position-relative">
+  <div class="input-group">
+    <input [id]="inputId()" type="text" class="form-control" autocomplete="off" role="combobox"
+      aria-autocomplete="list" [attr.aria-expanded]="aberto" [attr.aria-controls]="listaId"
+      [attr.aria-activedescendant]="aberto ? idDestacado : null" [placeholder]="placeholder()" [value]="texto"
+      [disabled]="desabilitado" (input)="digitar($any($event.target).value)" (focus)="abrir()" (click)="abrir()"
+      (keydown)="teclar($event)">
+    <button *ngIf="texto && !desabilitado" type="button" class="btn btn-outline-secondary" title="Limpar"
+      aria-label="Limpar seleção" (click)="limpar()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <ul *ngIf="aberto" [id]="listaId" class="lista list-group shadow-sm" role="listbox" (scroll)="rolar($event)">
+    <li *ngFor="let item of itens; let i = index" [id]="listaId + '-' + i" role="option"
+      class="list-group-item list-group-item-action" [class.active]="i === destacado"
+      [attr.aria-selected]="i === destacado" (mousedown)="$event.preventDefault(); escolher(item)"
+      (mouseenter)="destacado = i">
+      {{ rotulo()(item) }}
+    </li>
+    <li *ngIf="!carregando && itens.length === 0" class="list-group-item text-muted small">Nenhum resultado</li>
+    <li *ngIf="carregando" class="list-group-item text-muted small">Carregando...</li>
+    <li *ngIf="temMais && !carregando" class="list-group-item p-0">
+      <button type="button" class="btn btn-link btn-sm w-100" (mousedown)="$event.preventDefault(); carregarMais()">
+        Carregar mais
+      </button>
+    </li>
+  </ul>
+</div>

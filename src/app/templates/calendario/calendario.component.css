@@ -1,0 +1,76 @@
+.mes::first-letter {
+  text-transform: uppercase;
+}
+
+.calendario {
+  table-layout: fixed;
+}
+
+.calendario td {
+  height: 6.5rem;
+  padding: 0.25rem;
+  vertical-align: top;
+  cursor: pointer;
+  background: #fff;
+}
+
+.calendario td:hover {
+  background: #f1f5fb;
+}
+
+.calendario td.outro-mes {
+  background: #f8f9fa;
+}
+
+.calendario td.outro-mes > * {
+  opacity: 0.55;
+}
+
+.calendario td.escolhido {
+  background: #e7f0ff;
+  box-shadow: inset 0 0 0 2px #0d6efd;
+}
+
+.numero {
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  font-weight: 600;
+}
+
+.numero.hoje {
+  background: #0d6efd;
+  color: #fff;
+}
+
+.evento {
+  margin-top: 2px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* No celular cabe só a marca colorida; os detalhes aparecem ao tocar no dia */
+@media (max-width: 767.98px) {
+  .calendario td {
+    height: 3.75rem;
+    padding: 0.125rem;
+    text-align: center;
+  }
+
+  .evento {
+    height: 6px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .mais {
+    font-size: 0.65rem;
+  }
+}

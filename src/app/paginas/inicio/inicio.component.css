@@ -1,0 +1,54 @@
+.indicador {
+  height: 100%;
+}
+
+.indicador .valor {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.indicador .icone {
+  font-size: 1.5rem;
+}
+
+/* Alertas: a cor fica na borda e no ícone; o número segue na cor do texto */
+.alerta-critico {
+  border-left: 4px solid #dc3c3d;
+}
+
+.alerta-critico .icone {
+  color: #dc3c3d;
+}
+
+.alerta-atencao {
+  border-left: 4px solid #fbb315;
+}
+
+.alerta-atencao .icone {
+  color: #c98a00;
+}
+
+.alerta-serio {
+  border-left: 4px solid #f18a59;
+}
+
+.alerta-serio .icone {
+  color: #d9662e;
+}
+
+a.indicador {
+  text-decoration: none;
+  color: inherit;
+}
+
+a.indicador:hover {
+  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+}
+
+.titulo-secao {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bs-secondary-color);
+}

@@ -1,0 +1,27 @@
+# Blueprint do Render: New > Blueprint, escolhendo este repositório.
+services:
+  - type: web
+    name: gestao-saude-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist/gestao-saude-web/browser
+    routes:
+      # Mesmo papel do proxy.conf.json: a API responde no endereço do front,
+      # o que o cookie de login (SameSite=Strict) exige. A ordem importa
+      - type: rewrite
+        source: /api/*
+        destination: https://gestao-saude-api.onrender.com/*
+      # As demais rotas são telas do Angular
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: same-origin

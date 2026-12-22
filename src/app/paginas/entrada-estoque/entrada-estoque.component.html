@@ -1,0 +1,152 @@
+<h4 class="mb-3">Entradas de estoque</h4>
+
+<!-- MENSAGENS -->
+<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
+  {{ mensagem }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
+</div>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<!-- FORMULÁRIO -->
+<div class="card mb-4">
+  <div class="card-body">
+
+    <h6 class="card-title mb-1">Nova entrada sem nota</h6>
+    <p class="form-text mt-0 mb-3">Para doações e acertos. Compra com nota fiscal: <a routerLink="/farmacia/notas-fiscais">Notas fiscais</a>.</p>
+
+    <div class="row g-3">
+
+      <div class="col-md-6 col-xl-4">
+        <label class="form-label" for="unidade">Unidade de saúde</label>
+        <app-busca-select inputId="unidade" [(ngModel)]="novaEntrada.unidadeSaudeId" [buscar]="buscarUnidades"
+          [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+      </div>
+
+      <div class="col-md-6 col-xl-4">
+        <label class="form-label" for="fornecedor">Fornecedor</label>
+        <app-busca-select inputId="fornecedor" [(ngModel)]="novaEntrada.fornecedorId" [buscar]="buscarFornecedores"
+          [rotulo]="rotuloFornecedor" placeholder="Digite a razão social ou CNPJ"></app-busca-select>
+      </div>
+
+      <div class="col-md-12 col-xl-4">
+        <label class="form-label" for="produto">Produto</label>
+        <app-busca-select inputId="produto" [(ngModel)]="novaEntrada.produtoId" [buscar]="buscarProdutos"
+          [rotulo]="rotuloProduto" placeholder="Digite o nome ou princípio ativo"></app-busca-select>
+      </div>
+
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="lote">Número do lote</label>
+        <input id="lote" type="text" class="form-control" [(ngModel)]="novaEntrada.numeroLote" maxlength="50">
+      </div>
+
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="validade">Validade</label>
+        <input id="validade" type="date" class="form-control" [(ngModel)]="novaEntrada.validade" [min]="hoje">
+      </div>
+
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="quantidade">Quantidade</label>
+        <input id="quantidade" type="number" class="form-control" [(ngModel)]="novaEntrada.quantidade" min="1"
+          step="1" placeholder="0">
+        <div class="form-text">Na menor unidade (comprimido, frasco...)</div>
+      </div>
+
+      <div class="col-md-5 col-xl-3">
+        <label class="form-label" for="valorUnitario">Valor unitário, R$ (opcional)</label>
+        <input id="valorUnitario" type="number" class="form-control" [(ngModel)]="novaEntrada.valorUnitario"
+          min="0.0001" step="0.0001">
+        <div class="form-text">De cada comprimido, frasco...</div>
+      </div>
+
+      <div class="col-md-7 col-xl-3">
+        <label class="form-label" for="cnpjFabricante">CNPJ do fabricante (opcional)</label>
+        <input id="cnpjFabricante" type="text" class="form-control" [(ngModel)]="novaEntrada.cnpjFabricante"
+          maxlength="18" [class.is-invalid]="cnpjComErro()">
+        <div class="invalid-feedback">CNPJ inválido</div>
+        <div class="form-text">Exigido no envio à BNAFAR</div>
+      </div>
+
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary" (click)="salvarEntrada()" [disabled]="!formValido() || salvando">
+        <i class="bi bi-box-arrow-in-down"></i>
+        Registrar entrada
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- TABELA -->
+<div class="table-responsive">
+  <table class="table table-striped table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th>Data</th>
+        <th>Produto</th>
+        <th>Lote</th>
+        <th>Validade</th>
+        <th>Unidade</th>
+        <th>Fornecedor</th>
+        <th class="text-end">Quantidade</th>
+        <th>Registrado por</th>
+        <th>Estorno</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let entrada of entradas">
+        <td class="text-nowrap">{{ entrada.dataEntrada | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ nomeProduto(entrada.lote.produto) }}</td>
+        <td>{{ entrada.lote.numero }}</td>
+        <td class="text-nowrap">{{ entrada.lote.validade | date:'dd/MM/yyyy' }}</td>
+        <td>{{ $any(entrada.lote.unidadeSaude).nome }}</td>
+        <td>
+          {{ $any(entrada.fornecedor).razaoSocial }}
+          <div class="small text-muted" *ngIf="entrada.notaFiscal">Nota {{ entrada.notaFiscal.numero }}</div>
+        </td>
+        <td class="text-end" [class.text-decoration-line-through]="entrada.estornadoEm">{{ entrada.quantidade }}</td>
+        <td>{{ entrada.usuario?.nome }}</td>
+        <td>
+          <ng-container *ngIf="entrada.estornadoEm; else botaoEstorno">
+            <span class="badge text-bg-secondary">Estornada</span>
+            <div class="small">{{ entrada.motivoEstorno }}</div>
+            <div class="small text-muted">
+              {{ entrada.estornadoPor?.nome }}, {{ entrada.estornadoEm | date:'dd/MM/yyyy HH:mm' }}
+            </div>
+          </ng-container>
+          <ng-template #botaoEstorno>
+            <button type="button" class="btn btn-sm btn-outline-danger text-nowrap" (click)="abrirEstorno(entrada)">
+              <i class="bi bi-arrow-counterclockwise"></i>
+              Estornar
+            </button>
+          </ng-template>
+        </td>
+      </tr>
+
+      <tr *ngIf="entradas.length === 0">
+        <td colspan="9" class="text-center">
+          {{ carregando ? 'Carregando...' : 'Nenhuma entrada registrada' }}
+        </td>
+      </tr>
+
+    </tbody>
+
+  </table>
+</div>
+
+<!-- PAGINAÇÃO -->
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="entradas" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+
+<!-- ESTORNO -->
+<app-estorno *ngIf="estornando" titulo="Estornar entrada" [descricao]="descricaoEstorno(estornando)"
+  [salvando]="salvandoEstorno" [erro]="erroEstorno" (confirmar)="confirmarEstorno($event)"
+  (cancelar)="estornando = null"></app-estorno>

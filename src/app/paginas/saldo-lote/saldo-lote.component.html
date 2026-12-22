@@ -1,0 +1,77 @@
+<h4 class="mb-3">Saldo por lote</h4>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<!-- FILTROS -->
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+
+      <div class="col-md-5">
+        <label class="form-label" for="filtroProduto">Produto</label>
+        <app-busca-select inputId="filtroProduto" [(ngModel)]="filtroProdutoId" (ngModelChange)="filtrar()"
+          [buscar]="buscarProdutos" [rotulo]="rotuloProduto" placeholder="Todos os produtos"></app-busca-select>
+      </div>
+
+      <div class="col-md-5">
+        <label class="form-label" for="filtroUnidade">Unidade de saúde</label>
+        <app-busca-select inputId="filtroUnidade" [(ngModel)]="filtroUnidadeId" (ngModelChange)="filtrar()"
+          [buscar]="buscarUnidades" [rotulo]="rotuloUnidade" placeholder="Todas as unidades"></app-busca-select>
+      </div>
+
+      <div class="col-md-2">
+        <button class="btn btn-outline-secondary w-100" (click)="limparFiltros()">
+          <i class="bi bi-x-circle"></i>
+          Limpar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TABELA -->
+<div class="table-responsive">
+  <table class="table table-striped table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th>Produto</th>
+        <th>Unidade</th>
+        <th>Lote</th>
+        <th>Validade</th>
+        <th class="text-end">Quantidade</th>
+        <th>Alerta</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let lote of lotes">
+        <td>{{ nomeProduto(lote.produto) }}</td>
+        <td>{{ $any(lote.unidadeSaude).nome }}</td>
+        <td>{{ lote.numero }}</td>
+        <td class="text-nowrap">{{ lote.validade | date:'dd/MM/yyyy' }}</td>
+        <td class="text-end">{{ lote.quantidade }}</td>
+        <td>
+          <span *ngIf="alerta(lote) as a" class="badge" [class]="a.cor">{{ a.texto }}</span>
+        </td>
+      </tr>
+
+      <tr *ngIf="lotes.length === 0">
+        <td colspan="6" class="text-center">
+          {{ carregando ? 'Carregando...' : 'Nenhum lote encontrado' }}
+        </td>
+      </tr>
+
+    </tbody>
+
+  </table>
+</div>
+
+<!-- PAGINAÇÃO -->
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="lotes" (mudarPagina)="irParaPagina($event)"></app-paginacao>

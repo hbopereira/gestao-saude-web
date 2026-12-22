@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gestão Saúde</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  </head>
+  <body>
+    <app-root>
+      <!-- Aparece até o sistema abrir; demora quando a API gratuita está dormindo -->
+      <div class="d-flex flex-column align-items-center justify-content-center text-center vh-100 p-3" role="status">
+        <div class="spinner-border text-primary mb-3" aria-hidden="true"></div>
+        <strong>Abrindo o sistema...</strong>
+        <span class="text-muted">O primeiro acesso do dia pode levar até 2 minutos.</span>
+      </div>
+    </app-root>
+  </body>
+</html>

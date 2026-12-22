@@ -1,0 +1,15 @@
+<footer class="rodape border-top small text-muted text-center py-3 px-3 px-md-4">
+
+  <div class="linha">
+    <span class="item">© {{ ano }} Prefeitura Municipal de Godoy Moreira</span>
+    <span class="item">Secretaria Municipal de Saúde</span>
+  </div>
+
+  <div class="linha mt-1">
+    <span class="item">Desenvolvido por <strong>{{ empresa.nome }}</strong></span>
+    <span class="item">CNPJ {{ empresa.cnpj }}</span>
+    <a class="item text-muted" [href]="telefoneLink"><i class="bi bi-telephone"></i> {{ empresa.telefone }}</a>
+    <a class="item text-muted" [href]="'mailto:' + empresa.email"><i class="bi bi-envelope"></i> {{ empresa.email }}</a>
+  </div>
+
+</footer>

@@ -1,0 +1,231 @@
+<!-- PEDIDO PARA IMPRIMIR -->
+<ng-container *ngIf="folha; else telaPedidos">
+  <div class="d-flex gap-2 mb-3 nao-imprimir">
+    <button class="btn btn-outline-secondary" (click)="folha = null">
+      <i class="bi bi-arrow-left"></i>
+      Voltar
+    </button>
+    <button class="btn btn-primary" (click)="imprimir()">
+      <i class="bi bi-printer"></i>
+      Imprimir ou salvar em PDF
+    </button>
+  </div>
+  <app-folha-relatorio [relatorio]="folha" assinatura="Responsável - nome e assinatura"></app-folha-relatorio>
+</ng-container>
+
+<ng-template #telaPedidos>
+<h4 class="mb-3">Pedidos de compra</h4>
+
+<!-- MENSAGENS -->
+<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
+  {{ mensagem }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
+</div>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<!-- NOVO PEDIDO -->
+<div class="card mb-4">
+  <div class="card-body">
+
+    <h6 class="card-title mb-1">Novo pedido</h6>
+    <p class="form-text mt-0 mb-3">
+      Para começar pelo que está faltando, use a <a routerLink="/farmacia/sugestao-compra">sugestão de compra</a>.
+    </p>
+
+    <div class="row g-3">
+
+      <div class="col-md-5">
+        <label class="form-label" for="fornecedor">Fornecedor</label>
+        <app-busca-select inputId="fornecedor" [(ngModel)]="novo.fornecedorId" [buscar]="buscarFornecedores"
+          [rotulo]="rotuloFornecedor" placeholder="Digite a razão social ou CNPJ"></app-busca-select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="unidade">Entregar em</label>
+        <app-busca-select inputId="unidade" [(ngModel)]="novo.unidadeSaudeId" [buscar]="buscarUnidades"
+          [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label" for="previsao">Entrega prevista (opcional)</label>
+        <input id="previsao" type="date" class="form-control" [(ngModel)]="novo.previsaoEntrega" [min]="hoje">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="produto">Produto</label>
+        <app-busca-select inputId="produto" [(ngModel)]="produtoId" [buscar]="buscarProdutos"
+          [rotulo]="nomeProduto" placeholder="Digite o nome ou princípio ativo"></app-busca-select>
+        <div class="form-text text-danger" *ngIf="jaPedido()">Este produto já está no pedido</div>
+      </div>
+
+      <div class="col-5 col-md-2">
+        <label class="form-label" for="quantidade">Quantidade</label>
+        <input id="quantidade" type="number" class="form-control" [(ngModel)]="quantidade" min="1" step="1">
+      </div>
+
+      <div class="col-7 col-md-4">
+        <div class="form-label">&nbsp;</div>
+        <button type="button" class="btn btn-outline-primary" (click)="adicionarItem()" [disabled]="!novoItemValido()">
+          <i class="bi bi-plus-circle"></i>
+          Adicionar item
+        </button>
+      </div>
+
+    </div>
+    <div class="form-text">Quantidade e valor na menor unidade: um comprimido, um frasco...</div>
+
+    <div class="table-responsive mt-3" *ngIf="itens.length">
+      <table class="table table-sm table-bordered align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Produto</th>
+            <th class="text-end">Quantidade</th>
+            <th class="text-end">Valor unitário, R$ (opcional)</th>
+            <th class="text-end">Total</th>
+            <th class="text-center">Remover</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let i of itens">
+            <td>{{ nomeProduto(i.produto) }}</td>
+            <td>
+              <input type="number" class="form-control form-control-sm text-end ms-auto" style="width: 8rem"
+                [(ngModel)]="i.quantidade" min="1" step="1" [attr.aria-label]="'Quantidade de ' + nomeProduto(i.produto)">
+            </td>
+            <td>
+              <input type="number" class="form-control form-control-sm text-end ms-auto" style="width: 8rem"
+                [(ngModel)]="i.valorUnitario" min="0.0001" step="0.0001"
+                [attr.aria-label]="'Valor unitário de ' + nomeProduto(i.produto)">
+            </td>
+            <td class="text-end">{{ i.valorUnitario ? (total([i]) | currency:'BRL') : '' }}</td>
+            <td class="text-center">
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="removerItem(i)"
+                [attr.aria-label]="'Remover ' + nomeProduto(i.produto)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+          <tr class="fw-semibold" *ngIf="total(itens)">
+            <td colspan="3">Total dos itens com valor</td>
+            <td class="text-end">{{ total(itens) | currency:'BRL' }}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-3">
+      <label class="form-label" for="observacao">Observação (opcional)</label>
+      <input id="observacao" type="text" class="form-control" [(ngModel)]="novo.observacao" maxlength="255"
+        placeholder="Ex.: número do empenho ou da licitação">
+    </div>
+
+    <div class="form-text text-danger" *ngIf="itemPendente()">
+      Há um produto escolhido que ainda não foi adicionado. Clique em Adicionar item ou limpe o campo.
+    </div>
+
+    <button class="btn btn-primary mt-3" (click)="salvar()" [disabled]="!formValido() || salvando">
+      <i class="bi bi-cart-check"></i>
+      Registrar pedido
+    </button>
+
+  </div>
+</div>
+
+<!-- FILTROS -->
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <label class="form-label" for="filtroSituacao">Mostrar</label>
+    <select id="filtroSituacao" class="form-select" [(ngModel)]="emAberto" (ngModelChange)="irParaPagina(0)">
+      <option [ngValue]="true">Falta receber</option>
+      <option [ngValue]="false">Todos</option>
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="filtroFornecedor">Fornecedor</label>
+    <app-busca-select inputId="filtroFornecedor" [(ngModel)]="filtroFornecedorId" (ngModelChange)="irParaPagina(0)"
+      [buscar]="buscarTodosFornecedores" [rotulo]="rotuloFornecedor" placeholder="Todos"></app-busca-select>
+  </div>
+</div>
+
+<!-- TABELA -->
+<div class="table-responsive">
+  <table class="table table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th>Nº</th>
+        <th>Pedido em</th>
+        <th>Fornecedor</th>
+        <th>Recebido</th>
+        <th>Situação</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let p of pedidos">
+        <td>{{ p.id }}</td>
+        <td>
+          <span class="text-nowrap">{{ p.dataPedido | date:'dd/MM/yyyy' }}</span>
+          <div class="small text-muted">{{ p.usuario.nome }}</div>
+        </td>
+        <td>
+          {{ p.fornecedor.razaoSocial }}
+          <div class="small text-muted">Entregar em {{ p.unidadeSaude.nome }}</div>
+          <div class="small text-muted" *ngIf="p.observacao">Obs.: {{ p.observacao }}</div>
+        </td>
+        <td>
+          <div *ngFor="let i of p.itens">
+            <span [class.fw-semibold]="i.quantidadeRecebida < i.quantidade">{{ i.quantidadeRecebida | number }} de {{ i.quantidade | number }}</span>
+            {{ nomeProduto(i.produto) }}
+          </div>
+        </td>
+        <td>
+          <span class="badge" [class]="status(p.status)?.classe">{{ status(p.status)?.descricao ?? p.status }}</span>
+          <div class="small" [class.text-danger]="atrasado(p)" *ngIf="esperando(p) && p.previsaoEntrega">
+            {{ atrasado(p) ? 'Atrasado: era para' : 'Previsto para' }} {{ p.previsaoEntrega | date:'dd/MM/yyyy' }}
+          </div>
+          <ng-container *ngIf="p.encerradoEm">
+            <div class="small">{{ p.motivoEncerramento }}</div>
+            <div class="small text-muted">{{ p.encerradoPor?.nome }}, {{ p.encerradoEm | date:'dd/MM/yyyy HH:mm' }}</div>
+          </ng-container>
+        </td>
+        <td>
+          <div class="d-flex flex-wrap gap-1">
+            <a class="btn btn-sm btn-success" *ngIf="esperando(p)" routerLink="/farmacia/notas-fiscais"
+              [queryParams]="{ pedido: p.id }" [attr.aria-label]="'Lançar nota do pedido ' + p.id">Lançar nota</a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="imprimirPedido(p)"
+              [attr.aria-label]="'Imprimir pedido ' + p.id">Imprimir</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" *ngIf="esperando(p)" (click)="abrirEncerramento(p)"
+              [attr.aria-label]="(p.status === 'PENDENTE' ? 'Cancelar' : 'Encerrar') + ' pedido ' + p.id">
+              {{ p.status === 'PENDENTE' ? 'Cancelar' : 'Encerrar' }}
+            </button>
+          </div>
+        </td>
+      </tr>
+
+      <tr *ngIf="pedidos.length === 0">
+        <td colspan="6" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhum pedido encontrado' }}</td>
+      </tr>
+
+    </tbody>
+
+  </table>
+</div>
+
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="pedidos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+</ng-template>
+
+<!-- ENCERRAMENTO -->
+<app-estorno *ngIf="encerrando as p" [titulo]="p.status === 'PENDENTE' ? 'Cancelar pedido' : 'Encerrar pedido'"
+  [descricao]="p.status === 'PENDENTE' ? 'Nada foi recebido deste pedido. O estoque não muda.' : 'O que falta não será mais esperado. O que já chegou continua no estoque.'"
+  rotuloMotivo="Motivo" [acao]="p.status === 'PENDENTE' ? 'Cancelar pedido' : 'Encerrar pedido'"
+  [salvando]="salvandoEncerramento" [erro]="erroEncerramento" (confirmar)="confirmarEncerramento($event)"
+  (cancelar)="encerrando = null"></app-estorno>

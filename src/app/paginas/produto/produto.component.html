@@ -1,0 +1,202 @@
+<h4 class="mb-3">Produtos</h4>
+
+<!-- MENSAGENS -->
+<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
+  {{ mensagem }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
+</div>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<!-- FORMULÁRIO (só o admin cadastra; a farmácia apenas consulta) -->
+<div class="card mb-4" *ngIf="auth.ehAdmin">
+  <div class="card-body">
+
+    <h6 class="card-title mb-3">{{ editandoId !== null ? 'Editar produto' : 'Novo produto' }}</h6>
+
+    <div class="row g-3">
+
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="tipo">Tipo</label>
+        <select id="tipo" class="form-select" [(ngModel)]="novoProduto.tipo">
+          <option value="">Selecione...</option>
+          <option value="MEDICAMENTO">Medicamento</option>
+          <option value="INSUMO">Insumo</option>
+        </select>
+      </div>
+
+      <div class="col-md-8 col-xl-6">
+        <label class="form-label" for="nome">Nome</label>
+        <input id="nome" type="text" class="form-control" [(ngModel)]="novoProduto.nome" maxlength="150">
+      </div>
+
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="estoqueMinimo">Estoque mínimo</label>
+        <input id="estoqueMinimo" type="number" class="form-control" [(ngModel)]="novoProduto.estoqueMinimo"
+          min="0" step="1" placeholder="0">
+      </div>
+
+    </div>
+
+    <!-- DADOS DE MEDICAMENTO -->
+    <div class="row g-3 mt-0" *ngIf="novoProduto.tipo === 'MEDICAMENTO'">
+
+      <div class="col-md-8 col-xl-6">
+        <label class="form-label" for="principioAtivo">Princípio ativo</label>
+        <input id="principioAtivo" type="text" class="form-control" [(ngModel)]="novoProduto.principioAtivo"
+          maxlength="150">
+      </div>
+
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="concentracao">Concentração</label>
+        <input id="concentracao" type="text" class="form-control" [(ngModel)]="novoProduto.concentracao"
+          maxlength="50" placeholder="500 mg">
+      </div>
+
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="formaFarmaceutica">Forma farmacêutica</label>
+        <select id="formaFarmaceutica" class="form-select" [(ngModel)]="novoProduto.formaFarmaceutica">
+          <option value="">Selecione...</option>
+          <option *ngFor="let forma of formas" [value]="forma.valor">{{ forma.descricao }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-8 col-xl-4">
+        <label class="form-label" for="listaControle">Controle especial (Portaria 344/98)</label>
+        <select id="listaControle" class="form-select" [(ngModel)]="novoProduto.listaControle">
+          <option value="">Não é controlado</option>
+          <option *ngFor="let lista of listas" [value]="lista.valor">{{ lista.descricao }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-8 col-xl-4" *ngIf="prazoDaLista() as prazo">
+        <label class="form-label" for="prazoReceita">Tratamento por receita</label>
+        <select id="prazoReceita" class="form-select" [(ngModel)]="novoProduto.prazoReceita">
+          <option value="">{{ prazo.padrao }}</option>
+          <option [value]="prazo.valor">{{ prazo.descricao }}</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- DADOS DA BNAFAR -->
+    <div class="row g-3 mt-0" *ngIf="novoProduto.tipo">
+
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label" for="codigoCatmat">Código CATMAT (opcional)</label>
+        <input id="codigoCatmat" type="text" class="form-control" [(ngModel)]="novoProduto.codigoCatmat"
+          maxlength="14" placeholder="BR0000000U0000" [class.is-invalid]="!catmatValido()">
+        <div class="invalid-feedback">Use BR e 7 números, com ou sem U e 4 números</div>
+        <div class="form-text">Exigido no envio à BNAFAR</div>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label" for="componenteBnafar">Componente (opcional)</label>
+        <select id="componenteBnafar" class="form-select" [(ngModel)]="novoProduto.componenteBnafar">
+          <option value="">Não informado</option>
+          <option *ngFor="let c of componentes" [value]="c.valor">{{ c.descricao }}</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- BOTÕES -->
+    <div class="d-flex gap-2 mt-3">
+
+      <button class="btn btn-primary" (click)="salvarProduto()" [disabled]="!formValido() || salvando">
+        <i class="bi" [class.bi-plus-circle]="editandoId === null" [class.bi-check-circle]="editandoId !== null"></i>
+        {{ editandoId !== null ? 'Atualizar' : 'Adicionar' }}
+      </button>
+
+      <button *ngIf="editandoId !== null" class="btn btn-success" (click)="novoProdutoForm()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Novo
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- BUSCA -->
+<div class="row mb-3">
+  <div class="col-md-8 col-xl-5">
+    <label class="visually-hidden" for="busca">Buscar</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <input id="busca" type="search" class="form-control" placeholder="Buscar por nome, princípio ativo ou concentração" [(ngModel)]="busca"
+        (ngModelChange)="buscar()">
+    </div>
+  </div>
+</div>
+
+<!-- TABELA -->
+<div class="table-responsive">
+  <table class="table table-striped table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th>Nome</th>
+        <th>Tipo</th>
+        <th>Princípio ativo</th>
+        <th>Forma</th>
+        <th>Estoque mínimo</th>
+        <th>Situação</th>
+        <th class="text-center" *ngIf="auth.ehAdmin">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let produto of produtos">
+        <td>
+          {{ produto.nome }} {{ produto.concentracao }}
+          <span class="badge text-bg-dark" *ngIf="produto.listaControle" title="Medicamento controlado">{{ produto.listaControle }}</span>
+        </td>
+        <td>{{ produto.tipo === 'MEDICAMENTO' ? 'Medicamento' : 'Insumo' }}</td>
+        <td>{{ produto.principioAtivo || '-' }}</td>
+        <td>{{ descricaoForma(produto.formaFarmaceutica) }}</td>
+        <td>{{ produto.estoqueMinimo }}</td>
+        <td>
+          <span class="badge" [class.text-bg-success]="produto.ativo" [class.text-bg-secondary]="!produto.ativo">
+            {{ produto.ativo ? 'Ativo' : 'Inativo' }}
+          </span>
+        </td>
+
+        <td class="text-center acoes" *ngIf="auth.ehAdmin">
+
+          <button class="btn btn-warning btn-sm me-1" (click)="editarProduto(produto)"
+            [attr.aria-label]="'Editar ' + produto.nome" title="Editar">
+            <i class="bi bi-pencil"></i>
+          </button>
+
+          <button *ngIf="produto.ativo" class="btn btn-danger btn-sm" (click)="inativarProduto(produto)"
+            [attr.aria-label]="'Inativar ' + produto.nome" title="Inativar">
+            <i class="bi bi-slash-circle"></i>
+          </button>
+
+          <button *ngIf="!produto.ativo" class="btn btn-success btn-sm" (click)="reativarProduto(produto)"
+            [attr.aria-label]="'Reativar ' + produto.nome" title="Reativar">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+
+        </td>
+      </tr>
+
+      <tr *ngIf="produtos.length === 0">
+        <td [attr.colspan]="auth.ehAdmin ? 7 : 6" class="text-center">
+          {{ carregando ? 'Carregando...' : 'Nenhum produto cadastrado' }}
+        </td>
+      </tr>
+
+    </tbody>
+
+  </table>
+</div>
+
+<!-- PAGINAÇÃO -->
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="produtos" (mudarPagina)="irParaPagina($event)"></app-paginacao>

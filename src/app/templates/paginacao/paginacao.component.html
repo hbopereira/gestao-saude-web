@@ -1,0 +1,14 @@
+<div class="d-flex align-items-center justify-content-between" *ngIf="totalPaginas > 1">
+  <small class="text-muted">{{ totalRegistros }} {{ descricao }}</small>
+
+  <div class="btn-group">
+    <button class="btn btn-outline-secondary btn-sm" (click)="mudarPagina.emit(pagina - 1)" [disabled]="pagina === 0">
+      <i class="bi bi-chevron-left"></i> Anterior
+    </button>
+    <span class="btn btn-outline-secondary btn-sm disabled">Página {{ pagina + 1 }} de {{ totalPaginas }}</span>
+    <button class="btn btn-outline-secondary btn-sm" (click)="mudarPagina.emit(pagina + 1)"
+      [disabled]="pagina + 1 >= totalPaginas">
+      Próxima <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+</div>

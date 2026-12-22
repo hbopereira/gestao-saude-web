@@ -1,0 +1,53 @@
+<h4 class="mb-3">Trocar senha</h4>
+
+<div class="alert alert-warning" role="status" *ngIf="auth.usuario?.trocarSenha">
+  Sua senha é provisória. Defina uma nova senha para continuar.
+</div>
+
+<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
+  {{ mensagem }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
+</div>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form (ngSubmit)="salvar()">
+      <div class="row g-3">
+
+        <div class="col-md-4">
+          <label class="form-label" for="senhaAtual">Senha atual</label>
+          <input id="senhaAtual" name="senhaAtual" type="password" class="form-control" [(ngModel)]="senhaAtual"
+            autocomplete="current-password" maxlength="72">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label" for="novaSenha">Nova senha</label>
+          <input id="novaSenha" name="novaSenha" type="password" class="form-control" [(ngModel)]="novaSenha"
+            autocomplete="new-password" maxlength="72" [class.is-invalid]="novaSenha && !tamanhoValido()">
+          <div class="invalid-feedback">Use de 8 a 72 caracteres</div>
+          <div class="form-text" *ngIf="!novaSenha">Mínimo de 8 caracteres</div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label" for="confirmacao">Repita a nova senha</label>
+          <input id="confirmacao" name="confirmacao" type="password" class="form-control" [(ngModel)]="confirmacao"
+            autocomplete="new-password" maxlength="72" [class.is-invalid]="confirmacao && !confirmacaoConfere()">
+          <div class="invalid-feedback">As senhas não conferem</div>
+        </div>
+
+      </div>
+
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary" [disabled]="!formValido() || salvando">
+          <i class="bi bi-key"></i>
+          Salvar nova senha
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

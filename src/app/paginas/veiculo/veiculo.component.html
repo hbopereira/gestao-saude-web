@@ -1,0 +1,124 @@
+<h4 class="mb-3">Veículos</h4>
+
+<!-- MENSAGENS -->
+<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
+  {{ mensagem }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
+</div>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<!-- FORMULÁRIO -->
+<div class="card mb-4">
+  <div class="card-body">
+
+    <h6 class="card-title mb-3">{{ editandoId !== null ? 'Editar veículo' : 'Novo veículo' }}</h6>
+
+    <div class="row g-3">
+
+      <div class="col-md-6 col-xl-4">
+        <label class="form-label" for="modelo">Modelo</label>
+        <input id="modelo" type="text" class="form-control" [(ngModel)]="novo.modelo" maxlength="100" placeholder="Ex.: Fiat Cronos">
+      </div>
+
+      <div class="col-md-6 col-xl-2">
+        <label class="form-label" for="placa">Placa</label>
+        <input id="placa" type="text" class="form-control text-uppercase" [(ngModel)]="novo.placa" maxlength="8"
+          autocomplete="off" [class.is-invalid]="placaComErro()">
+        <div class="invalid-feedback">Use ABC1D23 ou ABC-1234</div>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label" for="tipo">Tipo</label>
+        <select id="tipo" class="form-select" [(ngModel)]="novo.tipo">
+          <option value="" disabled>Selecione</option>
+          <option *ngFor="let t of tipos" [value]="t.valor">{{ t.descricao }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label" for="capacidade">Lugares para passageiros</label>
+        <input id="capacidade" type="number" class="form-control" [(ngModel)]="novo.capacidade" min="1" max="100" step="1">
+        <div class="form-text">Sem contar o motorista</div>
+      </div>
+
+    </div>
+
+    <!-- BOTÕES -->
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary" (click)="salvar()" [disabled]="!formValido() || salvando">
+        <i class="bi" [class.bi-plus-circle]="editandoId === null" [class.bi-check-circle]="editandoId !== null"></i>
+        {{ editandoId !== null ? 'Atualizar' : 'Adicionar' }}
+      </button>
+      <button *ngIf="editandoId !== null" class="btn btn-success" (click)="novoForm()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Novo
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- BUSCA -->
+<div class="row mb-3">
+  <div class="col-md-8 col-xl-5">
+    <label class="visually-hidden" for="busca">Buscar</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <input id="busca" type="search" class="form-control" placeholder="Buscar por modelo ou placa" [(ngModel)]="busca" (ngModelChange)="buscar()">
+    </div>
+  </div>
+</div>
+
+<!-- TABELA -->
+<div class="table-responsive">
+  <table class="table table-striped table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th>Modelo</th>
+        <th>Placa</th>
+        <th>Tipo</th>
+        <th>Lugares</th>
+        <th>Situação</th>
+        <th class="text-center">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let veiculo of veiculos">
+        <td>{{ veiculo.modelo }}</td>
+        <td class="text-nowrap">{{ formatarPlaca(veiculo.placa) }}</td>
+        <td>{{ nomeTipo(veiculo.tipo) }}</td>
+        <td>{{ veiculo.capacidade }}</td>
+        <td>
+          <span class="badge" [class.text-bg-success]="veiculo.ativo" [class.text-bg-secondary]="!veiculo.ativo">
+            {{ veiculo.ativo ? 'Ativo' : 'Inativo' }}
+          </span>
+        </td>
+        <td class="text-center text-nowrap">
+          <button class="btn btn-warning btn-sm me-1" (click)="editar(veiculo)" [attr.aria-label]="'Editar ' + veiculo.placa" title="Editar">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-sm" [class.btn-danger]="veiculo.ativo" [class.btn-success]="!veiculo.ativo" (click)="mudarSituacao(veiculo)"
+            [attr.aria-label]="(veiculo.ativo ? 'Inativar ' : 'Reativar ') + veiculo.placa" [title]="veiculo.ativo ? 'Inativar' : 'Reativar'">
+            <i class="bi" [class.bi-slash-circle]="veiculo.ativo" [class.bi-arrow-counterclockwise]="!veiculo.ativo"></i>
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="veiculos.length === 0">
+        <td colspan="6" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhum veículo encontrado' }}</td>
+      </tr>
+
+    </tbody>
+
+  </table>
+</div>
+
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="veículos" (mudarPagina)="irParaPagina($event)"></app-paginacao>

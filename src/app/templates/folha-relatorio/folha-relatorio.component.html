@@ -1,0 +1,44 @@
+<section *ngIf="relatorio() as r" class="bg-white border rounded p-3 folha">
+
+  <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
+    <img src="brasao-godoy-moreira.png" alt="" height="64">
+    <div>
+      <div class="small">Prefeitura Municipal de Godoy Moreira - Secretaria Municipal de Saúde</div>
+      <h5 class="mb-0">{{ r.titulo }}</h5>
+    </div>
+  </div>
+
+  <div class="small mb-3">
+    <div *ngFor="let filtro of r.filtros">{{ filtro }}</div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle mb-2">
+      <thead class="table-light">
+        <tr>
+          <th *ngFor="let coluna of r.colunas" [class.text-end]="numerica(coluna.tipo)">{{ coluna.titulo }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let linha of r.linhas">
+          <td *ngFor="let valor of linha; let i = index" [class.text-end]="numerica(r.colunas[i].tipo)"
+            [class.text-nowrap]="r.colunas[i].tipo !== 'TEXTO'">{{ formatar(valor, r.colunas[i].tipo) }}</td>
+        </tr>
+        <tr *ngIf="r.linhas.length === 0">
+          <td [attr.colspan]="r.colunas.length" class="text-center">Nada encontrado com esses filtros</td>
+        </tr>
+        <!-- No fim do corpo, e não em tfoot, que se repetiria em cada página impressa -->
+        <tr *ngIf="r.totais && r.linhas.length" class="fw-semibold table-light">
+          <td *ngFor="let valor of r.totais; let i = index" [class.text-end]="numerica(r.colunas[i].tipo)"
+            [class.text-nowrap]="numerica(r.colunas[i].tipo)">{{ i === 0 ? valor : formatar(valor, r.colunas[i].tipo) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="small text-muted">
+    Gerado em {{ geradoEm | date:'dd/MM/yyyy HH:mm' }} por {{ auth.usuario?.nome }}
+  </div>
+
+  <div class="assinatura" *ngIf="assinatura() && r.linhas.length">{{ assinatura() }}</div>
+</section>

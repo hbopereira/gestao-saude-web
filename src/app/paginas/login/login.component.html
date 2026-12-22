@@ -1,0 +1,36 @@
+<div class="tela-login d-flex align-items-center justify-content-center p-3">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+
+      <div class="text-center mb-4">
+        <img src="brasao-godoy-moreira.png" alt="Brasão de Godoy Moreira" class="brasao">
+        <h4 class="mt-2 mb-0">Gestão Saúde</h4>
+        <div class="text-muted small">Prefeitura Municipal de Godoy Moreira</div>
+        <div class="text-muted small">Secretaria Municipal de Saúde</div>
+      </div>
+
+      <div class="alert alert-warning py-2" role="status" *ngIf="aviso">{{ aviso }}</div>
+      <div class="alert alert-danger py-2" role="alert" *ngIf="erro">{{ erro }}</div>
+
+      <form (ngSubmit)="entrar()">
+        <div class="mb-3">
+          <label class="form-label" for="login">Usuário</label>
+          <input id="login" name="login" type="text" class="form-control" [(ngModel)]="login" autocomplete="username"
+            autofocus maxlength="50">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" class="form-control" [(ngModel)]="senha"
+            autocomplete="current-password" maxlength="72">
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" [disabled]="!login.trim() || !senha || entrando">
+          <i class="bi bi-box-arrow-in-right"></i>
+          {{ entrando ? 'Entrando...' : 'Entrar' }}
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>

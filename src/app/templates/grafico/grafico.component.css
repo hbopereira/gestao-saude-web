@@ -1,0 +1,9 @@
+.area {
+  position: relative;
+}
+
+.sem-dados {
+  height: 160px;
+  border: 1px dashed var(--bs-border-color);
+  border-radius: 0.375rem;
+}

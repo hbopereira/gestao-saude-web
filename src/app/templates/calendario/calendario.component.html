@@ -1,0 +1,34 @@
+<div class="d-flex align-items-center gap-2 mb-2">
+  <button type="button" class="btn btn-outline-secondary" (click)="mudarMes(-1)" aria-label="Mês anterior">
+    <i class="bi bi-chevron-left"></i>
+  </button>
+  <button type="button" class="btn btn-outline-secondary" (click)="mudarMes(1)" aria-label="Próximo mês">
+    <i class="bi bi-chevron-right"></i>
+  </button>
+  <button type="button" class="btn btn-outline-secondary" [disabled]="dia() === hoje" (click)="escolher.emit(hoje)">Hoje</button>
+  <h5 class="mb-0 ms-2 mes" aria-live="polite">{{ dia() | date:"MMMM 'de' y" }}</h5>
+</div>
+
+<table class="table table-bordered calendario mb-0">
+  <thead class="table-light">
+    <tr>
+      <th *ngFor="let nome of nomesDias" class="text-center" scope="col">
+        <span class="d-none d-md-inline">{{ nome }}</span>
+        <span class="d-md-none" aria-hidden="true">{{ nome.charAt(0) }}</span>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let semana of semanas(); trackBy: porPosicao">
+      <!-- A célula toda responde ao mouse; o botão atende o teclado e o leitor de tela -->
+      <td *ngFor="let d of semana; trackBy: porPosicao" (click)="escolher.emit(d.dia)" [class.escolhido]="d.dia === dia()"
+        [class.outro-mes]="d.outroMes">
+        <button type="button" class="numero" [class.hoje]="d.dia === hoje" [attr.aria-pressed]="d.dia === dia()"
+          (click)="$event.stopPropagation(); escolher.emit(d.dia)"
+          [attr.aria-label]="(d.dia | date:'d \'de\' MMMM') + ', ' + descricao() + ': ' + d.eventos.length">{{ d.numero }}</button>
+        <div *ngFor="let e of d.eventos.slice(0, maximo)" class="evento" [class]="e.classe" [title]="e.texto">{{ e.texto }}</div>
+        <div class="small text-muted mais" *ngIf="d.eventos.length > maximo">+ {{ d.eventos.length - maximo }} mais</div>
+      </td>
+    </tr>
+  </tbody>
+</table>

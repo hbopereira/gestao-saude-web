@@ -1,0 +1,91 @@
+.menu {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  /* Fixo na lateral: acompanha a rolagem e rola por conta própria se não couber */
+  :host {
+    display: block;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+  }
+
+  .menu {
+    width: 250px;
+    height: 100%;
+    overflow-y: auto;
+  }
+}
+
+.titulo-modulo {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #adb5bd;
+}
+
+.nav-link {
+  padding: 0.4rem 1rem 0.4rem 1.5rem;
+}
+
+.nav-link:hover {
+  color: #fff !important;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-link.ativo {
+  color: #fff !important;
+  background-color: var(--bs-primary);
+}
+
+.bi {
+  margin-right: 0.4rem;
+}
+
+.botao-modulo {
+  border: 0;
+  background: none;
+  color: #adb5bd;
+}
+
+.botao-modulo:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.botao-modulo:hover .titulo-modulo {
+  color: #fff;
+}
+
+.botao-grupo {
+  padding: 0.4rem 1rem 0.4rem 1.5rem;
+  border: 0;
+  background: none;
+  color: #dee2e6;
+}
+
+.botao-grupo:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.itens-grupo .nav-link {
+  padding-left: 2.75rem;
+}
+
+.seta {
+  margin-right: 0;
+  font-size: 0.75rem;
+  transition: transform 0.2s;
+}
+
+.seta.girada {
+  transform: rotate(180deg);
+}
+
+.nav-inicio {
+  padding-left: 1rem;
+}

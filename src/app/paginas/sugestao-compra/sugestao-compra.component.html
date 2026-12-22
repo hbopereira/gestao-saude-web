@@ -1,0 +1,100 @@
+<h4 class="mb-3">Sugestão de compra</h4>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<!-- FILTROS -->
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3">
+
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="mesesConsumo">Consumo dos últimos</label>
+        <select id="mesesConsumo" class="form-select" [(ngModel)]="filtro.mesesConsumo" (ngModelChange)="mudarMeses()">
+          <option *ngFor="let m of opcoesMeses" [ngValue]="m">{{ m }} {{ m === 1 ? 'mês' : 'meses' }}</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="mesesCobertura">Comprar para durar</label>
+        <select id="mesesCobertura" class="form-select" [(ngModel)]="filtro.mesesCobertura" (ngModelChange)="mudarMeses()">
+          <option *ngFor="let m of opcoesMeses" [ngValue]="m">{{ m }} {{ m === 1 ? 'mês' : 'meses' }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="busca">Produto</label>
+        <input id="busca" type="search" class="form-control" [(ngModel)]="filtro.busca" (ngModelChange)="buscar()"
+          placeholder="Nome ou princípio ativo">
+      </div>
+
+    </div>
+    <div class="form-check mt-3">
+      <input id="todos" type="checkbox" class="form-check-input" [(ngModel)]="filtro.todos" (ngModelChange)="irParaPagina(0)">
+      <label class="form-check-label" for="todos">Mostrar também o que não precisa comprar</label>
+    </div>
+    <p class="form-text mb-0">
+      Comprar = consumo no período a cobrir + estoque mínimo - saldo - a receber. Soma todas as unidades, na menor
+      unidade do produto. Lotes vencidos, perdas e ajustes não entram na conta.
+    </p>
+  </div>
+</div>
+
+<!-- TABELA -->
+<div class="table-responsive">
+  <table class="table table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th class="text-center">
+          <input type="checkbox" class="form-check-input" aria-label="Escolher todos desta página"
+            [checked]="todosDaPagina()" [disabled]="!sugestoes.length" (change)="alternarPagina()">
+        </th>
+        <th>Produto</th>
+        <th class="text-end">Consumo por mês</th>
+        <th class="text-end">Mínimo</th>
+        <th class="text-end">Saldo</th>
+        <th class="text-end">Dura</th>
+        <th class="text-end">A receber</th>
+        <th class="text-end">Comprar</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let s of sugestoes">
+        <td class="text-center">
+          <input type="checkbox" class="form-check-input" [attr.aria-label]="'Escolher ' + nome(s)"
+            [checked]="escolhidos.has(s.produtoId)" (change)="alternar(s)">
+        </td>
+        <td>{{ nome(s) }}</td>
+        <td class="text-end">{{ s.consumoMensal | number }}</td>
+        <td class="text-end">{{ s.estoqueMinimo | number }}</td>
+        <td class="text-end" [class.text-danger]="s.saldo < s.estoqueMinimo">{{ s.saldo | number }}</td>
+        <td class="text-end text-nowrap">{{ s.diasDeEstoque === null ? 'Sem consumo' : (s.diasDeEstoque | number) + ' dias' }}</td>
+        <td class="text-end">{{ s.aReceber | number }}</td>
+        <td class="text-end">
+          <input *ngIf="escolhidos.get(s.produtoId) as item; else sugerido" type="number" min="1" step="1"
+            class="form-control form-control-sm text-end ms-auto" style="width: 8rem" [(ngModel)]="item.quantidade"
+            [attr.aria-label]="'Quantidade a comprar de ' + nome(s)">
+          <ng-template #sugerido><strong>{{ s.sugerido | number }}</strong></ng-template>
+        </td>
+      </tr>
+      <tr *ngIf="sugestoes.length === 0">
+        <td colspan="8" class="text-center">
+          {{ carregando ? 'Carregando...' : (filtro.busca ? 'Nenhum produto encontrado' : 'Nada para comprar com esses critérios') }}
+        </td>
+      </tr>
+    </tbody>
+
+  </table>
+</div>
+
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="produtos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+
+<button type="button" class="btn btn-primary mt-2" (click)="criarPedido()" [disabled]="!podeCriar()">
+  <i class="bi bi-cart-plus"></i>
+  {{ escolhidos.size ? 'Criar pedido (' + escolhidos.size + ')' : 'Criar pedido' }}
+</button>

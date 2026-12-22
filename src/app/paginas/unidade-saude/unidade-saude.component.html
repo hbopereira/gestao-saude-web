@@ -1,0 +1,141 @@
+<h4 class="mb-3">Unidades de saúde</h4>
+
+<!-- MENSAGENS -->
+<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
+  {{ mensagem }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
+</div>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<!-- FORMULÁRIO (só o admin cadastra; a farmácia apenas consulta) -->
+<div class="card mb-4" *ngIf="auth.ehAdmin">
+  <div class="card-body">
+
+    <h6 class="card-title mb-3">{{ editandoId !== null ? 'Editar unidade' : 'Nova unidade' }}</h6>
+
+    <div class="row g-3">
+
+      <div class="col-md-8 col-xl-5">
+        <label class="form-label" for="nome">Nome</label>
+        <input id="nome" type="text" class="form-control" [(ngModel)]="novaUnidade.nome" maxlength="150">
+      </div>
+
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="tipo">Tipo</label>
+        <select id="tipo" class="form-select" [(ngModel)]="novaUnidade.tipo">
+          <option value="">Selecione...</option>
+          <option *ngFor="let tipo of tipos" [value]="tipo.valor">{{ tipo.descricao }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="cnes">CNES (opcional)</label>
+        <input id="cnes" type="text" class="form-control" [(ngModel)]="novaUnidade.cnes" maxlength="7"
+          inputmode="numeric" placeholder="1234567" [class.is-invalid]="!cnesValido()">
+        <div class="invalid-feedback">O CNES tem 7 dígitos</div>
+      </div>
+
+      <div class="col-md-8 col-xl-3">
+        <label class="form-label" for="endereco">Endereço</label>
+        <input id="endereco" type="text" class="form-control" [(ngModel)]="novaUnidade.endereco" maxlength="255"
+          placeholder="Rua, número - bairro">
+      </div>
+
+    </div>
+
+    <!-- BOTÕES -->
+    <div class="d-flex gap-2 mt-3">
+
+      <button class="btn btn-primary" (click)="salvarUnidade()" [disabled]="!formValido() || salvando">
+        <i class="bi" [class.bi-plus-circle]="editandoId === null" [class.bi-check-circle]="editandoId !== null"></i>
+        {{ editandoId !== null ? 'Atualizar' : 'Adicionar' }}
+      </button>
+
+      <button *ngIf="editandoId !== null" class="btn btn-success" (click)="novaUnidadeForm()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Novo
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- BUSCA -->
+<div class="row mb-3">
+  <div class="col-md-8 col-xl-5">
+    <label class="visually-hidden" for="busca">Buscar</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <input id="busca" type="search" class="form-control" placeholder="Buscar por nome ou CNES" [(ngModel)]="busca"
+        (ngModelChange)="buscar()">
+    </div>
+  </div>
+</div>
+
+<!-- TABELA -->
+<div class="table-responsive">
+  <table class="table table-striped table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th>Nome</th>
+        <th>Tipo</th>
+        <th>CNES</th>
+        <th>Endereço</th>
+        <th>Situação</th>
+        <th class="text-center" *ngIf="auth.ehAdmin">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let unidade of unidades">
+        <td>{{ unidade.nome }}</td>
+        <td>{{ descricaoTipo(unidade.tipo) }}</td>
+        <td>{{ unidade.cnes || '-' }}</td>
+        <td>{{ unidade.endereco }}</td>
+        <td>
+          <span class="badge" [class.text-bg-success]="unidade.ativo" [class.text-bg-secondary]="!unidade.ativo">
+            {{ unidade.ativo ? 'Ativa' : 'Inativa' }}
+          </span>
+        </td>
+
+        <td class="text-center acoes" *ngIf="auth.ehAdmin">
+
+          <button class="btn btn-warning btn-sm me-1" (click)="editarUnidade(unidade)"
+            [attr.aria-label]="'Editar ' + unidade.nome" title="Editar">
+            <i class="bi bi-pencil"></i>
+          </button>
+
+          <button *ngIf="unidade.ativo" class="btn btn-danger btn-sm" (click)="inativarUnidade(unidade)"
+            [attr.aria-label]="'Inativar ' + unidade.nome" title="Inativar">
+            <i class="bi bi-slash-circle"></i>
+          </button>
+
+          <button *ngIf="!unidade.ativo" class="btn btn-success btn-sm" (click)="reativarUnidade(unidade)"
+            [attr.aria-label]="'Reativar ' + unidade.nome" title="Reativar">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+
+        </td>
+      </tr>
+
+      <tr *ngIf="unidades.length === 0">
+        <td [attr.colspan]="auth.ehAdmin ? 6 : 5" class="text-center">
+          {{ carregando ? 'Carregando...' : 'Nenhuma unidade cadastrada' }}
+        </td>
+      </tr>
+
+    </tbody>
+
+  </table>
+</div>
+
+<!-- PAGINAÇÃO -->
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="unidades" (mudarPagina)="irParaPagina($event)"></app-paginacao>

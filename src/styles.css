@@ -1,0 +1,58 @@
+body {
+  background-color: #f5f6f8;
+}
+
+/* Linha para assinar, só no papel */
+.assinatura {
+  display: none;
+}
+
+/* Impressão (e "Salvar como PDF"): só o conteúdo, sem menu, rodapé e filtros */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  body {
+    background: none;
+  }
+
+  app-menu,
+  app-rodape,
+  .nao-imprimir {
+    display: none !important;
+  }
+
+  .conteudo {
+    min-height: 0 !important;
+  }
+
+  main,
+  .folha {
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  .folha {
+    font-size: 9pt;
+  }
+
+  .folha .table-responsive {
+    overflow: visible;
+  }
+
+  .folha tr {
+    break-inside: avoid;
+  }
+
+  .assinatura {
+    display: block;
+    width: 90mm;
+    margin: 20mm auto 0;
+    padding-top: 2mm;
+    border-top: 1px solid #000;
+    text-align: center;
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,80 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { Router, provideRouter } from '@angular/router';
+
+import { AuthService } from '../../seguranca/auth.service';
+import { MenuComponent } from './menu.component';
+
+function criarMenu(perfis: string[]) {
+  TestBed.inject(AuthService).usuario = { id: 1, nome: 'Maria', login: 'maria', perfis, trocarSenha: false };
+  const fixture = TestBed.createComponent(MenuComponent);
+  fixture.detectChanges();
+  return fixture;
+}
+
+const titulos = (elemento: HTMLElement) =>
+  [...elemento.querySelectorAll('.titulo-modulo')].map((t) => t.textContent?.trim());
+
+describe('MenuComponent', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [MenuComponent],
+      providers: [provideRouter([]), provideHttpClient()],
+    }).compileComponents();
+  });
+
+  it('admin vê os três módulos da proposta e a administração', () => {
+    expect(titulos(criarMenu(['ADMIN']).nativeElement)).toEqual([
+      'Assistência Farmacêutica', 'Sistema Hospitalar', 'Transporte Sanitário', 'Administração',
+    ]);
+  });
+
+  it('farmácia vê só a Assistência Farmacêutica', () => {
+    expect(titulos(criarMenu(['FARMACIA']).nativeElement)).toEqual(['Assistência Farmacêutica']);
+  });
+
+  it('transporte vê só o próprio módulo', () => {
+    expect(titulos(criarMenu(['TRANSPORTE']).nativeElement)).toEqual(['Transporte Sanitário']);
+  });
+
+  const links = (elemento: HTMLElement) =>
+    [...elemento.querySelectorAll('.nav-link:not(.nav-inicio)')].map((l) => l.textContent?.trim());
+
+  it('deve abrir e fechar o módulo e cada grupo ao clicar', () => {
+    const fixture = criarMenu(['FARMACIA']);
+    const elemento = fixture.nativeElement as HTMLElement;
+    const clicar = (botao: HTMLButtonElement) => {
+      botao.click();
+      fixture.detectChanges();
+    };
+    const modulo = elemento.querySelector('.botao-modulo') as HTMLButtonElement;
+    const grupos = () => [...elemento.querySelectorAll<HTMLButtonElement>('.botao-grupo')];
+
+    expect(grupos().length).toBe(0);
+    clicar(modulo);
+    expect(modulo.getAttribute('aria-expanded')).toBe('true');
+    expect(grupos().map((g) => g.textContent?.trim())).toEqual([
+      'Atendimento', 'Estoque', 'Compras', 'Entre unidades', 'Relatórios e envios', 'Cadastros',
+    ]);
+    expect(links(elemento)).toEqual([]);
+
+    clicar(grupos()[0]);
+    expect(links(elemento)).toEqual(['Dispensação', 'Pacientes']);
+    clicar(grupos()[0]);
+    expect(links(elemento)).toEqual([]);
+    grupos().forEach(clicar);
+    expect(links(elemento).length).toBe(16);
+    clicar(modulo);
+    expect(grupos().length).toBe(0);
+  });
+
+  it('deve abrir o módulo e o grupo da tela atual', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [MenuComponent],
+      providers: [provideRouter([{ path: '**', children: [] }]), provideHttpClient()],
+    }).compileComponents();
+    await TestBed.inject(Router).navigateByUrl('/farmacia/transferencias');
+    expect(links(criarMenu(['FARMACIA']).nativeElement)).toEqual(['Requisições', 'Transferências']);
+  });
+});

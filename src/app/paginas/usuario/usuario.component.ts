@@ -1,0 +1,183 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { NgFor, NgIf } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+
+import { PERFIS } from '../../constantes/perfis';
+import { Usuario } from '../../model/usuario';
+import { AuthService } from '../../seguranca/auth.service';
+import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
+import { preenchido } from '../../util/validacoes';
+import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
+import { UsuarioService } from './usuario.service';
+
+@Component({
+  selector: 'app-usuario',
+  imports: [FormsModule, NgFor, NgIf, PaginacaoComponent],
+  templateUrl: './usuario.component.html',
+  styleUrl: './usuario.component.css',
+})
+export class UsuarioComponent implements OnInit {
+  private usuarioService = inject(UsuarioService);
+  auth = inject(AuthService);
+
+  perfisDisponiveis = PERFIS;
+
+  usuarios: Usuario[] = [];
+  novoUsuario: Usuario = this.usuarioVazio();
+  editandoId: number | null = null;
+
+  pagina = 0;
+  tamanho = 20;
+  totalPaginas = 0;
+  totalRegistros = 0;
+
+  carregando = false;
+  salvando = false;
+  mensagem = '';
+  erro = '';
+
+  busca = '';
+  private esperaBusca?: ReturnType<typeof setTimeout>;
+
+  ngOnInit(): void {
+    this.carregar();
+  }
+
+  // Espera o usuário parar de digitar e volta para a primeira página
+  buscar(): void {
+    clearTimeout(this.esperaBusca);
+    this.esperaBusca = setTimeout(() => {
+      this.pagina = 0;
+      this.carregar();
+    }, 300);
+  }
+
+  carregar(): void {
+    this.carregando = true;
+    this.usuarioService.listar(this.pagina, this.tamanho, this.busca).subscribe({
+      next: (resposta) => {
+        this.usuarios = resposta.content;
+        this.totalPaginas = resposta.page.totalPages;
+        this.totalRegistros = resposta.page.totalElements;
+        this.carregando = false;
+      },
+      error: (e: HttpErrorResponse) => {
+        this.mostrarErro(e);
+        this.carregando = false;
+      },
+    });
+  }
+
+  irParaPagina(pagina: number): void {
+    this.pagina = pagina;
+    this.carregar();
+  }
+
+  temPerfil(perfil: string): boolean {
+    return this.novoUsuario.perfis.includes(perfil);
+  }
+
+  alternarPerfil(perfil: string, marcado: boolean): void {
+    const outros = this.novoUsuario.perfis.filter((p) => p !== perfil);
+    this.novoUsuario.perfis = marcado ? [...outros, perfil] : outros;
+  }
+
+  loginValido(): boolean {
+    return /^[a-z0-9._-]+$/.test(this.novoUsuario.login.trim().toLowerCase());
+  }
+
+  // Na criação a senha é obrigatória; na edição, em branco mantém a atual
+  senhaValida(): boolean {
+    const senha = this.novoUsuario.senha ?? '';
+    if (!senha && this.editandoId !== null) {
+      return true;
+    }
+    return senha.length >= SENHA_MINIMO && senha.length <= SENHA_MAXIMO;
+  }
+
+  formValido(): boolean {
+    return preenchido(this.novoUsuario.nome) && this.loginValido() && this.novoUsuario.perfis.length > 0
+      && this.senhaValida();
+  }
+
+  salvarUsuario(): void {
+    if (!this.formValido()) {
+      return;
+    }
+    this.salvando = true;
+    this.limparMensagens();
+
+    const usuario: Usuario = { ...this.novoUsuario, senha: this.novoUsuario.senha || null };
+    const requisicao = this.editandoId !== null
+      ? this.usuarioService.atualizar(this.editandoId, usuario)
+      : this.usuarioService.salvar(usuario);
+
+    requisicao.subscribe({
+      next: () => {
+        this.mensagem = this.editandoId !== null
+          ? (usuario.senha ? 'Usuário atualizado. A nova senha é provisória e as sessões dele foram encerradas.' : 'Usuário atualizado.')
+          : 'Usuário cadastrado. Passe a senha provisória a ele: será pedida a troca no primeiro acesso.';
+        this.salvando = false;
+        this.novoUsuarioForm();
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.mostrarErro(e);
+        this.salvando = false;
+      },
+    });
+  }
+
+  editarUsuario(usuario: Usuario): void {
+    this.limparMensagens();
+    this.editandoId = usuario.id!;
+    this.novoUsuario = { ...usuario, perfis: [...usuario.perfis], senha: '' };
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  novoUsuarioForm(): void {
+    this.editandoId = null;
+    this.novoUsuario = this.usuarioVazio();
+  }
+
+  inativarUsuario(usuario: Usuario): void {
+    this.limparMensagens();
+    this.usuarioService.inativar(usuario.id!).subscribe({
+      next: () => {
+        this.mensagem = `${usuario.nome} inativado. As sessões abertas dele foram encerradas.`;
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  reativarUsuario(usuario: Usuario): void {
+    this.limparMensagens();
+    this.usuarioService.atualizar(usuario.id!, { ...usuario, ativo: true, senha: null }).subscribe({
+      next: () => {
+        this.mensagem = `${usuario.nome} reativado.`;
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  descricaoPerfis(perfis: string[]): string {
+    return perfis.map((p) => this.perfisDisponiveis.find((d) => d.valor === p)?.descricao ?? p).join(', ');
+  }
+
+  private usuarioVazio(): Usuario {
+    return { nome: '', login: '', senha: '', perfis: [] };
+  }
+
+  private limparMensagens(): void {
+    this.mensagem = '';
+    this.erro = '';
+  }
+
+  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
+  private mostrarErro(e: HttpErrorResponse): void {
+    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+  }
+}

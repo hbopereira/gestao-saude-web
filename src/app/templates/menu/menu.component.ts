@@ -1,0 +1,172 @@
+import { Component, DestroyRef, inject } from '@angular/core';
+import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
+
+import { ADMIN, FARMACIA, TRANSPORTE } from '../../constantes/perfis';
+import { AuthService } from '../../seguranca/auth.service';
+
+interface ItemMenu {
+  titulo: string;
+  icone: string;
+  rota: string;
+  perfis: string[];
+}
+
+interface GrupoMenu {
+  titulo: string;
+  icone: string;
+  itens: ItemMenu[];
+}
+
+// Com muitas telas, o módulo as divide em grupos; com poucas, lista direto
+interface ModuloMenu {
+  titulo: string;
+  icone: string;
+  itens?: ItemMenu[];
+  grupos?: GrupoMenu[];
+}
+
+const TODOS = [ADMIN, FARMACIA];
+const DO_TRANSPORTE = [ADMIN, TRANSPORTE];
+
+@Component({
+  selector: 'app-menu',
+  imports: [NgFor, NgIf, NgTemplateOutlet, RouterLink, RouterLinkActive],
+  templateUrl: './menu.component.html',
+  styleUrl: './menu.component.css',
+})
+export class MenuComponent {
+  private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
+  auth = inject(AuthService);
+
+  menuAberto = false;
+
+  // Títulos dos módulos e dos grupos abertos no menu
+  abertos = new Set<string>();
+
+  // Os três módulos da proposta comercial, mais a administração do sistema
+  modulos: ModuloMenu[] = [
+    {
+      titulo: 'Assistência Farmacêutica',
+      icone: 'bi-capsule',
+      grupos: [
+        {
+          titulo: 'Atendimento',
+          icone: 'bi-person-heart',
+          itens: [
+            { titulo: 'Dispensação', icone: 'bi-prescription2', rota: '/farmacia/dispensacao', perfis: TODOS },
+            { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/farmacia/pacientes', perfis: TODOS },
+          ],
+        },
+        {
+          titulo: 'Estoque',
+          icone: 'bi-boxes',
+          itens: [
+            { titulo: 'Saldo por lote', icone: 'bi-box-seam', rota: '/farmacia/saldo', perfis: TODOS },
+            { titulo: 'Notas fiscais', icone: 'bi-receipt', rota: '/farmacia/notas-fiscais', perfis: TODOS },
+            { titulo: 'Entradas', icone: 'bi-box-arrow-in-down', rota: '/farmacia/entradas', perfis: TODOS },
+            { titulo: 'Saídas', icone: 'bi-box-arrow-up', rota: '/farmacia/saidas', perfis: TODOS },
+            { titulo: 'Inventário', icone: 'bi-clipboard-check', rota: '/farmacia/inventario', perfis: TODOS },
+          ],
+        },
+        {
+          titulo: 'Compras',
+          icone: 'bi-cart',
+          itens: [
+            { titulo: 'Sugestão de compra', icone: 'bi-lightbulb', rota: '/farmacia/sugestao-compra', perfis: TODOS },
+            { titulo: 'Pedidos de compra', icone: 'bi-cart-check', rota: '/farmacia/pedidos-compra', perfis: TODOS },
+          ],
+        },
+        {
+          titulo: 'Entre unidades',
+          icone: 'bi-shuffle',
+          itens: [
+            { titulo: 'Requisições', icone: 'bi-clipboard-plus', rota: '/farmacia/requisicoes', perfis: TODOS },
+            { titulo: 'Transferências', icone: 'bi-arrow-left-right', rota: '/farmacia/transferencias', perfis: TODOS },
+          ],
+        },
+        {
+          titulo: 'Relatórios e envios',
+          icone: 'bi-bar-chart',
+          itens: [
+            { titulo: 'Relatórios', icone: 'bi-file-earmark-text', rota: '/farmacia/relatorios', perfis: TODOS },
+            { titulo: 'BNAFAR', icone: 'bi-cloud-arrow-up', rota: '/farmacia/bnafar', perfis: TODOS },
+          ],
+        },
+        {
+          titulo: 'Cadastros',
+          icone: 'bi-folder2-open',
+          itens: [
+            { titulo: 'Produtos', icone: 'bi-capsule-pill', rota: '/farmacia/produtos', perfis: TODOS },
+            { titulo: 'Fornecedores', icone: 'bi-truck', rota: '/farmacia/fornecedores', perfis: TODOS },
+            { titulo: 'Unidades de saúde', icone: 'bi-hospital', rota: '/farmacia/unidades-saude', perfis: TODOS },
+          ],
+        },
+      ],
+    },
+    {
+      titulo: 'Sistema Hospitalar',
+      icone: 'bi-hospital',
+      itens: [{ titulo: 'Hospital', icone: 'bi-clipboard2-pulse', rota: '/hospital', perfis: [ADMIN] }],
+    },
+    {
+      titulo: 'Transporte Sanitário',
+      icone: 'bi-truck-front',
+      itens: [
+        { titulo: 'Agenda dos veículos', icone: 'bi-calendar-week', rota: '/transporte/agenda', perfis: DO_TRANSPORTE },
+        { titulo: 'Viagens', icone: 'bi-signpost-split', rota: '/transporte/viagens', perfis: DO_TRANSPORTE },
+        { titulo: 'Veículos', icone: 'bi-car-front', rota: '/transporte/veiculos', perfis: DO_TRANSPORTE },
+        { titulo: 'Motoristas', icone: 'bi-person-badge', rota: '/transporte/motoristas', perfis: DO_TRANSPORTE },
+      ],
+    },
+    {
+      titulo: 'Administração',
+      icone: 'bi-gear',
+      itens: [{ titulo: 'Usuários', icone: 'bi-people', rota: '/administracao/usuarios', perfis: [ADMIN] }],
+    },
+  ];
+
+  constructor() {
+    // Abre o módulo da tela atual, inclusive ao navegar por link ou pelo endereço
+    this.abrirModuloDaRota(this.router.url);
+    this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
+      .subscribe((e) => this.abrirModuloDaRota((e as NavigationEnd).urlAfterRedirects));
+  }
+
+  podeVer(item: ItemMenu): boolean {
+    return this.auth.temPerfil(item.perfis);
+  }
+
+  // Módulo ou grupo aparece se o perfil vê ao menos um item dele
+  podeVerAlgum(menu: ModuloMenu): boolean {
+    return this.todosItens(menu).some((i) => this.podeVer(i));
+  }
+
+  alternar(titulo: string): void {
+    if (this.abertos.has(titulo)) {
+      this.abertos.delete(titulo);
+    } else {
+      this.abertos.add(titulo);
+    }
+  }
+
+  sair(): void {
+    this.auth.sair();
+  }
+
+  private todosItens(menu: ModuloMenu): ItemMenu[] {
+    return [...(menu.itens ?? []), ...(menu.grupos ?? []).flatMap((g) => g.itens)];
+  }
+
+  // Abre também o grupo em que a tela está
+  private abrirModuloDaRota(url: string): void {
+    const temRota = (menu: ModuloMenu) => this.todosItens(menu).some((i) => url.startsWith(i.rota));
+    const modulo = this.modulos.find(temRota);
+    const grupo = modulo?.grupos?.find(temRota);
+    [modulo, grupo].forEach((menu) => menu && this.abertos.add(menu.titulo));
+  }
+}

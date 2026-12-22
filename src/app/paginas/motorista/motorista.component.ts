@@ -1,0 +1,155 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { DatePipe, NgFor, NgIf } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { Observable } from 'rxjs';
+
+import { CATEGORIAS_CNH } from '../../constantes/transporte';
+import { Motorista } from '../../model/transporte';
+import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
+import { cpfValido, formatarCpf, hoje, preenchido } from '../../util/validacoes';
+import { MotoristaService } from './motorista.service';
+
+@Component({
+  selector: 'app-motorista',
+  imports: [DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent],
+  templateUrl: './motorista.component.html',
+})
+export class MotoristaComponent implements OnInit {
+  private motoristaService = inject(MotoristaService);
+
+  categorias = CATEGORIAS_CNH;
+  formatarCpf = formatarCpf;
+  hoje = hoje();
+
+  motoristas: Motorista[] = [];
+  novo: Motorista = this.motoristaVazio();
+  editandoId: number | null = null;
+
+  pagina = 0;
+  tamanho = 20;
+  totalPaginas = 0;
+  totalRegistros = 0;
+
+  carregando = false;
+  salvando = false;
+  mensagem = '';
+  erro = '';
+
+  busca = '';
+  private esperaBusca?: ReturnType<typeof setTimeout>;
+
+  ngOnInit(): void {
+    this.carregar();
+  }
+
+  // Espera o usuário parar de digitar e volta para a primeira página
+  buscar(): void {
+    clearTimeout(this.esperaBusca);
+    this.esperaBusca = setTimeout(() => this.irParaPagina(0), 300);
+  }
+
+  carregar(): void {
+    this.carregando = true;
+    this.motoristaService.listar(this.pagina, this.tamanho, this.busca).subscribe({
+      next: (resposta) => {
+        this.motoristas = resposta.content;
+        this.totalPaginas = resposta.page.totalPages;
+        this.totalRegistros = resposta.page.totalElements;
+        this.carregando = false;
+      },
+      error: (e: HttpErrorResponse) => {
+        this.mostrarErro(e);
+        this.carregando = false;
+      },
+    });
+  }
+
+  irParaPagina(pagina: number): void {
+    this.pagina = pagina;
+    this.carregar();
+  }
+
+  // Só marca o campo como inválido depois que o usuário digitou algo
+  cpfComErro(): boolean {
+    return preenchido(this.novo.cpf) && !cpfValido(this.novo.cpf);
+  }
+
+  cnhComErro(): boolean {
+    return preenchido(this.novo.cnh) && !this.cnhValida();
+  }
+
+  cnhValida(): boolean {
+    return /^\d{11}$/.test(this.novo.cnh.trim());
+  }
+
+  formValido(): boolean {
+    const m = this.novo;
+    return preenchido(m.nome) && cpfValido(m.cpf) && this.cnhValida() && !!m.categoriaCnh && !!m.validadeCnh;
+  }
+
+  salvar(): void {
+    if (!this.formValido() || this.salvando) {
+      return;
+    }
+    this.salvando = true;
+    this.limparMensagens();
+    const motorista: Motorista = { ...this.novo, cnh: this.novo.cnh.trim(), telefone: this.novo.telefone?.trim() || null };
+    const requisicao = this.editandoId !== null
+      ? this.motoristaService.atualizar(this.editandoId, motorista)
+      : this.motoristaService.salvar(motorista);
+    requisicao.subscribe({
+      next: () => {
+        this.mensagem = this.editandoId !== null ? 'Motorista atualizado.' : 'Motorista cadastrado.';
+        this.salvando = false;
+        this.novoForm();
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.mostrarErro(e);
+        this.salvando = false;
+      },
+    });
+  }
+
+  editar(motorista: Motorista): void {
+    this.limparMensagens();
+    this.editandoId = motorista.id!;
+    this.novo = { ...motorista, cpf: formatarCpf(motorista.cpf), telefone: motorista.telefone ?? '' };
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  novoForm(): void {
+    this.editandoId = null;
+    this.novo = this.motoristaVazio();
+  }
+
+  mudarSituacao(motorista: Motorista): void {
+    this.limparMensagens();
+    const requisicao = motorista.ativo
+      ? this.motoristaService.inativar(motorista.id!)
+      : this.motoristaService.atualizar(motorista.id!, { ...motorista, ativo: true });
+    (requisicao as Observable<unknown>).subscribe({
+      next: () => {
+        this.mensagem = `${motorista.nome} ${motorista.ativo ? 'inativado' : 'reativado'}.`;
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  private motoristaVazio(): Motorista {
+    return { nome: '', cpf: '', telefone: '', cnh: '', categoriaCnh: '', validadeCnh: '' };
+  }
+
+  private limparMensagens(): void {
+    this.mensagem = '';
+    this.erro = '';
+  }
+
+  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
+  private mostrarErro(e: HttpErrorResponse): void {
+    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}

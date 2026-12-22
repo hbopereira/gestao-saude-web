@@ -1,0 +1,32 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloEstorno">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloEstorno">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          {{ titulo() }}
+        </h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando()" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-danger" role="alert" *ngIf="erro()">{{ erro() }}</div>
+        <p>{{ descricao() }}</p>
+        <label class="form-label" for="motivoEstorno">{{ rotuloMotivo() }}</label>
+        <textarea #campoMotivo id="motivoEstorno" class="form-control" rows="2" maxlength="255"
+          [(ngModel)]="motivo"></textarea>
+        <div class="form-text">O registro continua no histórico, com o motivo e o seu nome. Não dá para desfazer.</div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando()" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-danger" [disabled]="!valido()" (click)="enviar()">
+          {{ salvando() ? 'Aguarde...' : acao() }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

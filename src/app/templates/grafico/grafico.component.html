@@ -1,0 +1,33 @@
+<div class="d-flex justify-content-between align-items-start mb-2">
+  <h6 class="mb-0">{{ titulo }}</h6>
+  <button *ngIf="!semDados" type="button" class="btn btn-link btn-sm p-0 text-decoration-none" (click)="alternarTabela()">
+    <i class="bi" [class.bi-table]="!mostrarTabela" [class.bi-bar-chart]="mostrarTabela"></i>
+    {{ mostrarTabela ? 'Ver gráfico' : 'Ver tabela' }}
+  </button>
+</div>
+
+<div *ngIf="semDados" class="sem-dados text-muted small d-flex align-items-center justify-content-center">
+  {{ textoSemDados }}
+</div>
+
+<div *ngIf="!semDados && !mostrarTabela" class="area" [style.height.px]="altura">
+  <canvas #tela role="img" [attr.aria-label]="titulo"></canvas>
+</div>
+
+<!-- Mesmos dados em tabela: acessível e fácil de conferir -->
+<div *ngIf="!semDados && mostrarTabela" class="table-responsive">
+  <table class="table table-sm table-bordered mb-0">
+    <thead class="table-light">
+      <tr>
+        <th></th>
+        <th *ngFor="let serie of series" class="text-end">{{ serie.nome }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let rotulo of rotulos; let i = index">
+        <td>{{ rotulo }}</td>
+        <td *ngFor="let serie of series" class="text-end">{{ formatar(serie.valores[i]) }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
