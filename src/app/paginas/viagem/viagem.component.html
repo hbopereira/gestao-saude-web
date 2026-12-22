@@ -1,3 +1,20 @@
+<!-- LISTA PARA O MOTORISTA -->
+<ng-container *ngIf="folha">
+  <div class="d-flex gap-2 mb-3 nao-imprimir">
+    <button class="btn btn-outline-secondary" (click)="folha = null">
+      <i class="bi bi-arrow-left"></i>
+      Voltar
+    </button>
+    <button class="btn btn-primary" (click)="imprimir()">
+      <i class="bi bi-printer"></i>
+      Imprimir ou salvar em PDF
+    </button>
+  </div>
+  <app-folha-relatorio [relatorio]="folha" assinatura="Assinatura do motorista"></app-folha-relatorio>
+</ng-container>
+
+<!-- Escondida, e não retirada, para não perder o que foi digitado no formulário -->
+<div [class.d-none]="folha">
 <h4 class="mb-3">Viagens</h4>
 
 <!-- MENSAGENS -->
@@ -38,8 +55,9 @@
       </div>
 
       <div class="col-md-4">
-        <label class="form-label" for="passageiros">Passageiros</label>
-        <input id="passageiros" type="number" class="form-control" [(ngModel)]="nova.passageiros" min="0" step="1"
+        <label class="form-label" for="passageiros">Total de pessoas</label>
+        <input id="passageiros" type="number" class="form-control" [ngModel]="total()" (ngModelChange)="nova.passageiros = $event"
+          min="0" step="1" [disabled]="nova.pessoas.length > 0"
           [class.is-invalid]="lotado()">
         <div class="invalid-feedback">Este veículo leva até {{ lugares() }}</div>
       </div>
@@ -63,8 +81,60 @@
 
     </div>
 
+    <!-- PESSOAS -->
+    <h6 class="mt-4 mb-2">Quem vai na viagem</h6>
+    <p class="text-muted small" *ngIf="nova.pessoas.length === 0">
+      Inclua os nomes para gerar a lista do motorista. Se ainda não souber quem vai, informe só o total de pessoas acima.
+    </p>
+
+    <div *ngFor="let p of nova.pessoas; let i = index" class="row g-2 align-items-end border-bottom pb-3 mb-3">
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label small mb-1" [for]="'nome' + i">{{ i + 1 }}. Nome</label>
+        <input [id]="'nome' + i" type="text" class="form-control" [(ngModel)]="p.nome" maxlength="150" autocomplete="off"
+          (keydown.enter)="adicionarPessoa()">
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label small mb-1" [for]="'partida' + i">Local de partida</label>
+        <input [id]="'partida' + i" type="text" class="form-control" [(ngModel)]="p.localPartida" maxlength="150"
+          list="locaisPartida" autocomplete="off" placeholder="Residência, hospital ou endereço">
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <label class="form-label small mb-1" [for]="'destino' + i">Vai para</label>
+        <input [id]="'destino' + i" type="text" class="form-control" [(ngModel)]="p.destino" maxlength="150"
+          list="destinosPessoa" autocomplete="off" placeholder="Ex.: Hospital Bom Jesus">
+      </div>
+      <div class="col-md-6 col-xl-3 d-flex align-items-center justify-content-between">
+        <div class="form-check mb-2">
+          <input [id]="'acompanhante' + i" type="checkbox" class="form-check-input" [(ngModel)]="p.acompanhante">
+          <label class="form-check-label" [for]="'acompanhante' + i">Com acompanhante</label>
+        </div>
+        <button type="button" class="btn btn-outline-danger btn-sm mb-1" (click)="removerPessoa(i)"
+          [attr.aria-label]="'Remover ' + (p.nome || 'pessoa ' + (i + 1))" title="Remover">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+
+    <datalist id="locaisPartida">
+      <option value="Residência"></option>
+      <option value="Hospital"></option>
+    </datalist>
+    <datalist id="destinosPessoa">
+      <option *ngFor="let d of destinos()" [value]="d"></option>
+    </datalist>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <button type="button" class="btn btn-outline-primary" (click)="adicionarPessoa()" [disabled]="nova.pessoas.length >= 100">
+        <i class="bi bi-person-plus"></i>
+        Adicionar pessoa
+      </button>
+      <strong *ngIf="nova.pessoas.length" [class.text-danger]="lotado()">
+        Total: {{ total() }} {{ total() === 1 ? 'pessoa' : 'pessoas' }}<ng-container *ngIf="lugares() !== null"> de {{ lugares() }} lugares</ng-container>
+      </strong>
+    </div>
+
     <!-- BOTÕES -->
-    <div class="d-flex gap-2 mt-3">
+    <div class="d-flex gap-2 mt-4">
       <button class="btn btn-primary" (click)="salvar()" [disabled]="!formValido() || salvando">
         <i class="bi bi-calendar-check"></i>
         {{ editandoId !== null ? 'Salvar alteração' : 'Agendar' }}
@@ -122,7 +192,7 @@
         </td>
         <td>
           {{ v.destino }}
-          <div class="small text-muted">{{ v.passageiros }} {{ v.passageiros === 1 ? 'passageiro' : 'passageiros' }}</div>
+          <div class="small text-muted">{{ v.passageiros }} {{ v.passageiros === 1 ? 'pessoa' : 'pessoas' }}</div>
           <div class="small text-muted" *ngIf="v.observacao">Obs.: {{ v.observacao }}</div>
         </td>
         <td>
@@ -147,6 +217,11 @@
               <button type="button" class="btn btn-sm btn-outline-danger" (click)="abrirCancelamento(v)"
                 [attr.aria-label]="'Cancelar viagem para ' + v.destino">Cancelar</button>
             </ng-container>
+            <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="v.status !== 'CANCELADA'" (click)="abrirLista(v)"
+              [attr.aria-label]="'Lista do motorista da viagem para ' + v.destino">
+              <i class="bi bi-printer"></i>
+              Lista do motorista
+            </button>
             <button type="button" class="btn btn-sm btn-primary" *ngIf="v.status === 'EM_ANDAMENTO'"
               (click)="abrirRegistro(v, 'chegada')" [attr.aria-label]="'Registrar chegada de ' + v.destino">Registrar chegada</button>
           </div>
@@ -206,3 +281,4 @@
   [descricao]="v.destino + '. O veículo e o motorista ficam livres neste horário.'" rotuloMotivo="Motivo"
   acao="Cancelar viagem" [salvando]="salvandoJanela" [erro]="erroJanela" (confirmar)="confirmarCancelamento($event)"
   (cancelar)="cancelando = null"></app-estorno>
+</div>

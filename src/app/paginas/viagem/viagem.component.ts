@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { Component, HostListener, Injector, OnInit, afterNextRender, inject } from '@angular/core';
 import { DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -7,18 +7,21 @@ import { Observable, Subscription, tap } from 'rxjs';
 
 import { STATUS_VIAGEM } from '../../constantes/transporte';
 import { Pagina } from '../../model/pagina';
-import { FiltroViagem, Motorista, NovaViagem, Veiculo, Viagem } from '../../model/transporte';
+import { Relatorio } from '../../model/relatorio';
+import { FiltroViagem, Motorista, NovaViagem, PessoaViagem, Veiculo, Viagem } from '../../model/transporte';
 import { BuscaSelectComponent } from '../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../templates/estorno/estorno.component';
+import { FolhaRelatorioComponent } from '../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
 import { agora, formatarPlaca, inteiroPositivo, preenchido } from '../../util/validacoes';
 import { MotoristaService } from '../motorista/motorista.service';
 import { VeiculoService } from '../veiculo/veiculo.service';
+import { listaMotorista, totalPessoas } from './lista-motorista';
 import { ViagemService } from './viagem.service';
 
 @Component({
   selector: 'app-viagem',
-  imports: [BuscaSelectComponent, DatePipe, DecimalPipe, EstornoComponent, FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [BuscaSelectComponent, DatePipe, DecimalPipe, EstornoComponent, FolhaRelatorioComponent, FormsModule, NgFor, NgIf, PaginacaoComponent],
   templateUrl: './viagem.component.html',
 })
 export class ViagemComponent implements OnInit {
@@ -26,6 +29,7 @@ export class ViagemComponent implements OnInit {
   private veiculoService = inject(VeiculoService);
   private motoristaService = inject(MotoristaService);
   private rota = inject(ActivatedRoute);
+  private injector = inject(Injector);
 
   // Guarda os veículos vistos, para conferir a lotação do escolhido
   private veiculosVistos = new Map<number, Veiculo>();
@@ -38,6 +42,9 @@ export class ViagemComponent implements OnInit {
   rotuloVeiculo = (v: Veiculo) => `${v.modelo} - ${formatarPlaca(v.placa)} (${v.capacidade} lugares)`;
   rotuloMotorista = (m: { nome: string }) => m.nome;
   formatarPlaca = formatarPlaca;
+
+  // Folha para o motorista, no lugar da tela enquanto é impressa
+  folha: Relatorio | null = null;
 
   nova = this.viagemVazia();
   editandoId: number | null = null;
@@ -105,13 +112,40 @@ export class ViagemComponent implements OnInit {
 
   // ----- Agendar e alterar -----
 
+  // Já traz o destino da pessoa anterior, que costuma ser o mesmo
+  adicionarPessoa(): void {
+    const pessoas = this.nova.pessoas;
+    const destino = pessoas.length ? pessoas[pessoas.length - 1].destino : this.nova.destino.trim();
+    pessoas.push({ nome: '', localPartida: '', destino, acompanhante: false });
+    // O campo só existe depois que a tela é redesenhada
+    afterNextRender(() => document.getElementById(`nome${pessoas.length - 1}`)?.focus(), { injector: this.injector });
+  }
+
+  removerPessoa(indice: number): void {
+    this.nova.pessoas.splice(indice, 1);
+  }
+
+  pessoaCompleta(p: PessoaViagem): boolean {
+    return preenchido(p.nome) && preenchido(p.localPartida) && preenchido(p.destino);
+  }
+
+  // Instituições já digitadas nesta viagem, como sugestão para as próximas pessoas
+  destinos(): string[] {
+    return [...new Set(this.nova.pessoas.map((p) => p.destino.trim()).filter((d) => d))];
+  }
+
+  // Com nomes na lista, o total é calculado
+  total(): number | null {
+    return this.nova.pessoas.length ? totalPessoas(this.nova.pessoas) : this.nova.passageiros;
+  }
+
   lugares(): number | null {
     return this.veiculosVistos.get(this.nova.veiculoId ?? 0)?.capacidade ?? null;
   }
 
   lotado(): boolean {
     const lugares = this.lugares();
-    return lugares !== null && (this.nova.passageiros ?? 0) > lugares;
+    return lugares !== null && (this.total() ?? 0) > lugares;
   }
 
   retornoInvalido(): boolean {
@@ -122,7 +156,8 @@ export class ViagemComponent implements OnInit {
   formValido(): boolean {
     const n = this.nova;
     return !!n.veiculoId && !!n.motoristaId && preenchido(n.destino) && !!n.saidaPrevista && !!n.retornoPrevisto
-      && !this.retornoInvalido() && inteiroPositivo(n.passageiros, true) && !this.lotado();
+      && !this.retornoInvalido() && inteiroPositivo(this.total(), true) && !this.lotado()
+      && n.pessoas.every((p) => this.pessoaCompleta(p));
   }
 
   salvar(): void {
@@ -134,8 +169,11 @@ export class ViagemComponent implements OnInit {
     const n = this.nova;
     const viagem: NovaViagem = {
       veiculoId: n.veiculoId!, motoristaId: n.motoristaId!, destino: n.destino.trim(),
-      saidaPrevista: n.saidaPrevista, retornoPrevisto: n.retornoPrevisto, passageiros: n.passageiros!,
+      saidaPrevista: n.saidaPrevista, retornoPrevisto: n.retornoPrevisto, passageiros: this.total()!,
       observacao: n.observacao.trim() || null,
+      pessoas: n.pessoas.map((p) => ({
+        nome: p.nome.trim(), localPartida: p.localPartida.trim(), destino: p.destino.trim(), acompanhante: p.acompanhante,
+      })),
     };
     const requisicao = this.editandoId !== null
       ? this.viagemService.alterar(this.editandoId, viagem)
@@ -155,14 +193,22 @@ export class ViagemComponent implements OnInit {
     });
   }
 
+  // Só abre com os nomes carregados: salvar sem eles apagaria a lista
   editar(v: Viagem): void {
     this.limparMensagens();
+    this.viagemService.listarPessoas(v.id).subscribe({
+      next: (pessoas) => this.preencherForm(v, pessoas),
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  private preencherForm(v: Viagem, pessoas: PessoaViagem[]): void {
     this.editandoId = v.id;
     this.motoristaConhecido = v.motorista as Motorista;
     this.nova = {
       veiculoId: null, motoristaId: v.motorista.id, destino: v.destino,
       saidaPrevista: v.saidaPrevista.substring(0, 16), retornoPrevisto: v.retornoPrevisto.substring(0, 16),
-      passageiros: v.passageiros, observacao: v.observacao ?? '',
+      passageiros: v.passageiros, observacao: v.observacao ?? '', pessoas,
     };
     this.escolherVeiculo(v.veiculo);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -171,6 +217,26 @@ export class ViagemComponent implements OnInit {
   novaViagemForm(): void {
     this.editandoId = null;
     this.nova = this.viagemVazia();
+  }
+
+  abrirLista(v: Viagem): void {
+    this.limparMensagens();
+    this.viagemService.listarPessoas(v.id).subscribe({
+      next: (pessoas) => {
+        if (!pessoas.length) {
+          this.erro = `A viagem para ${v.destino} ainda não tem os nomes das pessoas.`
+            + (v.status === 'AGENDADA' ? ' Clique em Alterar para incluir.' : '');
+        } else {
+          this.folha = listaMotorista(v, pessoas);
+        }
+        window.scrollTo({ top: 0 });
+      },
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  imprimir(): void {
+    window.print();
   }
 
   // ----- Saída, chegada e cancelamento -----
@@ -254,7 +320,7 @@ export class ViagemComponent implements OnInit {
   private viagemVazia() {
     return {
       veiculoId: null as number | null, motoristaId: null as number | null, destino: '', saidaPrevista: '',
-      retornoPrevisto: '', passageiros: null as number | null, observacao: '',
+      retornoPrevisto: '', passageiros: null as number | null, observacao: '', pessoas: [] as PessoaViagem[],
     };
   }
 
@@ -262,6 +328,11 @@ export class ViagemComponent implements OnInit {
     this.mensagem = '';
     this.erro = '';
     this.erroJanela = '';
+  }
+
+  private mostrarErro(e: HttpErrorResponse): void {
+    this.erro = this.textoErro(e);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar

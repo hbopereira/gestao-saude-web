@@ -4,7 +4,7 @@ import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { API_URL } from '../../constantes/api';
 import { Pagina } from '../../model/pagina';
-import { FiltroViagem, NovaViagem, Viagem } from '../../model/transporte';
+import { FiltroViagem, NovaViagem, PessoaViagem, Viagem } from '../../model/transporte';
 
 @Injectable({ providedIn: 'root' })
 export class ViagemService {
@@ -38,6 +38,10 @@ export class ViagemService {
       return (outras.length ? forkJoin(outras) : of([])).pipe(
         map((paginas) => [primeira, ...paginas].flatMap((p) => p.content)));
     }));
+  }
+
+  listarPessoas(id: number): Observable<PessoaViagem[]> {
+    return this.http.get<PessoaViagem[]>(`${this.url}/${id}/pessoas`);
   }
 
   agendar(viagem: NovaViagem): Observable<Viagem> {

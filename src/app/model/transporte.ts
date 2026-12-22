@@ -37,6 +37,14 @@ export interface Viagem {
   usuario: { id: number; nome: string };
 }
 
+export interface PessoaViagem {
+  nome: string;
+  localPartida: string;
+  // Instituição aonde esta pessoa vai
+  destino: string;
+  acompanhante: boolean;
+}
+
 export interface NovaViagem {
   veiculoId: number;
   motoristaId: number;
@@ -45,6 +53,8 @@ export interface NovaViagem {
   retornoPrevisto: string;
   passageiros: number;
   observacao: string | null;
+  // Com nomes, a API calcula o total e ignora o campo passageiros
+  pessoas: PessoaViagem[];
 }
 
 export interface FiltroViagem {

@@ -52,10 +52,50 @@ describe('Transporte', () => {
     const requisicao = http.expectOne({ method: 'POST', url: '/api/viagens' });
     expect(requisicao.request.body).toEqual({
       veiculoId: 2, motoristaId: 3, destino: 'Londrina', saidaPrevista: '2090-01-10T07:00',
-      retornoPrevisto: '2090-01-10T12:00', passageiros: 4, observacao: null,
+      retornoPrevisto: '2090-01-10T12:00', passageiros: 4, observacao: null, pessoas: [],
     });
     requisicao.flush(VIAGEM);
     http.expectOne((r) => r.url === '/api/viagens').flush(pagina([]));
+  });
+
+  it('a lista de pessoas define o total, com os acompanhantes, e vira a folha do motorista', () => {
+    preparar();
+    const fixture = TestBed.createComponent(ViagemComponent);
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === '/api/viagens').flush(pagina([VIAGEM]));
+    const tela = fixture.componentInstance;
+    const maria = { nome: 'Maria', localPartida: 'Residência', destino: 'Hospital Bom Jesus', acompanhante: true };
+
+    tela.editar({ ...VIAGEM, veiculo: CARRO });
+    // O formulário espera os nomes, para não salvar sem eles
+    expect(tela.editandoId).toBeNull();
+    http.expectOne('/api/viagens/7/pessoas').flush([maria]);
+    expect(tela.total()).toBe(2);
+    tela.adicionarPessoa();
+    expect(tela.nova.pessoas[1].destino).toBe('Hospital Bom Jesus');
+    expect(tela.formValido()).toBe(false);
+    Object.assign(tela.nova.pessoas[1], { nome: ' José ', localPartida: 'Hospital', acompanhante: true });
+    expect(tela.formValido()).toBe(true);
+    tela.adicionarPessoa();
+    Object.assign(tela.nova.pessoas[2], { nome: 'Ana', localPartida: 'Hospital' });
+    expect(tela.lotado()).toBe(true);
+    tela.removerPessoa(2);
+    tela.salvar();
+    const requisicao = http.expectOne({ method: 'PUT', url: '/api/viagens/7' });
+    expect(requisicao.request.body.passageiros).toBe(4);
+    expect(requisicao.request.body.pessoas[1].nome).toBe('José');
+    requisicao.flush(VIAGEM);
+    http.expectOne((r) => r.url === '/api/viagens').flush(pagina([VIAGEM]));
+
+    tela.abrirLista(VIAGEM);
+    http.expectOne('/api/viagens/7/pessoas').flush([]);
+    expect(tela.folha).toBeNull();
+    expect(tela.erro).toContain('ainda não tem os nomes');
+    tela.abrirLista(VIAGEM);
+    http.expectOne('/api/viagens/7/pessoas').flush([maria, { ...maria, nome: 'José', acompanhante: false }]);
+    expect(tela.folha!.linhas[0]).toEqual([1, 'Maria', 'Residência', 'Hospital Bom Jesus', 'Sim', 2]);
+    expect(tela.folha!.totais![5]).toBe(3);
+    expect(tela.folha!.filtros).toContain('Saída: 10/01/2020 07:00 | Retorno previsto: 10/01/2020 12:00');
   });
 
   it('deve registrar a saída e mostrar o atraso', () => {
