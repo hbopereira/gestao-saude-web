@@ -9,6 +9,10 @@
         <div class="text-muted small">Secretaria Municipal de Saúde</div>
       </div>
 
+      <div class="alert alert-warning py-2" role="status" *ngIf="substituidaEm">
+        <strong>Sua conta foi acessada em outro lugar</strong> em {{ substituidaEm | date:"dd/MM 'às' HH:mm" }}, e esta
+        sessão foi encerrada. Se não foi você, entre, troque sua senha e avise o administrador.
+      </div>
       <div class="alert alert-warning py-2" role="status" *ngIf="aviso">{{ aviso }}</div>
       <div class="alert alert-danger py-2" role="alert" *ngIf="erro">{{ erro }}</div>
 
@@ -34,3 +38,31 @@
     </div>
   </div>
 </div>
+
+<!-- JÁ CONECTADO EM OUTRO LUGAR -->
+<ng-container *ngIf="conectadoDesde">
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloConectado"
+    aria-describedby="textoConectado">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="tituloConectado">
+            <i class="bi bi-exclamation-triangle"></i>
+            Este usuário já está conectado
+          </h5>
+        </div>
+        <div class="modal-body" id="textoConectado">
+          <p>Entrou em {{ conectadoDesde | date:"dd/MM 'às' HH:mm" }}, em outro computador ou navegador.</p>
+          <p class="mb-0">Se continuar, aquela sessão será encerrada, e o que não foi salvo lá será perdido.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" id="cancelarTroca" [disabled]="entrando" (click)="cancelarTroca()">Cancelar</button>
+          <button type="button" class="btn btn-primary" [disabled]="entrando" (click)="entrar(true)">
+            {{ entrando ? 'Entrando...' : 'Encerrar a outra e entrar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop show"></div>
+</ng-container>

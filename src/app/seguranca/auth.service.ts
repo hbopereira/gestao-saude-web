@@ -62,8 +62,9 @@ export class AuthService {
     return this.temPerfil([ADMIN]);
   }
 
-  entrar(login: string, senha: string): Observable<UsuarioLogado> {
-    return this.http.post<TokenResposta>(`${this.url}/login`, { login, senha }).pipe(
+  // encerrarOutra: a pessoa já foi avisada de que está conectada em outro lugar e quer continuar
+  entrar(login: string, senha: string, encerrarOutra = false): Observable<UsuarioLogado> {
+    return this.http.post<TokenResposta>(`${this.url}/login`, { login, senha, encerrarOutra }).pipe(
       tap((r) => this.guardar(r)),
       map((r) => r.usuario),
     );
@@ -72,16 +73,20 @@ export class AuthService {
   // A última renovação falhou porque a sessão acabou, e não porque a API estava ocupada ou fora do ar
   sessaoRecusada = false;
 
+  // Quando esta sessão foi encerrada por um login em outro lugar; o login mostra o aviso
+  substituidaEm: string | null = null;
+
   // Troca o refresh token por um novo access token. Chamadas simultâneas compartilham a mesma requisição
   renovar(): Observable<boolean> {
     if (!this.renovacao) {
       this.renovacao = this.http.post<TokenResposta>(`${this.url}/refresh`, {}).pipe(
         // Outra aba pode ter renovado no mesmo instante; o cookie novo chega logo em seguida
-        retry({ count: 1, delay: (e: HttpErrorResponse) => (e.status === 401 && this.logado ? timer(1000) : throwError(() => e)) }),
+        retry({ count: 1, delay: (e: HttpErrorResponse) => (e.status === 401 && this.logado && !e.error?.substituidaEm ? timer(1000) : throwError(() => e)) }),
         tap((r) => this.guardar(r)),
         map(() => true),
         catchError((e: HttpErrorResponse) => {
           this.sessaoRecusada = e.status === 401;
+          this.substituidaEm = e.error?.substituidaEm ?? null;
           return of(false);
         }),
         finalize(() => (this.renovacao = null)),
@@ -129,5 +134,6 @@ export class AuthService {
     this.expiraEm = new Date(resposta.expiraEm).getTime();
     this.emitidoEm = Date.now();
     this.usuario = resposta.usuario;
+    this.substituidaEm = null;
   }
 }

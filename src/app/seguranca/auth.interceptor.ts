@@ -39,7 +39,7 @@ export const authInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
           }
           if (!renovou) {
             auth.encerrar('expirada');
-            return throwError(() => comMensagem(erro, 'Sua sessão expirou. Entre novamente.'));
+            return throwError(() => comMensagem(erro, 'Sua sessão foi encerrada. Entre novamente.'));
           }
           return proximo(comToken(requisicao));
         }),
