@@ -211,7 +211,7 @@
           <div class="d-flex flex-wrap gap-1">
             <ng-container *ngIf="v.status === 'AGENDADA'">
               <button type="button" class="btn btn-sm btn-success" (click)="abrirRegistro(v, 'saida')"
-                [attr.aria-label]="'Registrar saída para ' + v.destino">Registrar saída</button>
+                [disabled]="!chegouODia(v)" [attr.aria-label]="'Registrar saída para ' + v.destino">Registrar saída</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" (click)="editar(v)"
                 [attr.aria-label]="'Alterar viagem para ' + v.destino">Alterar</button>
               <button type="button" class="btn btn-sm btn-outline-danger" (click)="abrirCancelamento(v)"
@@ -224,6 +224,9 @@
             </button>
             <button type="button" class="btn btn-sm btn-primary" *ngIf="v.status === 'EM_ANDAMENTO'"
               (click)="abrirRegistro(v, 'chegada')" [attr.aria-label]="'Registrar chegada de ' + v.destino">Registrar chegada</button>
+          </div>
+          <div class="small text-muted mt-1" *ngIf="v.status === 'AGENDADA' && !chegouODia(v)">
+            Saída liberada em {{ v.saidaPrevista | date:'dd/MM/yyyy' }}
           </div>
         </td>
       </tr>
@@ -255,7 +258,9 @@
           <div class="row g-3">
             <div class="col-sm-7">
               <label class="form-label" for="quando">{{ r.momento === 'saida' ? 'Saiu em' : 'Chegou em' }}</label>
-              <input id="quando" type="datetime-local" class="form-control" [(ngModel)]="r.quando">
+              <input id="quando" type="datetime-local" class="form-control" [(ngModel)]="r.quando"
+                [class.is-invalid]="saidaAntesDoDia()">
+              <div class="invalid-feedback">A saída está marcada para {{ r.viagem.saidaPrevista | date:'dd/MM/yyyy' }}</div>
             </div>
             <div class="col-sm-5">
               <label class="form-label" for="km">Km do painel (opcional)</label>

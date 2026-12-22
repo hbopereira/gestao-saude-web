@@ -98,6 +98,31 @@ describe('Transporte', () => {
     expect(tela.folha!.filtros).toContain('Saída: 10/01/2020 07:00 | Retorno previsto: 10/01/2020 12:00');
   });
 
+  it('só libera a saída a partir do dia marcado', () => {
+    preparar();
+    const fixture = TestBed.createComponent(ViagemComponent);
+    fixture.detectChanges();
+    const dia = (dias: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + dias);
+      return d.toLocaleDateString('sv-SE');
+    };
+    const viagens = [dia(1), dia(0), dia(-1)].map((d, i) => ({ ...VIAGEM, id: i + 1, saidaPrevista: `${d}T23:59:00` }));
+    http.expectOne((r) => r.url === '/api/viagens').flush(pagina(viagens));
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const botoes = [...fixture.nativeElement.querySelectorAll('tbody .btn-success')] as HTMLButtonElement[];
+    expect(botoes.map((b) => b.disabled)).toEqual([true, false, false]);
+    expect(fixture.nativeElement.textContent.match(/Saída liberada em/g).length).toBe(1);
+
+    // Na janela, a data também não pode voltar para antes do dia marcado
+    const tela = fixture.componentInstance;
+    tela.abrirRegistro(viagens[1], 'saida');
+    expect(tela.registroValido()).toBe(true);
+    tela.registrando!.quando = `${dia(-1)}T10:00`;
+    expect(tela.registroValido()).toBe(false);
+  });
+
   it('deve registrar a saída e mostrar o atraso', () => {
     preparar();
     const fixture = TestBed.createComponent(ViagemComponent);

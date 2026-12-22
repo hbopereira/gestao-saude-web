@@ -13,7 +13,7 @@ import { BuscaSelectComponent } from '../../../templates/busca-select/busca-sele
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { agora, formatarPlaca, inteiroPositivo, preenchido } from '../../../util/validacoes';
+import { agora, formatarPlaca, hoje, inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { MotoristaService } from '../motorista/motorista.service';
 import { VeiculoService } from '../veiculo/veiculo.service';
 import { listaMotorista, totalPessoas } from './lista-motorista';
@@ -249,6 +249,16 @@ export class ViagemComponent implements OnInit {
     return v.status === 'EM_ANDAMENTO' && v.retornoPrevisto.substring(0, 16) < agora();
   }
 
+  // A saída só pode ser registrada a partir do dia marcado
+  chegouODia(v: Viagem): boolean {
+    return v.saidaPrevista.substring(0, 10) <= hoje();
+  }
+
+  saidaAntesDoDia(): boolean {
+    const r = this.registrando!;
+    return r.momento === 'saida' && !!r.quando && r.quando.substring(0, 10) < r.viagem.saidaPrevista.substring(0, 10);
+  }
+
   kmRodados(v: Viagem): number | null {
     return v.kmSaida === null || v.kmRetorno === null ? null : v.kmRetorno - v.kmSaida;
   }
@@ -260,7 +270,7 @@ export class ViagemComponent implements OnInit {
 
   registroValido(): boolean {
     const r = this.registrando!;
-    return !!r.quando && (r.km === null || inteiroPositivo(r.km, true)) && !this.salvandoJanela;
+    return !!r.quando && !this.saidaAntesDoDia() && (r.km === null || inteiroPositivo(r.km, true)) && !this.salvandoJanela;
   }
 
   confirmarRegistro(): void {
