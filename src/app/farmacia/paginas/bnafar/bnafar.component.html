@@ -1,0 +1,116 @@
+<h4 class="mb-3">BNAFAR - posição de estoque</h4>
+
+<!-- MENSAGENS -->
+<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
+  {{ mensagem }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
+</div>
+
+<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+</div>
+
+<div class="alert alert-info" role="note">
+  O sistema confere os dados e monta o arquivo, mas ainda não envia ao Ministério da Saúde: falta a credencial do município.
+</div>
+
+<div class="card mb-4">
+  <div class="card-body d-flex flex-wrap align-items-end gap-3">
+
+    <div>
+      <label class="form-label" for="data">Estoque no fim do dia</label>
+      <input id="data" type="date" class="form-control" [(ngModel)]="data" (ngModelChange)="conferir()" [max]="hoje">
+    </div>
+
+    <ng-container *ngIf="conferencia as c">
+      <div class="px-3 border-start">
+        <div class="small text-muted">Lotes completos</div>
+        <div class="fs-4 fw-semibold">{{ c.lotesProntos }}</div>
+      </div>
+      <div class="px-3 border-start">
+        <div class="small text-muted">Lotes com pendência</div>
+        <div class="fs-4 fw-semibold">{{ c.lotesPendentes }}</div>
+      </div>
+      <button class="btn btn-outline-primary ms-md-auto" (click)="baixar()" [disabled]="c.lotesProntos === 0">
+        <i class="bi bi-download"></i>
+        Baixar arquivo dos completos
+      </button>
+    </ng-container>
+
+  </div>
+</div>
+
+<!-- COMPLETAR LOTE -->
+<div class="card mb-4 border-primary" *ngIf="lote">
+  <div class="card-body">
+    <h6 class="card-title mb-3">{{ lote.descricao }}</h6>
+    <div class="row g-3">
+      <div class="col-md-4 col-xl-3" *ngIf="falta('valor unitário')">
+        <label class="form-label" for="valorUnitario">Valor unitário (R$)</label>
+        <input id="valorUnitario" type="number" class="form-control" [(ngModel)]="dados.valorUnitario" min="0.0001"
+          step="0.0001">
+        <div class="form-text">De um comprimido, frasco...</div>
+      </div>
+      <div class="col-md-5 col-xl-4" *ngIf="falta('CNPJ do fabricante')">
+        <label class="form-label" for="cnpjFabricante">CNPJ do fabricante</label>
+        <input id="cnpjFabricante" type="text" class="form-control" [(ngModel)]="dados.cnpjFabricante" maxlength="18"
+          [class.is-invalid]="cnpjComErro()">
+        <div class="invalid-feedback">CNPJ inválido</div>
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary" (click)="salvarLote()" [disabled]="!dadosValidos() || salvando">
+        <i class="bi bi-check-circle"></i>
+        Salvar
+      </button>
+      <button class="btn btn-outline-secondary" (click)="lote = null">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PENDÊNCIAS -->
+<h5 class="mb-3">O que falta preencher</h5>
+
+<div class="table-responsive">
+  <table class="table table-striped table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Cadastro</th>
+        <th>Descrição</th>
+        <th>Falta</th>
+        <th>Resolver</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of conferencia?.pendencias">
+        <td>{{ p.cadastro === 'UNIDADE' ? 'Unidade' : (p.cadastro === 'PRODUTO' ? 'Produto' : 'Lote') }}</td>
+        <td>{{ p.descricao }}</td>
+        <td>{{ p.faltando.join(', ') }}</td>
+        <td>
+          <button *ngIf="p.cadastro === 'LOTE'; else noCadastro" class="btn btn-sm btn-outline-primary"
+            (click)="completar(p)" [attr.aria-label]="'Preencher ' + p.descricao">
+            <i class="bi bi-pencil"></i>
+            Preencher
+          </button>
+          <ng-template #noCadastro>
+            <a *ngIf="auth.ehAdmin; else soAdmin"
+              [routerLink]="p.cadastro === 'PRODUTO' ? '/farmacia/produtos' : '/farmacia/unidades-saude'">Abrir cadastro</a>
+            <ng-template #soAdmin>Peça ao administrador</ng-template>
+          </ng-template>
+        </td>
+      </tr>
+      <tr *ngIf="!conferencia?.pendencias?.length">
+        <td colspan="4" class="text-center">
+          {{ carregando ? 'Conferindo...'
+            : (!conferencia ? 'Escolha uma data até hoje'
+            : (conferencia.lotesProntos ? 'Nenhuma pendência' : 'Não havia estoque para informar nesta data')) }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- PAGINAÇÃO -->
+<app-paginacao *ngIf="conferencia?.page as p" [pagina]="pagina" [totalPaginas]="p.totalPages"
+  [totalRegistros]="p.totalElements" descricao="pendências" (mudarPagina)="irParaPagina($event)"></app-paginacao>

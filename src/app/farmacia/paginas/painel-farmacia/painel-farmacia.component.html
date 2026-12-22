@@ -1,0 +1,200 @@
+<section class="mb-4" aria-labelledby="secaoFarmacia">
+
+  <h5 id="secaoFarmacia" class="titulo-secao mb-3">
+    <i class="bi bi-capsule"></i>
+    Assistência Farmacêutica
+  </h5>
+
+  <div class="alert alert-danger" role="alert" *ngIf="erro">
+    {{ erro }}
+    <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <div *ngIf="carregando && !painel" class="text-muted">Carregando indicadores...</div>
+
+  <ng-container *ngIf="painel as f">
+
+    <!-- INDICADORES -->
+    <div class="row g-3 mb-3">
+
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <div class="card indicador">
+          <div class="card-body">
+            <div class="text-muted small">Produtos ativos</div>
+            <div class="valor">{{ f.indicadores.produtosAtivos }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <div class="card indicador">
+          <div class="card-body">
+            <div class="text-muted small">Unidades de saúde</div>
+            <div class="valor">{{ f.indicadores.unidadesAtivas }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <div class="card indicador">
+          <div class="card-body">
+            <div class="text-muted small">Lotes com saldo</div>
+            <div class="valor">{{ f.indicadores.lotesComSaldo }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <a class="card indicador alerta-critico" routerLink="/farmacia/saldo">
+          <div class="card-body d-flex justify-content-between">
+            <div>
+              <div class="text-muted small">Lotes vencidos com saldo</div>
+              <div class="valor">{{ f.indicadores.lotesVencidos }}</div>
+            </div>
+            <i class="bi bi-x-octagon icone" aria-hidden="true"></i>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <a class="card indicador alerta-atencao" routerLink="/farmacia/saldo">
+          <div class="card-body d-flex justify-content-between">
+            <div>
+              <div class="text-muted small">Vencem em até 30 dias</div>
+              <div class="valor">{{ f.indicadores.lotesAVencer }}</div>
+            </div>
+            <i class="bi bi-exclamation-triangle icone" aria-hidden="true"></i>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <a class="card indicador alerta-serio" href="#abaixoMinimo" (click)="rolarPara($event, 'abaixoMinimo')">
+          <div class="card-body d-flex justify-content-between">
+            <div>
+              <div class="text-muted small">Abaixo do estoque mínimo</div>
+              <div class="valor">{{ f.indicadores.produtosAbaixoMinimo }}</div>
+            </div>
+            <i class="bi bi-arrow-down-circle icone" aria-hidden="true"></i>
+          </div>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- GRÁFICOS -->
+    <div class="row g-3 mb-3">
+
+      <div class="col-xl-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <app-grafico titulo="Entradas e saídas por mês" [rotulos]="movimentacao.rotulos"
+              [series]="movimentacao.series" unidade="itens"></app-grafico>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <app-grafico titulo="Saídas por tipo (últimos 6 meses)" [rotulos]="saidasPorTipo.rotulos"
+              [series]="saidasPorTipo.series" [horizontal]="true" unidade="itens"></app-grafico>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <app-grafico titulo="Estoque disponível por unidade" [rotulos]="estoquePorUnidade.rotulos"
+              [series]="estoquePorUnidade.series" [horizontal]="true" unidade="itens"
+              textoSemDados="Nenhum lote com saldo na validade"></app-grafico>
+            <div class="form-text">Soma dos lotes na validade, na menor unidade de cada produto</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <app-grafico titulo="Mais dispensados (últimos 30 dias)" [rotulos]="maisDispensados.rotulos"
+              [series]="maisDispensados.series" [horizontal]="true" unidade="itens"
+              textoSemDados="Nenhuma dispensação nos últimos 30 dias"></app-grafico>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- LISTAS DE ATENÇÃO -->
+    <div class="row g-3">
+
+      <div class="col-xl-6" id="abaixoMinimo">
+        <div class="card h-100">
+          <div class="card-body">
+            <h6>Abaixo do estoque mínimo</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-striped table-bordered align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Produto</th>
+                    <th class="text-end">Saldo</th>
+                    <th class="text-end">Mínimo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of f.abaixoDoMinimo">
+                    <td>{{ item.produto }}</td>
+                    <td class="text-end">{{ item.saldo }}</td>
+                    <td class="text-end">{{ item.estoqueMinimo }}</td>
+                  </tr>
+                  <tr *ngIf="f.abaixoDoMinimo.length === 0">
+                    <td colspan="3" class="text-center">Todos os produtos estão acima do mínimo</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h6>Vencidos e a vencer em 30 dias</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-striped table-bordered align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Produto</th>
+                    <th>Lote</th>
+                    <th>Unidade</th>
+                    <th>Validade</th>
+                    <th class="text-end">Qtd.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let lote of f.proximosVencimentos">
+                    <td>{{ lote.produto }}</td>
+                    <td>{{ lote.numero }}</td>
+                    <td>{{ lote.unidade }}</td>
+                    <td class="text-nowrap">
+                      {{ lote.validade | date:'dd/MM/yyyy' }}
+                      <span *ngIf="vencido(lote.validade)" class="badge text-bg-danger ms-1">Vencido</span>
+                    </td>
+                    <td class="text-end">{{ lote.quantidade }}</td>
+                  </tr>
+                  <tr *ngIf="f.proximosVencimentos.length === 0">
+                    <td colspan="5" class="text-center">Nenhum lote vencido ou perto de vencer</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </ng-container>
+</section>

@@ -25,142 +25,21 @@ export const routes: Routes = [
         title: 'Início',
       },
 
-      // Assistência Farmacêutica (cadastros: farmácia só consulta)
+      // Um arquivo de rotas por módulo; o perfil vale para todas as telas dele
       {
-        path: 'farmacia/produtos',
-        loadComponent: () => import('./paginas/produto/produto.component').then((m) => m.ProdutoComponent),
-        title: 'Produtos',
+        path: 'farmacia',
+        loadChildren: () => import('./farmacia/farmacia.routes').then((m) => m.FARMACIA_ROUTES),
         data: DA_FARMACIA,
       },
-      {
-        path: 'farmacia/saldo',
-        loadComponent: () => import('./paginas/saldo-lote/saldo-lote.component').then((m) => m.SaldoLoteComponent),
-        title: 'Saldo por lote',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/notas-fiscais',
-        loadComponent: () => import('./paginas/nota-fiscal/nota-fiscal.component').then((m) => m.NotaFiscalComponent),
-        title: 'Notas fiscais',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/entradas',
-        loadComponent: () =>
-          import('./paginas/entrada-estoque/entrada-estoque.component').then((m) => m.EntradaEstoqueComponent),
-        title: 'Entradas de estoque',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/saidas',
-        loadComponent: () =>
-          import('./paginas/saida-estoque/saida-estoque.component').then((m) => m.SaidaEstoqueComponent),
-        title: 'Saídas de estoque',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/pacientes',
-        loadComponent: () => import('./paginas/paciente/paciente.component').then((m) => m.PacienteComponent),
-        title: 'Pacientes',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/dispensacao',
-        loadComponent: () =>
-          import('./paginas/dispensacao/dispensacao.component').then((m) => m.DispensacaoComponent),
-        title: 'Dispensação',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/sugestao-compra',
-        loadComponent: () => import('./paginas/sugestao-compra/sugestao-compra.component').then((m) => m.SugestaoCompraComponent),
-        title: 'Sugestão de compra',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/pedidos-compra',
-        loadComponent: () => import('./paginas/pedido-compra/pedido-compra.component').then((m) => m.PedidoCompraComponent),
-        title: 'Pedidos de compra',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/requisicoes',
-        loadComponent: () => import('./paginas/requisicao/requisicao.component').then((m) => m.RequisicaoComponent),
-        title: 'Requisições',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/transferencias',
-        loadComponent: () =>
-          import('./paginas/transferencia/transferencia.component').then((m) => m.TransferenciaComponent),
-        title: 'Transferências',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/inventario',
-        loadComponent: () => import('./paginas/inventario/inventario.component').then((m) => m.InventarioComponent),
-        title: 'Inventário',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/relatorios',
-        loadComponent: () => import('./paginas/relatorio/relatorio.component').then((m) => m.RelatorioComponent),
-        title: 'Relatórios',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/bnafar',
-        loadComponent: () => import('./paginas/bnafar/bnafar.component').then((m) => m.BnafarComponent),
-        title: 'BNAFAR',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/fornecedores',
-        loadComponent: () => import('./paginas/fornecedor/fornecedor.component').then((m) => m.FornecedorComponent),
-        title: 'Fornecedores',
-        data: DA_FARMACIA,
-      },
-      {
-        path: 'farmacia/unidades-saude',
-        loadComponent: () =>
-          import('./paginas/unidade-saude/unidade-saude.component').then((m) => m.UnidadeSaudeComponent),
-        title: 'Unidades de saúde',
-        data: DA_FARMACIA,
-      },
-
-      // Sistema Hospitalar: ainda sem perfil próprio
+      // Ainda sem perfil próprio
       {
         path: 'hospital',
-        loadComponent: () =>
-          import('./paginas/em-construcao/em-construcao.component').then((m) => m.EmConstrucaoComponent),
-        title: 'Sistema Hospitalar',
+        loadChildren: () => import('./hospital/hospital.routes').then((m) => m.HOSPITAL_ROUTES),
         data: SO_ADMIN,
       },
-
-      // Transporte Sanitário
-      { path: 'transporte', pathMatch: 'full', redirectTo: 'transporte/agenda' },
       {
-        path: 'transporte/agenda',
-        loadComponent: () => import('./paginas/agenda-transporte/agenda-transporte.component').then((m) => m.AgendaTransporteComponent),
-        title: 'Agenda dos veículos',
-        data: DO_TRANSPORTE,
-      },
-      {
-        path: 'transporte/viagens',
-        loadComponent: () => import('./paginas/viagem/viagem.component').then((m) => m.ViagemComponent),
-        title: 'Viagens',
-        data: DO_TRANSPORTE,
-      },
-      {
-        path: 'transporte/veiculos',
-        loadComponent: () => import('./paginas/veiculo/veiculo.component').then((m) => m.VeiculoComponent),
-        title: 'Veículos',
-        data: DO_TRANSPORTE,
-      },
-      {
-        path: 'transporte/motoristas',
-        loadComponent: () => import('./paginas/motorista/motorista.component').then((m) => m.MotoristaComponent),
-        title: 'Motoristas',
+        path: 'transporte',
+        loadChildren: () => import('./transporte/transporte.routes').then((m) => m.TRANSPORTE_ROUTES),
         data: DO_TRANSPORTE,
       },
 

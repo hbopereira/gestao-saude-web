@@ -17,7 +17,11 @@ Em desenvolvimento, `proxy.conf.json` encaminha `/api` para a API.
 
 ## Estrutura
 
+- `src/app/farmacia`, `src/app/hospital` e `src/app/transporte`: um por módulo, cada um com suas `paginas`, `model`, `constantes`, `templates` e o arquivo de rotas
+
+Fora dos módulos fica só o que é comum a todos:
+
 - `src/app/constantes`: valores fixos (endereço da API, listas de opções)
 - `src/app/model`: interfaces dos dados
-- `src/app/paginas`: uma pasta por tela, com o componente e o service
+- `src/app/paginas`: login, início, trocar senha e usuários; uma pasta por tela, com o componente e o service
 - `src/app/templates/menu`: menu lateral com os três módulos da proposta

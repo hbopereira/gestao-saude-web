@@ -1,0 +1,26 @@
+import { Routes } from '@angular/router';
+
+// Transporte Sanitário. Os endereços começam com /transporte e o perfil é exigido em app.routes.ts
+export const TRANSPORTE_ROUTES: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'agenda' },
+  {
+    path: 'agenda',
+    loadComponent: () => import('./paginas/agenda-transporte/agenda-transporte.component').then((m) => m.AgendaTransporteComponent),
+    title: 'Agenda dos veículos',
+  },
+  {
+    path: 'viagens',
+    loadComponent: () => import('./paginas/viagem/viagem.component').then((m) => m.ViagemComponent),
+    title: 'Viagens',
+  },
+  {
+    path: 'veiculos',
+    loadComponent: () => import('./paginas/veiculo/veiculo.component').then((m) => m.VeiculoComponent),
+    title: 'Veículos',
+  },
+  {
+    path: 'motoristas',
+    loadComponent: () => import('./paginas/motorista/motorista.component').then((m) => m.MotoristaComponent),
+    title: 'Motoristas',
+  },
+];

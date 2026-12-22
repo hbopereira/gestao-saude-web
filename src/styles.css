@@ -2,8 +2,9 @@ body {
   background-color: #f5f6f8;
 }
 
-/* Linha para assinar, só no papel */
-.assinatura {
+/* Linha para assinar e outros trechos que só saem no papel */
+.assinatura,
+.so-imprimir {
   display: none;
 }
 
@@ -22,6 +23,10 @@ body {
   app-rodape,
   .nao-imprimir {
     display: none !important;
+  }
+
+  .so-imprimir {
+    display: block;
   }
 
   .conteudo {

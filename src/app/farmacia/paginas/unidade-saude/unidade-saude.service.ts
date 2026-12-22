@@ -1,0 +1,38 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { API_URL } from '../../../constantes/api';
+import { Pagina } from '../../../model/pagina';
+import { UnidadeSaude } from '../../model/unidade-saude';
+
+@Injectable({ providedIn: 'root' })
+export class UnidadeSaudeService {
+  private http = inject(HttpClient);
+  private url = `${API_URL}/unidades-saude`;
+
+  // Uma página por vez; busca filtra no servidor e ativo=true traz só os ativos
+  listar(pagina: number, tamanho: number, busca = '', ativo?: boolean): Observable<Pagina<UnidadeSaude>> {
+    let params = new HttpParams().set('page', pagina).set('size', tamanho).set('sort', 'nome,asc');
+    if (busca.trim()) {
+      params = params.set('busca', busca.trim());
+    }
+    if (ativo !== undefined) {
+      params = params.set('ativo', ativo);
+    }
+    return this.http.get<Pagina<UnidadeSaude>>(this.url, { params });
+  }
+
+  salvar(unidade: UnidadeSaude): Observable<UnidadeSaude> {
+    return this.http.post<UnidadeSaude>(this.url, unidade);
+  }
+
+  atualizar(id: number, unidade: UnidadeSaude): Observable<UnidadeSaude> {
+    return this.http.put<UnidadeSaude>(`${this.url}/${id}`, unidade);
+  }
+
+  // A API não apaga: apenas inativa
+  inativar(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
+}

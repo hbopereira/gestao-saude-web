@@ -1,0 +1,105 @@
+<!-- AGENDA PARA IMPRIMIR -->
+<ng-container *ngIf="folha; else telaAgenda">
+  <div class="d-flex gap-2 mb-3 nao-imprimir">
+    <button class="btn btn-outline-secondary" (click)="folha = null">
+      <i class="bi bi-arrow-left"></i>
+      Voltar
+    </button>
+    <button class="btn btn-primary" (click)="imprimir()">
+      <i class="bi bi-printer"></i>
+      Imprimir ou salvar em PDF
+    </button>
+  </div>
+  <app-folha-relatorio [relatorio]="folha"></app-folha-relatorio>
+</ng-container>
+
+<ng-template #telaAgenda>
+<h4 class="mb-3">Agenda dos veículos</h4>
+
+<div class="alert alert-danger" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="carregar()">Tentar de novo</button>
+</div>
+
+<!-- CALENDÁRIO -->
+<div class="card mb-4">
+  <div class="card-body">
+    <app-calendario [dia]="dia" [eventos]="eventos" descricao="viagens" (escolher)="escolherDia($event)"></app-calendario>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+      <span class="badge" *ngFor="let s of legenda" [class]="s.classe">{{ s.descricao }}</span>
+      <span class="small text-muted" role="status" *ngIf="carregando">Carregando viagens...</span>
+      <div class="ms-md-auto col-12 col-md-4">
+        <label class="visually-hidden" for="veiculo">Veículo</label>
+        <app-busca-select inputId="veiculo" [(ngModel)]="veiculoId" (ngModelChange)="filtrarVeiculo()"
+          [buscar]="buscarVeiculos" [rotulo]="rotuloVeiculo" placeholder="Todos os veículos"></app-busca-select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIA ESCOLHIDO -->
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3" #painelDia>
+  <h5 class="mb-0">{{ dia | date:"EEEE, d 'de' MMMM" }}</h5>
+  <button type="button" class="btn btn-outline-primary ms-auto" (click)="imprimirAgenda()" [disabled]="!totalViagens()">
+    <i class="bi bi-printer"></i>
+    Imprimir este dia
+  </button>
+</div>
+
+<!-- VEÍCULOS -->
+<div class="table-responsive">
+  <table class="table table-bordered align-middle bg-white">
+
+    <thead class="table-light">
+      <tr>
+        <th>Veículo</th>
+        <th>Viagens do dia</th>
+        <th class="text-center">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let l of carregando || erro ? [] : linhas">
+        <td>
+          <strong>{{ l.veiculo.modelo }}</strong>
+          <div class="small text-muted text-nowrap">{{ formatarPlaca(l.veiculo.placa) }}, {{ l.veiculo.capacidade }} lugares</div>
+        </td>
+        <td>
+          <span class="text-success" *ngIf="l.viagens.length === 0">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            Livre o dia todo
+          </span>
+          <div *ngFor="let v of l.viagens; let ultima = last" [class.mb-2]="!ultima">
+            <strong class="text-nowrap">{{ v.saidaPrevista | date:formatoHora(v.saidaPrevista) }} às {{ v.retornoPrevisto | date:formatoHora(v.retornoPrevisto) }}</strong>
+            {{ v.destino }}
+            <span class="badge" [class]="status(v.status)?.classe">{{ status(v.status)?.descricao ?? v.status }}</span>
+            <span class="badge text-bg-danger ms-1" *ngIf="atrasada(v)">Atrasada</span>
+            <div class="small text-muted">{{ v.motorista.nome }}, {{ v.passageiros }} de {{ l.veiculo.capacidade }} lugares</div>
+          </div>
+        </td>
+        <td class="text-center">
+          <a class="btn btn-sm btn-primary" *ngIf="l.veiculo.ativo" routerLink="/transporte/viagens"
+            [queryParams]="{ veiculo: l.veiculo.id, dia: dia }"
+            [attr.aria-label]="'Agendar viagem com ' + l.veiculo.modelo + ' ' + l.veiculo.placa">Agendar</a>
+        </td>
+      </tr>
+
+      <tr *ngIf="carregando || erro || linhas.length === 0">
+        <td colspan="3" class="text-center">
+          <ng-container *ngIf="carregando || erro; else semVeiculos">{{ carregando ? 'Carregando...' : 'Não foi possível carregar a agenda' }}</ng-container>
+          <ng-template #semVeiculos>Nenhum veículo cadastrado. <a routerLink="/transporte/veiculos">Cadastrar veículo</a></ng-template>
+        </td>
+      </tr>
+
+    </tbody>
+
+  </table>
+</div>
+
+<!-- PAGINAÇÃO -->
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="veículos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+
+<a class="btn btn-outline-secondary mt-3" routerLink="/transporte/viagens">Registrar saída ou chegada</a>
+</ng-template>

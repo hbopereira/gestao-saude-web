@@ -1,0 +1,90 @@
+<div class="nao-imprimir">
+
+  <h4 class="mb-3">Relatórios</h4>
+
+  <div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
+    {{ erro }}
+    <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+
+        <div class="col-md-6">
+          <label class="form-label" for="tipo">Relatório</label>
+          <select id="tipo" class="form-select" [(ngModel)]="tipo" (ngModelChange)="mudarTipo()">
+            <option *ngFor="let r of relatorios" [ngValue]="r">{{ r.descricao }}</option>
+          </select>
+          <div class="form-text">{{ tipo.ajuda }}</div>
+        </div>
+
+        <div class="col-6 col-md-3" *ngIf="tipo.data === 'PERIODO'">
+          <label class="form-label" for="inicio">De</label>
+          <input id="inicio" type="date" class="form-control" [(ngModel)]="inicio" (ngModelChange)="mudarFiltro()"
+            [max]="fim">
+        </div>
+
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="fim">
+            {{ tipo.data === 'DIA' ? 'Data' : (tipo.data === 'VALIDADE' ? 'Validade até' : 'Até') }}
+          </label>
+          <input id="fim" type="date" class="form-control" [(ngModel)]="fim" (ngModelChange)="mudarFiltro()"
+            [max]="tipo.data === 'VALIDADE' ? '' : hoje">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="unidade">Unidade de saúde</label>
+          <app-busca-select inputId="unidade" [(ngModel)]="unidadeSaudeId" (ngModelChange)="mudarFiltro()"
+            [buscar]="buscarUnidades" [rotulo]="rotuloUnidade"
+            [placeholder]="tipo.exigeUnidade ? 'Escolha a unidade' : 'Todas as unidades'"></app-busca-select>
+        </div>
+
+        <div class="col-md-6" *ngIf="tipo.produto !== 'NAO'">
+          <label class="form-label" for="produto">
+            {{ tipo.produto === 'OBRIGATORIO' ? 'Medicamento controlado' : 'Produto' }}
+          </label>
+          <app-busca-select inputId="produto" [(ngModel)]="produtoId" (ngModelChange)="mudarFiltro()"
+            [buscar]="buscarProdutos" [rotulo]="rotuloProduto"
+            [placeholder]="tipo.produto === 'OBRIGATORIO' ? 'Escolha o medicamento' : 'Todos os produtos'"></app-busca-select>
+        </div>
+
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button class="btn btn-primary" (click)="gerar()" [disabled]="!formValido() || carregando">
+          <i class="bi bi-file-earmark-text"></i>
+          {{ carregando ? 'Gerando...' : 'Gerar' }}
+        </button>
+        <ng-container *ngIf="relatorio?.linhas?.length">
+          <button class="btn btn-outline-secondary" (click)="imprimir()" [disabled]="carregando || preparando">
+            <i class="bi bi-printer"></i>
+            {{ preparando ? 'Preparando...' : 'Imprimir ou salvar em PDF' }}
+          </button>
+          <button class="btn btn-outline-success" (click)="baixarExcel()" [disabled]="baixando">
+            <i class="bi bi-file-earmark-excel"></i>
+            Excel
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RELATÓRIO -->
+<ng-container *ngIf="relatorio">
+  <div [class.nao-imprimir]="paginado()">
+    <app-folha-relatorio [relatorio]="relatorio" [assinatura]="assinatura"></app-folha-relatorio>
+  </div>
+  <div class="mt-3 nao-imprimir" *ngIf="relatorio.page as p">
+    <app-paginacao [pagina]="p.number" [totalPaginas]="p.totalPages" [totalRegistros]="p.totalElements"
+      descricao="linhas" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+  </div>
+  <!-- No papel sai o relatório inteiro, e nunca só a página da tela -->
+  <div class="so-imprimir" *ngIf="paginado()">
+    <app-folha-relatorio *ngIf="completo; else usarBotao" [relatorio]="completo"
+      [assinatura]="assinatura"></app-folha-relatorio>
+    <ng-template #usarBotao>Para imprimir o relatório inteiro, use o botão "Imprimir ou salvar em PDF" da tela.</ng-template>
+  </div>
+</ng-container>

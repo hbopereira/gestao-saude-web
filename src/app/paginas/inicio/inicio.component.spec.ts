@@ -1,10 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
-import { PainelFarmacia, PainelTransporte } from '../../model/painel';
+import { PainelFarmacia } from '../../farmacia/model/painel-farmacia';
+import { PainelFarmaciaComponent } from '../../farmacia/paginas/painel-farmacia/painel-farmacia.component';
 import { AuthService } from '../../seguranca/auth.service';
+import { PainelTransporte } from '../../transporte/model/painel-transporte';
+import { PainelTransporteComponent } from '../../transporte/paginas/painel-transporte/painel-transporte.component';
 import { InicioComponent } from './inicio.component';
 
 const PAINEL: PainelFarmacia = {
@@ -59,7 +63,7 @@ describe('InicioComponent', () => {
     http.expectOne('/api/painel/transporte').flush(TRANSPORTE);
     fixture.detectChanges();
     expect(secoes(fixture.nativeElement)).toEqual(['Transporte Sanitário']);
-    expect(fixture.componentInstance.viagensPorMes.rotulos).toEqual(['dez/26']);
+    expect(fixture.debugElement.query(By.directive(PainelTransporteComponent)).componentInstance.viagensPorMes.rotulos).toEqual(['dez/26']);
     expect(fixture.nativeElement.textContent).toContain('João: 05/01/2027');
   });
 
@@ -67,7 +71,7 @@ describe('InicioComponent', () => {
     const fixture = criar(['FARMACIA']);
     http.expectOne('/api/painel/farmacia').flush(PAINEL);
     fixture.detectChanges();
-    const componente = fixture.componentInstance;
+    const componente: PainelFarmaciaComponent = fixture.debugElement.query(By.directive(PainelFarmaciaComponent)).componentInstance;
 
     expect(secoes(fixture.nativeElement)).toEqual(['Assistência Farmacêutica']);
     expect(componente.movimentacao.rotulos).toEqual(['nov/26', 'dez/26']);

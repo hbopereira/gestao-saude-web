@@ -1,0 +1,208 @@
+import { Component, ElementRef, OnInit, inject, viewChild } from '@angular/core';
+import { DatePipe, NgFor, NgIf } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Observable, Subscription, map } from 'rxjs';
+
+import { STATUS_VIAGEM } from '../../constantes/transporte';
+import { Relatorio } from '../../../model/relatorio';
+import { Veiculo, Viagem } from '../../model/transporte';
+import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
+import { CalendarioComponent, EventoCalendario, semanasDoMes } from '../../../templates/calendario/calendario.component';
+import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
+import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { agora, formatarPlaca, hoje } from '../../../util/validacoes';
+import { VeiculoService } from '../veiculo/veiculo.service';
+import { ViagemService } from '../viagem/viagem.service';
+
+// Calendário do mês com as viagens e, abaixo, os carros da frota no dia escolhido, uma página por vez
+@Component({
+  selector: 'app-agenda-transporte',
+  imports: [BuscaSelectComponent, CalendarioComponent, DatePipe, FolhaRelatorioComponent, FormsModule, NgFor, NgIf,
+    PaginacaoComponent, RouterLink],
+  templateUrl: './agenda-transporte.component.html',
+})
+export class AgendaTransporteComponent implements OnInit {
+  private veiculoService = inject(VeiculoService);
+  private viagemService = inject(ViagemService);
+  private painelDia = viewChild<ElementRef<HTMLElement>>('painelDia');
+
+  formatarPlaca = formatarPlaca;
+  buscarVeiculos = (texto: string, pagina: number) => this.veiculoService.listar(pagina, 20, texto, true);
+  rotuloVeiculo = (v: Veiculo) => `${v.modelo} ${formatarPlaca(v.placa)}`;
+  legenda = [...STATUS_VIAGEM.filter((s) => s.valor !== 'CANCELADA'),
+    { valor: 'ATRASADA', descricao: 'Atrasada', classe: 'text-bg-danger' }];
+
+  dia = hoje();
+  veiculoId: number | null = null;
+
+  // Carros ativos da página atual
+  private veiculos: Veiculo[] = [];
+  pagina = 0;
+  tamanho = 10;
+  totalPaginas = 0;
+  totalRegistros = 0;
+  // Todas as viagens das semanas mostradas, sem as canceladas
+  private viagens: Viagem[] = [];
+  // Todas as do dia escolhido, inclusive as de carros de outra página
+  private viagensDoDia: Viagem[] = [];
+  eventos: EventoCalendario[] = [];
+  linhas: { veiculo: Veiculo; viagens: Viagem[] }[] = [];
+  folha: Relatorio | null = null;
+
+  private carregandoViagens = false;
+  private carregandoVeiculos = false;
+  erro = '';
+  private consultaViagens?: Subscription;
+  private consultaVeiculos?: Subscription;
+
+  get carregando(): boolean {
+    return this.carregandoViagens || this.carregandoVeiculos;
+  }
+
+  ngOnInit(): void {
+    this.carregar();
+  }
+
+  carregar(): void {
+    this.erro = '';
+    this.carregarViagens();
+    this.irParaPagina(this.pagina);
+  }
+
+  private carregarViagens(): void {
+    this.consultaViagens?.unsubscribe();
+    this.carregandoViagens = true;
+    this.viagens = [];
+    this.montar();
+    const semanas = semanasDoMes(this.dia);
+    this.consultaViagens = this.viagemService.listarPeriodo(semanas[0][0], semanas[semanas.length - 1][6]).subscribe({
+      next: (viagens) => {
+        this.viagens = viagens.filter((v) => v.status !== 'CANCELADA');
+        this.carregandoViagens = false;
+        this.montar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.mostrarErro(e);
+        this.carregandoViagens = false;
+      },
+    });
+  }
+
+  irParaPagina(pagina: number): void {
+    this.consultaVeiculos?.unsubscribe();
+    this.pagina = pagina;
+    this.carregandoVeiculos = true;
+    this.consultaVeiculos = this.buscarPagina().subscribe({
+      next: ({ veiculos, paginas, registros }) => {
+        this.veiculos = veiculos;
+        this.totalPaginas = paginas;
+        this.totalRegistros = registros;
+        this.carregandoVeiculos = false;
+        this.montar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.mostrarErro(e);
+        this.carregandoVeiculos = false;
+      },
+    });
+  }
+
+  // Com um veículo escolhido no filtro, a tabela mostra só ele
+  private buscarPagina(): Observable<{ veiculos: Veiculo[]; paginas: number; registros: number }> {
+    return this.veiculoId
+      ? this.veiculoService.buscarPorId(this.veiculoId).pipe(map((v) => ({ veiculos: [v], paginas: 1, registros: 1 })))
+      : this.veiculoService.listar(this.pagina, this.tamanho, '', true).pipe(
+        map((r) => ({ veiculos: r.content, paginas: r.page.totalPages, registros: r.page.totalElements })));
+  }
+
+  filtrarVeiculo(): void {
+    this.montar();
+    this.irParaPagina(0);
+  }
+
+  escolherDia(dia: string): void {
+    const outroMes = dia.substring(0, 7) !== this.dia.substring(0, 7);
+    this.dia = dia;
+    if (outroMes) {
+      this.carregar();
+    } else {
+      this.montar();
+      this.painelDia()?.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  // Aplica o dia e o veículo escolhidos ao que já foi carregado
+  montar(): void {
+    const viagens = this.viagens.filter((v) => !this.veiculoId || v.veiculo.id === this.veiculoId);
+    this.eventos = viagens.map((v) => ({
+      id: v.id,
+      inicio: v.saidaPrevista.substring(0, 10),
+      fim: this.ultimoDia(v),
+      texto: `${v.saidaPrevista.substring(11, 16)} ${v.veiculo.modelo}: ${v.destino}`,
+      classe: this.atrasada(v) ? 'text-bg-danger' : this.status(v.status)?.classe ?? '',
+    }));
+
+    // Os carros da página, mais, na primeira, algum inativado depois de ter viajado neste dia
+    const doDia = viagens.filter((v) => v.saidaPrevista.substring(0, 10) <= this.dia && this.ultimoDia(v) >= this.dia);
+    this.viagensDoDia = doDia;
+    const veiculos = new Map(this.veiculos.map((v) => [v.id, v]));
+    if (this.pagina === 0) {
+      doDia.filter((v) => !v.veiculo.ativo && !veiculos.has(v.veiculo.id)).forEach((v) => veiculos.set(v.veiculo.id, v.veiculo));
+    }
+    this.linhas = [...veiculos.values()]
+      .map((veiculo) => ({ veiculo, viagens: doDia.filter((v) => v.veiculo.id === veiculo.id) }));
+  }
+
+  status(valor: string) {
+    return STATUS_VIAGEM.find((s) => s.valor === valor);
+  }
+
+  atrasada(v: Viagem): boolean {
+    return v.status === 'EM_ANDAMENTO' && v.retornoPrevisto.substring(0, 16) < agora();
+  }
+
+  // Viagem de mais de um dia mostra também a data
+  formatoHora(data: string): string {
+    return data.startsWith(this.dia) ? 'HH:mm' : 'dd/MM HH:mm';
+  }
+
+  totalViagens(): number {
+    return this.viagensDoDia.length;
+  }
+
+  imprimirAgenda(): void {
+    const viagens = [...this.viagensDoDia]
+      .sort((a, b) => a.saidaPrevista.localeCompare(b.saidaPrevista));
+    this.folha = {
+      titulo: `Agenda de viagens de ${this.dia.split('-').reverse().join('/')}`,
+      filtros: [],
+      colunas: [
+        { titulo: 'Saída', tipo: 'DATA_HORA' }, { titulo: 'Retorno previsto', tipo: 'DATA_HORA' },
+        { titulo: 'Destino', tipo: 'TEXTO' }, { titulo: 'Veículo', tipo: 'TEXTO' },
+        { titulo: 'Motorista', tipo: 'TEXTO' }, { titulo: 'Passageiros', tipo: 'NUMERO' },
+        { titulo: 'Observação', tipo: 'TEXTO' },
+      ],
+      linhas: viagens.map((v) => [v.saidaPrevista, v.retornoPrevisto, v.destino,
+        `${v.veiculo.modelo} ${formatarPlaca(v.veiculo.placa)}`, v.motorista.nome, v.passageiros, v.observacao]),
+      totais: null,
+    };
+    window.scrollTo({ top: 0 });
+  }
+
+  imprimir(): void {
+    window.print();
+  }
+
+  private mostrarErro(e: HttpErrorResponse): void {
+    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+  }
+
+  // A que atrasou e não voltou ocupa o carro até hoje
+  private ultimoDia(v: Viagem): string {
+    const previsto = v.retornoPrevisto.substring(0, 10);
+    const dia = hoje();
+    return v.status === 'EM_ANDAMENTO' && previsto < dia ? dia : previsto;
+  }
+}

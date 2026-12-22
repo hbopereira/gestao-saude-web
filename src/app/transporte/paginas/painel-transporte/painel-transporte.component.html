@@ -1,0 +1,95 @@
+<section class="mb-4" aria-labelledby="secaoTransporte">
+
+  <h5 id="secaoTransporte" class="titulo-secao mb-3">
+    <i class="bi bi-truck-front"></i>
+    Transporte Sanitário
+  </h5>
+
+  <div class="alert alert-danger" role="alert" *ngIf="erro">
+    {{ erro }}
+    <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <ng-container *ngIf="painel as t">
+
+    <!-- INDICADORES -->
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <a class="card indicador" routerLink="/transporte/agenda">
+          <div class="card-body">
+            <div class="text-muted small">Viagens hoje</div>
+            <div class="valor">{{ t.indicadores.viagensHoje | number }}</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <a class="card indicador" routerLink="/transporte/viagens">
+          <div class="card-body">
+            <div class="text-muted small">Em viagem agora</div>
+            <div class="valor">{{ t.indicadores.emAndamento | number }}</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <div class="card indicador">
+          <div class="card-body">
+            <div class="text-muted small">Passageiros no mês</div>
+            <div class="valor">{{ t.indicadores.passageirosNoMes | number }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <div class="card indicador">
+          <div class="card-body">
+            <div class="text-muted small">Km rodados no mês</div>
+            <div class="valor">{{ t.indicadores.kmNoMes | number }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <a class="card indicador" routerLink="/transporte/veiculos">
+          <div class="card-body">
+            <div class="text-muted small">Veículos ativos</div>
+            <div class="valor">{{ t.indicadores.veiculosAtivos | number }}</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-4 col-xxl-2">
+        <a class="card indicador" routerLink="/transporte/motoristas">
+          <div class="card-body">
+            <div class="text-muted small">Motoristas ativos</div>
+            <div class="valor">{{ t.indicadores.motoristasAtivos | number }}</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- CNH -->
+    <div class="alert alert-warning" *ngIf="t.cnhsVencendo.length">
+      <strong>CNH vencida ou a vencer em 30 dias</strong>
+      <div *ngFor="let c of t.cnhsVencendo">{{ c.motorista }}: {{ c.validade | date:'dd/MM/yyyy' }}</div>
+    </div>
+
+    <!-- GRÁFICOS -->
+    <div class="row g-3">
+      <div class="col-xl-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <app-grafico titulo="Viagens concluídas por mês" [rotulos]="viagensPorMes.rotulos"
+              [series]="viagensPorMes.series" unidade="viagens"></app-grafico>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <app-grafico titulo="Viagens por veículo (últimos 6 meses)" [rotulos]="viagensPorVeiculo.rotulos"
+              [series]="viagensPorVeiculo.series" [horizontal]="true" unidade="viagens"
+              textoSemDados="Nenhuma viagem concluída"></app-grafico>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</section>
