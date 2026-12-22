@@ -1,10 +1,22 @@
-<nav class="menu bg-dark text-white" aria-label="Menu principal">
+<!-- Menu escondido (só no computador): a faixa inteira é clicável e traz o menu de volta -->
+<button type="button" id="mostrarMenu" class="faixa bg-dark text-white d-none d-md-flex" *ngIf="escondido"
+  (click)="esconder(false)" title="Mostrar o menu" aria-label="Mostrar o menu" aria-expanded="false">
+  <i class="bi bi-list fs-4"></i>
+</button>
+
+<nav class="menu bg-dark text-white" [class.d-md-none]="escondido" aria-label="Menu principal">
 
   <div class="d-flex align-items-center justify-content-between px-3 py-3">
     <span class="fs-5 fw-semibold">
       <i class="bi bi-heart-pulse"></i>
       Gestão Saúde
     </span>
+
+    <!-- Só aparece no computador -->
+    <button class="btn btn-outline-light btn-sm d-none d-md-inline-block" type="button" id="esconderMenu"
+      (click)="esconder(true)" title="Esconder o menu" aria-label="Esconder o menu" aria-expanded="true">
+      <i class="bi bi-chevron-double-left m-0"></i>
+    </button>
 
     <!-- Só aparece no celular -->
     <button class="btn btn-outline-light btn-sm d-md-none" type="button" (click)="menuAberto = !menuAberto"

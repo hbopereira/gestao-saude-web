@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject } from '@angular/core';
+import { Component, DestroyRef, Injector, afterNextRender, inject } from '@angular/core';
 import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -28,6 +28,8 @@ interface ModuloMenu {
   grupos?: GrupoMenu[];
 }
 
+const CHAVE_ESCONDIDO = 'gestao-saude.menu-escondido';
+
 const TODOS = [ADMIN, FARMACIA];
 const DO_TRANSPORTE = [ADMIN, TRANSPORTE];
 
@@ -40,9 +42,13 @@ const DO_TRANSPORTE = [ADMIN, TRANSPORTE];
 export class MenuComponent {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private injector = inject(Injector);
   auth = inject(AuthService);
 
+  // No celular
   menuAberto = false;
+  // No computador; o navegador lembra a escolha
+  escondido = localStorage.getItem(CHAVE_ESCONDIDO) === 'sim';
 
   // Títulos dos módulos e dos grupos abertos no menu
   abertos = new Set<string>();
@@ -152,6 +158,14 @@ export class MenuComponent {
     } else {
       this.abertos.add(titulo);
     }
+  }
+
+  esconder(escondido: boolean): void {
+    this.escondido = escondido;
+    localStorage.setItem(CHAVE_ESCONDIDO, escondido ? 'sim' : 'nao');
+    // O botão clicado some da tela: passa o foco para o que faz o contrário
+    afterNextRender(() => document.getElementById(escondido ? 'mostrarMenu' : 'esconderMenu')?.focus({ preventScroll: true }),
+      { injector: this.injector });
   }
 
   sair(): void {

@@ -320,6 +320,7 @@ export class NotaFiscalComponent implements OnInit {
     this.abertaId = null;
     this.itensAbertos = [];
     this.totalPaginasItens = 0;
+    this.totalItens = 0;
     this.carregandoItens = false;
   }
 

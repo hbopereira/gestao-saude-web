@@ -20,6 +20,29 @@
   }
 }
 
+/* O que fica na lateral quando o menu está escondido */
+.faixa {
+  width: 48px;
+  height: 100%;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.75rem 0;
+  border: 0;
+}
+
+.faixa .bi {
+  margin: 0;
+}
+
+.faixa:hover {
+  background-color: #343a40 !important;
+}
+
+.faixa:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
 .titulo-modulo {
   font-size: 0.75rem;
   text-transform: uppercase;

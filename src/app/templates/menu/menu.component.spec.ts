@@ -29,6 +29,22 @@ describe('MenuComponent', () => {
     ]);
   });
 
+  it('esconde o menu, lembra a escolha e mostra de novo ao clicar na faixa', () => {
+    localStorage.clear();
+    const clicar = (fixture: ReturnType<typeof criarMenu>, id: string) => {
+      (fixture.nativeElement.querySelector(id) as HTMLButtonElement).click();
+      fixture.detectChanges();
+    };
+    clicar(criarMenu(['ADMIN']), '#esconderMenu');
+    const outra = criarMenu(['ADMIN']);
+    const escondido = () => outra.nativeElement.querySelector('nav').classList.contains('d-md-none');
+    expect(escondido()).toBe(true);
+    clicar(outra, '#mostrarMenu');
+    expect(escondido()).toBe(false);
+    expect(outra.nativeElement.querySelector('#mostrarMenu')).toBeNull();
+    localStorage.clear();
+  });
+
   it('farmácia vê só a Assistência Farmacêutica', () => {
     expect(titulos(criarMenu(['FARMACIA']).nativeElement)).toEqual(['Assistência Farmacêutica']);
   });

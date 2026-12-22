@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NgIf } from '@angular/common';
 
-// Paginação usada em todas as listagens
+// Paginação usada em todas as listagens; aparece mesmo com uma página só, com os botões desligados
 @Component({
   selector: 'app-paginacao',
   imports: [NgIf],

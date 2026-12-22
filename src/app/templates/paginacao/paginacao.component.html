@@ -1,5 +1,5 @@
-<div class="d-flex align-items-center justify-content-between" *ngIf="totalPaginas > 1">
-  <small class="text-muted">{{ totalRegistros }} {{ descricao }}</small>
+<div class="d-flex align-items-center justify-content-between" *ngIf="totalRegistros > 0">
+  <small class="text-muted">Total de {{ descricao }}: {{ totalRegistros }}</small>
 
   <div class="btn-group">
     <button class="btn btn-outline-secondary btn-sm" (click)="mudarPagina.emit(pagina - 1)" [disabled]="pagina === 0">
