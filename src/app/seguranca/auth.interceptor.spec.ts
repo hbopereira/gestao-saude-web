@@ -49,6 +49,32 @@ describe('authInterceptor', () => {
     expect(resposta).toEqual({ ok: true });
   });
 
+  it('com a API ocupada, avisa sem encerrar a sessão', () => {
+    const erros: HttpErrorResponse[] = [];
+    const ocupada = { status: 503, statusText: 'Service Unavailable' };
+    http.get('/api/produtos').subscribe({ error: (e) => erros.push(e) });
+    backend.expectOne('/api/produtos').flush(null, ocupada);
+    http.get('/api/produtos').subscribe({ error: (e) => erros.push(e) });
+    backend.expectOne('/api/produtos').flush({ detail: 'Outros relatórios' }, ocupada);
+    // Token vencido e renovação sem resposta
+    http.get('/api/produtos').subscribe({ error: (e) => erros.push(e) });
+    backend.expectOne('/api/produtos').flush(null, { status: 401, statusText: 'Unauthorized' });
+    backend.expectOne('/api/auth/refresh').flush(null, ocupada);
+    expect(erros.map((e) => e.error.detail.substring(0, 20))).toEqual(
+      ['O sistema está ocupa', 'Outros relatórios', 'O sistema está ocupa']);
+    expect(auth.logado).toBe(true);
+
+    // Sessão recusada de verdade continua voltando ao login
+    vi.useFakeTimers();
+    http.get('/api/produtos').subscribe({ error: (e) => erros.push(e) });
+    backend.expectOne('/api/produtos').flush(null, { status: 401, statusText: 'Unauthorized' });
+    backend.expectOne('/api/auth/refresh').flush(null, { status: 401, statusText: 'Unauthorized' });
+    vi.advanceTimersByTime(1000);
+    backend.expectOne('/api/auth/refresh').flush(null, { status: 401, statusText: 'Unauthorized' });
+    vi.useRealTimers();
+    expect(auth.logado).toBe(false);
+  });
+
   it('traduz o 403 em mensagem para a tela', () => {
     let erro: HttpErrorResponse | undefined;
     http.post('/api/produtos', {}).subscribe({ error: (e) => (erro = e) });

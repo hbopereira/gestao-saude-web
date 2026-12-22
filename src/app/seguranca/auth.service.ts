@@ -69,6 +69,9 @@ export class AuthService {
     );
   }
 
+  // A última renovação falhou porque a sessão acabou, e não porque a API estava ocupada ou fora do ar
+  sessaoRecusada = false;
+
   // Troca o refresh token por um novo access token. Chamadas simultâneas compartilham a mesma requisição
   renovar(): Observable<boolean> {
     if (!this.renovacao) {
@@ -77,7 +80,10 @@ export class AuthService {
         retry({ count: 1, delay: (e: HttpErrorResponse) => (e.status === 401 && this.logado ? timer(1000) : throwError(() => e)) }),
         tap((r) => this.guardar(r)),
         map(() => true),
-        catchError(() => of(false)),
+        catchError((e: HttpErrorResponse) => {
+          this.sessaoRecusada = e.status === 401;
+          return of(false);
+        }),
         finalize(() => (this.renovacao = null)),
         shareReplay(1),
       );

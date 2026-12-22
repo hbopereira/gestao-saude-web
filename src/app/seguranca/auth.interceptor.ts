@@ -7,6 +7,8 @@ import { AuthService } from './auth.service';
 // Endpoints que não levam o access token nem disparam renovação
 const SEM_TOKEN = ['/auth/login', '/auth/refresh', '/auth/logout'];
 
+const OCUPADO = 'O sistema está ocupado ou fora do ar. Tente novamente em instantes.';
+
 export const authInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
   const auth = inject(AuthService);
   if (SEM_TOKEN.some((caminho) => requisicao.url.endsWith(caminho))) {
@@ -21,12 +23,20 @@ export const authInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
       if (erro.status === 403) {
         return throwError(() => comMensagem(erro, 'Você não tem permissão para esta ação.'));
       }
+      // O corpo só não traz a mensagem se a resposta veio do servidor da hospedagem ou se era um arquivo
+      if (erro.status >= 502 && erro.status <= 504 && !erro.error?.detail) {
+        return throwError(() => comMensagem(erro, OCUPADO));
+      }
       if (erro.status !== 401) {
         return throwError(() => erro);
       }
       // Access token vencido: renova uma vez e repete a requisição
       return auth.renovar().pipe(
         switchMap((renovou) => {
+          // API ocupada: mantém a pessoa na tela, com o que ela digitou
+          if (!renovou && !auth.sessaoRecusada) {
+            return throwError(() => comMensagem(erro, OCUPADO));
+          }
           if (!renovou) {
             auth.encerrar('expirada');
             return throwError(() => comMensagem(erro, 'Sua sessão expirou. Entre novamente.'));

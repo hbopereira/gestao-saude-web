@@ -161,8 +161,8 @@ export class RelatorioComponent {
         baixarArquivo(arquivo, `${filtro.tipo.toLowerCase().replaceAll('_', '-')}-${filtro.fim}.xlsx`);
         this.baixando = false;
       },
-      error: () => {
-        this.erro = 'Não foi possível gerar o Excel. Gere o relatório de novo e tente outra vez.';
+      error: (e: HttpErrorResponse) => {
+        this.erro = e.error?.detail ?? 'Não foi possível gerar o Excel. Gere o relatório de novo e tente outra vez.';
         this.baixando = false;
       },
     });
