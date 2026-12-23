@@ -17,6 +17,7 @@ import { agora, formatarPlaca, hoje, inteiroPositivo, preenchido } from '../../.
 import { MotoristaService } from '../motorista/motorista.service';
 import { VeiculoService } from '../veiculo/veiculo.service';
 import { listaMotorista, totalPessoas } from './lista-motorista';
+import { Ocupacao, resumirOcupacao, viagemAtrasada } from './ocupacao';
 import { ViagemService } from './viagem.service';
 
 @Component({
@@ -61,6 +62,8 @@ export class ViagemComponent implements OnInit {
   private consulta?: Subscription;
   // Veículo e dia abertos pelo Visualizar da agenda
   visualizando: { veiculo: Veiculo; dia: string } | null = null;
+  ocupacao: Ocupacao | null = null;
+  verHorarios = false;
 
   carregando = false;
   salvando = false;
@@ -115,11 +118,11 @@ export class ViagemComponent implements OnInit {
     });
   }
 
-  // Viagens que ocupam o veículo aberto pela agenda; se os filtros mudarem, a lista já não é a dele
-  ocupacoes(): Viagem[] {
+  // Se os filtros mudarem, a lista já não é a do veículo aberto pela agenda
+  private listaDoVisualizado(): boolean {
     const { inicio, fim, emAberto, veiculoId } = this.filtro;
     const v = this.visualizando;
-    return v && emAberto && veiculoId === v.veiculo.id && inicio === v.dia && fim === v.dia ? this.viagens : [];
+    return !!v && emAberto && veiculoId === v.veiculo.id && inicio === v.dia && fim === v.dia;
   }
 
   carregar(): void {
@@ -128,6 +131,7 @@ export class ViagemComponent implements OnInit {
     this.consulta = this.viagemService.listar(this.pagina, this.tamanho, this.filtro).subscribe({
       next: (resposta) => {
         this.viagens = resposta.content;
+        this.ocupacao = this.listaDoVisualizado() ? resumirOcupacao(this.viagens) : null;
         this.totalPaginas = resposta.page.totalPages;
         this.totalRegistros = resposta.page.totalElements;
         this.carregando = false;
@@ -279,8 +283,11 @@ export class ViagemComponent implements OnInit {
     return STATUS_VIAGEM.find((s) => s.valor === valor);
   }
 
-  atrasada(v: Viagem): boolean {
-    return v.status === 'EM_ANDAMENTO' && v.retornoPrevisto.substring(0, 16) < agora();
+  atrasada = viagemAtrasada;
+
+  // Horário do dia aberto pela agenda; em outro dia, mostra também a data
+  formatoHora(data: string): string {
+    return data.startsWith(this.visualizando!.dia) ? 'HH:mm' : 'dd/MM HH:mm';
   }
 
   // A saída só pode ser registrada a partir do dia marcado

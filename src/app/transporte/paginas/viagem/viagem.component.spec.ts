@@ -66,15 +66,22 @@ describe('Transporte', () => {
     const lista = http.expectOne((r) => r.url === '/api/viagens');
     expect(['veiculoId', 'inicio', 'fim', 'emAberto'].map((p) => lista.request.params.get(p)))
       .toEqual(['1', '2090-01-10', '2090-01-10', 'true']);
-    lista.flush(pagina([{ ...VIAGEM, saidaPrevista: '2090-01-10T07:00:00', retornoPrevisto: '2090-01-10T12:00:00' }]));
+    const as = (id: number, saida: string, retorno: string) =>
+      ({ ...VIAGEM, id, saidaPrevista: `2090-01-10T${saida}:00`, retornoPrevisto: `2090-01-10T${retorno}:00` });
+    // A API devolve fora de ordem
+    lista.flush(pagina([as(8, '14:00', '17:30'), as(7, '07:00', '09:00')]));
     const aviso = () => {
       fixture.changeDetectorRef.markForCheck();
       fixture.detectChanges();
       return fixture.nativeElement.querySelector('.alert-warning')?.textContent.replace(/\s+/g, ' ');
     };
-    expect(aviso()).toContain('só estará disponível depois do horário de retorno previsto');
-    expect(aviso()).toContain('Retorno previsto em 10/01/2090 às 12:00');
-    expect(aviso()).not.toContain('atrasada');
+    expect(aviso()).toContain('Van ABC1D23 ocupado: 2 viagens neste dia. Livre só depois do retorno previsto, 17:30, ou nos intervalos.');
+    expect(aviso()).not.toContain('Atrasado');
+    expect(aviso()).not.toContain('07:00');
+    fixture.nativeElement.querySelector('.alert-warning button').click();
+    aviso();
+    const horarios = [...fixture.nativeElement.querySelectorAll('.alert-warning li')].map((l) => l.textContent.trim().replace(/\s+/g, ' '));
+    expect(horarios).toEqual(['07:00 às 09:00 Londrina', '09:00 às 14:00 Livre', '14:00 às 17:30 Londrina']);
     expect(fixture.componentInstance.nova.veiculoId).toBe(1);
 
     // Com a viagem cancelada, o veículo ficou livre
@@ -194,6 +201,7 @@ describe('Transporte', () => {
     expect(eventos).toEqual(['07:00 Van: Londrina', '07:00 Cronos: Curitiba', '07:00 Cronos: Curitiba']);
     expect(linhas()[0]).toContain('Livre o dia todo');
     expect(linhas()[1]).toContain('07:00 às 12:00');
+    expect(linhas()[1]).toContain('Livre após 12:00');
     const botoes = () => [...fixture.nativeElement.querySelectorAll('tbody a.btn')].map((b) => [b.textContent, b.getAttribute('href')]);
     expect(botoes()).toEqual([['Agendar', '/transporte/viagens?veiculo=2&dia=2020-01-10'],
       ['Visualizar', '/transporte/viagens?veiculo=1&dia=2020-01-10&visualizar=true']]);

@@ -12,8 +12,9 @@ import { BuscaSelectComponent } from '../../../templates/busca-select/busca-sele
 import { CalendarioComponent, EventoCalendario, semanasDoMes } from '../../../templates/calendario/calendario.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { agora, formatarPlaca, hoje } from '../../../util/validacoes';
+import { formatarPlaca, hoje } from '../../../util/validacoes';
 import { VeiculoService } from '../veiculo/veiculo.service';
+import { Ocupacao, resumirOcupacao, viagemAtrasada } from '../viagem/ocupacao';
 import { ViagemService } from '../viagem/viagem.service';
 
 // Calendário do mês com as viagens e, abaixo, os carros da frota no dia escolhido, uma página por vez
@@ -48,7 +49,7 @@ export class AgendaTransporteComponent implements OnInit {
   // Todas as do dia escolhido, inclusive as de carros de outra página
   private viagensDoDia: Viagem[] = [];
   eventos: EventoCalendario[] = [];
-  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupado: boolean }[] = [];
+  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupacao: Ocupacao | null }[] = [];
   folha: Relatorio | null = null;
 
   private carregandoViagens = false;
@@ -154,8 +155,7 @@ export class AgendaTransporteComponent implements OnInit {
     this.linhas = [...veiculos.values()]
       .map((veiculo) => {
         const viagens = doDia.filter((v) => v.veiculo.id === veiculo.id);
-        // Viagem concluída já liberou o carro
-        return { veiculo, viagens, ocupado: viagens.some((v) => v.status !== 'CONCLUIDA') };
+        return { veiculo, viagens, ocupacao: resumirOcupacao(viagens) };
       });
   }
 
@@ -163,9 +163,7 @@ export class AgendaTransporteComponent implements OnInit {
     return STATUS_VIAGEM.find((s) => s.valor === valor);
   }
 
-  atrasada(v: Viagem): boolean {
-    return v.status === 'EM_ANDAMENTO' && v.retornoPrevisto.substring(0, 16) < agora();
-  }
+  atrasada = viagemAtrasada;
 
   // Viagem de mais de um dia mostra também a data
   formatoHora(data: string): string {

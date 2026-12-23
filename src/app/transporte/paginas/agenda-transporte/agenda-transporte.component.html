@@ -80,9 +80,12 @@
         </td>
         <td class="text-center">
           <a class="btn btn-sm" *ngIf="l.veiculo.ativo" routerLink="/transporte/viagens"
-            [class.btn-primary]="!l.ocupado" [class.btn-outline-primary]="l.ocupado"
-            [queryParams]="{ veiculo: l.veiculo.id, dia: dia, visualizar: l.ocupado || null }"
-            [attr.aria-label]="(l.ocupado ? 'Visualizar viagens de ' : 'Agendar viagem com ') + l.veiculo.modelo + ' ' + l.veiculo.placa">{{ l.ocupado ? 'Visualizar' : 'Agendar' }}</a>
+            [class.btn-primary]="!l.ocupacao" [class.btn-outline-primary]="l.ocupacao"
+            [queryParams]="{ veiculo: l.veiculo.id, dia: dia, visualizar: l.ocupacao ? true : null }"
+            [attr.aria-label]="(l.ocupacao ? 'Visualizar viagens de ' : 'Agendar viagem com ') + l.veiculo.modelo + ' ' + l.veiculo.placa">{{ l.ocupacao ? 'Visualizar' : 'Agendar' }}</a>
+          <div class="small text-muted text-nowrap mt-1" *ngIf="l.veiculo.ativo && l.ocupacao as o">
+            {{ o.atrasada ? 'Aguardando chegada' : 'Livre após ' + (o.livreApos | date:formatoHora(o.livreApos)) }}
+          </div>
         </td>
       </tr>
 
