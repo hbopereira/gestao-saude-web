@@ -123,9 +123,9 @@ export class MenuComponent {
       icone: 'bi-truck-front',
       itens: [
         { titulo: 'Agenda dos veículos', icone: 'bi-calendar-week', rota: '/transporte/agenda', perfis: DO_TRANSPORTE },
-        { titulo: 'Viagens', icone: 'bi-signpost-split', rota: '/transporte/viagens', perfis: DO_TRANSPORTE },
         { titulo: 'Veículos', icone: 'bi-car-front', rota: '/transporte/veiculos', perfis: DO_TRANSPORTE },
         { titulo: 'Motoristas', icone: 'bi-person-badge', rota: '/transporte/motoristas', perfis: DO_TRANSPORTE },
+        { titulo: 'Histórico de viagens', icone: 'bi-clock-history', rota: '/transporte/viagens', perfis: DO_TRANSPORTE },
       ],
     },
     {

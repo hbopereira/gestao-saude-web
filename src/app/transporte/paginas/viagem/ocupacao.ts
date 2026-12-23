@@ -1,4 +1,4 @@
-import { Veiculo, Viagem } from '../../model/transporte';
+import { Viagem } from '../../model/transporte';
 import { agora } from '../../../util/validacoes';
 
 export interface Horario {
@@ -9,17 +9,10 @@ export interface Horario {
 }
 
 export interface Ocupacao {
-  total: number;
   livreApos: string;
   saidaAtrasada: boolean;
   chegadaAtrasada: boolean;
-  temIntervalo: boolean;
   horarios: Horario[];
-}
-
-export interface VeiculoOcupado {
-  veiculo: Veiculo;
-  ocupacao: Ocupacao;
 }
 
 // O atraso não fica gravado: vale a hora atual, e some quando a saída ou a chegada é registrada
@@ -53,19 +46,5 @@ export function resumirOcupacao(viagens: Viagem[]): Ocupacao | null {
     horarios.push({ inicio: viagem.saidaPrevista, fim: viagem.retornoPrevisto, viagem });
     livreApos = viagem.retornoPrevisto > livreApos ? viagem.retornoPrevisto : livreApos;
   }
-  return {
-    total: abertas.length, livreApos, saidaAtrasada: abertas.some(saidaAtrasada), chegadaAtrasada: semChegada,
-    temIntervalo: horarios.some((h) => !h.viagem), horarios,
-  };
-}
-
-// Um resumo por veículo: primeiro os atrasados, depois os que saem mais cedo
-export function resumirPorVeiculo(viagens: Viagem[]): VeiculoOcupado[] {
-  const veiculos = new Map(viagens.map((v) => [v.veiculo.id, v.veiculo]));
-  const ordem = ({ ocupacao: o }: VeiculoOcupado) =>
-    (o.chegadaAtrasada ? '0' : o.saidaAtrasada ? '1' : '2') + o.horarios[0].inicio;
-  return [...veiculos.values()]
-    .map((veiculo) => ({ veiculo, ocupacao: resumirOcupacao(viagens.filter((v) => v.veiculo.id === veiculo.id)) }))
-    .filter((item): item is VeiculoOcupado => !!item.ocupacao)
-    .sort((a, b) => ordem(a).localeCompare(ordem(b)));
+  return { livreApos, saidaAtrasada: abertas.some(saidaAtrasada), chegadaAtrasada: semChegada, horarios };
 }

@@ -1,37 +1,42 @@
-import { Component, ElementRef, OnInit, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, inject, viewChild } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { Observable, Subscription, map } from 'rxjs';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Observable, Subscription, map, tap } from 'rxjs';
 
 import { STATUS_VIAGEM } from '../../constantes/transporte';
 import { Relatorio } from '../../../model/relatorio';
 import { Veiculo, Viagem } from '../../model/transporte';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { CalendarioComponent, EventoCalendario, semanasDoMes } from '../../../templates/calendario/calendario.component';
+import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { formatarPlaca, hoje } from '../../../util/validacoes';
 import { acompanharHora } from '../../../util/relogio';
 import { VeiculoService } from '../veiculo/veiculo.service';
 import { AdicionarPessoaComponent } from '../viagem/adicionar-pessoa.component';
+import { AgendarViagemComponent } from '../viagem/agendar-viagem.component';
 import { Ocupacao, atraso, resumirOcupacao, saidaAtrasada } from '../viagem/ocupacao';
-import { totalPessoas } from '../viagem/lista-motorista';
+import { RegistrarViagemComponent } from '../viagem/registrar-viagem.component';
+import { listaMotorista, totalPessoas } from '../viagem/lista-motorista';
 import { ViagemService } from '../viagem/viagem.service';
 
 type Passageiro = { nome: string; acompanhante: boolean };
 
-// Calendário do mês com as viagens e, abaixo, os carros da frota no dia escolhido, uma página por vez
+// Tela única do transporte: o calendário do mês, os carros da frota no dia escolhido, uma página por vez,
+// e as ações de cada viagem, em janelas sobre a própria agenda
 @Component({
   selector: 'app-agenda-transporte',
-  imports: [AdicionarPessoaComponent, BuscaSelectComponent, CalendarioComponent, DatePipe, FolhaRelatorioComponent, FormsModule,
-    NgFor, NgIf, PaginacaoComponent, RouterLink],
+  imports: [AdicionarPessoaComponent, AgendarViagemComponent, BuscaSelectComponent, CalendarioComponent, DatePipe, EstornoComponent,
+    FolhaRelatorioComponent, FormsModule, NgFor, NgIf, PaginacaoComponent, RegistrarViagemComponent, RouterLink],
   templateUrl: './agenda-transporte.component.html',
 })
-export class AgendaTransporteComponent implements OnInit {
+export class AgendaTransporteComponent implements OnInit, OnDestroy {
   private veiculoService = inject(VeiculoService);
   private viagemService = inject(ViagemService);
+  private rota = inject(ActivatedRoute);
   private painelDia = viewChild<ElementRef<HTMLElement>>('painelDia');
 
   formatarPlaca = formatarPlaca;
@@ -42,6 +47,8 @@ export class AgendaTransporteComponent implements OnInit {
 
   dia = hoje();
   veiculoId: number | null = null;
+  // Para o filtro mostrar o nome quando é escolhido pela tela ou ao voltar da impressão
+  veiculoConhecido: Veiculo | null = null;
 
   // Carros ativos da página atual
   private veiculos: Veiculo[] = [];
@@ -54,20 +61,37 @@ export class AgendaTransporteComponent implements OnInit {
   // Todas as do dia escolhido, inclusive as de carros de outra página
   private viagensDoDia: Viagem[] = [];
   eventos: EventoCalendario[] = [];
-  linhas: { veiculo: Veiculo; viagens: Viagem[]; agendadas: Viagem[]; ocupacao: Ocupacao | null }[] = [];
+  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupacao: Ocupacao | null }[] = [];
+  // Abertas que já deviam ter saído ou voltado, de qualquer dia até hoje
+  private abertas: Viagem[] = [];
+  atrasadas: Viagem[] = [];
+  verAtrasadas = false;
   // Nomes já buscados, por viagem: só das que apareceram na tabela
   private passageiros = new Map<number, Passageiro[]>();
   private buscandoPassageiros = new Set<number>();
   erroPassageiros = false;
-  // Viagens do veículo que está com a janela de adicionar pessoa aberta
-  adicionando: Viagem[] | null = null;
   folha: Relatorio | null = null;
+  // Só a lista do motorista é assinada
+  assinatura = '';
+
+  // Janelas
+  agendando: { veiculo: Veiculo | null; viagem: Viagem | null } | null = null;
+  registrando: Viagem | null = null;
+  adicionando: Viagem | null = null;
+  cancelando: Viagem | null = null;
+  salvandoCancelamento = false;
+  erroCancelamento = '';
+  // Id da viagem com o menu Mais aberto
+  maisDe: number | null = null;
+  aviso: { texto: string; erro: boolean } | null = null;
+  private fimDoAviso?: ReturnType<typeof setTimeout>;
 
   carregandoViagens = false;
   private carregandoVeiculos = false;
   erro = '';
   private consultaViagens?: Subscription;
   private consultaVeiculos?: Subscription;
+  private consultaAbertas?: Subscription;
 
   get carregando(): boolean {
     return this.carregandoViagens || this.carregandoVeiculos;
@@ -78,13 +102,48 @@ export class AgendaTransporteComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.carregar();
+    // Vindo do histórico: abre no dia e no veículo da viagem
+    const parametros = this.rota.snapshot.queryParamMap;
+    const dia = parametros.get('dia');
+    if (dia && /^\d{4}-\d{2}-\d{2}$/.test(dia)) {
+      this.dia = dia;
+    }
+    const veiculoId = Number(parametros.get('veiculo'));
+    if (!veiculoId) {
+      this.carregar();
+      return;
+    }
+    this.veiculoService.buscarPorId(veiculoId).subscribe({
+      next: (veiculo) => {
+        this.veiculoConhecido = veiculo;
+        this.veiculoId = veiculoId;
+        this.carregar();
+      },
+      error: () => this.carregar(),
+    });
   }
 
   carregar(): void {
     this.erro = '';
     this.carregarViagens();
+    this.carregarAbertas();
     this.irParaPagina(this.pagina);
+  }
+
+  // As de outros dias não aparecem no dia escolhido, e ficariam esquecidas
+  private carregarAbertas(): void {
+    this.consultaAbertas?.unsubscribe();
+    this.consultaAbertas = this.viagemService.listar(0, 100, { inicio: '', fim: hoje(), emAberto: true, veiculoId: null }).subscribe({
+      next: (r) => {
+        this.abertas = r.content;
+        this.montarAtrasadas();
+      },
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  private montarAtrasadas(): void {
+    this.atrasadas = this.abertas.filter((v) => atraso(v));
   }
 
   private carregarViagens(): void {
@@ -129,7 +188,8 @@ export class AgendaTransporteComponent implements OnInit {
   // Com um veículo escolhido no filtro, a tabela mostra só ele
   private buscarPagina(): Observable<{ veiculos: Veiculo[]; paginas: number; registros: number }> {
     return this.veiculoId
-      ? this.veiculoService.buscarPorId(this.veiculoId).pipe(map((v) => ({ veiculos: [v], paginas: 1, registros: 1 })))
+      ? this.veiculoService.buscarPorId(this.veiculoId).pipe(
+        tap((v) => (this.veiculoConhecido = v)), map((v) => ({ veiculos: [v], paginas: 1, registros: 1 })))
       : this.veiculoService.listar(this.pagina, this.tamanho, '', true).pipe(
         map((r) => ({ veiculos: r.content, paginas: r.page.totalPages, registros: r.page.totalElements })));
   }
@@ -154,6 +214,7 @@ export class AgendaTransporteComponent implements OnInit {
 
   // Aplica o dia e o veículo escolhidos ao que já foi carregado
   montar(): void {
+    this.montarAtrasadas();
     const viagens = this.viagens.filter((v) => !this.veiculoId || v.veiculo.id === this.veiculoId);
     this.eventos = viagens.map((v) => ({
       id: v.id,
@@ -173,7 +234,7 @@ export class AgendaTransporteComponent implements OnInit {
     this.linhas = [...veiculos.values()]
       .map((veiculo) => {
         const viagens = doDia.filter((v) => v.veiculo.id === veiculo.id);
-        return { veiculo, viagens, agendadas: viagens.filter((v) => v.status === 'AGENDADA'), ocupacao: resumirOcupacao(viagens) };
+        return { veiculo, viagens, ocupacao: resumirOcupacao(viagens) };
       });
     this.carregarPassageiros();
   }
@@ -221,10 +282,108 @@ export class AgendaTransporteComponent implements OnInit {
 
   pessoaAdicionada({ viagem, pessoas }: { viagem: Viagem; pessoas: Passageiro[] }): void {
     this.passageiros.set(viagem.id, pessoas);
-    const trocar = (v: Viagem) => (v.id === viagem.id ? viagem : v);
-    this.viagens = this.viagens.map(trocar);
-    this.adicionando = this.adicionando?.map(trocar) ?? null;
+    this.trocar(viagem);
+  }
+
+  // ----- Ações -----
+
+  // Aplica a mudança ao que já foi carregado, sem consultar o mês de novo
+  private trocar(viagem: Viagem): void {
+    const outras = (lista: Viagem[]) => lista.filter((v) => v.id !== viagem.id);
+    const ordem = (a: Viagem, b: Viagem) => a.saidaPrevista.localeCompare(b.saidaPrevista) || a.id - b.id;
+    this.viagens = [...outras(this.viagens), ...(viagem.status === 'CANCELADA' ? [] : [viagem])].sort(ordem);
+    this.abertas = [...outras(this.abertas), viagem].sort(ordem);
     this.montar();
+  }
+
+  viagemSalva(viagem: Viagem): void {
+    const alterada = !!this.agendando?.viagem;
+    this.agendando = null;
+    // Os nomes podem ter mudado
+    this.passageiros.delete(viagem.id);
+    this.trocar(viagem);
+    // Leva ao dia da viagem, se não for o que está aberto
+    const dia = viagem.saidaPrevista.substring(0, 10);
+    if (dia > this.dia || this.ultimoDia(viagem) < this.dia) {
+      this.escolherDia(dia);
+    }
+    this.avisar(`Viagem para ${viagem.destino} ${alterada ? 'alterada' : 'agendada'}.`);
+  }
+
+  viagemRegistrada(viagem: Viagem): void {
+    this.registrando = null;
+    this.trocar(viagem);
+    this.avisar(viagem.status === 'EM_ANDAMENTO' ? `Saída para ${viagem.destino} registrada.` : `Chegada de ${viagem.destino} registrada.`);
+  }
+
+  abrirCancelamento(viagem: Viagem): void {
+    this.erroCancelamento = '';
+    this.cancelando = viagem;
+  }
+
+  cancelar(motivo: string): void {
+    this.salvandoCancelamento = true;
+    this.erroCancelamento = '';
+    this.viagemService.cancelar(this.cancelando!.id, motivo).subscribe({
+      next: (viagem) => {
+        this.salvandoCancelamento = false;
+        this.cancelando = null;
+        this.trocar(viagem);
+        this.avisar(`Viagem para ${viagem.destino} cancelada.`);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.erroCancelamento = this.textoErro(e);
+        this.salvandoCancelamento = false;
+      },
+    });
+  }
+
+  abrirLista(v: Viagem): void {
+    this.viagemService.listarPessoas(v.id).subscribe({
+      next: (pessoas) => {
+        if (!pessoas.length) {
+          this.avisar(`A viagem para ${v.destino} ainda não tem os nomes das pessoas.`, true);
+          return;
+        }
+        this.assinatura = 'Assinatura do motorista';
+        this.folha = listaMotorista(v, pessoas);
+        window.scrollTo({ top: 0 });
+      },
+      error: (e: HttpErrorResponse) => this.avisar(this.textoErro(e), true),
+    });
+  }
+
+  // Mostra só o veículo da viagem, no dia dela, com todas as ações
+  mostrarNaAgenda(v: Viagem): void {
+    this.veiculoConhecido = v.veiculo;
+    this.veiculoId = v.veiculo.id!;
+    this.escolherDia(v.saidaPrevista.substring(0, 10));
+    this.filtrarVeiculo();
+  }
+
+  // A saída só pode ser registrada a partir do dia marcado
+  chegouODia(v: Viagem): boolean {
+    return v.saidaPrevista.substring(0, 10) <= hoje();
+  }
+
+  // O clique no próprio botão Mais não chega aqui
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  fecharMais(): void {
+    this.maisDe = null;
+  }
+
+  // Some sozinho quando deu certo; o erro espera ser fechado
+  private avisar(texto: string, erro = false): void {
+    clearTimeout(this.fimDoAviso);
+    this.aviso = { texto, erro };
+    if (!erro) {
+      this.fimDoAviso = setTimeout(() => (this.aviso = null), 6000);
+    }
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.fimDoAviso);
   }
 
   status(valor: string) {
@@ -246,6 +405,7 @@ export class AgendaTransporteComponent implements OnInit {
   imprimirAgenda(): void {
     const viagens = [...this.viagensDoDia]
       .sort((a, b) => a.saidaPrevista.localeCompare(b.saidaPrevista));
+    this.assinatura = '';
     this.folha = {
       titulo: `Agenda de viagens de ${this.dia.split('-').reverse().join('/')}`,
       filtros: [],
@@ -267,7 +427,11 @@ export class AgendaTransporteComponent implements OnInit {
   }
 
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.erro = this.textoErro(e);
+  }
+
+  private textoErro(e: HttpErrorResponse): string {
+    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 
   // A que atrasou e não voltou ocupa o carro até hoje

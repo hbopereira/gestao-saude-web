@@ -13,161 +13,13 @@
   <app-folha-relatorio [relatorio]="folha" assinatura="Assinatura do motorista"></app-folha-relatorio>
 </ng-container>
 
-<!-- Escondida, e não retirada, para não perder o que foi digitado no formulário -->
+<!-- Escondida, e não retirada, para não perder os filtros -->
 <div [class.d-none]="folha">
-<h4 class="mb-3">Viagens</h4>
-
-<!-- MENSAGENS -->
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
+<h4 class="mb-3">Histórico de viagens</h4>
 
 <div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
   {{ erro }}
   <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
-<!-- VEÍCULOS OCUPADOS NO DIA ABERTO PELA AGENDA -->
-<div class="alert alert-warning py-2" role="status" *ngIf="ocupados.length">
-  <div *ngFor="let item of verTodosAvisos ? ocupados : ocupados.slice(0, maximoAvisos); let primeiro = first" [class.mt-1]="!primeiro">
-    <ng-container *ngIf="item.ocupacao as o">
-      <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-      <strong>{{ item.veiculo.modelo }} {{ formatarPlaca(item.veiculo.placa) }}</strong>
-      ocupado: {{ o.total }} {{ o.total === 1 ? 'viagem' : 'viagens' }} neste dia.
-      <ng-container *ngIf="o.chegadaAtrasada; else noHorario"><strong>Chegada atrasada:</strong> registre a chegada para liberar o veículo.</ng-container>
-      <ng-template #noHorario>
-        <ng-container *ngIf="o.saidaAtrasada"><strong>Saída atrasada:</strong> registre, altere ou cancele.</ng-container>
-        Livre só depois do retorno previsto, <strong>{{ o.livreApos | date:formatoHora(o.livreApos) }}</strong>{{ o.temIntervalo ? ', ou nos intervalos' : '' }}.</ng-template>
-      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline alert-link" [attr.aria-expanded]="verHorarios === item.veiculo.id"
-        (click)="verHorarios = verHorarios === item.veiculo.id ? null : item.veiculo.id!">{{ verHorarios === item.veiculo.id ? 'Esconder horários' : 'Ver horários' }}</button>
-      <ul class="list-unstyled small my-2" *ngIf="verHorarios === item.veiculo.id">
-        <li *ngFor="let h of o.horarios" [class.text-success]="!h.viagem">
-          <strong>{{ h.inicio | date:formatoHora(h.inicio) }} às {{ h.fim | date:formatoHora(h.fim) }}</strong>
-          {{ h.viagem ? h.viagem.destino : 'Livre' }}
-        </li>
-      </ul>
-    </ng-container>
-  </div>
-  <button type="button" class="btn btn-link btn-sm p-0 mt-1 alert-link" *ngIf="ocupados.length > maximoAvisos" [attr.aria-expanded]="verTodosAvisos"
-    (click)="verTodosAvisos = !verTodosAvisos">{{ verTodosAvisos ? 'Mostrar menos' : 'Ver todos os ' + ocupados.length + ' veículos ocupados' }}</button>
-</div>
-
-<!-- FORMULÁRIO -->
-<div class="card mb-4">
-  <div class="card-body">
-
-    <h6 class="card-title mb-3">{{ editandoId !== null ? 'Alterar viagem nº ' + editandoId : 'Agendar viagem' }}</h6>
-
-    <div class="row g-3">
-
-      <div class="col-md-6">
-        <label class="form-label" for="veiculo">Veículo</label>
-        <app-busca-select inputId="veiculo" [(ngModel)]="nova.veiculoId" [conhecido]="veiculoConhecido"
-          [buscar]="buscarVeiculos" [rotulo]="rotuloVeiculo" placeholder="Digite o modelo ou a placa"></app-busca-select>
-      </div>
-
-      <div class="col-md-6">
-        <label class="form-label" for="motorista">Motorista</label>
-        <app-busca-select inputId="motorista" [(ngModel)]="nova.motoristaId" [conhecido]="motoristaConhecido"
-          [buscar]="buscarMotoristas" [rotulo]="rotuloMotorista" placeholder="Digite o nome"></app-busca-select>
-      </div>
-
-      <div class="col-md-8">
-        <label class="form-label" for="destino">Destino</label>
-        <input id="destino" type="text" class="form-control" [(ngModel)]="nova.destino" maxlength="150"
-          placeholder="Ex.: Hospital Universitário, Londrina">
-      </div>
-
-      <div class="col-md-4">
-        <label class="form-label" for="passageiros">Total de pessoas</label>
-        <input id="passageiros" type="number" class="form-control" [ngModel]="total()" (ngModelChange)="nova.passageiros = $event"
-          min="0" step="1" [disabled]="nova.pessoas.length > 0"
-          [class.is-invalid]="lotado()">
-        <div class="invalid-feedback">Este veículo leva até {{ lugares() }}</div>
-      </div>
-
-      <div class="col-md-6 col-xl-4">
-        <label class="form-label" for="saida">Saída</label>
-        <input id="saida" type="datetime-local" class="form-control" [(ngModel)]="nova.saidaPrevista">
-      </div>
-
-      <div class="col-md-6 col-xl-4">
-        <label class="form-label" for="retorno">Retorno previsto</label>
-        <input id="retorno" type="datetime-local" class="form-control" [(ngModel)]="nova.retornoPrevisto"
-          [min]="nova.saidaPrevista" [class.is-invalid]="retornoInvalido()">
-        <div class="invalid-feedback">O retorno deve ser depois da saída</div>
-      </div>
-
-      <div class="col-xl-4">
-        <label class="form-label" for="observacao">Observação (opcional)</label>
-        <input id="observacao" type="text" class="form-control" [(ngModel)]="nova.observacao" maxlength="255">
-      </div>
-
-    </div>
-
-    <!-- PESSOAS -->
-    <h6 class="mt-4 mb-2">Quem vai na viagem</h6>
-    <p class="text-muted small" *ngIf="nova.pessoas.length === 0">
-      Inclua os nomes para gerar a lista do motorista. Se ainda não souber quem vai, informe só o total de pessoas acima.
-    </p>
-
-    <div *ngFor="let p of nova.pessoas; let i = index" class="row g-2 align-items-end border-bottom pb-3 mb-3">
-      <div class="col-md-6 col-xl-3">
-        <label class="form-label small mb-1" [for]="'nome' + i">{{ i + 1 }}. Nome</label>
-        <input [id]="'nome' + i" type="text" class="form-control" [(ngModel)]="p.nome" maxlength="150" autocomplete="off"
-          (keydown.enter)="adicionarPessoa()">
-      </div>
-      <div class="col-md-6 col-xl-3">
-        <label class="form-label small mb-1" [for]="'partida' + i">Local de partida</label>
-        <input [id]="'partida' + i" type="text" class="form-control" [(ngModel)]="p.localPartida" maxlength="150"
-          list="locaisPartida" autocomplete="off" placeholder="Residência, hospital ou endereço">
-      </div>
-      <div class="col-md-6 col-xl-3">
-        <label class="form-label small mb-1" [for]="'destino' + i">Vai para</label>
-        <input [id]="'destino' + i" type="text" class="form-control" [(ngModel)]="p.destino" maxlength="150"
-          list="destinosPessoa" autocomplete="off" placeholder="Ex.: Hospital Bom Jesus">
-      </div>
-      <div class="col-md-6 col-xl-3 d-flex align-items-center justify-content-between">
-        <div class="form-check mb-2">
-          <input [id]="'acompanhante' + i" type="checkbox" class="form-check-input" [(ngModel)]="p.acompanhante">
-          <label class="form-check-label" [for]="'acompanhante' + i">Com acompanhante</label>
-        </div>
-        <button type="button" class="btn btn-outline-danger btn-sm mb-1" (click)="removerPessoa(i)"
-          [attr.aria-label]="'Remover ' + (p.nome || 'pessoa ' + (i + 1))" title="Remover">
-          <i class="bi bi-trash"></i>
-        </button>
-      </div>
-    </div>
-
-    <datalist id="locaisPartida">
-      <option value="Residência"></option>
-      <option value="Hospital"></option>
-    </datalist>
-    <datalist id="destinosPessoa">
-      <option *ngFor="let d of destinos()" [value]="d"></option>
-    </datalist>
-
-    <div class="d-flex flex-wrap align-items-center gap-3">
-      <button type="button" class="btn btn-outline-primary" (click)="adicionarPessoa()" [disabled]="nova.pessoas.length >= 100">
-        <i class="bi bi-person-plus"></i>
-        Adicionar pessoa
-      </button>
-      <strong *ngIf="nova.pessoas.length" [class.text-danger]="lotado()">
-        Total: {{ total() }} {{ total() === 1 ? 'pessoa' : 'pessoas' }}<ng-container *ngIf="lugares() !== null"> de {{ lugares() }} lugares</ng-container>
-      </strong>
-    </div>
-
-    <!-- BOTÕES -->
-    <div class="d-flex gap-2 mt-4">
-      <button class="btn btn-primary" (click)="salvar()" [disabled]="!formValido() || salvando">
-        <i class="bi bi-calendar-check"></i>
-        {{ editandoId !== null ? 'Salvar alteração' : 'Agendar' }}
-      </button>
-      <button *ngIf="editandoId !== null" class="btn btn-outline-secondary" (click)="novaViagemForm()">Desistir</button>
-    </div>
-
-  </div>
 </div>
 
 <!-- FILTROS -->
@@ -175,14 +27,14 @@
   <div class="col-md-6 col-xl-3">
     <label class="form-label" for="filtroSituacao">Mostrar</label>
     <select id="filtroSituacao" class="form-select" [(ngModel)]="filtro.emAberto" (ngModelChange)="irParaPagina(0)">
-      <option [ngValue]="true">Agendadas e em viagem</option>
       <option [ngValue]="false">Todas</option>
+      <option [ngValue]="true">Agendadas e em viagem</option>
     </select>
   </div>
   <div class="col-md-6 col-xl-5">
     <label class="form-label" for="filtroVeiculo">Veículo</label>
     <app-busca-select inputId="filtroVeiculo" [(ngModel)]="filtro.veiculoId" (ngModelChange)="irParaPagina(0)"
-      [conhecido]="visualizando?.veiculo ?? null" [buscar]="buscarTodosVeiculos" [rotulo]="rotuloVeiculo" placeholder="Todos"></app-busca-select>
+      [buscar]="buscarTodosVeiculos" [rotulo]="rotuloVeiculo" placeholder="Todos"></app-busca-select>
   </div>
   <div class="col-6 col-xl-2">
     <label class="form-label" for="filtroInicio">De</label>
@@ -233,25 +85,15 @@
           <div class="small" *ngIf="v.motivoCancelamento">{{ v.motivoCancelamento }}</div>
         </td>
         <td>
-          <div class="d-flex flex-wrap gap-1">
-            <ng-container *ngIf="v.status === 'AGENDADA'">
-              <button type="button" class="btn btn-sm btn-success" (click)="abrirRegistro(v, 'saida')"
-                [disabled]="!chegouODia(v)" [attr.aria-label]="'Registrar saída para ' + v.destino">Registrar saída</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="editar(v)"
-                [attr.aria-label]="'Alterar viagem para ' + v.destino">Alterar</button>
-              <button type="button" class="btn btn-sm btn-outline-danger" (click)="abrirCancelamento(v)"
-                [attr.aria-label]="'Cancelar viagem para ' + v.destino">Cancelar</button>
-            </ng-container>
-            <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="v.status !== 'CANCELADA'" (click)="abrirLista(v)"
+          <div class="d-flex flex-wrap gap-1" *ngIf="v.status !== 'CANCELADA'">
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="abrirLista(v)"
               [attr.aria-label]="'Lista do motorista da viagem para ' + v.destino">
-              <i class="bi bi-printer"></i>
+              <i class="bi bi-printer" aria-hidden="true"></i>
               Lista do motorista
             </button>
-            <button type="button" class="btn btn-sm btn-primary" *ngIf="v.status === 'EM_ANDAMENTO'"
-              (click)="abrirRegistro(v, 'chegada')" [attr.aria-label]="'Registrar chegada de ' + v.destino">Registrar chegada</button>
-          </div>
-          <div class="small text-muted mt-1" *ngIf="v.status === 'AGENDADA' && !chegouODia(v)">
-            Saída liberada em {{ v.saidaPrevista | date:'dd/MM/yyyy' }}
+            <a class="btn btn-sm btn-outline-secondary" *ngIf="v.status !== 'CONCLUIDA'" routerLink="/transporte/agenda"
+              [queryParams]="{ dia: v.saidaPrevista.substring(0, 10), veiculo: v.veiculo.id }"
+              [attr.aria-label]="'Abrir na agenda a viagem para ' + v.destino">Abrir na agenda</a>
           </div>
         </td>
       </tr>
@@ -267,48 +109,4 @@
 
 <app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
   descricao="viagens" (mudarPagina)="irParaPagina($event)"></app-paginacao>
-
-<!-- SAÍDA OU CHEGADA -->
-<ng-container *ngIf="registrando as r">
-  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloRegistro">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="tituloRegistro">{{ r.momento === 'saida' ? 'Registrar saída' : 'Registrar chegada' }}</h5>
-          <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvandoJanela" (click)="fecharRegistro()"></button>
-        </div>
-        <div class="modal-body">
-          <div class="alert alert-danger" role="alert" *ngIf="erroJanela">{{ erroJanela }}</div>
-          <p>{{ r.viagem.destino }}, {{ r.viagem.veiculo.modelo }} {{ formatarPlaca(r.viagem.veiculo.placa) }}, com {{ r.viagem.motorista.nome }}</p>
-          <div class="row g-3">
-            <div class="col-sm-7">
-              <label class="form-label" for="quando">{{ r.momento === 'saida' ? 'Saiu em' : 'Chegou em' }}</label>
-              <input id="quando" type="datetime-local" class="form-control" [(ngModel)]="r.quando"
-                [class.is-invalid]="saidaAntesDoDia()">
-              <div class="invalid-feedback">A saída está marcada para {{ r.viagem.saidaPrevista | date:'dd/MM/yyyy' }}</div>
-            </div>
-            <div class="col-sm-5">
-              <label class="form-label" for="km">Km do painel (opcional)</label>
-              <input id="km" type="number" class="form-control" [(ngModel)]="r.km" min="0" step="1">
-            </div>
-          </div>
-          <div class="form-text" *ngIf="r.viagem.kmSaida !== null">Saiu com {{ r.viagem.kmSaida | number }} km</div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" [disabled]="salvandoJanela" (click)="fecharRegistro()">Voltar</button>
-          <button type="button" class="btn btn-primary" [disabled]="!registroValido()" (click)="confirmarRegistro()">
-            {{ salvandoJanela ? 'Aguarde...' : 'Registrar' }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="modal-backdrop show"></div>
-</ng-container>
-
-<!-- CANCELAMENTO -->
-<app-estorno *ngIf="cancelando as v" titulo="Cancelar viagem"
-  [descricao]="v.destino + '. O veículo e o motorista ficam livres neste horário.'" rotuloMotivo="Motivo"
-  acao="Cancelar viagem" [salvando]="salvandoJanela" [erro]="erroJanela" (confirmar)="confirmarCancelamento($event)"
-  (cancelar)="cancelando = null"></app-estorno>
 </div>

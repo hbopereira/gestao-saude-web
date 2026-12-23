@@ -7,6 +7,8 @@ import { semanasDoMes } from '../../../templates/calendario/calendario.component
 import { AgendaTransporteComponent } from '../agenda-transporte/agenda-transporte.component';
 import { MotoristaComponent } from '../motorista/motorista.component';
 import { VeiculoComponent } from '../veiculo/veiculo.component';
+import { AgendarViagemComponent } from './agendar-viagem.component';
+import { RegistrarViagemComponent } from './registrar-viagem.component';
 import { ViagemComponent } from './viagem.component';
 
 const pagina = (content: object[]) => ({
@@ -32,18 +34,27 @@ describe('Transporte', () => {
   }
 
   afterEach(() => {
-    // Nomes da agenda, conferidos no teste dela
+    // Atrasadas e nomes da agenda, conferidos no teste dela
+    http.match((r) => r.url === '/api/viagens' && r.params.has('emAberto')).filter((r) => !r.cancelled).forEach((r) => r.flush(pagina([])));
     http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));
     http.verify();
   });
 
-  it('deve agendar com o veículo e o dia vindos da agenda, respeitando a lotação', () => {
-    preparar({ veiculo: '2', dia: '2090-01-10' });
-    const fixture = TestBed.createComponent(ViagemComponent);
+  function abrirJanela(entradas: object) {
+    const fixture = TestBed.createComponent(AgendarViagemComponent);
+    Object.entries({ dia: '2090-01-10', ...entradas }).forEach(([nome, valor]) => fixture.componentRef.setInput(nome, valor));
     fixture.detectChanges();
-    http.expectOne((r) => r.url === '/api/viagens' && r.params.get('emAberto') === 'true').flush(pagina([]));
-    http.expectOne('/api/veiculos/2').flush(CARRO);
+    return fixture;
+  }
+  const doDia = () => http.expectOne((r) => r.url === '/api/viagens' && r.params.get('emAberto') === 'true');
+
+  it('deve agendar com o veículo e o dia vindos da agenda, respeitando a lotação', () => {
+    preparar();
+    const fixture = abrirJanela({ veiculo: CARRO });
+    doDia().flush(pagina([]));
     const tela = fixture.componentInstance;
+    const salvas: unknown[] = [];
+    tela.salva.subscribe((v) => salvas.push(v));
     expect(tela.nova.saidaPrevista).toBe('2090-01-10T07:00');
     Object.assign(tela.nova, { motoristaId: 3, destino: ' Londrina ', retornoPrevisto: '2090-01-10T06:00', passageiros: 4 });
     expect(tela.formValido()).toBe(false);
@@ -58,18 +69,20 @@ describe('Transporte', () => {
       veiculoId: 2, motoristaId: 3, destino: 'Londrina', saidaPrevista: '2090-01-10T07:00',
       retornoPrevisto: '2090-01-10T12:00', passageiros: 4, observacao: null, pessoas: [],
     });
-    requisicao.flush(VIAGEM);
-    http.expectOne((r) => r.url === '/api/viagens').flush(pagina([]));
+    // Recusada pela API: a janela continua aberta, com o que foi digitado
+    requisicao.flush({ detail: 'Motorista ocupado' }, { status: 409, statusText: 'Conflict' });
+    expect(tela.erro).toBe('Motorista ocupado');
+    expect(salvas).toEqual([]);
+    tela.salvar();
+    http.expectOne({ method: 'POST', url: '/api/viagens' }).flush(VIAGEM);
+    expect(salvas).toEqual([VIAGEM]);
   });
 
-  it('aberta pelo Visualizar da agenda, avisa quando o veículo volta', () => {
-    preparar({ veiculo: '1', dia: '2090-01-10', visualizar: 'true' });
-    const fixture = TestBed.createComponent(ViagemComponent);
-    fixture.detectChanges();
-    http.expectOne('/api/veiculos/1').flush(VAN);
-    const lista = http.expectOne((r) => r.url === '/api/viagens');
-    expect(['veiculoId', 'inicio', 'fim', 'emAberto'].map((p) => lista.request.params.get(p)))
-      .toEqual(['1', '2090-01-10', '2090-01-10', 'true']);
+  it('ao agendar, mostra os horários ocupados e livres do veículo no dia', () => {
+    preparar();
+    const fixture = abrirJanela({ veiculo: VAN });
+    const lista = doDia();
+    expect(['veiculoId', 'inicio', 'fim'].map((p) => lista.request.params.get(p))).toEqual(['1', '2090-01-10', '2090-01-10']);
     const as = (id: number, saida: string, retorno: string) =>
       ({ ...VIAGEM, id, saidaPrevista: `2090-01-10T${saida}:00`, retornoPrevisto: `2090-01-10T${retorno}:00` });
     // A API devolve fora de ordem
@@ -77,53 +90,53 @@ describe('Transporte', () => {
     const aviso = () => {
       fixture.changeDetectorRef.markForCheck();
       fixture.detectChanges();
-      return fixture.nativeElement.querySelector('.alert-warning')?.textContent.replace(/\s+/g, ' ');
+      return fixture.nativeElement.querySelector('.modal-body .alert')?.textContent.replace(/\s+/g, ' ');
     };
-    expect(aviso()).toContain('Van ABC1D23 ocupado: 2 viagens neste dia. Livre só depois do retorno previsto, 17:30, ou nos intervalos.');
-    expect(aviso()).not.toContain('atrasada');
-    expect(aviso()).not.toContain('07:00');
-    fixture.nativeElement.querySelector('.alert-warning button').click();
-    aviso();
-    const horarios = [...fixture.nativeElement.querySelectorAll('.alert-warning li')].map((l) => l.textContent.trim().replace(/\s+/g, ' '));
-    expect(horarios).toEqual(['07:00 às 09:00 Londrina', '09:00 às 14:00 Livre', '14:00 às 17:30 Londrina']);
-    expect(fixture.componentInstance.nova.veiculoId).toBe(1);
-
-    // Com a viagem cancelada, o veículo ficou livre
-    fixture.componentInstance.carregar();
-    http.expectOne((r) => r.url === '/api/viagens').flush(pagina([]));
+    expect(aviso()).toContain('Este veículo já tem viagem neste dia. Livre depois das 17:30.');
+    const horarios = [...fixture.nativeElement.querySelectorAll('.alert div')].map((l) => l.textContent.trim());
+    expect(horarios).toEqual(['07:00 às 09:00: Londrina', '09:00 às 14:00: livre', '14:00 às 17:30: Londrina']);
+    const tela = fixture.componentInstance;
+    tela.nova.saidaPrevista = '2090-01-10T08:00';
+    tela.nova.retornoPrevisto = '2090-01-10T10:00';
+    expect(aviso()).toContain('Este horário já está ocupado.');
+    tela.nova.saidaPrevista = '2090-01-10T09:00';
+    expect(aviso()).not.toContain('Este horário já está ocupado.');
+    // Mudar só a hora não consulta de novo; mudar o dia, sim
+    tela.conferirOcupacao();
+    tela.nova.saidaPrevista = '2090-01-11T09:00';
+    tela.conferirOcupacao();
+    doDia().flush(pagina([]));
     expect(aviso()).toBeUndefined();
   });
 
-  it('aberta pelo Registrar da agenda, avisa sobre todos os veículos ocupados do dia', () => {
-    preparar({ dia: '2090-01-10', registrar: 'true' });
+  it('o histórico abre com todas e é só para consulta; pelo painel, só as abertas', () => {
+    preparar();
     const fixture = TestBed.createComponent(ViagemComponent);
     fixture.detectChanges();
-    const lista = http.expectOne((r) => r.url === '/api/viagens');
-    expect(['veiculoId', 'inicio', 'fim', 'emAberto'].map((p) => lista.request.params.get(p)))
-      .toEqual([null, '2090-01-10', '2090-01-10', 'true']);
-    const viagem = (id: number, saida: string, extra = {}) => ({ ...VIAGEM, id, veiculo: { ...VAN, id, modelo: 'Carro ' + id },
-      saidaPrevista: `2090-01-10T${saida}:00`, retornoPrevisto: '2090-01-10T18:00:00', ...extra });
-    // A lista tem outra página: o aviso busca o dia inteiro
-    lista.flush({ content: [viagem(1, '09:00')], page: { size: 20, number: 0, totalElements: 21, totalPages: 2 } });
-    http.expectOne((r) => r.url === '/api/viagens' && r.params.get('size') === '100').flush(pagina([
-      viagem(1, '09:00'), viagem(2, '08:00'), viagem(3, '07:00'), viagem(5, '06:00', { status: 'CONCLUIDA' }),
-      viagem(4, '10:00', { status: 'EM_ANDAMENTO', saidaPrevista: '2020-01-09T10:00:00', retornoPrevisto: '2020-01-09T18:00:00' })]));
-    const linhas = () => {
-      fixture.changeDetectorRef.markForCheck();
-      fixture.detectChanges();
-      return [...fixture.nativeElement.querySelectorAll('.alert-warning > div')].map((d) => d.textContent.trim().replace(/\s+/g, ' '));
-    };
-    // O atrasado vem primeiro, e só três aparecem até pedir todos
-    expect(linhas().map((l) => l.substring(0, 7))).toEqual(['Carro 4', 'Carro 3', 'Carro 2']);
-    expect(linhas()[0]).toContain('Chegada atrasada');
-    expect(linhas()[1]).toContain('Livre só depois do retorno previsto, 18:00');
-    const botoes = fixture.nativeElement.querySelectorAll('.alert-warning button');
-    expect(botoes[3].textContent).toBe('Ver todos os 4 veículos ocupados');
-    botoes[3].click();
-    expect(linhas().length).toBe(4);
-    // Não escolhe veículo nem data para uma viagem nova
-    expect(fixture.componentInstance.nova.veiculoId).toBeNull();
-    expect(fixture.componentInstance.nova.saidaPrevista).toBe('');
+    http.expectOne((r) => r.url === '/api/viagens' && r.params.get('emAberto') === 'false')
+      .flush(pagina([VIAGEM, { ...VIAGEM, id: 8, status: 'CONCLUIDA', kmSaida: 100, kmRetorno: 250 }]));
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const acoes = [...fixture.nativeElement.querySelectorAll('tbody .btn')].map((b) => b.textContent.trim());
+    expect(acoes).toEqual(['Lista do motorista', 'Abrir na agenda', 'Lista do motorista']);
+    expect(fixture.nativeElement.querySelector('tbody a').getAttribute('href')).toBe('/transporte/agenda?dia=2020-01-10&veiculo=1');
+    expect(fixture.nativeElement.textContent).toContain('150 km rodados');
+
+    TestBed.resetTestingModule();
+    preparar({ abertas: 'true' });
+    TestBed.createComponent(ViagemComponent).detectChanges();
+    doDia().flush(pagina([]));
+  });
+
+  it('a agenda aberta pelo histórico já vem no dia e no veículo da viagem', () => {
+    preparar({ dia: '2020-01-10', veiculo: '1' });
+    const fixture = TestBed.createComponent(AgendaTransporteComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/veiculos/1').flush(VAN);
+    http.expectOne('/api/veiculos/1').flush(VAN);
+    http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto')).flush(pagina([VIAGEM]));
+    expect(fixture.componentInstance.dia).toBe('2020-01-10');
+    expect(fixture.componentInstance.linhas.map((l) => [l.veiculo.id, l.viagens.length])).toEqual([[1, 1]]);
   });
 
   it('passado o horário sem registrar a saída, a viagem fica atrasada sozinha', () => {
@@ -134,7 +147,7 @@ describe('Transporte', () => {
       const fixture = TestBed.createComponent(AgendaTransporteComponent);
       fixture.detectChanges();
       http.expectOne((r) => r.url === '/api/veiculos').flush(pagina([VAN]));
-      http.expectOne((r) => r.url === '/api/viagens').flush(pagina([{ ...VIAGEM, saidaPrevista: '2026-05-10T07:00:00', retornoPrevisto: '2026-05-10T12:00:00' }]));
+      http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto')).flush(pagina([{ ...VIAGEM, saidaPrevista: '2026-05-10T07:00:00', retornoPrevisto: '2026-05-10T12:00:00' }]));
       const linha = () => {
         fixture.changeDetectorRef.markForCheck();
         fixture.detectChanges();
@@ -154,18 +167,16 @@ describe('Transporte', () => {
     }
   });
 
-  it('a lista de pessoas define o total, com os acompanhantes, e vira a folha do motorista', () => {
+  it('ao alterar, a lista de pessoas define o total, com os acompanhantes', () => {
     preparar();
-    const fixture = TestBed.createComponent(ViagemComponent);
-    fixture.detectChanges();
-    http.expectOne((r) => r.url === '/api/viagens').flush(pagina([VIAGEM]));
-    const tela = fixture.componentInstance;
     const maria = { nome: 'Maria', localPartida: 'Residência', destino: 'Hospital Bom Jesus', acompanhante: true };
-
-    tela.editar({ ...VIAGEM, veiculo: CARRO });
+    const tela = abrirJanela({ viagem: { ...VIAGEM, veiculo: CARRO } }).componentInstance;
     // O formulário espera os nomes, para não salvar sem eles
-    expect(tela.editandoId).toBeNull();
+    expect(tela.pronto).toBe(false);
     http.expectOne('/api/viagens/7/pessoas').flush([maria]);
+    // A própria viagem não conta como horário ocupado
+    doDia().flush(pagina([VIAGEM]));
+    expect(tela.ocupacao).toBeNull();
     expect(tela.total()).toBe(2);
     tela.adicionarPessoa();
     expect(tela.nova.pessoas[1].destino).toBe('Hospital Bom Jesus');
@@ -181,61 +192,39 @@ describe('Transporte', () => {
     expect(requisicao.request.body.passageiros).toBe(4);
     expect(requisicao.request.body.pessoas[1].nome).toBe('José');
     requisicao.flush(VIAGEM);
-    http.expectOne((r) => r.url === '/api/viagens').flush(pagina([VIAGEM]));
-
-    tela.abrirLista(VIAGEM);
-    http.expectOne('/api/viagens/7/pessoas').flush([]);
-    expect(tela.folha).toBeNull();
-    expect(tela.erro).toContain('ainda não tem os nomes');
-    tela.abrirLista(VIAGEM);
-    http.expectOne('/api/viagens/7/pessoas').flush([maria, { ...maria, nome: 'José', acompanhante: false }]);
-    expect(tela.folha!.linhas[0]).toEqual([1, 'Maria', 'Residência', 'Hospital Bom Jesus', 'Sim', 2]);
-    expect(tela.folha!.totais![5]).toBe(3);
-    expect(tela.folha!.filtros).toContain('Saída: 10/01/2020 07:00 | Retorno previsto: 10/01/2020 12:00');
   });
 
   it('só libera a saída a partir do dia marcado', () => {
     preparar();
-    const fixture = TestBed.createComponent(ViagemComponent);
-    fixture.detectChanges();
     const dia = (dias: number) => {
       const d = new Date();
       d.setDate(d.getDate() + dias);
       return d.toLocaleDateString('sv-SE');
     };
-    const viagens = [dia(1), dia(0), dia(-1)].map((d, i) => ({ ...VIAGEM, id: i + 1, saidaPrevista: `${d}T23:59:00` }));
-    http.expectOne((r) => r.url === '/api/viagens').flush(pagina(viagens));
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    const botoes = [...fixture.nativeElement.querySelectorAll('tbody .btn-success')] as HTMLButtonElement[];
-    expect(botoes.map((b) => b.disabled)).toEqual([true, false, false]);
-    expect(fixture.nativeElement.textContent.match(/Saída liberada em/g).length).toBe(1);
+    const agenda = TestBed.createComponent(AgendaTransporteComponent).componentInstance;
+    expect([1, 0, -1].map((d) => agenda.chegouODia({ ...VIAGEM, saidaPrevista: `${dia(d)}T23:59:00` }))).toEqual([false, true, true]);
 
     // Na janela, a data também não pode voltar para antes do dia marcado
+    const fixture = TestBed.createComponent(RegistrarViagemComponent);
+    fixture.componentRef.setInput('viagem', { ...VIAGEM, saidaPrevista: `${dia(0)}T23:59:00` });
+    fixture.detectChanges();
     const tela = fixture.componentInstance;
-    tela.abrirRegistro(viagens[1], 'saida');
-    expect(tela.registroValido()).toBe(true);
-    tela.registrando!.quando = `${dia(-1)}T10:00`;
-    expect(tela.registroValido()).toBe(false);
+    expect(tela.valido()).toBe(true);
+    tela.quando = `${dia(-1)}T10:00`;
+    expect(tela.valido()).toBe(false);
   });
 
-  it('deve registrar a saída e mostrar o atraso', () => {
+  it('deve registrar a saída com a hora e o km', () => {
     preparar();
-    const fixture = TestBed.createComponent(ViagemComponent);
+    const fixture = TestBed.createComponent(RegistrarViagemComponent);
+    fixture.componentRef.setInput('viagem', VIAGEM);
     fixture.detectChanges();
-    http.expectOne((r) => r.url === '/api/viagens').flush(pagina([VIAGEM]));
     const tela = fixture.componentInstance;
-    tela.abrirRegistro(VIAGEM, 'saida');
-    Object.assign(tela.registrando!, { quando: '2020-01-10T07:10', km: 1000 });
-    tela.confirmarRegistro();
+    Object.assign(tela, { quando: '2020-01-10T07:10', km: 1000 });
+    tela.registrar();
     const requisicao = http.expectOne('/api/viagens/7/saida');
     expect(requisicao.request.body).toEqual({ quando: '2020-01-10T07:10', km: 1000 });
     requisicao.flush(VIAGEM);
-    http.expectOne((r) => r.url === '/api/viagens').flush(pagina([{ ...VIAGEM, status: 'EM_ANDAMENTO' }]));
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Chegada atrasada');
-    expect(tela.registrando).toBeNull();
   });
 
   it('a agenda mostra as viagens no calendário e os carros do dia escolhido, sem as canceladas', () => {
@@ -248,7 +237,7 @@ describe('Transporte', () => {
     };
     const linhas = () => [...fixture.nativeElement.querySelectorAll('table:not(.calendario) tbody tr')].map((l) => l.textContent);
     const doPeriodo = (numero: string) =>
-      http.expectOne((r) => r.url === '/api/viagens' && r.params.get('page') === numero);
+      http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto') && r.params.get('page') === numero);
     tela.dia = '2020-01-10';
     fixture.detectChanges();
     // Enquanto carrega, nenhum carro parece livre
@@ -266,9 +255,9 @@ describe('Transporte', () => {
     expect(linhas()[0]).toContain('Livre o dia todo');
     expect(linhas()[1]).toContain('07:00 às 12:00');
     expect(linhas()[1]).toContain('Aguardando saída');
-    const botoes = () => [...fixture.nativeElement.querySelectorAll('tbody a.btn')].map((b) => [b.textContent, b.getAttribute('href')]);
-    expect(botoes()).toEqual([['Agendar', '/transporte/viagens?veiculo=2&dia=2020-01-10'],
-      ['Visualizar', '/transporte/viagens?veiculo=1&dia=2020-01-10&visualizar=true']]);
+    // Ocupado de manhã, o carro ainda pode sair à tarde
+    const agendar = [...fixture.nativeElement.querySelectorAll('tbody button[aria-label^="Agendar viagem com"]')];
+    expect(agendar.length).toBe(2);
 
     // Outro dia do mesmo mês não consulta a API de novo
     const dia21 = fixture.nativeElement.querySelector('[aria-label^="21 de"][aria-label$="viagens: 1"]') as HTMLButtonElement;

@@ -11,7 +11,7 @@ export const TRANSPORTE_ROUTES: Routes = [
   {
     path: 'viagens',
     loadComponent: () => import('./paginas/viagem/viagem.component').then((m) => m.ViagemComponent),
-    title: 'Viagens',
+    title: 'Histórico de viagens',
   },
   {
     path: 'veiculos',

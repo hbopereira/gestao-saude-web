@@ -24,7 +24,9 @@ describe('AgendaTransporteComponent', () => {
     saidaPrevista: component.dia + 'T08:00:00', retornoPrevisto: component.dia + 'T09:00:00',
   });
   const veiculos = () => http.expectOne((r) => r.url === '/api/veiculos');
-  const viagens = () => http.expectOne((r) => r.url === '/api/viagens');
+  const viagens = () => http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto'));
+  const abertas = () => http.expectOne((r) => r.url === '/api/viagens' && r.params.get('emAberto') === 'true');
+  const botao = (texto: string) => [...tela().querySelectorAll('button')].find((b) => b.textContent!.trim() === texto)!;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -42,6 +44,7 @@ describe('AgendaTransporteComponent', () => {
   });
 
   afterEach(() => {
+    http.match((r) => r.url === '/api/viagens' && r.params.has('emAberto')).filter((r) => !r.cancelled).forEach((r) => r.flush(pagina([])));
     http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));
     http.verify();
   });
@@ -62,8 +65,7 @@ describe('AgendaTransporteComponent', () => {
 
   it('adiciona pessoa pela janela, sem sair da agenda', () => {
     http.expectOne((r) => r.url === '/api/viagens/pessoas').flush([{ viagemId: 1, nome: 'Maria', acompanhante: false }]);
-    const botao = (texto: string) => [...tela().querySelectorAll('button')].find((b) => b.textContent!.trim() === texto)!;
-    botao('Adicionar pessoa').click();
+    botao('Pessoa').click();
     tela();
     const janela = fixture.debugElement.query(By.directive(AdicionarPessoaComponent)).componentInstance as AdicionarPessoaComponent;
     expect(janela.valido()).toBe(false);
@@ -111,5 +113,63 @@ describe('AgendaTransporteComponent', () => {
     http.expectOne('/api/veiculos/2').flush(carro(2));
     expect(component.linhas.map((l) => l.veiculo.id)).toEqual([2]);
     expect(component.eventos.length).toBe(1);
+  });
+
+  it('avisa sobre as atrasadas de outros dias e registra a chegada sem sair da agenda', () => {
+    const consulta = abertas();
+    expect(consulta.request.params.has('inicio')).toBe(false);
+    const antiga = (id: number, extra = {}) => ({ ...viagem(id, carro(id)), saidaPrevista: '2020-01-10T08:00:00', retornoPrevisto: '2020-01-10T09:00:00', kmSaida: 10, ...extra });
+    // A que ainda está no prazo não entra
+    consulta.flush(pagina([antiga(20, { status: 'EM_ANDAMENTO' }), antiga(21), antiga(22, { status: 'EM_ANDAMENTO', retornoPrevisto: '2090-01-10T09:00:00' })]));
+    const linhas = () => [...tela().querySelectorAll('.alert-warning > div')].map((l) => l.textContent!.trim().replace(/\s+/g, ' '));
+    expect(linhas().length).toBe(1);
+    expect(linhas()[0]).toContain('Chegada atrasada: Carro 20 TST00020, D20, 10/01 09:00');
+    botao('Ver todas as 2 viagens atrasadas').click();
+    expect(linhas()[1]).toContain('Saída atrasada');
+
+    botao('Registrar chegada').click();
+    expect(tela().querySelector('.modal-title')!.textContent).toBe('Registrar chegada');
+    botao('Registrar').click();
+    const envio = http.expectOne('/api/viagens/20/chegada');
+    expect(envio.request.body.km).toBeNull();
+    envio.flush(antiga(20, { status: 'CONCLUIDA' }));
+    expect(tela().querySelector('.modal')).toBeNull();
+    expect(linhas()).toHaveLength(1);
+    expect(tela().textContent).toContain('Chegada de D20 registrada.');
+  });
+
+  it('o menu Mais altera, imprime a lista e cancela a viagem', () => {
+    window.scrollTo = () => {};
+    botao('Mais').click();
+    botao('Lista do motorista').click();
+    http.expectOne('/api/viagens/1/pessoas').flush([]);
+    expect(component.folha).toBeNull();
+    expect(tela().textContent).toContain('ainda não tem os nomes');
+    // O menu fecha depois da escolha
+    expect(botao('Alterar viagem')).toBeUndefined();
+    component.abrirLista(component.linhas[0].viagens[0]);
+    http.expectOne('/api/viagens/1/pessoas').flush([{ nome: 'Maria', localPartida: 'Residência', destino: 'Hospital', acompanhante: true }]);
+    expect(component.folha!.linhas[0]).toEqual([1, 'Maria', 'Residência', 'Hospital', 'Sim', 2]);
+    component.folha = null;
+
+    botao('Mais').click();
+    botao('Cancelar viagem').click();
+    tela();
+    component.cancelar('Chuva');
+    const envio = http.expectOne('/api/viagens/1/cancelamento');
+    expect(envio.request.body).toEqual({ motivo: 'Chuva' });
+    envio.flush({ ...viagem(1, carro(1)), status: 'CANCELADA' });
+    expect(tela().querySelector('.modal')).toBeNull();
+    expect(component.linhas[0].viagens.length).toBe(0);
+    expect(tela().textContent).toContain('Livre o dia todo');
+  });
+
+  it('a viagem agendada aparece no dia dela sem recarregar o mês', () => {
+    botao('Agendar viagem').click();
+    expect(tela().querySelector('.modal-title')!.textContent).toContain('Agendar viagem');
+    component.viagemSalva({ ...viagem(30, carro(1)), saidaPrevista: component.dia + 'T10:00:00', retornoPrevisto: component.dia + 'T11:00:00' } as never);
+    expect(tela().querySelector('.modal')).toBeNull();
+    expect(component.linhas[0].viagens.map((v) => v.id)).toEqual([1, 30]);
+    expect(tela().textContent).toContain('Viagem para D30 agendada.');
   });
 });

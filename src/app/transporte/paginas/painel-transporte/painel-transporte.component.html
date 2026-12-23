@@ -23,7 +23,7 @@
         </a>
       </div>
       <div class="col-6 col-lg-4 col-xxl-2">
-        <a class="card indicador" routerLink="/transporte/viagens">
+        <a class="card indicador" routerLink="/transporte/viagens" [queryParams]="{ abertas: true }">
           <div class="card-body">
             <div class="text-muted small">Em viagem agora</div>
             <div class="valor">{{ t.indicadores.emAndamento | number }}</div>

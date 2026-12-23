@@ -2,7 +2,6 @@ import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender,
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
 
 import { PessoaViagem, Viagem } from '../../model/transporte';
 import { formatarPlaca, preenchido } from '../../../util/validacoes';
@@ -19,8 +18,8 @@ export class AdicionarPessoaComponent implements OnInit {
   private viagemService = inject(ViagemService);
   private injector = inject(Injector);
 
-  // Viagens agendadas do veículo; com mais de uma, a janela pergunta qual
-  viagens = input.required<Viagem[]>();
+  // Como estava ao abrir a janela; depois vale a que a API devolve
+  inicial = input.required<Viagem>({ alias: 'viagem' });
 
   adicionada = output<{ viagem: Viagem; pessoas: PessoaViagem[] }>();
   fechada = output<void>();
@@ -34,21 +33,12 @@ export class AdicionarPessoaComponent implements OnInit {
   erro = '';
   formatarPlaca = formatarPlaca;
 
-  private consulta?: Subscription;
   private campoNome = viewChild<ElementRef<HTMLInputElement>>('campoNome');
 
   ngOnInit(): void {
-    this.escolher(this.viagens()[0]);
-  }
-
-  escolher(viagem: Viagem): void {
-    this.consulta?.unsubscribe();
-    this.viagem = viagem;
-    this.pessoas = null;
-    this.mensagem = '';
-    this.erro = '';
-    this.nova = this.pessoaVazia(viagem.destino);
-    this.consulta = this.viagemService.listarPessoas(viagem.id).subscribe({
+    this.viagem = this.inicial();
+    this.nova = this.pessoaVazia(this.viagem.destino);
+    this.viagemService.listarPessoas(this.viagem.id).subscribe({
       next: (pessoas) => {
         this.pessoas = pessoas;
         this.prepararProxima();
@@ -109,8 +99,6 @@ export class AdicionarPessoaComponent implements OnInit {
       this.fechada.emit();
     }
   }
-
-  mesmaViagem = (a: Viagem, b: Viagem) => a?.id === b?.id;
 
   private pessoaVazia(destino: string): PessoaViagem {
     return { nome: '', localPartida: '', destino, acompanhante: false };

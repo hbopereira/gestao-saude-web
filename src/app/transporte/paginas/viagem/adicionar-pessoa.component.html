@@ -18,16 +18,7 @@
         <p class="mb-2">
           <strong>{{ viagem.veiculo.modelo }} {{ formatarPlaca(viagem.veiculo.placa) }}</strong>, com {{ viagem.motorista.nome }}
         </p>
-        <div class="mb-3" *ngIf="viagens().length > 1; else umaViagem">
-          <label class="form-label" for="viagemPessoa">Viagem</label>
-          <select id="viagemPessoa" name="viagemPessoa" class="form-select" [ngModel]="viagem" (ngModelChange)="escolher($event)"
-            [compareWith]="mesmaViagem" [disabled]="salvando">
-            <option *ngFor="let v of viagens()" [ngValue]="v">{{ v.saidaPrevista | date:'dd/MM HH:mm' }} - {{ v.destino }}</option>
-          </select>
-        </div>
-        <ng-template #umaViagem>
-          <p>{{ viagem.saidaPrevista | date:'dd/MM/yyyy HH:mm' }} - {{ viagem.destino }}</p>
-        </ng-template>
+        <p>{{ viagem.saidaPrevista | date:'dd/MM/yyyy HH:mm' }} - {{ viagem.destino }}</p>
 
         <!-- QUEM JÁ ESTÁ -->
         <div class="small mb-3" *ngIf="pessoas as lista">
