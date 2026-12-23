@@ -58,6 +58,31 @@ describe('Transporte', () => {
     http.expectOne((r) => r.url === '/api/viagens').flush(pagina([]));
   });
 
+  it('aberta pelo Visualizar da agenda, avisa quando o veículo volta', () => {
+    preparar({ veiculo: '1', dia: '2090-01-10', visualizar: 'true' });
+    const fixture = TestBed.createComponent(ViagemComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/veiculos/1').flush(VAN);
+    const lista = http.expectOne((r) => r.url === '/api/viagens');
+    expect(['veiculoId', 'inicio', 'fim', 'emAberto'].map((p) => lista.request.params.get(p)))
+      .toEqual(['1', '2090-01-10', '2090-01-10', 'true']);
+    lista.flush(pagina([{ ...VIAGEM, saidaPrevista: '2090-01-10T07:00:00', retornoPrevisto: '2090-01-10T12:00:00' }]));
+    const aviso = () => {
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('.alert-warning')?.textContent.replace(/\s+/g, ' ');
+    };
+    expect(aviso()).toContain('só estará disponível depois do horário de retorno previsto');
+    expect(aviso()).toContain('Retorno previsto em 10/01/2090 às 12:00');
+    expect(aviso()).not.toContain('atrasada');
+    expect(fixture.componentInstance.nova.veiculoId).toBe(1);
+
+    // Com a viagem cancelada, o veículo ficou livre
+    fixture.componentInstance.carregar();
+    http.expectOne((r) => r.url === '/api/viagens').flush(pagina([]));
+    expect(aviso()).toBeUndefined();
+  });
+
   it('a lista de pessoas define o total, com os acompanhantes, e vira a folha do motorista', () => {
     preparar();
     const fixture = TestBed.createComponent(ViagemComponent);
@@ -169,6 +194,9 @@ describe('Transporte', () => {
     expect(eventos).toEqual(['07:00 Van: Londrina', '07:00 Cronos: Curitiba', '07:00 Cronos: Curitiba']);
     expect(linhas()[0]).toContain('Livre o dia todo');
     expect(linhas()[1]).toContain('07:00 às 12:00');
+    const botoes = () => [...fixture.nativeElement.querySelectorAll('tbody a.btn')].map((b) => [b.textContent, b.getAttribute('href')]);
+    expect(botoes()).toEqual([['Agendar', '/transporte/viagens?veiculo=2&dia=2020-01-10'],
+      ['Visualizar', '/transporte/viagens?veiculo=1&dia=2020-01-10&visualizar=true']]);
 
     // Outro dia do mesmo mês não consulta a API de novo
     const dia21 = fixture.nativeElement.querySelector('[aria-label^="21 de"][aria-label$="viagens: 1"]') as HTMLButtonElement;

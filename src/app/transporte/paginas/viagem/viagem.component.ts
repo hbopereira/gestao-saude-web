@@ -59,6 +59,8 @@ export class ViagemComponent implements OnInit {
   totalPaginas = 0;
   totalRegistros = 0;
   private consulta?: Subscription;
+  // Veículo e dia abertos pelo Visualizar da agenda
+  visualizando: { veiculo: Veiculo; dia: string } | null = null;
 
   carregando = false;
   salvando = false;
@@ -72,11 +74,19 @@ export class ViagemComponent implements OnInit {
   erroJanela = '';
 
   ngOnInit(): void {
-    this.carregar();
     // Vindo da agenda: veículo e dia já escolhidos
     const parametros = this.rota.snapshot.queryParamMap;
     const veiculoId = Number(parametros.get('veiculo'));
     const dia = parametros.get('dia');
+    if (veiculoId) {
+      // A agenda costuma estar rolada até a lista de veículos, e o aviso fica no topo
+      window.scrollTo({ top: 0 });
+    }
+    if (veiculoId && dia && parametros.has('visualizar')) {
+      this.visualizar(veiculoId, dia);
+      return;
+    }
+    this.carregar();
     if (dia) {
       this.nova.saidaPrevista = `${dia}T07:00`;
     }
@@ -86,6 +96,30 @@ export class ViagemComponent implements OnInit {
         error: (e: HttpErrorResponse) => (this.erro = this.textoErro(e)),
       });
     }
+  }
+
+  // Lista só as viagens abertas do veículo no dia, para o aviso dizer quando ele volta
+  private visualizar(veiculoId: number, dia: string): void {
+    this.carregando = true;
+    this.veiculoService.buscarPorId(veiculoId).subscribe({
+      next: (veiculo) => {
+        this.escolherVeiculo(veiculo);
+        this.visualizando = { veiculo, dia };
+        this.filtro = { inicio: dia, fim: dia, emAberto: true, veiculoId };
+        this.carregar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.carregar();
+        this.erro = this.textoErro(e);
+      },
+    });
+  }
+
+  // Viagens que ocupam o veículo aberto pela agenda; se os filtros mudarem, a lista já não é a dele
+  ocupacoes(): Viagem[] {
+    const { inicio, fim, emAberto, veiculoId } = this.filtro;
+    const v = this.visualizando;
+    return v && emAberto && veiculoId === v.veiculo.id && inicio === v.dia && fim === v.dia ? this.viagens : [];
   }
 
   carregar(): void {

@@ -28,6 +28,22 @@
   <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
 </div>
 
+<!-- VEÍCULO OCUPADO, ABERTO PELA AGENDA -->
+<div class="alert alert-warning" role="status" *ngIf="ocupacoes().length">
+  <strong>
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    O veículo {{ visualizando!.veiculo.modelo }} {{ formatarPlaca(visualizando!.veiculo.placa) }} já tem viagem neste dia
+    e só estará disponível depois do horário de retorno previsto:
+  </strong>
+  <ul class="mb-0 mt-2">
+    <li *ngFor="let v of ocupacoes()">
+      Retorno previsto em <strong>{{ v.retornoPrevisto | date:"dd/MM/yyyy 'às' HH:mm" }}</strong>,
+      da viagem para {{ v.destino }}, com saída em {{ v.saidaPrevista | date:"dd/MM/yyyy 'às' HH:mm" }}.
+      <span *ngIf="atrasada(v)">Está atrasada: registre a chegada para liberar o veículo.</span>
+    </li>
+  </ul>
+</div>
+
 <!-- FORMULÁRIO -->
 <div class="card mb-4">
   <div class="card-body">
@@ -157,7 +173,7 @@
   <div class="col-md-6 col-xl-5">
     <label class="form-label" for="filtroVeiculo">Veículo</label>
     <app-busca-select inputId="filtroVeiculo" [(ngModel)]="filtro.veiculoId" (ngModelChange)="irParaPagina(0)"
-      [buscar]="buscarTodosVeiculos" [rotulo]="rotuloVeiculo" placeholder="Todos"></app-busca-select>
+      [conhecido]="visualizando?.veiculo ?? null" [buscar]="buscarTodosVeiculos" [rotulo]="rotuloVeiculo" placeholder="Todos"></app-busca-select>
   </div>
   <div class="col-6 col-xl-2">
     <label class="form-label" for="filtroInicio">De</label>

@@ -48,7 +48,7 @@ export class AgendaTransporteComponent implements OnInit {
   // Todas as do dia escolhido, inclusive as de carros de outra página
   private viagensDoDia: Viagem[] = [];
   eventos: EventoCalendario[] = [];
-  linhas: { veiculo: Veiculo; viagens: Viagem[] }[] = [];
+  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupado: boolean }[] = [];
   folha: Relatorio | null = null;
 
   private carregandoViagens = false;
@@ -152,7 +152,11 @@ export class AgendaTransporteComponent implements OnInit {
       doDia.filter((v) => !v.veiculo.ativo && !veiculos.has(v.veiculo.id)).forEach((v) => veiculos.set(v.veiculo.id, v.veiculo));
     }
     this.linhas = [...veiculos.values()]
-      .map((veiculo) => ({ veiculo, viagens: doDia.filter((v) => v.veiculo.id === veiculo.id) }));
+      .map((veiculo) => {
+        const viagens = doDia.filter((v) => v.veiculo.id === veiculo.id);
+        // Viagem concluída já liberou o carro
+        return { veiculo, viagens, ocupado: viagens.some((v) => v.status !== 'CONCLUIDA') };
+      });
   }
 
   status(valor: string) {

@@ -79,9 +79,10 @@
           </div>
         </td>
         <td class="text-center">
-          <a class="btn btn-sm btn-primary" *ngIf="l.veiculo.ativo" routerLink="/transporte/viagens"
-            [queryParams]="{ veiculo: l.veiculo.id, dia: dia }"
-            [attr.aria-label]="'Agendar viagem com ' + l.veiculo.modelo + ' ' + l.veiculo.placa">Agendar</a>
+          <a class="btn btn-sm" *ngIf="l.veiculo.ativo" routerLink="/transporte/viagens"
+            [class.btn-primary]="!l.ocupado" [class.btn-outline-primary]="l.ocupado"
+            [queryParams]="{ veiculo: l.veiculo.id, dia: dia, visualizar: l.ocupado || null }"
+            [attr.aria-label]="(l.ocupado ? 'Visualizar viagens de ' : 'Agendar viagem com ') + l.veiculo.modelo + ' ' + l.veiculo.placa">{{ l.ocupado ? 'Visualizar' : 'Agendar' }}</a>
         </td>
       </tr>
 
