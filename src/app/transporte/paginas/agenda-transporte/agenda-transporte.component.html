@@ -105,5 +105,5 @@
 <app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
   descricao="veículos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
 
-<a class="btn btn-outline-secondary mt-3" routerLink="/transporte/viagens">Registrar saída ou chegada</a>
+<a class="btn btn-outline-secondary mt-3" routerLink="/transporte/viagens" [queryParams]="{ dia: dia, registrar: true }">Registrar saída ou chegada</a>
 </ng-template>

@@ -18,7 +18,7 @@ import { acompanharHora } from '../../../util/relogio';
 import { MotoristaService } from '../motorista/motorista.service';
 import { VeiculoService } from '../veiculo/veiculo.service';
 import { listaMotorista, totalPessoas } from './lista-motorista';
-import { Ocupacao, atraso, resumirOcupacao, saidaAtrasada } from './ocupacao';
+import { VeiculoOcupado, atraso, resumirPorVeiculo, saidaAtrasada } from './ocupacao';
 import { ViagemService } from './viagem.service';
 
 @Component({
@@ -61,10 +61,15 @@ export class ViagemComponent implements OnInit {
   totalPaginas = 0;
   totalRegistros = 0;
   private consulta?: Subscription;
-  // Veículo e dia abertos pelo Visualizar da agenda
-  visualizando: { veiculo: Veiculo; dia: string } | null = null;
-  ocupacao: Ocupacao | null = null;
-  verHorarios = false;
+  // Dia aberto pela agenda: de um veículo (Visualizar) ou de todos (Registrar saída ou chegada)
+  visualizando: { veiculo: Veiculo | null; dia: string } | null = null;
+  private viagensDoDia: Viagem[] = [];
+  private consultaDoDia?: Subscription;
+  ocupados: VeiculoOcupado[] = [];
+  readonly maximoAvisos = 3;
+  verTodosAvisos = false;
+  // Id do veículo com os horários abertos no aviso
+  verHorarios: number | null = null;
 
   carregando = false;
   salvando = false;
@@ -86,12 +91,16 @@ export class ViagemComponent implements OnInit {
     const parametros = this.rota.snapshot.queryParamMap;
     const veiculoId = Number(parametros.get('veiculo'));
     const dia = parametros.get('dia');
-    if (veiculoId) {
+    if (dia) {
       // A agenda costuma estar rolada até a lista de veículos, e o aviso fica no topo
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
     if (veiculoId && dia && parametros.has('visualizar')) {
       this.visualizar(veiculoId, dia);
+      return;
+    }
+    if (dia && parametros.has('registrar')) {
+      this.abrirDia(dia, null);
       return;
     }
     this.carregar();
@@ -112,9 +121,7 @@ export class ViagemComponent implements OnInit {
     this.veiculoService.buscarPorId(veiculoId).subscribe({
       next: (veiculo) => {
         this.escolherVeiculo(veiculo);
-        this.visualizando = { veiculo, dia };
-        this.filtro = { inicio: dia, fim: dia, emAberto: true, veiculoId };
-        this.carregar();
+        this.abrirDia(dia, veiculo);
       },
       error: (e: HttpErrorResponse) => {
         this.carregar();
@@ -123,15 +130,39 @@ export class ViagemComponent implements OnInit {
     });
   }
 
-  // Se os filtros mudarem, a lista já não é a do veículo aberto pela agenda
-  private listaDoVisualizado(): boolean {
-    const { inicio, fim, emAberto, veiculoId } = this.filtro;
-    const v = this.visualizando;
-    return !!v && emAberto && veiculoId === v.veiculo.id && inicio === v.dia && fim === v.dia;
+  private abrirDia(dia: string, veiculo: Veiculo | null): void {
+    this.visualizando = { veiculo, dia };
+    this.filtro = { inicio: dia, fim: dia, emAberto: true, veiculoId: veiculo?.id ?? null };
+    this.carregar();
+  }
+
+  // Se os filtros mudarem, a lista já não é a do dia aberto pela agenda
+  private listaDoDia(): boolean {
+    const { inicio, fim, emAberto } = this.filtro;
+    const dia = this.visualizando?.dia;
+    return !!dia && emAberto && inicio === dia && fim === dia;
+  }
+
+  // O aviso considera o dia inteiro, mesmo quando a lista tem mais de uma página
+  private carregarAvisos(lista: Pagina<Viagem>): void {
+    this.consultaDoDia?.unsubscribe();
+    if (!this.listaDoDia() || lista.page.totalPages <= 1) {
+      this.viagensDoDia = this.listaDoDia() ? lista.content : [];
+      this.resumir();
+      return;
+    }
+    const { inicio, fim, veiculoId } = this.filtro;
+    this.consultaDoDia = this.viagemService.listarPeriodo(inicio, fim).subscribe({
+      next: (viagens) => {
+        this.viagensDoDia = viagens.filter((v) => !veiculoId || v.veiculo.id === veiculoId);
+        this.resumir();
+      },
+      error: (e: HttpErrorResponse) => (this.erro = this.textoErro(e)),
+    });
   }
 
   private resumir(): void {
-    this.ocupacao = this.listaDoVisualizado() ? resumirOcupacao(this.viagens) : null;
+    this.ocupados = resumirPorVeiculo(this.viagensDoDia);
   }
 
   carregar(): void {
@@ -140,7 +171,7 @@ export class ViagemComponent implements OnInit {
     this.consulta = this.viagemService.listar(this.pagina, this.tamanho, this.filtro).subscribe({
       next: (resposta) => {
         this.viagens = resposta.content;
-        this.resumir();
+        this.carregarAvisos(resposta);
         this.totalPaginas = resposta.page.totalPages;
         this.totalRegistros = resposta.page.totalElements;
         this.carregando = false;

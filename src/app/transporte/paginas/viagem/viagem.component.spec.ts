@@ -90,6 +90,38 @@ describe('Transporte', () => {
     expect(aviso()).toBeUndefined();
   });
 
+  it('aberta pelo Registrar da agenda, avisa sobre todos os veículos ocupados do dia', () => {
+    preparar({ dia: '2090-01-10', registrar: 'true' });
+    const fixture = TestBed.createComponent(ViagemComponent);
+    fixture.detectChanges();
+    const lista = http.expectOne((r) => r.url === '/api/viagens');
+    expect(['veiculoId', 'inicio', 'fim', 'emAberto'].map((p) => lista.request.params.get(p)))
+      .toEqual([null, '2090-01-10', '2090-01-10', 'true']);
+    const viagem = (id: number, saida: string, extra = {}) => ({ ...VIAGEM, id, veiculo: { ...VAN, id, modelo: 'Carro ' + id },
+      saidaPrevista: `2090-01-10T${saida}:00`, retornoPrevisto: '2090-01-10T18:00:00', ...extra });
+    // A lista tem outra página: o aviso busca o dia inteiro
+    lista.flush({ content: [viagem(1, '09:00')], page: { size: 20, number: 0, totalElements: 21, totalPages: 2 } });
+    http.expectOne((r) => r.url === '/api/viagens' && r.params.get('size') === '100').flush(pagina([
+      viagem(1, '09:00'), viagem(2, '08:00'), viagem(3, '07:00'), viagem(5, '06:00', { status: 'CONCLUIDA' }),
+      viagem(4, '10:00', { status: 'EM_ANDAMENTO', saidaPrevista: '2020-01-09T10:00:00', retornoPrevisto: '2020-01-09T18:00:00' })]));
+    const linhas = () => {
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      return [...fixture.nativeElement.querySelectorAll('.alert-warning > div')].map((d) => d.textContent.trim().replace(/\s+/g, ' '));
+    };
+    // O atrasado vem primeiro, e só três aparecem até pedir todos
+    expect(linhas().map((l) => l.substring(0, 7))).toEqual(['Carro 4', 'Carro 3', 'Carro 2']);
+    expect(linhas()[0]).toContain('Chegada atrasada');
+    expect(linhas()[1]).toContain('Livre só depois do retorno previsto, 18:00');
+    const botoes = fixture.nativeElement.querySelectorAll('.alert-warning button');
+    expect(botoes[3].textContent).toBe('Ver todos os 4 veículos ocupados');
+    botoes[3].click();
+    expect(linhas().length).toBe(4);
+    // Não escolhe veículo nem data para uma viagem nova
+    expect(fixture.componentInstance.nova.veiculoId).toBeNull();
+    expect(fixture.componentInstance.nova.saidaPrevista).toBe('');
+  });
+
   it('passado o horário sem registrar a saída, a viagem fica atrasada sozinha', () => {
     vi.useFakeTimers();
     try {

@@ -28,23 +28,29 @@
   <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
 </div>
 
-<!-- VEÍCULO OCUPADO, ABERTO PELA AGENDA -->
-<div class="alert alert-warning py-2" role="status" *ngIf="ocupacao as o">
-  <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-  <strong>{{ visualizando!.veiculo.modelo }} {{ formatarPlaca(visualizando!.veiculo.placa) }}</strong>
-  ocupado: {{ o.total }} {{ o.total === 1 ? 'viagem' : 'viagens' }} neste dia.
-  <ng-container *ngIf="o.chegadaAtrasada; else noHorario"><strong>Chegada atrasada:</strong> registre a chegada para liberar o veículo.</ng-container>
-  <ng-template #noHorario>
-    <ng-container *ngIf="o.saidaAtrasada"><strong>Saída atrasada:</strong> registre, altere ou cancele.</ng-container>
-    Livre só depois do retorno previsto, <strong>{{ o.livreApos | date:formatoHora(o.livreApos) }}</strong>{{ o.temIntervalo ? ', ou nos intervalos' : '' }}.</ng-template>
-  <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline alert-link" [attr.aria-expanded]="verHorarios"
-    (click)="verHorarios = !verHorarios">{{ verHorarios ? 'Esconder horários' : 'Ver horários' }}</button>
-  <ul class="list-unstyled small mt-2 mb-0" *ngIf="verHorarios">
-    <li *ngFor="let h of o.horarios" [class.text-success]="!h.viagem">
-      <strong>{{ h.inicio | date:formatoHora(h.inicio) }} às {{ h.fim | date:formatoHora(h.fim) }}</strong>
-      {{ h.viagem ? h.viagem.destino : 'Livre' }}
-    </li>
-  </ul>
+<!-- VEÍCULOS OCUPADOS NO DIA ABERTO PELA AGENDA -->
+<div class="alert alert-warning py-2" role="status" *ngIf="ocupados.length">
+  <div *ngFor="let item of verTodosAvisos ? ocupados : ocupados.slice(0, maximoAvisos); let primeiro = first" [class.mt-1]="!primeiro">
+    <ng-container *ngIf="item.ocupacao as o">
+      <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+      <strong>{{ item.veiculo.modelo }} {{ formatarPlaca(item.veiculo.placa) }}</strong>
+      ocupado: {{ o.total }} {{ o.total === 1 ? 'viagem' : 'viagens' }} neste dia.
+      <ng-container *ngIf="o.chegadaAtrasada; else noHorario"><strong>Chegada atrasada:</strong> registre a chegada para liberar o veículo.</ng-container>
+      <ng-template #noHorario>
+        <ng-container *ngIf="o.saidaAtrasada"><strong>Saída atrasada:</strong> registre, altere ou cancele.</ng-container>
+        Livre só depois do retorno previsto, <strong>{{ o.livreApos | date:formatoHora(o.livreApos) }}</strong>{{ o.temIntervalo ? ', ou nos intervalos' : '' }}.</ng-template>
+      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline alert-link" [attr.aria-expanded]="verHorarios === item.veiculo.id"
+        (click)="verHorarios = verHorarios === item.veiculo.id ? null : item.veiculo.id!">{{ verHorarios === item.veiculo.id ? 'Esconder horários' : 'Ver horários' }}</button>
+      <ul class="list-unstyled small my-2" *ngIf="verHorarios === item.veiculo.id">
+        <li *ngFor="let h of o.horarios" [class.text-success]="!h.viagem">
+          <strong>{{ h.inicio | date:formatoHora(h.inicio) }} às {{ h.fim | date:formatoHora(h.fim) }}</strong>
+          {{ h.viagem ? h.viagem.destino : 'Livre' }}
+        </li>
+      </ul>
+    </ng-container>
+  </div>
+  <button type="button" class="btn btn-link btn-sm p-0 mt-1 alert-link" *ngIf="ocupados.length > maximoAvisos" [attr.aria-expanded]="verTodosAvisos"
+    (click)="verTodosAvisos = !verTodosAvisos">{{ verTodosAvisos ? 'Mostrar menos' : 'Ver todos os ' + ocupados.length + ' veículos ocupados' }}</button>
 </div>
 
 <!-- FORMULÁRIO -->
