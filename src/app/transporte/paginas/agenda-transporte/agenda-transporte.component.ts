@@ -16,11 +16,11 @@ import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.compo
 import { formatarPlaca, hoje } from '../../../util/validacoes';
 import { acompanharHora } from '../../../util/relogio';
 import { VeiculoService } from '../veiculo/veiculo.service';
-import { AdicionarPessoaComponent } from '../viagem/adicionar-pessoa.component';
-import { AgendarViagemComponent } from '../viagem/agendar-viagem.component';
-import { Ocupacao, atraso, diaNaAgenda, resumirOcupacao, saidaAtrasada } from '../viagem/ocupacao';
-import { RegistrarViagemComponent } from '../viagem/registrar-viagem.component';
-import { listaMotorista, totalPessoas } from '../viagem/lista-motorista';
+import { AdicionarPessoaComponent } from '../viagem/components/adicionar-pessoa/adicionar-pessoa.component';
+import { AgendarViagemComponent } from '../viagem/components/agendar-viagem/agendar-viagem.component';
+import { Ocupacao, atraso, diaNaAgenda, resumirOcupacao, saidaAtrasada } from '../viagem/util/ocupacao';
+import { RegistrarViagemComponent } from '../viagem/components/registrar-viagem/registrar-viagem.component';
+import { listaMotorista, totalPessoas } from '../viagem/util/lista-motorista';
 import { ViagemService } from '../viagem/viagem.service';
 
 type Passageiro = { nome: string; acompanhante: boolean };

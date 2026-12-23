@@ -3,10 +3,10 @@ import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { PessoaViagem, Viagem } from '../../model/transporte';
-import { formatarPlaca, preenchido } from '../../../util/validacoes';
-import { totalPessoas } from './lista-motorista';
-import { ViagemService } from './viagem.service';
+import { PessoaViagem, Viagem } from '../../../../model/transporte';
+import { formatarPlaca, preenchido } from '../../../../../util/validacoes';
+import { totalPessoas } from '../../util/lista-motorista';
+import { ViagemService } from '../../viagem.service';
 
 // Janela que inclui pessoas em uma viagem agendada; cada uma já fica gravada ao clicar em Adicionar
 @Component({

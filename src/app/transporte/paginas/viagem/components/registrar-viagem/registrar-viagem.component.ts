@@ -3,9 +3,9 @@ import { DatePipe, DecimalPipe, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { Viagem } from '../../model/transporte';
-import { agora, formatarPlaca, inteiroPositivo } from '../../../util/validacoes';
-import { ViagemService } from './viagem.service';
+import { Viagem } from '../../../../model/transporte';
+import { agora, formatarPlaca, inteiroPositivo } from '../../../../../util/validacoes';
+import { ViagemService } from '../../viagem.service';
 
 // Janela que registra a saída de uma viagem agendada ou a chegada de uma em andamento
 @Component({

@@ -1,5 +1,5 @@
-import { Viagem } from '../../model/transporte';
-import { agora } from '../../../util/validacoes';
+import { Viagem } from '../../../model/transporte';
+import { agora } from '../../../../util/validacoes';
 
 export interface Horario {
   inicio: string;

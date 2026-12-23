@@ -10,7 +10,7 @@ export const TRANSPORTE_ROUTES: Routes = [
   },
   {
     path: 'viagens',
-    loadComponent: () => import('./paginas/viagem/viagem.component').then((m) => m.ViagemComponent),
+    loadComponent: () => import('./paginas/viagem/historico/viagem.component').then((m) => m.ViagemComponent),
     title: 'Histórico de viagens',
   },
   {

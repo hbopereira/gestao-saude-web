@@ -1,8 +1,8 @@
 import { formatDate } from '@angular/common';
 
-import { Relatorio } from '../../../model/relatorio';
-import { PessoaViagem, Viagem } from '../../model/transporte';
-import { formatarPlaca } from '../../../util/validacoes';
+import { Relatorio } from '../../../../model/relatorio';
+import { PessoaViagem, Viagem } from '../../../model/transporte';
+import { formatarPlaca } from '../../../../util/validacoes';
 
 // Cada pessoa ocupa um lugar, e o acompanhante dela, outro
 export function totalPessoas(pessoas: Pick<PessoaViagem, 'acompanhante'>[]): number {

@@ -4,15 +4,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Observable, Subscription, tap } from 'rxjs';
 
-import { Pagina } from '../../../model/pagina';
-import { Motorista, NovaViagem, PessoaViagem, Veiculo, Viagem } from '../../model/transporte';
-import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
-import { formatarPlaca, inteiroPositivo, preenchido } from '../../../util/validacoes';
-import { MotoristaService } from '../motorista/motorista.service';
-import { VeiculoService } from '../veiculo/veiculo.service';
-import { totalPessoas } from './lista-motorista';
-import { Horario, Ocupacao, resumirOcupacao } from './ocupacao';
-import { ViagemService } from './viagem.service';
+import { Pagina } from '../../../../../model/pagina';
+import { Motorista, NovaViagem, PessoaViagem, Veiculo, Viagem } from '../../../../model/transporte';
+import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
+import { formatarPlaca, inteiroPositivo, preenchido } from '../../../../../util/validacoes';
+import { MotoristaService } from '../../../motorista/motorista.service';
+import { VeiculoService } from '../../../veiculo/veiculo.service';
+import { totalPessoas } from '../../util/lista-motorista';
+import { Horario, Ocupacao, resumirOcupacao } from '../../util/ocupacao';
+import { ViagemService } from '../../viagem.service';
 
 // Janela para agendar uma viagem ou alterar uma já agendada.
 // Não fecha com Esc nem ao clicar fora, para não perder o que foi digitado

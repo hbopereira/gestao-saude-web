@@ -3,12 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
-import { semanasDoMes } from '../../../templates/calendario/calendario.component';
-import { AgendaTransporteComponent } from '../agenda-transporte/agenda-transporte.component';
-import { MotoristaComponent } from '../motorista/motorista.component';
-import { VeiculoComponent } from '../veiculo/veiculo.component';
-import { AgendarViagemComponent } from './agendar-viagem.component';
-import { RegistrarViagemComponent } from './registrar-viagem.component';
+import { semanasDoMes } from '../../../../templates/calendario/calendario.component';
+import { AgendaTransporteComponent } from '../../agenda-transporte/agenda-transporte.component';
+import { MotoristaComponent } from '../../motorista/motorista.component';
+import { VeiculoComponent } from '../../veiculo/veiculo.component';
+import { AgendarViagemComponent } from '../components/agendar-viagem/agendar-viagem.component';
+import { RegistrarViagemComponent } from '../components/registrar-viagem/registrar-viagem.component';
 import { ViagemComponent } from './viagem.component';
 
 const pagina = (content: object[]) => ({

@@ -5,17 +5,17 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
-import { STATUS_VIAGEM } from '../../constantes/transporte';
-import { Relatorio } from '../../../model/relatorio';
-import { FiltroViagem, Veiculo, Viagem } from '../../model/transporte';
-import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
-import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
-import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { formatarPlaca } from '../../../util/validacoes';
-import { VeiculoService } from '../veiculo/veiculo.service';
-import { listaMotorista } from './lista-motorista';
-import { atraso, diaNaAgenda, saidaAtrasada } from './ocupacao';
-import { ViagemService } from './viagem.service';
+import { STATUS_VIAGEM } from '../../../constantes/transporte';
+import { Relatorio } from '../../../../model/relatorio';
+import { FiltroViagem, Veiculo, Viagem } from '../../../model/transporte';
+import { BuscaSelectComponent } from '../../../../templates/busca-select/busca-select.component';
+import { FolhaRelatorioComponent } from '../../../../templates/folha-relatorio/folha-relatorio.component';
+import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
+import { formatarPlaca } from '../../../../util/validacoes';
+import { VeiculoService } from '../../veiculo/veiculo.service';
+import { listaMotorista } from '../util/lista-motorista';
+import { atraso, diaNaAgenda, saidaAtrasada } from '../util/ocupacao';
+import { ViagemService } from '../viagem.service';
 
 // Histórico, só para consulta: agendar, registrar e cancelar ficam na agenda
 @Component({
