@@ -13,8 +13,8 @@
   <thead class="table-light">
     <tr>
       <th *ngFor="let nome of nomesDias" class="text-center" scope="col">
-        <span class="d-none d-md-inline">{{ nome }}</span>
-        <span class="d-md-none" aria-hidden="true">{{ nome.charAt(0) }}</span>
+        <span class="nome-longo">{{ nome }}</span>
+        <span class="nome-curto" aria-hidden="true">{{ nome.substring(0, 3) }}</span>
       </th>
     </tr>
   </thead>

@@ -4,7 +4,7 @@ import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { FiltroViagem, NovaViagem, PessoaViagem, Viagem } from '../../model/transporte';
+import { FiltroViagem, NovaViagem, PassageiroViagem, PessoaViagem, Viagem } from '../../model/transporte';
 
 @Injectable({ providedIn: 'root' })
 export class ViagemService {
@@ -42,6 +42,15 @@ export class ViagemService {
 
   listarPessoas(id: number): Observable<PessoaViagem[]> {
     return this.http.get<PessoaViagem[]>(`${this.url}/${id}/pessoas`);
+  }
+
+  // Nomes de várias viagens em uma consulta só
+  listarPassageiros(viagens: number[]): Observable<PassageiroViagem[]> {
+    return this.http.get<PassageiroViagem[]>(`${this.url}/pessoas`, { params: { ids: viagens.join(',') } });
+  }
+
+  adicionarPessoa(id: number, pessoa: PessoaViagem): Observable<Viagem> {
+    return this.http.post<Viagem>(`${this.url}/${id}/pessoas`, pessoa);
   }
 
   agendar(viagem: NovaViagem): Observable<Viagem> {

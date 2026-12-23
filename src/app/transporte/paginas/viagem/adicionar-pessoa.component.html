@@ -1,0 +1,75 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloPessoa">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" (ngSubmit)="adicionar()">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloPessoa">
+          <i class="bi bi-person-plus" aria-hidden="true"></i>
+          Adicionar pessoa
+        </h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-danger py-2" role="alert" *ngIf="erro">{{ erro }}</div>
+        <div class="alert alert-success py-2" role="status" *ngIf="mensagem">{{ mensagem }}</div>
+
+        <!-- VIAGEM -->
+        <p class="mb-2">
+          <strong>{{ viagem.veiculo.modelo }} {{ formatarPlaca(viagem.veiculo.placa) }}</strong>, com {{ viagem.motorista.nome }}
+        </p>
+        <div class="mb-3" *ngIf="viagens().length > 1; else umaViagem">
+          <label class="form-label" for="viagemPessoa">Viagem</label>
+          <select id="viagemPessoa" name="viagemPessoa" class="form-select" [ngModel]="viagem" (ngModelChange)="escolher($event)"
+            [compareWith]="mesmaViagem" [disabled]="salvando">
+            <option *ngFor="let v of viagens()" [ngValue]="v">{{ v.saidaPrevista | date:'dd/MM HH:mm' }} - {{ v.destino }}</option>
+          </select>
+        </div>
+        <ng-template #umaViagem>
+          <p>{{ viagem.saidaPrevista | date:'dd/MM/yyyy HH:mm' }} - {{ viagem.destino }}</p>
+        </ng-template>
+
+        <!-- QUEM JÁ ESTÁ -->
+        <div class="small mb-3" *ngIf="pessoas as lista">
+          <strong>{{ totalCom(lista) }} de {{ viagem.veiculo.capacidade }} lugares ocupados</strong>
+          <div class="text-muted" *ngFor="let p of lista; let i = index">{{ i + 1 }}. {{ p.nome }}{{ p.acompanhante ? ' (com acompanhante)' : '' }}</div>
+        </div>
+
+        <!-- NOVA PESSOA -->
+        <div class="mb-3">
+          <label class="form-label" for="nomePessoa">Nome</label>
+          <input #campoNome id="nomePessoa" name="nomePessoa" type="text" class="form-control" [(ngModel)]="nova.nome"
+            maxlength="150" autocomplete="off">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="partidaPessoa">Local de partida</label>
+          <input id="partidaPessoa" name="partidaPessoa" type="text" class="form-control" [(ngModel)]="nova.localPartida"
+            maxlength="150" list="partidasPessoa" autocomplete="off" placeholder="Residência, hospital ou endereço">
+          <datalist id="partidasPessoa">
+            <option value="Residência"></option>
+            <option value="Hospital"></option>
+          </datalist>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="destinoPessoa">Vai para</label>
+          <input id="destinoPessoa" name="destinoPessoa" type="text" class="form-control" [(ngModel)]="nova.destino"
+            maxlength="150" autocomplete="off">
+        </div>
+        <div class="form-check">
+          <input id="acompanhantePessoa" name="acompanhantePessoa" type="checkbox" class="form-check-input" [(ngModel)]="nova.acompanhante">
+          <label class="form-check-label" for="acompanhantePessoa">Com acompanhante (ocupa dois lugares)</label>
+        </div>
+        <div class="small text-danger mt-2" role="status" *ngIf="lotado()">
+          Não há {{ nova.acompanhante ? 'dois lugares livres' : 'lugar livre' }} neste veículo.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Fechar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!valido()">{{ salvando ? 'Aguarde...' : 'Adicionar' }}</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

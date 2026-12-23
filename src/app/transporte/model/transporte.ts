@@ -45,6 +45,13 @@ export interface PessoaViagem {
   acompanhante: boolean;
 }
 
+// O que a agenda mostra de cada pessoa
+export interface PassageiroViagem {
+  viagemId: number;
+  nome: string;
+  acompanhante: boolean;
+}
+
 export interface NovaViagem {
   veiculoId: number;
   motoristaId: number;

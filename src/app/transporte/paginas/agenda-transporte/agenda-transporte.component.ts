@@ -15,15 +15,28 @@ import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.compo
 import { formatarPlaca, hoje } from '../../../util/validacoes';
 import { acompanharHora } from '../../../util/relogio';
 import { VeiculoService } from '../veiculo/veiculo.service';
+import { AdicionarPessoaComponent } from '../viagem/adicionar-pessoa.component';
 import { Ocupacao, atraso, resumirOcupacao, saidaAtrasada } from '../viagem/ocupacao';
+import { totalPessoas } from '../viagem/lista-motorista';
 import { ViagemService } from '../viagem/viagem.service';
+
+type Passageiro = { nome: string; acompanhante: boolean };
 
 // Calendário do mês com as viagens e, abaixo, os carros da frota no dia escolhido, uma página por vez
 @Component({
   selector: 'app-agenda-transporte',
-  imports: [BuscaSelectComponent, CalendarioComponent, DatePipe, FolhaRelatorioComponent, FormsModule, NgFor, NgIf,
-    PaginacaoComponent, RouterLink],
+  imports: [AdicionarPessoaComponent, BuscaSelectComponent, CalendarioComponent, DatePipe, FolhaRelatorioComponent, FormsModule,
+    NgFor, NgIf, PaginacaoComponent, RouterLink],
   templateUrl: './agenda-transporte.component.html',
+  // Lado a lado, o calendário continua à vista enquanto a lista de veículos rola
+  styles: `
+    @media (min-width: 1200px) {
+      .calendario-fixo {
+        position: sticky;
+        top: 1rem;
+      }
+    }
+  `,
 })
 export class AgendaTransporteComponent implements OnInit {
   private veiculoService = inject(VeiculoService);
@@ -50,7 +63,13 @@ export class AgendaTransporteComponent implements OnInit {
   // Todas as do dia escolhido, inclusive as de carros de outra página
   private viagensDoDia: Viagem[] = [];
   eventos: EventoCalendario[] = [];
-  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupacao: Ocupacao | null }[] = [];
+  linhas: { veiculo: Veiculo; viagens: Viagem[]; agendadas: Viagem[]; ocupacao: Ocupacao | null }[] = [];
+  // Nomes já buscados, por viagem: só das que apareceram na tabela
+  private passageiros = new Map<number, Passageiro[]>();
+  private buscandoPassageiros = new Set<number>();
+  erroPassageiros = false;
+  // Viagens do veículo que está com a janela de adicionar pessoa aberta
+  adicionando: Viagem[] | null = null;
   folha: Relatorio | null = null;
 
   private carregandoViagens = false;
@@ -81,6 +100,7 @@ export class AgendaTransporteComponent implements OnInit {
     this.consultaViagens?.unsubscribe();
     this.carregandoViagens = true;
     this.viagens = [];
+    this.passageiros.clear();
     this.montar();
     const semanas = semanasDoMes(this.dia);
     this.consultaViagens = this.viagemService.listarPeriodo(semanas[0][0], semanas[semanas.length - 1][6]).subscribe({
@@ -160,8 +180,58 @@ export class AgendaTransporteComponent implements OnInit {
     this.linhas = [...veiculos.values()]
       .map((veiculo) => {
         const viagens = doDia.filter((v) => v.veiculo.id === veiculo.id);
-        return { veiculo, viagens, ocupacao: resumirOcupacao(viagens) };
+        return { veiculo, viagens, agendadas: viagens.filter((v) => v.status === 'AGENDADA'), ocupacao: resumirOcupacao(viagens) };
       });
+    this.carregarPassageiros();
+  }
+
+  // ----- Pessoas -----
+
+  // Se falhar, tenta de novo na próxima atualização da hora
+  private carregarPassageiros(): void {
+    const faltam = this.linhas.flatMap((l) => l.viagens.map((v) => v.id))
+      .filter((id) => !this.passageiros.has(id) && !this.buscandoPassageiros.has(id));
+    if (this.carregando || !faltam.length) {
+      return;
+    }
+    faltam.forEach((id) => this.buscandoPassageiros.add(id));
+    this.viagemService.listarPassageiros(faltam).subscribe({
+      next: (pessoas) => {
+        this.erroPassageiros = false;
+        for (const id of faltam) {
+          this.buscandoPassageiros.delete(id);
+          // Quem foi incluído durante a consulta já está na lista mais nova
+          if (!this.passageiros.has(id)) {
+            this.passageiros.set(id, pessoas.filter((p) => p.viagemId === id));
+          }
+        }
+      },
+      error: () => {
+        this.erroPassageiros = true;
+        faltam.forEach((id) => this.buscandoPassageiros.delete(id));
+      },
+    });
+  }
+
+  nomes(v: Viagem): string {
+    const pessoas = this.passageiros.get(v.id);
+    if (!pessoas) {
+      return this.erroPassageiros ? 'não foi possível carregar os nomes' : 'carregando...';
+    }
+    if (!pessoas.length) {
+      return 'nomes não informados';
+    }
+    const semNome = v.passageiros - totalPessoas(pessoas);
+    return pessoas.map((p) => p.nome + (p.acompanhante ? ' (com acompanhante)' : '')).join(', ')
+      + (semNome > 0 ? ` e mais ${semNome} sem nome` : '');
+  }
+
+  pessoaAdicionada({ viagem, pessoas }: { viagem: Viagem; pessoas: Passageiro[] }): void {
+    this.passageiros.set(viagem.id, pessoas);
+    const trocar = (v: Viagem) => (v.id === viagem.id ? viagem : v);
+    this.viagens = this.viagens.map(trocar);
+    this.adicionando = this.adicionando?.map(trocar) ?? null;
+    this.montar();
   }
 
   status(valor: string) {

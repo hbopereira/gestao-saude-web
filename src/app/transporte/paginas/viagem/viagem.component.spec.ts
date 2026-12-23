@@ -31,7 +31,11 @@ describe('Transporte', () => {
     http = TestBed.inject(HttpTestingController);
   }
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // Nomes da agenda, conferidos no teste dela
+    http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));
+    http.verify();
+  });
 
   it('deve agendar com o veículo e o dia vindos da agenda, respeitando a lotação', () => {
     preparar({ veiculo: '2', dia: '2090-01-10' });
