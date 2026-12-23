@@ -25,6 +25,7 @@ export class LoginComponent {
 
   login = '';
   senha = '';
+  mostrarSenha = false;
   entrando = false;
   erro = '';
   // Entraram com este usuário em outro lugar

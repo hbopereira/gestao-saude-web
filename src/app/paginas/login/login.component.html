@@ -1,10 +1,26 @@
-<div class="tela-login d-flex align-items-center justify-content-center p-3">
-  <div class="card shadow-sm">
-    <div class="card-body p-4">
+<div class="tela-login">
+  <div class="colunas">
 
+    <!-- MARCA E ILUSTRAÇÃO -->
+    <section class="apresentacao">
+      <div class="marca">
+        <svg class="cruz" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M22 2H42Q46 2 46 6V18H58Q62 18 62 22V42Q62 46 58 46H46V58Q46 62 42 62H22Q18 62 18 58V46H6Q2 46 2 42V22Q2 18 6 18H18V6Q18 2 22 2Z" fill="#1673d1"/>
+          <path d="M8 33H21l4-9 7 20 7-25 5 14H56" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="nome">Saúde+</div>
+          <div class="descricao">Gestão de Farmácia,<br>Hospital e Transporte</div>
+        </div>
+      </div>
+      <img src="equipe-saude.svg" alt="" class="equipe">
+    </section>
+
+    <!-- ENTRADA -->
+    <section class="cartao">
       <div class="text-center mb-4">
         <img src="brasao-godoy-moreira.png" alt="Brasão de Godoy Moreira" class="brasao">
-        <h4 class="mt-2 mb-0">Gestão Saúde</h4>
+        <h1 class="h4 mt-2 mb-0">Gestão Saúde</h1>
         <div class="text-muted small">Prefeitura Municipal de Godoy Moreira</div>
         <div class="text-muted small">Secretaria Municipal de Saúde</div>
       </div>
@@ -19,23 +35,37 @@
       <form (ngSubmit)="entrar()">
         <div class="mb-3">
           <label class="form-label" for="login">Usuário</label>
-          <input id="login" name="login" type="text" class="form-control" [(ngModel)]="login" autocomplete="username"
-            autofocus maxlength="50">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input id="login" name="login" type="text" class="form-control" [(ngModel)]="login" autocomplete="username"
+              autocapitalize="none" autofocus maxlength="50">
+          </div>
         </div>
 
-        <div class="mb-3">
+        <div class="mb-4">
           <label class="form-label" for="senha">Senha</label>
-          <input id="senha" name="senha" type="password" class="form-control" [(ngModel)]="senha"
-            autocomplete="current-password" maxlength="72">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input id="senha" name="senha" [type]="mostrarSenha ? 'text' : 'password'" class="form-control"
+              [(ngModel)]="senha" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="72">
+            <button type="button" class="btn btn-outline-secondary" (click)="mostrarSenha = !mostrarSenha"
+              [attr.aria-label]="mostrarSenha ? 'Esconder a senha' : 'Mostrar a senha'">
+              <i class="bi" [class.bi-eye]="!mostrarSenha" [class.bi-eye-slash]="mostrarSenha"></i>
+            </button>
+          </div>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100" [disabled]="!login.trim() || !senha || entrando">
+        <button type="submit" class="btn btn-entrar btn-lg w-100" [disabled]="!login.trim() || !senha || entrando">
           <i class="bi bi-box-arrow-in-right"></i>
           {{ entrando ? 'Entrando...' : 'Entrar' }}
         </button>
       </form>
 
-    </div>
+      <p class="text-center text-muted small mt-3 mb-0">Esqueceu a senha? Peça uma nova ao administrador.</p>
+    </section>
+
+    <img src="modulos-saude.svg" alt="" class="modulos">
+
   </div>
 </div>
 

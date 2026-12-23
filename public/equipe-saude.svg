@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 24 540 496">
+  <defs>
+    <linearGradient id="jaleco" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9f1f9"/>
+      <stop offset="0.35" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef4fa"/>
+    </linearGradient>
+    <linearGradient id="uniforme" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a8be0"/>
+      <stop offset="1" stop-color="#1f69bd"/>
+    </linearGradient>
+    <linearGradient id="tablet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a4a5e"/>
+      <stop offset="1" stop-color="#1c2836"/>
+    </linearGradient>
+  </defs>
+
+  <!-- MÉDICO -->
+  <g>
+    <path d="M66 520V336C66 266 112 242 182 216L215 236 248 216C318 242 364 266 364 336V520Z" fill="url(#jaleco)" stroke="#c9d8e6" stroke-width="2"/>
+    <path d="M182 214L215 250 248 214 258 236 236 430H194L172 236Z" fill="#cfe4f7"/>
+    <path d="M190 172H240V222Q215 252 190 222Z" fill="#e3a47c"/>
+    <path d="M184 212L215 250 200 268 174 232ZM246 212L215 250 230 268 256 232Z" fill="#e9f4fd" stroke="#b7d1e8" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M207 252H223L219 268 230 372 215 392 200 372 211 268Z" fill="#1f69bd"/>
+    <path d="M176 220L150 252 170 276 158 290 196 430V330Z" fill="#fff" stroke="#c9d8e6" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M254 220L280 252 260 276 272 290 234 430V330Z" fill="#fff" stroke="#c9d8e6" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- Estetoscópio -->
+    <g fill="none" stroke="#2b4460" stroke-linecap="round">
+      <path d="M178 218C150 256 142 292 150 322" stroke-width="7"/>
+      <path d="M252 218C276 250 284 284 276 318" stroke-width="7"/>
+      <path d="M150 322C126 334 124 366 134 382M150 322C172 332 176 364 166 382" stroke-width="5"/>
+    </g>
+    <circle cx="134" cy="384" r="5" fill="#8fa3b8"/>
+    <circle cx="166" cy="384" r="5" fill="#8fa3b8"/>
+    <circle cx="275" cy="328" r="14" fill="#2b4460"/>
+    <circle cx="275" cy="328" r="8" fill="#b9c8d8"/>
+
+    <!-- Cabeça -->
+    <ellipse cx="167" cy="132" rx="10" ry="14" fill="#e9ad86"/>
+    <ellipse cx="263" cy="132" rx="10" ry="14" fill="#e9ad86"/>
+    <path d="M170 100Q170 62 215 62T260 100V142Q258 194 215 198 172 194 170 142Z" fill="#f4bf99"/>
+    <path d="M169 128C172 146 178 152 188 150 198 142 207 146 215 146S232 142 242 150C252 152 258 146 261 128V150Q258 206 215 212 172 206 169 150Z" fill="#3a2823"/>
+    <path d="M197 164Q215 160 233 164 229 180 215 180T197 164Z" fill="#fff"/>
+    <path d="M160 126C148 72 176 38 216 40 240 28 284 50 270 126 264 112 262 98 252 88 226 98 196 92 182 84 172 94 168 110 160 126Z" fill="#3a2823"/>
+    <path d="M186 60Q206 48 232 52" fill="none" stroke="#5a4138" stroke-width="4" stroke-linecap="round"/>
+    <g fill="none" stroke="#3a2823" stroke-width="5" stroke-linecap="round">
+      <path d="M187 109Q196 103 205 108M227 108Q236 103 245 109"/>
+    </g>
+    <ellipse cx="198" cy="123" rx="4.5" ry="5.5" fill="#2a1d1a"/>
+    <ellipse cx="236" cy="123" rx="4.5" ry="5.5" fill="#2a1d1a"/>
+    <path d="M217 122Q224 136 215 139" fill="none" stroke="#d9966d" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- ENFERMEIRA -->
+  <g>
+    <circle cx="482" cy="112" r="27" fill="#4a2a25"/>
+    <path d="M464 100Q482 92 496 106" fill="none" stroke="#6b4138" stroke-width="4" stroke-linecap="round"/>
+    <path d="M372 172C362 112 396 88 432 88S500 116 484 184Q478 214 456 220H396Q376 212 372 172Z" fill="#4a2a25"/>
+    <path d="M298 520V374C298 308 336 286 396 260L427 290 458 260C518 286 558 308 558 374V520Z" fill="url(#uniforme)"/>
+    <path d="M404 204H452V262L428 304 402 262Z" fill="#e6a883"/>
+    <path d="M394 258L428 312 460 258" fill="none" stroke="#174f92" stroke-width="7" stroke-linejoin="round"/>
+
+    <!-- Cabeça -->
+    <ellipse cx="473" cy="178" rx="9" ry="13" fill="#eeb18c"/>
+    <path d="M384 152Q384 112 428 112T470 152V182Q466 228 428 234 388 228 384 182Z" fill="#f8c7a4"/>
+    <path d="M376 176C368 120 398 98 432 98 474 98 490 134 477 180 472 160 466 146 454 134 432 150 404 148 392 144 384 152 380 162 376 176Z" fill="#4a2a25"/>
+    <g fill="none" stroke="#4a2a25" stroke-width="4" stroke-linecap="round">
+      <path d="M395 162Q403 157 411 161M433 161Q442 157 450 162"/>
+    </g>
+    <ellipse cx="404" cy="175" rx="4.5" ry="5.5" fill="#2a1d1a"/>
+    <ellipse cx="441" cy="175" rx="4.5" ry="5.5" fill="#2a1d1a"/>
+    <path d="M421 176Q414 189 423 192" fill="none" stroke="#dc9a75" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M407 203Q423 201 439 203 435 216 423 216T407 203Z" fill="#fff" stroke="#c4574f" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="396" cy="194" r="8" fill="#f09a84" opacity="0.45"/>
+    <circle cx="452" cy="194" r="8" fill="#f09a84" opacity="0.45"/>
+    <circle cx="473" cy="194" r="3.5" fill="#fff"/>
+
+    <!-- Crachá -->
+    <path d="M398 262C412 330 452 350 472 384M456 262C478 296 486 340 480 384" fill="none" stroke="#123a6b" stroke-width="5" stroke-linecap="round"/>
+    <g transform="rotate(-4 476 414)">
+      <rect x="452" y="386" width="48" height="58" rx="6" fill="#fff" stroke="#c9d8e6" stroke-width="2"/>
+      <rect x="452" y="386" width="48" height="12" rx="5" fill="#dc3545"/>
+      <circle cx="476" cy="411" r="8" fill="#7fb2e8"/>
+      <path d="M463 427H489M467 435H485" stroke="#9db4cb" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- PRANCHETA ELETRÔNICA -->
+  <g transform="rotate(7 316 424)">
+    <rect x="256" y="346" width="122" height="156" rx="12" fill="url(#tablet)"/>
+    <path d="M309 396h16v18h18v16h-18v18h-16v-18h-18v-16h18Z" fill="#fff" opacity="0.16"/>
+  </g>
+
+  <!-- Braço e mão do médico -->
+  <path d="M100 328C82 410 92 462 134 470L236 448" fill="none" stroke="#c9d8e6" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M100 328C82 410 92 462 134 470L236 448" fill="none" stroke="#fbfdff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128 420Q118 432 124 440" fill="none" stroke="#c9d8e6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M246 420Q268 410 286 416 298 421 292 430 300 434 295 443 301 449 294 457 297 466 286 468L252 474Z" fill="#f4bf99"/>
+  <path d="M292 430H272M295 443H273M294 457H274" stroke="#d9966d" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M240 419L250 474" stroke="#9fc4e8" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- Braço e mão da enfermeira -->
+  <path d="M534 400C540 446 528 474 496 478L392 464" fill="none" stroke="#f2ba95" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M500 330Q552 336 560 396L558 424Q532 434 506 422Z" fill="#2a78cc"/>
+  <path d="M506 422Q532 434 558 424" fill="none" stroke="#174f92" stroke-width="6" stroke-linecap="round"/>
+  <path d="M398 444Q372 434 354 440 343 445 350 454 341 459 347 467 341 474 349 481 348 490 360 490L398 484Z" fill="#f8c7a4"/>
+  <path d="M350 454H370M347 467H369M349 481H369" stroke="#dc9a75" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

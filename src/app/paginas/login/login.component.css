@@ -1,4 +1,4 @@
-/* Preenche o espaço acima do rodapé e centraliza o cartão */
+/* Preenche o espaço acima do rodapé */
 :host {
   display: flex;
   flex-direction: column;
@@ -6,16 +6,206 @@
 }
 
 .tela-login {
+  position: relative;
   flex-grow: 1;
+  display: flex;
+  overflow: hidden;
+  background: linear-gradient(160deg, #f3f9ff 0%, #dcecfb 55%, #c5dff6 100%);
 }
 
-.card {
+/* Cruzes suaves no fundo */
+.tela-login::before,
+.tela-login::after {
+  content: '';
+  position: absolute;
+  background-color: #a9cff0;
+  opacity: 0.4;
+  clip-path: polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%);
+}
+
+.tela-login::before {
+  top: -30px;
+  right: -40px;
+  width: 90px;
+  height: 90px;
+}
+
+.tela-login::after {
+  top: 150px;
+  right: 12px;
+  width: 50px;
+  height: 50px;
+}
+
+/* No celular: ilustração e cartão, um embaixo do outro */
+.colunas {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
-  max-width: 380px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 1.5rem;
+}
+
+.apresentacao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #12305a;
+}
+
+.cruz {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+}
+
+.nome {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.descricao {
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.equipe {
+  height: 170px;
+  margin-top: 0.75rem;
+}
+
+/* Só no computador, onde há espaço ao lado do cartão */
+.modulos {
+  display: none;
+}
+
+.cartao {
+  width: 100%;
+  max-width: 420px;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background-color: #fff;
+  box-shadow: 0 12px 36px rgba(18, 48, 90, 0.16);
 }
 
 .brasao {
   width: 180px;
   max-width: 100%;
   height: auto;
+}
+
+.input-group-lg > * {
+  font-size: 1rem;
+}
+
+.input-group-text {
+  color: #12305a;
+  background-color: #fff;
+}
+
+.input-group .btn {
+  border-color: var(--bs-border-color);
+}
+
+.btn-entrar {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #08804f;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #066b42;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #055a37;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #08804f;
+  --bs-btn-focus-shadow-rgb: 8, 128, 79;
+}
+
+/* Tablet em pé: como no celular, com a ilustração maior */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .colunas {
+    justify-content: center;
+  }
+
+  .equipe {
+    height: 340px;
+  }
+}
+
+/* No computador: cartão no centro da tela, com a equipe à esquerda e os três módulos à direita */
+@media (min-width: 1200px) {
+  .tela-login::before {
+    right: 14%;
+    width: 130px;
+    height: 130px;
+  }
+
+  .tela-login::after {
+    top: 60px;
+    right: 4%;
+    width: 80px;
+    height: 80px;
+  }
+
+  /* As três colunas têm a altura do cartão */
+  .colunas {
+    display: grid;
+    grid-template-columns: 1fr 420px 1fr;
+    align-content: center;
+    align-items: stretch;
+    /* Distância entre os desenhos e o cartão */
+    gap: 10vw;
+    max-width: none;
+    padding: 2rem 1rem;
+  }
+
+  .apresentacao {
+    justify-self: end;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .cruz {
+    width: 72px;
+    height: 72px;
+  }
+
+  .nome {
+    font-size: 2.3rem;
+  }
+
+  .descricao {
+    font-size: 1.05rem;
+  }
+
+  .equipe {
+    width: 100%;
+    height: auto;
+    margin-top: 1rem;
+    /* A base some aos poucos, para o desenho não parecer cortado */
+    mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  }
+
+  .modulos {
+    display: block;
+    align-self: end;
+    width: 100%;
+    max-width: 340px;
+    /* A rua some aos poucos nas laterais */
+    mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  }
+
+  .cartao {
+    padding: 1.75rem 2rem;
+  }
 }
