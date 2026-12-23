@@ -172,4 +172,32 @@ describe('AgendaTransporteComponent', () => {
     expect(component.linhas[0].viagens.map((v) => v.id)).toEqual([1, 30]);
     expect(tela().textContent).toContain('Viagem para D30 agendada.');
   });
+
+  it('com volta em outro dia, a viagem passa para o dia da volta quando a saída é registrada', () => {
+    http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));
+    const hoje = component.dia;
+    const d = new Date(hoje + 'T12:00');
+    d.setDate(d.getDate() + 1);
+    const amanha = d.toLocaleDateString('sv-SE');
+    const longa = { ...viagem(40, carro(1)), saidaPrevista: hoje + 'T00:00:00', retornoPrevisto: amanha + 'T13:08:00', saidaEm: null };
+    const ids = () => component.linhas[0].viagens.map((v) => v.id);
+    component.viagemSalva(longa as never);
+    expect(ids()).toContain(40);
+
+    component.viagemRegistrada({ ...longa, status: 'EM_ANDAMENTO', saidaEm: hoje + 'T00:05:00' } as never);
+    expect(ids()).not.toContain(40);
+    const [, mes, dia] = amanha.split('-');
+    expect(tela().textContent).toContain(`A viagem agora aparece no dia da volta, ${dia}/${mes}.`);
+    // No dia da saída, o carro continua ocupado
+    expect(component.linhas[0].deOutroDia?.id).toBe(40);
+    expect(component.eventos.find((e) => e.id === 40)).toMatchObject({ inicio: amanha, fim: amanha, texto: 'Volta 13:08 Carro 1: D40' });
+
+    component.dia = amanha;
+    component.montar();
+    expect(ids()).toEqual([40]);
+    expect(tela().textContent!.replace(/\s+/g, ' ')).toContain(`Volta às 13:08 (saiu ${hoje.substring(8)}/${hoje.substring(5, 7)} às 00:05)`);
+    // Registrada a chegada, fica no mesmo dia
+    component.viagemRegistrada({ ...longa, status: 'CONCLUIDA' } as never);
+    expect(ids()).toEqual([40]);
+  });
 });

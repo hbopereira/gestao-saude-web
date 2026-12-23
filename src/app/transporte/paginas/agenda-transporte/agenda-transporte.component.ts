@@ -18,7 +18,7 @@ import { acompanharHora } from '../../../util/relogio';
 import { VeiculoService } from '../veiculo/veiculo.service';
 import { AdicionarPessoaComponent } from '../viagem/adicionar-pessoa.component';
 import { AgendarViagemComponent } from '../viagem/agendar-viagem.component';
-import { Ocupacao, atraso, resumirOcupacao, saidaAtrasada } from '../viagem/ocupacao';
+import { Ocupacao, atraso, diaNaAgenda, resumirOcupacao, saidaAtrasada } from '../viagem/ocupacao';
 import { RegistrarViagemComponent } from '../viagem/registrar-viagem.component';
 import { listaMotorista, totalPessoas } from '../viagem/lista-motorista';
 import { ViagemService } from '../viagem/viagem.service';
@@ -58,10 +58,10 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
   totalRegistros = 0;
   // Todas as viagens das semanas mostradas, sem as canceladas
   private viagens: Viagem[] = [];
-  // Todas as que saem no dia escolhido, inclusive as de carros de outra página
+  // Todas as do dia escolhido, inclusive as de carros de outra página
   private viagensDoDia: Viagem[] = [];
   eventos: EventoCalendario[] = [];
-  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupacao: Ocupacao | null; anterior: Viagem | null }[] = [];
+  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupacao: Ocupacao | null; deOutroDia: Viagem | null }[] = [];
   // Abertas que já deviam ter saído ou voltado, de qualquer dia até hoje
   private abertas: Viagem[] = [];
   atrasadas: Viagem[] = [];
@@ -218,16 +218,17 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
     const viagens = this.viagens.filter((v) => !this.veiculoId || v.veiculo.id === this.veiculoId);
     this.eventos = viagens.map((v) => ({
       id: v.id,
-      inicio: v.saidaPrevista.substring(0, 10),
-      fim: v.saidaPrevista.substring(0, 10),
-      texto: `${v.saidaPrevista.substring(11, 16)} ${v.veiculo.modelo}: ${v.destino}`,
+      inicio: diaNaAgenda(v),
+      fim: diaNaAgenda(v),
+      texto: `${this.saiEm(v, diaNaAgenda(v)) ? v.saidaPrevista.substring(11, 16) : 'Volta ' + v.retornoPrevisto.substring(11, 16)} ${v.veiculo.modelo}: ${v.destino}`,
       classe: atraso(v) ? 'text-bg-danger' : this.status(v.status)?.classe ?? '',
     }));
 
     // Os carros da página, mais, na primeira, algum inativado depois de ter viajado neste dia
-    const doDia = viagens.filter((v) => v.saidaPrevista.startsWith(this.dia));
-    // Saíram antes e ainda ocupam o carro neste dia: não entram na lista, mas ele não pode parecer livre
-    const deAntes = viagens.filter((v) => v.saidaPrevista.substring(0, 10) < this.dia && this.ultimoDia(v) >= this.dia);
+    const doDia = viagens.filter((v) => diaNaAgenda(v) === this.dia);
+    // Ocupam o carro neste dia, mas aparecem em outro: não entram na lista, e ele não pode parecer livre
+    const deOutroDia = viagens.filter((v) => (v.status === 'AGENDADA' || v.status === 'EM_ANDAMENTO') && diaNaAgenda(v) !== this.dia
+      && v.saidaPrevista.substring(0, 10) <= this.dia && this.ultimoDia(v) >= this.dia);
     this.viagensDoDia = doDia;
     const veiculos = new Map(this.veiculos.map((v) => [v.id, v]));
     if (this.pagina === 0) {
@@ -236,11 +237,8 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
     this.linhas = [...veiculos.values()]
       .map((veiculo) => {
         const viagens = doDia.filter((v) => v.veiculo.id === veiculo.id);
-        const anteriores = deAntes.filter((v) => v.veiculo.id === veiculo.id);
-        return {
-          veiculo, viagens, ocupacao: resumirOcupacao([...anteriores, ...viagens]),
-          anterior: anteriores.find((v) => v.status === 'AGENDADA' || v.status === 'EM_ANDAMENTO') ?? null,
-        };
+        const outras = deOutroDia.filter((v) => v.veiculo.id === veiculo.id);
+        return { veiculo, viagens, ocupacao: resumirOcupacao([...outras, ...viagens]), deOutroDia: outras[0] ?? null };
       });
     this.carregarPassageiros();
   }
@@ -319,7 +317,9 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
   viagemRegistrada(viagem: Viagem): void {
     this.registrando = null;
     this.trocar(viagem);
-    this.avisar(viagem.status === 'EM_ANDAMENTO' ? `Saída para ${viagem.destino} registrada.` : `Chegada de ${viagem.destino} registrada.`);
+    const volta = diaNaAgenda(viagem);
+    const mudouDeDia = this.saiEm(viagem, volta) ? '' : ` A viagem agora aparece no dia da volta, ${volta.substring(8)}/${volta.substring(5, 7)}.`;
+    this.avisar(viagem.status === 'EM_ANDAMENTO' ? `Saída para ${viagem.destino} registrada.${mudouDeDia}` : `Chegada de ${viagem.destino} registrada.`);
   }
 
   abrirCancelamento(viagem: Viagem): void {
@@ -363,7 +363,7 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
   mostrarNaAgenda(v: Viagem): void {
     this.veiculoConhecido = v.veiculo;
     this.veiculoId = v.veiculo.id!;
-    this.escolherDia(v.saidaPrevista.substring(0, 10));
+    this.escolherDia(diaNaAgenda(v));
     this.filtrarVeiculo();
   }
 
@@ -397,7 +397,12 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
   }
 
   atraso = atraso;
+  diaNaAgenda = diaNaAgenda;
   saidaAtrasada = saidaAtrasada;
+
+  saiEm(v: Viagem, dia: string): boolean {
+    return v.saidaPrevista.startsWith(dia);
+  }
 
   // Viagem de mais de um dia mostra também a data
   formatoHora(data: string): string {

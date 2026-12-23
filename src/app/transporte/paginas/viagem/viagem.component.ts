@@ -14,7 +14,7 @@ import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.compo
 import { formatarPlaca } from '../../../util/validacoes';
 import { VeiculoService } from '../veiculo/veiculo.service';
 import { listaMotorista } from './lista-motorista';
-import { atraso, saidaAtrasada } from './ocupacao';
+import { atraso, diaNaAgenda, saidaAtrasada } from './ocupacao';
 import { ViagemService } from './viagem.service';
 
 // Histórico, só para consulta: agendar, registrar e cancelar ficam na agenda
@@ -33,6 +33,7 @@ export class ViagemComponent implements OnInit {
   rotuloVeiculo = (v: Veiculo) => `${v.modelo} - ${formatarPlaca(v.placa)} (${v.capacidade} lugares)`;
   formatarPlaca = formatarPlaca;
   atraso = atraso;
+  diaNaAgenda = diaNaAgenda;
   saidaAtrasada = saidaAtrasada;
 
   // Folha para o motorista, no lugar da tela enquanto é impressa

@@ -28,6 +28,11 @@ export function atraso(v: Viagem): string {
   return saidaAtrasada(v) ? 'Saída atrasada' : chegadaAtrasada(v) ? 'Chegada atrasada' : '';
 }
 
+// A viagem aparece em um dia só: o da saída enquanto está agendada, e o da volta depois que saiu
+export function diaNaAgenda(v: Viagem): string {
+  return (v.status === 'AGENDADA' ? v.saidaPrevista : v.retornoPrevisto).substring(0, 10);
+}
+
 // Resume as viagens abertas de um veículo: até quando está ocupado e os intervalos livres entre elas
 export function resumirOcupacao(viagens: Viagem[]): Ocupacao | null {
   const abertas = viagens.filter((v) => v.status === 'AGENDADA' || v.status === 'EM_ANDAMENTO')

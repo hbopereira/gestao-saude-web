@@ -92,7 +92,7 @@
               Lista do motorista
             </button>
             <a class="btn btn-sm btn-outline-secondary" *ngIf="v.status !== 'CONCLUIDA'" routerLink="/transporte/agenda"
-              [queryParams]="{ dia: v.saidaPrevista.substring(0, 10), veiculo: v.veiculo.id }"
+              [queryParams]="{ dia: diaNaAgenda(v), veiculo: v.veiculo.id }"
               [attr.aria-label]="'Abrir na agenda a viagem para ' + v.destino">Abrir na agenda</a>
           </div>
         </td>
