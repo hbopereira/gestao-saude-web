@@ -28,15 +28,6 @@ type Passageiro = { nome: string; acompanhante: boolean };
   imports: [AdicionarPessoaComponent, BuscaSelectComponent, CalendarioComponent, DatePipe, FolhaRelatorioComponent, FormsModule,
     NgFor, NgIf, PaginacaoComponent, RouterLink],
   templateUrl: './agenda-transporte.component.html',
-  // Lado a lado, o calendário continua à vista enquanto a lista de veículos rola
-  styles: `
-    @media (min-width: 1200px) {
-      .calendario-fixo {
-        position: sticky;
-        top: 1rem;
-      }
-    }
-  `,
 })
 export class AgendaTransporteComponent implements OnInit {
   private veiculoService = inject(VeiculoService);
@@ -55,7 +46,7 @@ export class AgendaTransporteComponent implements OnInit {
   // Carros ativos da página atual
   private veiculos: Veiculo[] = [];
   pagina = 0;
-  tamanho = 10;
+  tamanho = 5;
   totalPaginas = 0;
   totalRegistros = 0;
   // Todas as viagens das semanas mostradas, sem as canceladas
@@ -72,7 +63,7 @@ export class AgendaTransporteComponent implements OnInit {
   adicionando: Viagem[] | null = null;
   folha: Relatorio | null = null;
 
-  private carregandoViagens = false;
+  carregandoViagens = false;
   private carregandoVeiculos = false;
   erro = '';
   private consultaViagens?: Subscription;
@@ -144,6 +135,8 @@ export class AgendaTransporteComponent implements OnInit {
   }
 
   filtrarVeiculo(): void {
+    // Ao mudar de página a lista atual espera a próxima; aqui ela já não vale
+    this.veiculos = [];
     this.montar();
     this.irParaPagina(0);
   }

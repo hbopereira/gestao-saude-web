@@ -22,13 +22,13 @@
 </div>
 
 <!-- Metade para o calendário e metade para as viagens; em tela menor, um embaixo do outro -->
-<div class="row g-4 align-items-start">
+<div class="row g-4">
 
 <!-- CALENDÁRIO -->
-<div class="col-xl-6 calendario-fixo">
-  <div class="card">
-    <div class="card-body">
-      <app-calendario [dia]="dia" [eventos]="eventos" descricao="viagens" (escolher)="escolherDia($event)"></app-calendario>
+<div class="col-xl-6">
+  <div class="card h-100">
+    <div class="card-body d-flex flex-column">
+      <app-calendario class="flex-grow-1" [dia]="dia" [eventos]="eventos" descricao="viagens" (escolher)="escolherDia($event)"></app-calendario>
       <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
         <span class="badge" *ngFor="let s of legenda" [class]="s.classe">{{ s.descricao }}</span>
         <span class="small text-muted" role="status" *ngIf="carregando">Carregando viagens...</span>
@@ -39,7 +39,7 @@
 
 <!-- DIA ESCOLHIDO -->
 <div class="col-xl-6">
-  <div class="card">
+  <div class="card h-100">
     <div class="card-body">
 
       <div class="d-flex flex-wrap align-items-center gap-2 mb-3" #painelDia>
@@ -67,7 +67,7 @@
 
         <tbody>
 
-          <tr *ngFor="let l of carregando || erro ? [] : linhas">
+          <tr *ngFor="let l of carregandoViagens || erro ? [] : linhas">
             <td>
               <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="me-auto">
@@ -104,7 +104,7 @@
             </td>
           </tr>
 
-          <tr *ngIf="carregando || erro || linhas.length === 0">
+          <tr *ngIf="carregandoViagens || erro || linhas.length === 0">
             <td class="text-center">
               <ng-container *ngIf="carregando || erro; else semVeiculos">{{ carregando ? 'Carregando...' : 'Não foi possível carregar a agenda' }}</ng-container>
               <ng-template #semVeiculos>Nenhum veículo cadastrado. <a routerLink="/transporte/veiculos">Cadastrar veículo</a></ng-template>

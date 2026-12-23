@@ -1,7 +1,14 @@
 /* O calendário se ajusta ao espaço que a tela dá a ele, e não ao tamanho da janela */
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   container-type: inline-size;
+}
+
+/* Se a tela der mais altura, as semanas crescem para ocupar */
+.grade {
+  display: grid;
+  flex: 1;
 }
 
 .nome-curto {
@@ -66,7 +73,6 @@
   text-overflow: ellipsis;
 }
 
-/* Estreito, cabe só a marca colorida; os detalhes aparecem ao escolher o dia */
 @container (max-width: 640px) {
   .nome-longo {
     display: none;
@@ -81,8 +87,20 @@
   }
 
   .calendario td {
-    height: 4rem;
     padding: 0.125rem;
+  }
+
+  .evento {
+    padding: 1px 3px;
+    font-size: 0.7rem;
+    text-overflow: clip;
+  }
+}
+
+/* No celular cabe só a marca colorida; os detalhes aparecem ao tocar no dia */
+@container (max-width: 400px) {
+  .calendario td {
+    height: 4rem;
     text-align: center;
   }
 
