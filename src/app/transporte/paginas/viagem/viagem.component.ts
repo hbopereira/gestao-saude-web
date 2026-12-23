@@ -14,10 +14,11 @@ import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { agora, formatarPlaca, hoje, inteiroPositivo, preenchido } from '../../../util/validacoes';
+import { acompanharHora } from '../../../util/relogio';
 import { MotoristaService } from '../motorista/motorista.service';
 import { VeiculoService } from '../veiculo/veiculo.service';
 import { listaMotorista, totalPessoas } from './lista-motorista';
-import { Ocupacao, resumirOcupacao, viagemAtrasada } from './ocupacao';
+import { Ocupacao, atraso, resumirOcupacao, saidaAtrasada } from './ocupacao';
 import { ViagemService } from './viagem.service';
 
 @Component({
@@ -76,6 +77,10 @@ export class ViagemComponent implements OnInit {
   salvandoJanela = false;
   erroJanela = '';
 
+  constructor() {
+    acompanharHora(() => this.resumir());
+  }
+
   ngOnInit(): void {
     // Vindo da agenda: veículo e dia já escolhidos
     const parametros = this.rota.snapshot.queryParamMap;
@@ -83,7 +88,7 @@ export class ViagemComponent implements OnInit {
     const dia = parametros.get('dia');
     if (veiculoId) {
       // A agenda costuma estar rolada até a lista de veículos, e o aviso fica no topo
-      window.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
     if (veiculoId && dia && parametros.has('visualizar')) {
       this.visualizar(veiculoId, dia);
@@ -125,13 +130,17 @@ export class ViagemComponent implements OnInit {
     return !!v && emAberto && veiculoId === v.veiculo.id && inicio === v.dia && fim === v.dia;
   }
 
+  private resumir(): void {
+    this.ocupacao = this.listaDoVisualizado() ? resumirOcupacao(this.viagens) : null;
+  }
+
   carregar(): void {
     this.consulta?.unsubscribe();
     this.carregando = true;
     this.consulta = this.viagemService.listar(this.pagina, this.tamanho, this.filtro).subscribe({
       next: (resposta) => {
         this.viagens = resposta.content;
-        this.ocupacao = this.listaDoVisualizado() ? resumirOcupacao(this.viagens) : null;
+        this.resumir();
         this.totalPaginas = resposta.page.totalPages;
         this.totalRegistros = resposta.page.totalElements;
         this.carregando = false;
@@ -283,7 +292,8 @@ export class ViagemComponent implements OnInit {
     return STATUS_VIAGEM.find((s) => s.valor === valor);
   }
 
-  atrasada = viagemAtrasada;
+  atraso = atraso;
+  saidaAtrasada = saidaAtrasada;
 
   // Horário do dia aberto pela agenda; em outro dia, mostra também a data
   formatoHora(data: string): string {

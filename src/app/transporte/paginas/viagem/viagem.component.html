@@ -33,8 +33,10 @@
   <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
   <strong>{{ visualizando!.veiculo.modelo }} {{ formatarPlaca(visualizando!.veiculo.placa) }}</strong>
   ocupado: {{ o.total }} {{ o.total === 1 ? 'viagem' : 'viagens' }} neste dia.
-  <ng-container *ngIf="o.atrasada; else livre"><strong>Atrasado:</strong> registre a chegada para liberar o veículo.</ng-container>
-  <ng-template #livre>Livre só depois do retorno previsto, <strong>{{ o.livreApos | date:formatoHora(o.livreApos) }}</strong>{{ o.temIntervalo ? ', ou nos intervalos' : '' }}.</ng-template>
+  <ng-container *ngIf="o.chegadaAtrasada; else noHorario"><strong>Chegada atrasada:</strong> registre a chegada para liberar o veículo.</ng-container>
+  <ng-template #noHorario>
+    <ng-container *ngIf="o.saidaAtrasada"><strong>Saída atrasada:</strong> registre, altere ou cancele.</ng-container>
+    Livre só depois do retorno previsto, <strong>{{ o.livreApos | date:formatoHora(o.livreApos) }}</strong>{{ o.temIntervalo ? ', ou nos intervalos' : '' }}.</ng-template>
   <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline alert-link" [attr.aria-expanded]="verHorarios"
     (click)="verHorarios = !verHorarios">{{ verHorarios ? 'Esconder horários' : 'Ver horários' }}</button>
   <ul class="list-unstyled small mt-2 mb-0" *ngIf="verHorarios">
@@ -217,8 +219,8 @@
           <div class="small text-muted">{{ v.motorista.nome }}</div>
         </td>
         <td>
-          <span class="badge" [class]="status(v.status)?.classe">{{ status(v.status)?.descricao ?? v.status }}</span>
-          <span class="badge text-bg-danger ms-1" *ngIf="atrasada(v)">Atrasada</span>
+          <span class="badge" *ngIf="!saidaAtrasada(v)" [class]="status(v.status)?.classe">{{ status(v.status)?.descricao ?? v.status }}</span>
+          <span class="badge text-bg-danger" *ngIf="atraso(v) as a">{{ a }}</span>
           <div class="small" *ngIf="v.saidaEm">Saiu {{ v.saidaEm | date:'dd/MM HH:mm' }}</div>
           <div class="small" *ngIf="v.retornoEm">Voltou {{ v.retornoEm | date:'dd/MM HH:mm' }}</div>
           <div class="small" *ngIf="kmRodados(v) !== null">{{ kmRodados(v) | number }} km rodados</div>

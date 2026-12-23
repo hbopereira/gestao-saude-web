@@ -76,7 +76,7 @@ describe('Transporte', () => {
       return fixture.nativeElement.querySelector('.alert-warning')?.textContent.replace(/\s+/g, ' ');
     };
     expect(aviso()).toContain('Van ABC1D23 ocupado: 2 viagens neste dia. Livre só depois do retorno previsto, 17:30, ou nos intervalos.');
-    expect(aviso()).not.toContain('Atrasado');
+    expect(aviso()).not.toContain('atrasada');
     expect(aviso()).not.toContain('07:00');
     fixture.nativeElement.querySelector('.alert-warning button').click();
     aviso();
@@ -88,6 +88,34 @@ describe('Transporte', () => {
     fixture.componentInstance.carregar();
     http.expectOne((r) => r.url === '/api/viagens').flush(pagina([]));
     expect(aviso()).toBeUndefined();
+  });
+
+  it('passado o horário sem registrar a saída, a viagem fica atrasada sozinha', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-05-10T06:59:40'));
+      preparar();
+      const fixture = TestBed.createComponent(AgendaTransporteComponent);
+      fixture.detectChanges();
+      http.expectOne((r) => r.url === '/api/veiculos').flush(pagina([VAN]));
+      http.expectOne((r) => r.url === '/api/viagens').flush(pagina([{ ...VIAGEM, saidaPrevista: '2026-05-10T07:00:00', retornoPrevisto: '2026-05-10T12:00:00' }]));
+      const linha = () => {
+        fixture.changeDetectorRef.markForCheck();
+        fixture.detectChanges();
+        return fixture.nativeElement.querySelector('table:not(.calendario) tbody tr').textContent;
+      };
+      expect(linha()).toContain('Agendada');
+      expect(linha()).toContain('Livre após 12:00');
+      // Sem recarregar nem consultar a API de novo
+      vi.advanceTimersByTime(90_000);
+      expect(linha()).toContain('Saída atrasada');
+      expect(linha()).toContain('Aguardando saída');
+      expect(linha()).not.toContain('Agendada');
+      expect(fixture.nativeElement.querySelector('.evento').className).toContain('text-bg-danger');
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('a lista de pessoas define o total, com os acompanhantes, e vira a folha do motorista', () => {
@@ -170,7 +198,7 @@ describe('Transporte', () => {
     http.expectOne((r) => r.url === '/api/viagens').flush(pagina([{ ...VIAGEM, status: 'EM_ANDAMENTO' }]));
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Atrasada');
+    expect(fixture.nativeElement.textContent).toContain('Chegada atrasada');
     expect(tela.registrando).toBeNull();
   });
 
@@ -201,7 +229,7 @@ describe('Transporte', () => {
     expect(eventos).toEqual(['07:00 Van: Londrina', '07:00 Cronos: Curitiba', '07:00 Cronos: Curitiba']);
     expect(linhas()[0]).toContain('Livre o dia todo');
     expect(linhas()[1]).toContain('07:00 às 12:00');
-    expect(linhas()[1]).toContain('Livre após 12:00');
+    expect(linhas()[1]).toContain('Aguardando saída');
     const botoes = () => [...fixture.nativeElement.querySelectorAll('tbody a.btn')].map((b) => [b.textContent, b.getAttribute('href')]);
     expect(botoes()).toEqual([['Agendar', '/transporte/viagens?veiculo=2&dia=2020-01-10'],
       ['Visualizar', '/transporte/viagens?veiculo=1&dia=2020-01-10&visualizar=true']]);

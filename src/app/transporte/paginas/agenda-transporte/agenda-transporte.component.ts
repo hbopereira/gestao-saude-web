@@ -13,8 +13,9 @@ import { CalendarioComponent, EventoCalendario, semanasDoMes } from '../../../te
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { formatarPlaca, hoje } from '../../../util/validacoes';
+import { acompanharHora } from '../../../util/relogio';
 import { VeiculoService } from '../veiculo/veiculo.service';
-import { Ocupacao, resumirOcupacao, viagemAtrasada } from '../viagem/ocupacao';
+import { Ocupacao, atraso, resumirOcupacao, saidaAtrasada } from '../viagem/ocupacao';
 import { ViagemService } from '../viagem/viagem.service';
 
 // Calendário do mês com as viagens e, abaixo, os carros da frota no dia escolhido, uma página por vez
@@ -60,6 +61,10 @@ export class AgendaTransporteComponent implements OnInit {
 
   get carregando(): boolean {
     return this.carregandoViagens || this.carregandoVeiculos;
+  }
+
+  constructor() {
+    acompanharHora(() => this.montar());
   }
 
   ngOnInit(): void {
@@ -142,7 +147,7 @@ export class AgendaTransporteComponent implements OnInit {
       inicio: v.saidaPrevista.substring(0, 10),
       fim: this.ultimoDia(v),
       texto: `${v.saidaPrevista.substring(11, 16)} ${v.veiculo.modelo}: ${v.destino}`,
-      classe: this.atrasada(v) ? 'text-bg-danger' : this.status(v.status)?.classe ?? '',
+      classe: atraso(v) ? 'text-bg-danger' : this.status(v.status)?.classe ?? '',
     }));
 
     // Os carros da página, mais, na primeira, algum inativado depois de ter viajado neste dia
@@ -163,7 +168,8 @@ export class AgendaTransporteComponent implements OnInit {
     return STATUS_VIAGEM.find((s) => s.valor === valor);
   }
 
-  atrasada = viagemAtrasada;
+  atraso = atraso;
+  saidaAtrasada = saidaAtrasada;
 
   // Viagem de mais de um dia mostra também a data
   formatoHora(data: string): string {

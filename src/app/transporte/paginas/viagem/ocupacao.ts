@@ -11,13 +11,23 @@ export interface Horario {
 export interface Ocupacao {
   total: number;
   livreApos: string;
-  atrasada: boolean;
+  saidaAtrasada: boolean;
+  chegadaAtrasada: boolean;
   temIntervalo: boolean;
   horarios: Horario[];
 }
 
-export function viagemAtrasada(v: Viagem): boolean {
+// O atraso não fica gravado: vale a hora atual, e some quando a saída ou a chegada é registrada
+export function saidaAtrasada(v: Viagem): boolean {
+  return v.status === 'AGENDADA' && v.saidaPrevista.substring(0, 16) < agora();
+}
+
+export function chegadaAtrasada(v: Viagem): boolean {
   return v.status === 'EM_ANDAMENTO' && v.retornoPrevisto.substring(0, 16) < agora();
+}
+
+export function atraso(v: Viagem): string {
+  return saidaAtrasada(v) ? 'Saída atrasada' : chegadaAtrasada(v) ? 'Chegada atrasada' : '';
 }
 
 // Resume as viagens abertas de um veículo: até quando está ocupado e os intervalos livres entre elas
@@ -27,16 +37,19 @@ export function resumirOcupacao(viagens: Viagem[]): Ocupacao | null {
   if (!abertas.length) {
     return null;
   }
-  const atrasada = abertas.some(viagemAtrasada);
+  const semChegada = abertas.some(chegadaAtrasada);
   const horarios: Horario[] = [];
   let livreApos = '';
   for (const viagem of abertas) {
     // Intervalo que já passou não serve mais, e o carro atrasado ainda não voltou
-    if (livreApos && livreApos < viagem.saidaPrevista && viagem.saidaPrevista.substring(0, 16) > agora() && !atrasada) {
+    if (livreApos && livreApos < viagem.saidaPrevista && viagem.saidaPrevista.substring(0, 16) > agora() && !semChegada) {
       horarios.push({ inicio: livreApos, fim: viagem.saidaPrevista, viagem: null });
     }
     horarios.push({ inicio: viagem.saidaPrevista, fim: viagem.retornoPrevisto, viagem });
     livreApos = viagem.retornoPrevisto > livreApos ? viagem.retornoPrevisto : livreApos;
   }
-  return { total: abertas.length, livreApos, atrasada, temIntervalo: horarios.some((h) => !h.viagem), horarios };
+  return {
+    total: abertas.length, livreApos, saidaAtrasada: abertas.some(saidaAtrasada), chegadaAtrasada: semChegada,
+    temIntervalo: horarios.some((h) => !h.viagem), horarios,
+  };
 }
