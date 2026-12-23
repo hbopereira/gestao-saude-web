@@ -58,10 +58,10 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
   totalRegistros = 0;
   // Todas as viagens das semanas mostradas, sem as canceladas
   private viagens: Viagem[] = [];
-  // Todas as do dia escolhido, inclusive as de carros de outra página
+  // Todas as que saem no dia escolhido, inclusive as de carros de outra página
   private viagensDoDia: Viagem[] = [];
   eventos: EventoCalendario[] = [];
-  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupacao: Ocupacao | null }[] = [];
+  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupacao: Ocupacao | null; anterior: Viagem | null }[] = [];
   // Abertas que já deviam ter saído ou voltado, de qualquer dia até hoje
   private abertas: Viagem[] = [];
   atrasadas: Viagem[] = [];
@@ -219,13 +219,15 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
     this.eventos = viagens.map((v) => ({
       id: v.id,
       inicio: v.saidaPrevista.substring(0, 10),
-      fim: this.ultimoDia(v),
+      fim: v.saidaPrevista.substring(0, 10),
       texto: `${v.saidaPrevista.substring(11, 16)} ${v.veiculo.modelo}: ${v.destino}`,
       classe: atraso(v) ? 'text-bg-danger' : this.status(v.status)?.classe ?? '',
     }));
 
     // Os carros da página, mais, na primeira, algum inativado depois de ter viajado neste dia
-    const doDia = viagens.filter((v) => v.saidaPrevista.substring(0, 10) <= this.dia && this.ultimoDia(v) >= this.dia);
+    const doDia = viagens.filter((v) => v.saidaPrevista.startsWith(this.dia));
+    // Saíram antes e ainda ocupam o carro neste dia: não entram na lista, mas ele não pode parecer livre
+    const deAntes = viagens.filter((v) => v.saidaPrevista.substring(0, 10) < this.dia && this.ultimoDia(v) >= this.dia);
     this.viagensDoDia = doDia;
     const veiculos = new Map(this.veiculos.map((v) => [v.id, v]));
     if (this.pagina === 0) {
@@ -234,7 +236,11 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
     this.linhas = [...veiculos.values()]
       .map((veiculo) => {
         const viagens = doDia.filter((v) => v.veiculo.id === veiculo.id);
-        return { veiculo, viagens, ocupacao: resumirOcupacao(viagens) };
+        const anteriores = deAntes.filter((v) => v.veiculo.id === veiculo.id);
+        return {
+          veiculo, viagens, ocupacao: resumirOcupacao([...anteriores, ...viagens]),
+          anterior: anteriores.find((v) => v.status === 'AGENDADA' || v.status === 'EM_ANDAMENTO') ?? null,
+        };
       });
     this.carregarPassageiros();
   }
@@ -304,7 +310,7 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
     this.trocar(viagem);
     // Leva ao dia da viagem, se não for o que está aberto
     const dia = viagem.saidaPrevista.substring(0, 10);
-    if (dia > this.dia || this.ultimoDia(viagem) < this.dia) {
+    if (dia !== this.dia) {
       this.escolherDia(dia);
     }
     this.avisar(`Viagem para ${viagem.destino} ${alterada ? 'alterada' : 'agendada'}.`);

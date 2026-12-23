@@ -251,7 +251,7 @@ describe('Transporte', () => {
       saidaPrevista: '2020-01-20T07:00:00', retornoPrevisto: '2020-01-21T18:00:00' }]));
     desenhar();
     const eventos = [...fixture.nativeElement.querySelectorAll('.evento')].map((e) => e.textContent);
-    expect(eventos).toEqual(['07:00 Van: Londrina', '07:00 Cronos: Curitiba', '07:00 Cronos: Curitiba']);
+    expect(eventos).toEqual(['07:00 Van: Londrina', '07:00 Cronos: Curitiba']);
     expect(linhas()[0]).toContain('Livre o dia todo');
     expect(linhas()[1]).toContain('07:00 às 12:00');
     expect(linhas()[1]).toContain('Aguardando saída');
@@ -260,12 +260,22 @@ describe('Transporte', () => {
     expect(agendar.length).toBe(2);
 
     // Outro dia do mesmo mês não consulta a API de novo
-    const dia21 = fixture.nativeElement.querySelector('[aria-label^="21 de"][aria-label$="viagens: 1"]') as HTMLButtonElement;
+    const dia21 = fixture.nativeElement.querySelector('[aria-label^="21 de"][aria-label$="viagens: 0"]') as HTMLButtonElement;
     dia21.click();
     desenhar();
     expect(dia21.isConnected).toBe(true);
     expect(dia21.getAttribute('aria-pressed')).toBe('true');
     expect(tela.dia).toBe('2020-01-21');
+    // A que saiu no dia 20 fica só no dia 20, mas o carro não aparece livre
+    expect(linhas()[0]).not.toContain('Curitiba');
+    expect(linhas()[0]).not.toContain('Livre o dia todo');
+    expect(tela.totalViagens()).toBe(0);
+    const ver = [...fixture.nativeElement.querySelectorAll('tbody .btn-link')].find((b) => b.textContent === 'ver viagem de 20/01');
+    ver.click();
+    http.expectOne('/api/veiculos/2').flush(CARRO);
+    desenhar();
+    expect(tela.dia).toBe('2020-01-20');
+    expect(linhas()[0]).toContain('07:00 (volta 21/01 às 18:00)');
     expect(linhas()[0]).toContain('Curitiba');
     tela.veiculoId = 1;
     tela.filtrarVeiculo();

@@ -99,15 +99,17 @@
                 <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="l.veiculo.ativo" (click)="agendando = { veiculo: l.veiculo, viagem: null }"
                   [attr.aria-label]="'Agendar viagem com ' + l.veiculo.modelo + ' ' + l.veiculo.placa">Agendar</button>
               </div>
-              <div class="small text-success" *ngIf="l.viagens.length === 0">
+              <div class="small text-success" *ngIf="!l.viagens.length && !l.ocupacao">
                 <i class="bi bi-check-circle" aria-hidden="true"></i>
                 Livre o dia todo
               </div>
               <div class="small fw-semibold" *ngIf="l.veiculo.ativo && l.ocupacao as o" [class.text-danger]="o.chegadaAtrasada || o.saidaAtrasada">
                 {{ o.chegadaAtrasada ? 'Aguardando chegada' : o.saidaAtrasada ? 'Aguardando saída' : 'Livre após ' + (o.livreApos | date:formatoHora(o.livreApos)) }}
+                <button type="button" class="btn btn-link btn-sm p-0 align-baseline" *ngIf="l.anterior as v" (click)="mostrarNaAgenda(v)">ver viagem de {{ v.saidaPrevista | date:'dd/MM' }}</button>
               </div>
               <div class="mt-3" *ngFor="let v of l.viagens">
-                <strong class="text-nowrap">{{ v.saidaPrevista | date:formatoHora(v.saidaPrevista) }} às {{ v.retornoPrevisto | date:formatoHora(v.retornoPrevisto) }}</strong>
+                <strong class="text-nowrap">{{ v.saidaPrevista | date:'HH:mm' }}<ng-container *ngIf="v.retornoPrevisto.startsWith(dia); else outroDia"> às {{ v.retornoPrevisto | date:'HH:mm' }}</ng-container></strong>
+                <ng-template #outroDia>&ngsp;<span class="fw-normal">(volta {{ v.retornoPrevisto | date:"dd/MM 'às' HH:mm" }})</span></ng-template>
                 {{ v.destino }}
                 <span class="badge" *ngIf="!saidaAtrasada(v)" [class]="status(v.status)?.classe">{{ status(v.status)?.descricao ?? v.status }}</span>
                 <span class="badge text-bg-danger ms-1" *ngIf="atraso(v) as a">{{ a }}</span>
