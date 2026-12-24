@@ -13,6 +13,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { SaldoLoteService } from './saldo-lote.service';
+import { textoErro } from '../../../util/erros';
 
 // Lotes que vencem neste prazo aparecem em destaque
 const DIAS_ALERTA_VENCIMENTO = 30;
@@ -108,8 +109,7 @@ export class SaldoLoteComponent implements OnInit {
     return [p.nome, p.concentracao].filter(Boolean).join(' ');
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }

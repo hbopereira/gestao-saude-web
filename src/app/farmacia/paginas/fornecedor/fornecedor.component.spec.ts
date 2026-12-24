@@ -63,4 +63,19 @@ describe('FornecedorComponent', () => {
     requisicao.flush({});
     http.expectOne((r) => r.method === 'GET').flush(LISTA_VAZIA);
   });
+
+  it('deve mostrar no campo o que a API recusou e limpar ao salvar de novo', () => {
+    component.novoFornecedor = { razaoSocial: 'Distribuidora', nomeFantasia: '', cnpj: '11.222.333/0001-81', telefone: '', email: '' };
+    const recusa = 'Já existe um fornecedor com este CNPJ, id 1';
+    component.salvarFornecedor();
+    http.expectOne((r) => r.method === 'POST')
+      .flush({ detail: recusa, codigo: 'DUPLICADO', campos: { cnpj: recusa } }, { status: 409, statusText: 'Conflict' });
+    expect(component.campos['cnpj']).toBe(recusa);
+    expect(component.salvando).toBe(false);
+
+    component.salvarFornecedor();
+    expect(component.campos).toEqual({});
+    http.expectOne((r) => r.method === 'POST').flush({});
+    http.expectOne((r) => r.method === 'GET').flush(LISTA_VAZIA);
+  });
 });

@@ -10,32 +10,32 @@
 
       <div class="col-md-8 col-xl-5">
         <label class="form-label" for="razaoSocial">Razão social</label>
-        <input id="razaoSocial" type="text" class="form-control" [(ngModel)]="novoFornecedor.razaoSocial"
+        <input id="razaoSocial" [appErroCampo]="campos['razaoSocial']" type="text" class="form-control" [(ngModel)]="novoFornecedor.razaoSocial"
           maxlength="150">
       </div>
 
       <div class="col-md-4 col-xl-3">
         <label class="form-label" for="cnpj">CNPJ</label>
-        <input id="cnpj" appMascara="cnpj" type="text" class="form-control" [(ngModel)]="novoFornecedor.cnpj" maxlength="18"
+        <input id="cnpj" [appErroCampo]="campos['cnpj']" appMascara="cnpj" type="text" class="form-control" [(ngModel)]="novoFornecedor.cnpj" maxlength="18"
           placeholder="00.000.000/0000-00" [class.is-invalid]="cnpjComErro()">
         <div class="invalid-feedback">CNPJ inválido</div>
       </div>
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="nomeFantasia">Nome fantasia (opcional)</label>
-        <input id="nomeFantasia" type="text" class="form-control" [(ngModel)]="novoFornecedor.nomeFantasia"
+        <input id="nomeFantasia" [appErroCampo]="campos['nomeFantasia']" type="text" class="form-control" [(ngModel)]="novoFornecedor.nomeFantasia"
           maxlength="150">
       </div>
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="telefone">Telefone (opcional)</label>
-        <input id="telefone" appMascara="telefone" type="tel" class="form-control" [(ngModel)]="novoFornecedor.telefone" maxlength="20"
+        <input id="telefone" [appErroCampo]="campos['telefone']" appMascara="telefone" type="tel" class="form-control" [(ngModel)]="novoFornecedor.telefone" maxlength="20"
           placeholder="(43) 3333-0000">
       </div>
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="email">E-mail (opcional)</label>
-        <input id="email" type="email" class="form-control" [(ngModel)]="novoFornecedor.email" maxlength="150"
+        <input id="email" [appErroCampo]="campos['email']" type="email" class="form-control" [(ngModel)]="novoFornecedor.email" maxlength="150"
           placeholder="contato@empresa.com.br" [class.is-invalid]="emailComErro()">
         <div class="invalid-feedback">E-mail inválido</div>
       </div>

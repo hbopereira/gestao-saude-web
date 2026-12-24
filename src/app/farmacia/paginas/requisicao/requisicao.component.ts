@@ -22,6 +22,7 @@ import { inteiroPositivo } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { RequisicaoService } from './requisicao.service';
+import { textoErro } from '../../../util/erros';
 
 // Uma unidade pede e a outra atende. O pedido não mexe no estoque: atender gera a transferência
 @Component({
@@ -98,7 +99,7 @@ export class RequisicaoComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.toast.erro(this.textoErro(e));
+          this.toast.erro(textoErro(e));
           this.carregando = false;
         },
       });
@@ -162,7 +163,7 @@ export class RequisicaoComponent implements OnInit {
         this.irParaPagina(0);
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.salvando = false;
       },
     });
@@ -181,7 +182,7 @@ export class RequisicaoComponent implements OnInit {
         this.carregandoSugestao = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.carregandoSugestao = false;
       },
     });
@@ -235,7 +236,7 @@ export class RequisicaoComponent implements OnInit {
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.salvando = false;
         this.carregar();
       },
@@ -265,7 +266,7 @@ export class RequisicaoComponent implements OnInit {
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.erroCancelamento = this.textoErro(e);
+        this.erroCancelamento = textoErro(e);
         this.salvandoCancelamento = false;
       },
     });
@@ -277,10 +278,5 @@ export class RequisicaoComponent implements OnInit {
 
   statusTransferencia(valor: string): string {
     return STATUS_TRANSFERENCIA.find((s) => s.valor === valor)?.descricao.toLowerCase() ?? valor;
-  }
-
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 }

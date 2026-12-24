@@ -11,6 +11,7 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { ToastService } from '../../../templates/toast/toast.service';
 import { inteiroPositivo } from '../../../util/validacoes';
 import { PedidoCompraService } from '../pedido-compra/pedido-compra.service';
+import { textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-sugestao-compra',
@@ -55,7 +56,7 @@ export class SugestaoCompraComponent implements OnInit {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+        this.toast.erro(textoErro(e));
         this.carregando = false;
       },
     });

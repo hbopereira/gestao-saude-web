@@ -9,6 +9,7 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { TIPOS_SAIDA } from '../../constantes/tipos-saida';
 import { PainelFarmacia } from '../../model/painel-farmacia';
 import { PainelFarmaciaService } from './painel-farmacia.service';
+import { textoErro } from '../../../util/erros';
 
 // Indicadores da farmácia na tela inicial
 @Component({
@@ -43,7 +44,7 @@ export class PainelFarmaciaComponent implements OnInit {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+        this.erro = textoErro(e);
         this.carregando = false;
       },
     });

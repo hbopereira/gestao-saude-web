@@ -18,6 +18,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { TransferenciaService } from './transferencia.service';
+import { textoErro } from '../../../util/erros';
 
 // O saldo sai da origem no envio e entra no destino só quando o recebimento é confirmado
 @Component({
@@ -80,7 +81,7 @@ export class TransferenciaComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.toast.erro(this.textoErro(e));
+          this.toast.erro(textoErro(e));
           this.carregando = false;
         },
       });
@@ -130,7 +131,7 @@ export class TransferenciaComponent implements OnInit {
         this.irParaPagina(0);
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.salvando = false;
       },
     });
@@ -150,7 +151,7 @@ export class TransferenciaComponent implements OnInit {
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.salvando = false;
         this.recebendoId = null;
         this.carregar();
@@ -175,7 +176,7 @@ export class TransferenciaComponent implements OnInit {
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.erroCancelamento = this.textoErro(e);
+        this.erroCancelamento = textoErro(e);
         this.salvandoCancelamento = false;
       },
     });
@@ -188,10 +189,5 @@ export class TransferenciaComponent implements OnInit {
   descricaoItem(item: { lote: Lote; quantidade: number }): string {
     const p = item.lote.produto as Produto;
     return `${item.quantidade} de ${[p.nome, p.concentracao].filter(Boolean).join(' ')}, lote ${item.lote.numero}`;
-  }
-
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 }

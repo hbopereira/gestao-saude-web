@@ -23,6 +23,7 @@ import { PacienteService } from '../paciente/paciente.service';
 import { SaidaEstoqueService } from '../saida-estoque/saida-estoque.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { DispensacaoService } from './dispensacao.service';
+import { textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-dispensacao',
@@ -90,7 +91,7 @@ export class DispensacaoComponent implements OnInit {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.carregando = false;
       },
     });
@@ -139,7 +140,7 @@ export class DispensacaoComponent implements OnInit {
           this.receita.compradorDocumento = this.documento(p);
         }
       },
-      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
+      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
     });
   }
 
@@ -210,7 +211,7 @@ export class DispensacaoComponent implements OnInit {
         this.trocarPaciente();
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.salvando = false;
         // Outra unidade pode ter entregado neste meio-tempo
         this.conferirRetiradas();
@@ -240,7 +241,7 @@ export class DispensacaoComponent implements OnInit {
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.erroEstorno = this.textoErro(e);
+        this.erroEstorno = textoErro(e);
         this.salvandoEstorno = false;
       },
     });
@@ -268,7 +269,7 @@ export class DispensacaoComponent implements OnInit {
       .subscribe({
         next: (respostas) => (this.retiradas = respostas.filter((r) => r !== null)),
         // Sem o aviso na tela, a API ainda confere ao registrar
-        error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
+        error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
       });
   }
 
@@ -277,10 +278,5 @@ export class DispensacaoComponent implements OnInit {
       dataReceita: '', numeroReceita: '', prescritor: '', registroPrescritor: '',
       compradorNome: '', compradorDocumento: '', justificativa: '',
     };
-  }
-
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 }

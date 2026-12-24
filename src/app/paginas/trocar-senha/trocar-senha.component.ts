@@ -6,13 +6,15 @@ import { Router } from '@angular/router';
 
 import { ToastService } from '../../templates/toast/toast.service';
 import { AuthService } from '../../seguranca/auth.service';
+import { ErroCampoDirective } from '../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../util/erros';
 
 export const SENHA_MINIMO = 8;
 export const SENHA_MAXIMO = 72;
 
 @Component({
   selector: 'app-trocar-senha',
-  imports: [FormsModule, NgIf],
+  imports: [ErroCampoDirective, FormsModule, NgIf],
   templateUrl: './trocar-senha.component.html',
 })
 export class TrocarSenhaComponent {
@@ -24,6 +26,7 @@ export class TrocarSenhaComponent {
   novaSenha = '';
   confirmacao = '';
   salvando = false;
+  campos: CamposComErro = {};
 
   tamanhoValido(): boolean {
     return this.novaSenha.length >= SENHA_MINIMO && this.novaSenha.length <= SENHA_MAXIMO;
@@ -42,6 +45,7 @@ export class TrocarSenhaComponent {
       return;
     }
     this.salvando = true;
+    this.campos = {};
     this.toast.limpar();
     const obrigatoria = this.auth.usuario?.trocarSenha;
     this.auth.trocarSenha(this.senhaAtual, this.novaSenha).subscribe({
@@ -55,7 +59,8 @@ export class TrocarSenhaComponent {
         }
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+        this.toast.erro(textoErro(e));
+        this.campos = camposComErro(e);
         this.salvando = false;
       },
     });

@@ -18,6 +18,7 @@ import { VeiculoService } from '../../veiculo/veiculo.service';
 import { listaMotorista } from '../util/lista-motorista';
 import { atraso, diaNaAgenda, saidaAtrasada } from '../util/ocupacao';
 import { ViagemService } from '../viagem.service';
+import { textoErro } from '../../../../util/erros';
 
 // Histórico, só para consulta: agendar, registrar e cancelar ficam na agenda
 @Component({
@@ -109,8 +110,7 @@ export class ViagemComponent implements OnInit {
     return v.kmSaida === null || v.kmRetorno === null ? null : v.kmRetorno - v.kmSaida;
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }

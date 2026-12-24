@@ -10,29 +10,29 @@
 
       <div class="col-md-8 col-xl-5">
         <label class="form-label" for="nome">Nome completo</label>
-        <input id="nome" class="form-control" [(ngModel)]="novoPaciente.nome" type="text" maxlength="150" autocomplete="off">
+        <input id="nome" [appErroCampo]="campos['nome']" class="form-control" [(ngModel)]="novoPaciente.nome" type="text" maxlength="150" autocomplete="off">
       </div>
 
       <div class="col-md-4 col-xl-3">
         <label class="form-label" for="dataNascimento">Data de nascimento</label>
-        <input id="dataNascimento" class="form-control" [(ngModel)]="novoPaciente.dataNascimento" type="date" [max]="hoje">
+        <input id="dataNascimento" [appErroCampo]="campos['dataNascimento']" class="form-control" [(ngModel)]="novoPaciente.dataNascimento" type="date" [max]="hoje">
       </div>
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="nomeMae">Nome da mãe (opcional)</label>
-        <input id="nomeMae" class="form-control" [(ngModel)]="novoPaciente.nomeMae" type="text" maxlength="150" autocomplete="off">
+        <input id="nomeMae" [appErroCampo]="campos['nomeMae']" class="form-control" [(ngModel)]="novoPaciente.nomeMae" type="text" maxlength="150" autocomplete="off">
       </div>
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="cpf">CPF</label>
-        <input id="cpf" appMascara="cpf" class="form-control" [(ngModel)]="novoPaciente.cpf" type="text" maxlength="14"
+        <input id="cpf" [appErroCampo]="campos['cpf']" appMascara="cpf" class="form-control" [(ngModel)]="novoPaciente.cpf" type="text" maxlength="14"
           placeholder="000.000.000-00" autocomplete="off" [class.is-invalid]="cpfComErro()">
         <div class="invalid-feedback">CPF inválido</div>
       </div>
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="cns">Cartão do SUS (CNS)</label>
-        <input id="cns" appMascara="cns" class="form-control" [(ngModel)]="novoPaciente.cns" type="text" maxlength="18"
+        <input id="cns" [appErroCampo]="campos['cns']" appMascara="cns" class="form-control" [(ngModel)]="novoPaciente.cns" type="text" maxlength="18"
           placeholder="000 0000 0000 0000" autocomplete="off" [class.is-invalid]="cnsComErro()">
         <div class="invalid-feedback">Número do cartão inválido</div>
         <div class="form-text">Informe o CPF, o cartão ou os dois</div>
@@ -40,13 +40,13 @@
 
       <div class="col-md-4 col-xl-2">
         <label class="form-label" for="telefone">Telefone (opcional)</label>
-        <input id="telefone" appMascara="telefone" class="form-control" [(ngModel)]="novoPaciente.telefone" type="tel" maxlength="20"
+        <input id="telefone" [appErroCampo]="campos['telefone']" appMascara="telefone" class="form-control" [(ngModel)]="novoPaciente.telefone" type="tel" maxlength="20"
           placeholder="(43) 90000-0000" autocomplete="off">
       </div>
 
       <div class="col-md-8 col-xl-4">
         <label class="form-label" for="endereco">Endereço (opcional)</label>
-        <input id="endereco" class="form-control" [(ngModel)]="novoPaciente.endereco" type="text" maxlength="255" autocomplete="off">
+        <input id="endereco" [appErroCampo]="campos['endereco']" class="form-control" [(ngModel)]="novoPaciente.endereco" type="text" maxlength="255" autocomplete="off">
       </div>
 
     </div>

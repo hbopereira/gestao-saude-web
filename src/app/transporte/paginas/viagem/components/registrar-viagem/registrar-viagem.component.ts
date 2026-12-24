@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { Viagem } from '../../../../model/transporte';
 import { agora, formatarPlaca, inteiroPositivo } from '../../../../../util/validacoes';
 import { ViagemService } from '../../viagem.service';
+import { textoErro } from '../../../../../util/erros';
 
 // Janela que registra a saída de uma viagem agendada ou a chegada de uma em andamento
 @Component({
@@ -54,7 +55,7 @@ export class RegistrarViagemComponent implements OnInit {
     this.viagemService.registrar(this.viagem().id, this.momento, this.quando, this.km).subscribe({
       next: (viagem) => this.registrada.emit(viagem),
       error: (e: HttpErrorResponse) => {
-        this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+        this.erro = textoErro(e);
         this.salvando = false;
       },
     });

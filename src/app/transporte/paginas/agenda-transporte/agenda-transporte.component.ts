@@ -23,6 +23,7 @@ import { Ocupacao, atraso, diaNaAgenda, resumirOcupacao, saidaAtrasada } from '.
 import { RegistrarViagemComponent } from '../viagem/components/registrar-viagem/registrar-viagem.component';
 import { listaMotorista, totalPessoas } from '../viagem/util/lista-motorista';
 import { ViagemService } from '../viagem/viagem.service';
+import { textoErro } from '../../../util/erros';
 
 type Passageiro = { nome: string; acompanhante: boolean };
 
@@ -338,7 +339,7 @@ export class AgendaTransporteComponent implements OnInit {
         this.toast.sucesso(`Viagem para ${viagem.destino} cancelada.`);
       },
       error: (e: HttpErrorResponse) => {
-        this.erroCancelamento = this.textoErro(e);
+        this.erroCancelamento = textoErro(e);
         this.salvandoCancelamento = false;
       },
     });
@@ -355,7 +356,7 @@ export class AgendaTransporteComponent implements OnInit {
         this.folha = listaMotorista(v, pessoas);
         window.scrollTo({ top: 0 });
       },
-      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
+      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
     });
   }
 
@@ -425,11 +426,7 @@ export class AgendaTransporteComponent implements OnInit {
   }
 
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = this.textoErro(e);
-  }
-
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.erro = textoErro(e);
   }
 
   // A que atrasou e não voltou ocupa o carro até hoje

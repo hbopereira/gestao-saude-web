@@ -8,6 +8,7 @@ import { ToastService } from '../../../../../templates/toast/toast.service';
 import { formatarPlaca, preenchido } from '../../../../../util/validacoes';
 import { totalPessoas } from '../../util/lista-motorista';
 import { ViagemService } from '../../viagem.service';
+import { textoErro } from '../../../../../util/erros';
 
 // Janela que inclui pessoas em uma viagem agendada; cada uma já fica gravada ao clicar em Adicionar
 @Component({
@@ -44,7 +45,7 @@ export class AdicionarPessoaComponent implements OnInit {
         this.pessoas = pessoas;
         this.prepararProxima();
       },
-      error: (e: HttpErrorResponse) => (this.erro = this.textoErro(e)),
+      error: (e: HttpErrorResponse) => (this.erro = textoErro(e)),
     });
   }
 
@@ -88,7 +89,7 @@ export class AdicionarPessoaComponent implements OnInit {
         this.prepararProxima();
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.erro = textoErro(e);
         this.salvando = false;
       },
     });
@@ -103,9 +104,5 @@ export class AdicionarPessoaComponent implements OnInit {
 
   private pessoaVazia(destino: string): PessoaViagem {
     return { nome: '', localPartida: '', destino, acompanhante: false };
-  }
-
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 }

@@ -14,6 +14,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { baixarArquivo } from '../../../util/arquivos';
 import { cnpjValido, hoje, limparCnpj, ontem, preenchido } from '../../../util/validacoes';
 import { BnafarService } from './bnafar.service';
+import { textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-bnafar',
@@ -132,8 +133,7 @@ export class BnafarComponent implements OnInit {
     });
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }

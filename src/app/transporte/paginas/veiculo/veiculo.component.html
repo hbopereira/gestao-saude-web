@@ -10,19 +10,19 @@
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="modelo">Modelo</label>
-        <input id="modelo" type="text" class="form-control" [(ngModel)]="novo.modelo" maxlength="100" placeholder="Ex.: Fiat Cronos">
+        <input id="modelo" [appErroCampo]="campos['modelo']" type="text" class="form-control" [(ngModel)]="novo.modelo" maxlength="100" placeholder="Ex.: Fiat Cronos">
       </div>
 
       <div class="col-md-6 col-xl-2">
         <label class="form-label" for="placa">Placa</label>
-        <input id="placa" appMascara="placa" type="text" class="form-control text-uppercase" [(ngModel)]="novo.placa" maxlength="8"
+        <input id="placa" [appErroCampo]="campos['placa']" appMascara="placa" type="text" class="form-control text-uppercase" [(ngModel)]="novo.placa" maxlength="8"
           autocomplete="off" [class.is-invalid]="placaComErro()">
         <div class="invalid-feedback">Use ABC1D23 ou ABC-1234</div>
       </div>
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="tipo">Tipo</label>
-        <select id="tipo" class="form-select" [(ngModel)]="novo.tipo">
+        <select id="tipo" [appErroCampo]="campos['tipo']" class="form-select" [(ngModel)]="novo.tipo">
           <option value="" disabled>Selecione</option>
           <option *ngFor="let t of tipos" [value]="t.valor">{{ t.descricao }}</option>
         </select>
@@ -30,7 +30,7 @@
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="capacidade">Lugares para passageiros</label>
-        <input id="capacidade" type="number" class="form-control" [(ngModel)]="novo.capacidade" min="1" max="100" step="1">
+        <input id="capacidade" [appErroCampo]="campos['capacidade']" type="number" class="form-control" [(ngModel)]="novo.capacidade" min="1" max="100" step="1">
         <div class="form-text">Sem contar o motorista</div>
       </div>
 

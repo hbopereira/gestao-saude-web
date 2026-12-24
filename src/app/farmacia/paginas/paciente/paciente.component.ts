@@ -11,10 +11,12 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { ToastService } from '../../../templates/toast/toast.service';
 import { cnsValido, cpfValido, formatarCns, formatarCpf, formatarTelefone, hoje, preenchido } from '../../../util/validacoes';
 import { PacienteService } from './paciente.service';
+import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-paciente',
-  imports: [DatePipe, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [DatePipe, ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './paciente.component.html',
   styleUrl: './paciente.component.css',
 })
@@ -39,6 +41,7 @@ export class PacienteComponent implements OnInit {
 
   carregando = false;
   salvando = false;
+  campos: CamposComErro = {};
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -97,6 +100,7 @@ export class PacienteComponent implements OnInit {
       return;
     }
     this.salvando = true;
+    this.campos = {};
     this.toast.limpar();
 
     // Campos opcionais vazios vão como nulo
@@ -123,6 +127,7 @@ export class PacienteComponent implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
+        this.campos = camposComErro(e);
         this.salvando = false;
       },
     });
@@ -131,6 +136,7 @@ export class PacienteComponent implements OnInit {
   editarPaciente(paciente: Paciente): void {
     this.toast.limpar();
     this.editandoId = paciente.id!;
+    this.campos = {};
     this.novoPaciente = {
       ...paciente,
       cpf: formatarCpf(paciente.cpf),
@@ -144,6 +150,7 @@ export class PacienteComponent implements OnInit {
 
   novoPacienteForm(): void {
     this.editandoId = null;
+    this.campos = {};
     this.novoPaciente = this.pacienteVazio();
   }
 
@@ -173,8 +180,7 @@ export class PacienteComponent implements OnInit {
     return { nome: '', cpf: '', cns: '', dataNascimento: '', nomeMae: '', telefone: '', endereco: '' };
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }

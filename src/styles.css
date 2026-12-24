@@ -125,3 +125,19 @@ body {
     justify-content: flex-start !important;
   }
 }
+
+/* Campo recusado pela API (appErroCampo), igual aos campos inválidos do Bootstrap */
+.campo-recusado,
+.campo-recusado:focus {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.campo-recusado:focus {
+  box-shadow: 0 0 0 0.25rem rgba(var(--bs-danger-rgb), 0.25);
+}
+
+.erro-campo {
+  margin-top: 0.25rem;
+  color: var(--bs-form-invalid-color);
+  font-size: 0.875em;
+}

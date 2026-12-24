@@ -10,12 +10,12 @@
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="nome">Nome</label>
-        <input id="nome" type="text" class="form-control" [(ngModel)]="novoUsuario.nome" maxlength="150">
+        <input id="nome" [appErroCampo]="campos['nome']" type="text" class="form-control" [(ngModel)]="novoUsuario.nome" maxlength="150">
       </div>
 
       <div class="col-md-6 col-xl-2">
         <label class="form-label" for="login">Usuário (login)</label>
-        <input id="login" type="text" class="form-control" [(ngModel)]="novoUsuario.login" maxlength="50"
+        <input id="login" [appErroCampo]="campos['login']" type="text" class="form-control" [(ngModel)]="novoUsuario.login" maxlength="50"
           autocomplete="off" placeholder="maria.souza" [class.is-invalid]="novoUsuario.login && !loginValido()">
         <div class="invalid-feedback">Sem espaços ou acentos</div>
       </div>
@@ -24,7 +24,7 @@
         <label class="form-label" for="senha">
           {{ editandoId !== null ? 'Nova senha provisória (opcional)' : 'Senha provisória' }}
         </label>
-        <input id="senha" type="password" class="form-control" [(ngModel)]="novoUsuario.senha" maxlength="72"
+        <input id="senha" [appErroCampo]="campos['senha']" type="password" class="form-control" [(ngModel)]="novoUsuario.senha" maxlength="72"
           autocomplete="new-password" [class.is-invalid]="novoUsuario.senha && !senhaValida()">
         <div class="invalid-feedback">Use de 8 a 72 caracteres</div>
         <div class="form-text" *ngIf="editandoId !== null">Em branco mantém a senha atual</div>

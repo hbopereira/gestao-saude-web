@@ -20,6 +20,7 @@ import { ProdutoService } from '../produto/produto.service';
 import { SaldoLoteService } from '../saldo-lote/saldo-lote.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { SaidaEstoqueService } from './saida-estoque.service';
+import { textoErro } from '../../../util/erros';
 
 interface NovaSaida {
   unidadeSaudeId: number | null;
@@ -216,7 +217,7 @@ export class SaidaEstoqueComponent implements OnInit {
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.erroEstorno = this.textoErro(e);
+        this.erroEstorno = textoErro(e);
         this.salvandoEstorno = false;
       },
     });
@@ -231,12 +232,7 @@ export class SaidaEstoqueComponent implements OnInit {
     return { unidadeSaudeId: null, produtoId: null, loteId: null, tipo: 'CONSUMO', quantidade: null, observacao: '' };
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(this.textoErro(e));
-  }
-
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.toast.erro(textoErro(e));
   }
 }

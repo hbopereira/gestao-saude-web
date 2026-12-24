@@ -12,6 +12,7 @@ import { SaldoLoteService } from '../../paginas/saldo-lote/saldo-lote.service';
 import { hoje, inteiroPositivo } from '../../../util/validacoes';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { textoErro } from '../../../util/erros';
 
 // Monta a lista de lotes de uma unidade, usada na dispensação e na transferência
 @Component({
@@ -74,7 +75,7 @@ export class ItensLoteComponent {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = e.error?.detail ?? 'Não foi possível consultar os lotes. Tente novamente.';
+        this.erro = textoErro(e, 'Não foi possível consultar os lotes. Tente novamente.');
         this.carregando = false;
       },
     });

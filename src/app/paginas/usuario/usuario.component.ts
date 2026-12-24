@@ -12,10 +12,12 @@ import { ToastService } from '../../templates/toast/toast.service';
 import { preenchido } from '../../util/validacoes';
 import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
 import { UsuarioService } from './usuario.service';
+import { ErroCampoDirective } from '../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../util/erros';
 
 @Component({
   selector: 'app-usuario',
-  imports: [FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [ErroCampoDirective, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './usuario.component.html',
   styleUrl: './usuario.component.css',
 })
@@ -37,6 +39,7 @@ export class UsuarioComponent implements OnInit {
 
   carregando = false;
   salvando = false;
+  campos: CamposComErro = {};
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -107,6 +110,7 @@ export class UsuarioComponent implements OnInit {
       return;
     }
     this.salvando = true;
+    this.campos = {};
     this.toast.limpar();
 
     const usuario: Usuario = { ...this.novoUsuario, senha: this.novoUsuario.senha || null };
@@ -125,6 +129,7 @@ export class UsuarioComponent implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
+        this.campos = camposComErro(e);
         this.salvando = false;
       },
     });
@@ -133,12 +138,14 @@ export class UsuarioComponent implements OnInit {
   editarUsuario(usuario: Usuario): void {
     this.toast.limpar();
     this.editandoId = usuario.id!;
+    this.campos = {};
     this.novoUsuario = { ...usuario, perfis: [...usuario.perfis], senha: '' };
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   novoUsuarioForm(): void {
     this.editandoId = null;
+    this.campos = {};
     this.novoUsuario = this.usuarioVazio();
   }
 
@@ -172,8 +179,7 @@ export class UsuarioComponent implements OnInit {
     return { nome: '', login: '', senha: '', perfis: [] };
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }

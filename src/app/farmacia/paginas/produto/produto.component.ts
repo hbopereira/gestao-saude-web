@@ -13,10 +13,12 @@ import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-produto',
-  imports: [FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './produto.component.html',
   styleUrl: './produto.component.css',
 })
@@ -45,6 +47,7 @@ export class ProdutoComponent implements OnInit {
 
   carregando = false;
   salvando = false;
+  campos: CamposComErro = {};
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -106,6 +109,7 @@ export class ProdutoComponent implements OnInit {
       return;
     }
     this.salvando = true;
+    this.campos = {};
     this.toast.limpar();
 
     const p = this.novoProduto;
@@ -138,6 +142,7 @@ export class ProdutoComponent implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
+        this.campos = camposComErro(e);
         this.salvando = false;
       },
     });
@@ -146,6 +151,7 @@ export class ProdutoComponent implements OnInit {
   editarProduto(produto: Produto): void {
     this.toast.limpar();
     this.editandoId = produto.id!;
+    this.campos = {};
     this.novoProduto = {
       ...produto,
       principioAtivo: produto.principioAtivo ?? '',
@@ -161,6 +167,7 @@ export class ProdutoComponent implements OnInit {
 
   novoProdutoForm(): void {
     this.editandoId = null;
+    this.campos = {};
     this.novoProduto = this.produtoVazio();
   }
 
@@ -209,8 +216,7 @@ export class ProdutoComponent implements OnInit {
     return !!texto && texto.trim().length > 0;
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }

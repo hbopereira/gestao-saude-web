@@ -13,6 +13,7 @@ import { VeiculoService } from '../../../veiculo/veiculo.service';
 import { totalPessoas } from '../../util/lista-motorista';
 import { Horario, Ocupacao, resumirOcupacao } from '../../util/ocupacao';
 import { ViagemService } from '../../viagem.service';
+import { textoErro } from '../../../../../util/erros';
 
 // Janela para agendar uma viagem ou alterar uma já agendada.
 // Não fecha com Esc nem ao clicar fora, para não perder o que foi digitado
@@ -94,7 +95,7 @@ export class AgendarViagemComponent implements OnInit {
         this.pronto = true;
         this.conferirOcupacao();
       },
-      error: (e: HttpErrorResponse) => (this.erro = this.textoErro(e)),
+      error: (e: HttpErrorResponse) => (this.erro = textoErro(e)),
     });
   }
 
@@ -214,7 +215,7 @@ export class AgendarViagemComponent implements OnInit {
     requisicao.subscribe({
       next: (viagem) => this.salva.emit(viagem),
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.erro = textoErro(e);
         this.salvando = false;
       },
     });
@@ -224,10 +225,5 @@ export class AgendarViagemComponent implements OnInit {
     if (!this.salvando) {
       this.fechada.emit();
     }
-  }
-
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 }

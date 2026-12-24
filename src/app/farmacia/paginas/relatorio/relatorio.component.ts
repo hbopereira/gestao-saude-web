@@ -17,6 +17,7 @@ import { hoje } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { RelatorioService } from './relatorio.service';
+import { textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-relatorio',
@@ -116,7 +117,7 @@ export class RelatorioComponent {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.carregando = false;
       },
     });
@@ -147,7 +148,7 @@ export class RelatorioComponent {
         afterNextRender(() => window.print(), { injector: this.injector });
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.preparando = false;
       },
     });
@@ -163,13 +164,9 @@ export class RelatorioComponent {
         this.baixando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(e.error?.detail ?? 'Não foi possível gerar o Excel. Gere o relatório de novo e tente outra vez.');
+        this.toast.erro(textoErro(e, 'Não foi possível gerar o Excel. Gere o relatório de novo e tente outra vez.'));
         this.baixando = false;
       },
     });
-  }
-
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 }

@@ -7,6 +7,7 @@ import { SEM_DADOS, graficoTotais, nomeMes } from '../../../templates/grafico/da
 import { GraficoComponent } from '../../../templates/grafico/grafico.component';
 import { PainelTransporte } from '../../model/painel-transporte';
 import { PainelTransporteService } from './painel-transporte.service';
+import { textoErro } from '../../../util/erros';
 
 // Indicadores do transporte na tela inicial
 @Component({
@@ -39,7 +40,7 @@ export class PainelTransporteComponent implements OnInit {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+        this.erro = textoErro(e);
         this.carregando = false;
       },
     });

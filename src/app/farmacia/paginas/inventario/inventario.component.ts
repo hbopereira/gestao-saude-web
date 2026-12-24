@@ -18,6 +18,7 @@ import { inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { InventarioService } from './inventario.service';
+import { textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-inventario',
@@ -90,7 +91,7 @@ export class InventarioComponent implements OnInit {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.carregando = false;
       },
     });
@@ -114,7 +115,7 @@ export class InventarioComponent implements OnInit {
         this.escolher(inventario);
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.salvando = false;
       },
     });
@@ -162,7 +163,7 @@ export class InventarioComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.toast.erro(this.textoErro(e));
+          this.toast.erro(textoErro(e));
           this.carregando = false;
         },
       });
@@ -201,7 +202,7 @@ export class InventarioComponent implements OnInit {
         this.carregarResumo();
       },
       error: (e: HttpErrorResponse) => {
-        desfazer(this.textoErro(e));
+        desfazer(textoErro(e));
         this.gravando.delete(item.id);
       },
     });
@@ -240,7 +241,7 @@ export class InventarioComponent implements OnInit {
         this.carregarResumo();
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.salvando = false;
       },
     });
@@ -252,7 +253,7 @@ export class InventarioComponent implements OnInit {
     this.toast.limpar();
     this.inventarioService.folha(this.atual!.id).subscribe({
       next: (folha) => (this.folha = folha),
-      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
+      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
     });
   }
 
@@ -290,7 +291,7 @@ export class InventarioComponent implements OnInit {
           this.toast.sucesso(concluir ? 'Inventário concluído. O estoque foi acertado.' : 'Inventário cancelado.');
         },
         error: (e: HttpErrorResponse) => {
-          this.erroConfirmacao = this.textoErro(e);
+          this.erroConfirmacao = textoErro(e);
           this.salvando = false;
         },
       });
@@ -300,16 +301,11 @@ export class InventarioComponent implements OnInit {
     this.consultaResumo?.unsubscribe();
     this.consultaResumo = this.inventarioService.resumo(this.atual!.id).subscribe({
       next: (resumo) => (this.resumo = resumo),
-      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
+      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
     });
   }
 
   private novoVazio() {
     return { produtoId: null as number | null, numeroLote: '', validade: '' };
-  }
-
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 }

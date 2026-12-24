@@ -10,32 +10,32 @@
 
       <div class="col-md-6">
         <label class="form-label" for="nome">Nome completo</label>
-        <input id="nome" type="text" class="form-control" [(ngModel)]="novo.nome" maxlength="150" autocomplete="off">
+        <input id="nome" [appErroCampo]="campos['nome']" type="text" class="form-control" [(ngModel)]="novo.nome" maxlength="150" autocomplete="off">
       </div>
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="cpf">CPF</label>
-        <input id="cpf" appMascara="cpf" type="text" class="form-control" [(ngModel)]="novo.cpf" maxlength="14" placeholder="000.000.000-00"
+        <input id="cpf" [appErroCampo]="campos['cpf']" appMascara="cpf" type="text" class="form-control" [(ngModel)]="novo.cpf" maxlength="14" placeholder="000.000.000-00"
           autocomplete="off" [class.is-invalid]="cpfComErro()">
         <div class="invalid-feedback">CPF inválido</div>
       </div>
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="telefone">Telefone (opcional)</label>
-        <input id="telefone" appMascara="telefone" type="tel" class="form-control" [(ngModel)]="novo.telefone" maxlength="20" placeholder="(43) 90000-0000"
+        <input id="telefone" [appErroCampo]="campos['telefone']" appMascara="telefone" type="tel" class="form-control" [(ngModel)]="novo.telefone" maxlength="20" placeholder="(43) 90000-0000"
           autocomplete="off">
       </div>
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="cnh">Número de registro da CNH</label>
-        <input id="cnh" appMascara="cnh" type="text" class="form-control" [(ngModel)]="novo.cnh" maxlength="11" autocomplete="off"
+        <input id="cnh" [appErroCampo]="campos['cnh']" appMascara="cnh" type="text" class="form-control" [(ngModel)]="novo.cnh" maxlength="11" autocomplete="off"
           [class.is-invalid]="cnhComErro()">
         <div class="invalid-feedback">São 11 números</div>
       </div>
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="categoria">Categoria</label>
-        <select id="categoria" class="form-select" [(ngModel)]="novo.categoriaCnh">
+        <select id="categoria" [appErroCampo]="campos['categoriaCnh']" class="form-select" [(ngModel)]="novo.categoriaCnh">
           <option value="" disabled>Selecione</option>
           <option *ngFor="let c of categorias" [value]="c">{{ c }}</option>
         </select>
@@ -44,7 +44,7 @@
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="validade">Validade da CNH</label>
-        <input id="validade" type="date" class="form-control" [(ngModel)]="novo.validadeCnh">
+        <input id="validade" [appErroCampo]="campos['validadeCnh']" type="date" class="form-control" [(ngModel)]="novo.validadeCnh">
         <div class="form-text text-danger" *ngIf="novo.validadeCnh && novo.validadeCnh < hoje">CNH vencida: não poderá viajar</div>
       </div>
 

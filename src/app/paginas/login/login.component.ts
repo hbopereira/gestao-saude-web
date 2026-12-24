@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { AuthService } from '../../seguranca/auth.service';
+import { textoErro } from '../../util/erros';
 
 const MOTIVOS: Record<string, string> = {
   inatividade: 'Sessão encerrada por inatividade.',
@@ -59,7 +60,7 @@ export class LoginComponent {
           return;
         }
         this.conectadoDesde = null;
-        this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+        this.erro = textoErro(e);
         this.senha = '';
         this.entrando = false;
       },

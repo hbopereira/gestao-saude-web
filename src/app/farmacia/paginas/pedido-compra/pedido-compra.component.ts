@@ -23,6 +23,7 @@ import { FornecedorService } from '../fornecedor/fornecedor.service';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { PedidoCompraService } from './pedido-compra.service';
+import { textoErro } from '../../../util/erros';
 
 // O pedido não mexe no estoque: quem dá entrada é a nota fiscal lançada a partir dele
 @Component({
@@ -94,7 +95,7 @@ export class PedidoCompraComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.toast.erro(this.textoErro(e));
+          this.toast.erro(textoErro(e));
           this.carregando = false;
         },
       });
@@ -173,7 +174,7 @@ export class PedidoCompraComponent implements OnInit {
         this.irParaPagina(0);
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.salvando = false;
       },
     });
@@ -237,7 +238,7 @@ export class PedidoCompraComponent implements OnInit {
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.erroEncerramento = this.textoErro(e);
+        this.erroEncerramento = textoErro(e);
         this.salvandoEncerramento = false;
       },
     });
@@ -247,10 +248,5 @@ export class PedidoCompraComponent implements OnInit {
     return {
       fornecedorId: null as number | null, unidadeSaudeId: null as number | null, previsaoEntrega: '', observacao: '',
     };
-  }
-
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 }

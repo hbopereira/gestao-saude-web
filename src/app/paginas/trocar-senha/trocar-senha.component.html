@@ -11,13 +11,13 @@
 
         <div class="col-md-4">
           <label class="form-label" for="senhaAtual">Senha atual</label>
-          <input id="senhaAtual" name="senhaAtual" type="password" class="form-control" [(ngModel)]="senhaAtual"
+          <input id="senhaAtual" [appErroCampo]="campos['senhaAtual']" name="senhaAtual" type="password" class="form-control" [(ngModel)]="senhaAtual"
             autocomplete="current-password" maxlength="72">
         </div>
 
         <div class="col-md-4">
           <label class="form-label" for="novaSenha">Nova senha</label>
-          <input id="novaSenha" name="novaSenha" type="password" class="form-control" [(ngModel)]="novaSenha"
+          <input id="novaSenha" [appErroCampo]="campos['novaSenha']" name="novaSenha" type="password" class="form-control" [(ngModel)]="novaSenha"
             autocomplete="new-password" maxlength="72" [class.is-invalid]="novaSenha && !tamanhoValido()">
           <div class="invalid-feedback">Use de 8 a 72 caracteres</div>
           <div class="form-text" *ngIf="!novaSenha">Mínimo de 8 caracteres</div>

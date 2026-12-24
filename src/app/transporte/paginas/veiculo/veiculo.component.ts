@@ -12,10 +12,12 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { ToastService } from '../../../templates/toast/toast.service';
 import { formatarPlaca, inteiroPositivo, placaValida, preenchido } from '../../../util/validacoes';
 import { VeiculoService } from './veiculo.service';
+import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-veiculo',
-  imports: [FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './veiculo.component.html',
 })
 export class VeiculoComponent implements OnInit {
@@ -37,6 +39,7 @@ export class VeiculoComponent implements OnInit {
 
   carregando = false;
   salvando = false;
+  campos: CamposComErro = {};
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -87,6 +90,7 @@ export class VeiculoComponent implements OnInit {
       return;
     }
     this.salvando = true;
+    this.campos = {};
     this.toast.limpar();
     const veiculo = this.novo;
     const requisicao = this.editandoId !== null
@@ -101,6 +105,7 @@ export class VeiculoComponent implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
+        this.campos = camposComErro(e);
         this.salvando = false;
       },
     });
@@ -109,12 +114,14 @@ export class VeiculoComponent implements OnInit {
   editar(veiculo: Veiculo): void {
     this.toast.limpar();
     this.editandoId = veiculo.id!;
+    this.campos = {};
     this.novo = { ...veiculo, placa: formatarPlaca(veiculo.placa) };
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   novoForm(): void {
     this.editandoId = null;
+    this.campos = {};
     this.novo = this.veiculoVazio();
   }
 
@@ -136,8 +143,7 @@ export class VeiculoComponent implements OnInit {
     return { placa: '', modelo: '', tipo: '', capacidade: null };
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }

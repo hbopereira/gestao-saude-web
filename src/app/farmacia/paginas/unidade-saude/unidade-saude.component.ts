@@ -12,10 +12,12 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { ToastService } from '../../../templates/toast/toast.service';
 import { preenchido } from '../../../util/validacoes';
 import { UnidadeSaudeService } from './unidade-saude.service';
+import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-unidade-saude',
-  imports: [FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './unidade-saude.component.html',
   styleUrl: './unidade-saude.component.css',
 })
@@ -37,6 +39,7 @@ export class UnidadeSaudeComponent implements OnInit {
 
   carregando = false;
   salvando = false;
+  campos: CamposComErro = {};
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -91,6 +94,7 @@ export class UnidadeSaudeComponent implements OnInit {
       return;
     }
     this.salvando = true;
+    this.campos = {};
     this.toast.limpar();
 
     const unidade = { ...this.novaUnidade, cnes: this.novaUnidade.cnes?.trim() || null };
@@ -108,6 +112,7 @@ export class UnidadeSaudeComponent implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
+        this.campos = camposComErro(e);
         this.salvando = false;
       },
     });
@@ -116,12 +121,14 @@ export class UnidadeSaudeComponent implements OnInit {
   editarUnidade(unidade: UnidadeSaude): void {
     this.toast.limpar();
     this.editandoId = unidade.id!;
+    this.campos = {};
     this.novaUnidade = { ...unidade, cnes: unidade.cnes ?? '' };
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   novaUnidadeForm(): void {
     this.editandoId = null;
+    this.campos = {};
     this.novaUnidade = this.unidadeVazia();
   }
 
@@ -155,8 +162,7 @@ export class UnidadeSaudeComponent implements OnInit {
     return { nome: '', cnes: '', tipo: '', endereco: '' };
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }

@@ -10,7 +10,7 @@
 
       <div class="col-md-4 col-xl-2">
         <label class="form-label" for="tipo">Tipo</label>
-        <select id="tipo" class="form-select" [(ngModel)]="novoProduto.tipo">
+        <select id="tipo" [appErroCampo]="campos['tipo']" class="form-select" [(ngModel)]="novoProduto.tipo">
           <option value="">Selecione...</option>
           <option value="MEDICAMENTO">Medicamento</option>
           <option value="INSUMO">Insumo</option>
@@ -19,12 +19,12 @@
 
       <div class="col-md-8 col-xl-6">
         <label class="form-label" for="nome">Nome</label>
-        <input id="nome" type="text" class="form-control" [(ngModel)]="novoProduto.nome" maxlength="150">
+        <input id="nome" [appErroCampo]="campos['nome']" type="text" class="form-control" [(ngModel)]="novoProduto.nome" maxlength="150">
       </div>
 
       <div class="col-md-4 col-xl-2">
         <label class="form-label" for="estoqueMinimo">Estoque mínimo</label>
-        <input id="estoqueMinimo" type="number" class="form-control" [(ngModel)]="novoProduto.estoqueMinimo"
+        <input id="estoqueMinimo" [appErroCampo]="campos['estoqueMinimo']" type="number" class="form-control" [(ngModel)]="novoProduto.estoqueMinimo"
           min="0" step="1" placeholder="0">
       </div>
 
@@ -35,19 +35,19 @@
 
       <div class="col-md-8 col-xl-6">
         <label class="form-label" for="principioAtivo">Princípio ativo</label>
-        <input id="principioAtivo" type="text" class="form-control" [(ngModel)]="novoProduto.principioAtivo"
+        <input id="principioAtivo" [appErroCampo]="campos['principioAtivo']" type="text" class="form-control" [(ngModel)]="novoProduto.principioAtivo"
           maxlength="150">
       </div>
 
       <div class="col-md-4 col-xl-2">
         <label class="form-label" for="concentracao">Concentração</label>
-        <input id="concentracao" type="text" class="form-control" [(ngModel)]="novoProduto.concentracao"
+        <input id="concentracao" [appErroCampo]="campos['concentracao']" type="text" class="form-control" [(ngModel)]="novoProduto.concentracao"
           maxlength="50" placeholder="500 mg">
       </div>
 
       <div class="col-md-4 col-xl-2">
         <label class="form-label" for="formaFarmaceutica">Forma farmacêutica</label>
-        <select id="formaFarmaceutica" class="form-select" [(ngModel)]="novoProduto.formaFarmaceutica">
+        <select id="formaFarmaceutica" [appErroCampo]="campos['formaFarmaceutica']" class="form-select" [(ngModel)]="novoProduto.formaFarmaceutica">
           <option value="">Selecione...</option>
           <option *ngFor="let forma of formas" [value]="forma.valor">{{ forma.descricao }}</option>
         </select>
@@ -55,7 +55,7 @@
 
       <div class="col-md-8 col-xl-4">
         <label class="form-label" for="listaControle">Controle especial (Portaria 344/98)</label>
-        <select id="listaControle" class="form-select" [(ngModel)]="novoProduto.listaControle">
+        <select id="listaControle" [appErroCampo]="campos['listaControle']" class="form-select" [(ngModel)]="novoProduto.listaControle">
           <option value="">Não é controlado</option>
           <option *ngFor="let lista of listas" [value]="lista.valor">{{ lista.descricao }}</option>
         </select>
@@ -63,7 +63,7 @@
 
       <div class="col-md-8 col-xl-4" *ngIf="prazoDaLista() as prazo">
         <label class="form-label" for="prazoReceita">Tratamento por receita</label>
-        <select id="prazoReceita" class="form-select" [(ngModel)]="novoProduto.prazoReceita">
+        <select id="prazoReceita" [appErroCampo]="campos['prazoReceita']" class="form-select" [(ngModel)]="novoProduto.prazoReceita">
           <option value="">{{ prazo.padrao }}</option>
           <option [value]="prazo.valor">{{ prazo.descricao }}</option>
         </select>
@@ -76,7 +76,7 @@
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="codigoCatmat">Código CATMAT (opcional)</label>
-        <input id="codigoCatmat" appMascara="catmat" type="text" class="form-control" [(ngModel)]="novoProduto.codigoCatmat"
+        <input id="codigoCatmat" [appErroCampo]="campos['codigoCatmat']" appMascara="catmat" type="text" class="form-control" [(ngModel)]="novoProduto.codigoCatmat"
           maxlength="14" placeholder="BR0000000U0000" [class.is-invalid]="!catmatValido()">
         <div class="invalid-feedback">Use BR e 7 números, com ou sem U e 4 números</div>
         <div class="form-text">Exigido no envio à BNAFAR</div>
@@ -84,7 +84,7 @@
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="componenteBnafar">Componente (opcional)</label>
-        <select id="componenteBnafar" class="form-select" [(ngModel)]="novoProduto.componenteBnafar">
+        <select id="componenteBnafar" [appErroCampo]="campos['componenteBnafar']" class="form-select" [(ngModel)]="novoProduto.componenteBnafar">
           <option value="">Não informado</option>
           <option *ngFor="let c of componentes" [value]="c.valor">{{ c.descricao }}</option>
         </select>

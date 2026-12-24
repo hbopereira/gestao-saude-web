@@ -10,12 +10,12 @@
 
       <div class="col-md-8 col-xl-5">
         <label class="form-label" for="nome">Nome</label>
-        <input id="nome" type="text" class="form-control" [(ngModel)]="novaUnidade.nome" maxlength="150">
+        <input id="nome" [appErroCampo]="campos['nome']" type="text" class="form-control" [(ngModel)]="novaUnidade.nome" maxlength="150">
       </div>
 
       <div class="col-md-4 col-xl-2">
         <label class="form-label" for="tipo">Tipo</label>
-        <select id="tipo" class="form-select" [(ngModel)]="novaUnidade.tipo">
+        <select id="tipo" [appErroCampo]="campos['tipo']" class="form-select" [(ngModel)]="novaUnidade.tipo">
           <option value="">Selecione...</option>
           <option *ngFor="let tipo of tipos" [value]="tipo.valor">{{ tipo.descricao }}</option>
         </select>
@@ -23,13 +23,13 @@
 
       <div class="col-md-4 col-xl-2">
         <label class="form-label" for="cnes">CNES (opcional)</label>
-        <input id="cnes" appMascara="cnes" type="text" class="form-control" [(ngModel)]="novaUnidade.cnes" maxlength="7" placeholder="1234567" [class.is-invalid]="!cnesValido()">
+        <input id="cnes" [appErroCampo]="campos['cnes']" appMascara="cnes" type="text" class="form-control" [(ngModel)]="novaUnidade.cnes" maxlength="7" placeholder="1234567" [class.is-invalid]="!cnesValido()">
         <div class="invalid-feedback">O CNES tem 7 dígitos</div>
       </div>
 
       <div class="col-md-8 col-xl-3">
         <label class="form-label" for="endereco">Endereço</label>
-        <input id="endereco" type="text" class="form-control" [(ngModel)]="novaUnidade.endereco" maxlength="255"
+        <input id="endereco" [appErroCampo]="campos['endereco']" type="text" class="form-control" [(ngModel)]="novaUnidade.endereco" maxlength="255"
           placeholder="Rua, número - bairro">
       </div>
 

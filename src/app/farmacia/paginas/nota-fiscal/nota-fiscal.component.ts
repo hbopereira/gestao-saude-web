@@ -24,6 +24,7 @@ import { PedidoCompraService } from '../pedido-compra/pedido-compra.service';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { NotaFiscalService } from './nota-fiscal.service';
+import { textoErro } from '../../../util/erros';
 
 interface ItemNota {
   produto: Produto;
@@ -122,7 +123,7 @@ export class NotaFiscalComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.toast.erro(this.textoErro(e));
+          this.toast.erro(textoErro(e));
           this.carregando = false;
         },
       });
@@ -161,7 +162,7 @@ export class NotaFiscalComponent implements OnInit {
         this.carregandoItens = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.fecharItens();
       },
     });
@@ -176,7 +177,7 @@ export class NotaFiscalComponent implements OnInit {
         this.nota.fornecedorId = pedido.fornecedor.id!;
         this.nota.unidadeSaudeId = pedido.unidadeSaude.id!;
       },
-      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
+      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
     });
   }
 
@@ -287,7 +288,7 @@ export class NotaFiscalComponent implements OnInit {
         this.irParaPagina(0);
       },
       error: (e: HttpErrorResponse) => {
-        this.toast.erro(this.textoErro(e));
+        this.toast.erro(textoErro(e));
         this.salvando = false;
       },
     });
@@ -312,7 +313,7 @@ export class NotaFiscalComponent implements OnInit {
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.erroEstorno = this.textoErro(e);
+        this.erroEstorno = textoErro(e);
         this.salvandoEstorno = false;
       },
     });
@@ -339,10 +340,5 @@ export class NotaFiscalComponent implements OnInit {
       produtoId: null as number | null, numeroLote: '', validade: '', quantidade: null as number | null,
       valorUnitario: null as number | null, cnpjFabricante: '',
     };
-  }
-
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
-  private textoErro(e: HttpErrorResponse): string {
-    return e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
   }
 }

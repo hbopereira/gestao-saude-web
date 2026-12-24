@@ -12,10 +12,12 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { ToastService } from '../../../templates/toast/toast.service';
 import { cpfValido, formatarCpf, formatarTelefone, hoje, preenchido } from '../../../util/validacoes';
 import { MotoristaService } from './motorista.service';
+import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-motorista',
-  imports: [DatePipe, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [DatePipe, ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './motorista.component.html',
 })
 export class MotoristaComponent implements OnInit {
@@ -38,6 +40,7 @@ export class MotoristaComponent implements OnInit {
 
   carregando = false;
   salvando = false;
+  campos: CamposComErro = {};
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -96,6 +99,7 @@ export class MotoristaComponent implements OnInit {
       return;
     }
     this.salvando = true;
+    this.campos = {};
     this.toast.limpar();
     const motorista: Motorista = { ...this.novo, cnh: this.novo.cnh.trim(), telefone: this.novo.telefone?.trim() || null };
     const requisicao = this.editandoId !== null
@@ -110,6 +114,7 @@ export class MotoristaComponent implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
+        this.campos = camposComErro(e);
         this.salvando = false;
       },
     });
@@ -118,12 +123,14 @@ export class MotoristaComponent implements OnInit {
   editar(motorista: Motorista): void {
     this.toast.limpar();
     this.editandoId = motorista.id!;
+    this.campos = {};
     this.novo = { ...motorista, cpf: formatarCpf(motorista.cpf), telefone: formatarTelefone(motorista.telefone) };
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   novoForm(): void {
     this.editandoId = null;
+    this.campos = {};
     this.novo = this.motoristaVazio();
   }
 
@@ -145,8 +152,7 @@ export class MotoristaComponent implements OnInit {
     return { nome: '', cpf: '', telefone: '', cnh: '', categoriaCnh: '', validadeCnh: '' };
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }

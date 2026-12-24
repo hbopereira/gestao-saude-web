@@ -11,10 +11,12 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { ToastService } from '../../../templates/toast/toast.service';
 import { cnpjValido, formatarCnpj, formatarTelefone, preenchido } from '../../../util/validacoes';
 import { FornecedorService } from './fornecedor.service';
+import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-fornecedor',
-  imports: [FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './fornecedor.component.html',
   styleUrl: './fornecedor.component.css',
 })
@@ -37,6 +39,7 @@ export class FornecedorComponent implements OnInit {
 
   carregando = false;
   salvando = false;
+  campos: CamposComErro = {};
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -95,6 +98,7 @@ export class FornecedorComponent implements OnInit {
       return;
     }
     this.salvando = true;
+    this.campos = {};
     this.toast.limpar();
 
     // Campos opcionais vazios vão como nulo
@@ -119,6 +123,7 @@ export class FornecedorComponent implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
+        this.campos = camposComErro(e);
         this.salvando = false;
       },
     });
@@ -127,6 +132,7 @@ export class FornecedorComponent implements OnInit {
   editarFornecedor(fornecedor: Fornecedor): void {
     this.toast.limpar();
     this.editandoId = fornecedor.id!;
+    this.campos = {};
     this.novoFornecedor = {
       ...fornecedor,
       cnpj: formatarCnpj(fornecedor.cnpj),
@@ -139,6 +145,7 @@ export class FornecedorComponent implements OnInit {
 
   novoFornecedorForm(): void {
     this.editandoId = null;
+    this.campos = {};
     this.novoFornecedor = this.fornecedorVazio();
   }
 
@@ -168,8 +175,7 @@ export class FornecedorComponent implements OnInit {
     return { razaoSocial: '', nomeFantasia: '', cnpj: '', telefone: '', email: '' };
   }
 
-  // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
+    this.toast.erro(textoErro(e));
   }
 }
