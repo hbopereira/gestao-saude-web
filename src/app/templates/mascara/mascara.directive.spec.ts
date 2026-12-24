@@ -35,6 +35,8 @@ describe('Máscaras', () => {
       ['catmat', '0342320', 'BR0342320'],
       ['catmat', 'br0342320u', 'BR0342320U'],
       ['catmat', 'BR0342320U0041', 'BR0342320U0041'],
+      ['cbo', '225125', '2251-25'],
+      ['procedimento', '0303140151', '03.03.14.015-1'],
       ['numeroNota', '000.123.456', '000123456'],
     ];
     for (const [mascara, digitado, esperado] of casos) {

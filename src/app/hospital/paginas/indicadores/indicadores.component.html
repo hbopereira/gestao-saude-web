@@ -1,0 +1,73 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 nao-imprimir">
+  <h4 class="mb-0">Indicadores do hospital</h4>
+  <div class="d-flex flex-wrap gap-2">
+    <app-escolha-mes [mes]="mes" (mesChange)="mudarMes($event)"></app-escolha-mes>
+    <button class="btn btn-outline-secondary" (click)="imprimir()" [disabled]="!dados"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir</button>
+  </div>
+</div>
+
+<div class="alert alert-danger" *ngIf="erro">{{ erro }}</div>
+<p class="text-muted" *ngIf="!dados && !erro">Carregando...</p>
+
+<section class="folha folha-receita" *ngIf="dados as d">
+  <div class="so-imprimir">
+    <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
+      <img src="brasao-godoy-moreira.png" alt="" height="64">
+      <div>
+        <div class="small">Prefeitura Municipal de Godoy Moreira - Secretaria Municipal de Saúde</div>
+        <h5 class="mb-0">Indicadores do hospital, {{ nomeDoMes(mes) }}</h5>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-2 mb-3">
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
+      <div class="small text-muted">Atendimentos</div><div class="fs-4">{{ d.atendimentos }}</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
+      <div class="small text-muted">Saíram sem atendimento</div><div class="fs-4">{{ d.desistencias }}</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
+      <div class="small text-muted">Leitos ocupados, em média</div>
+      <div class="fs-4">{{ d.ocupacao === null ? '-' : (d.ocupacao | number:'1.0-1') + '%' }}</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
+      <div class="small text-muted">Tempo médio internado</div>
+      <div class="fs-4">{{ d.diasInternado === null ? '-' : (d.diasInternado | number:'1.0-1') + (d.diasInternado === 1 ? ' dia' : ' dias') }}</div>
+    </div></div></div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <h6 class="card-title">Espera até o médico, por cor</h6>
+      <p class="text-muted mb-0" *ngIf="!d.espera.length">Ninguém classificado foi atendido no mês.</p>
+      <div class="table-responsive" *ngIf="d.espera.length">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Cor</th><th class="text-end">Espera média</th><th class="text-end">Prazo</th><th class="text-end">Atendidos no prazo</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let e of d.espera">
+              <td class="text-nowrap"><i class="bi bi-circle-fill me-1" [style.color]="risco(e.risco).cor" aria-hidden="true"></i>{{ risco(e.risco).descricao }}</td>
+              <td class="text-end" [class.text-danger]="e.esperaMedia > e.prazo" [class.fw-semibold]="e.esperaMedia > e.prazo">
+                {{ textoMinutos(e.esperaMedia) }}<span class="visually-hidden" *ngIf="e.esperaMedia > e.prazo"> (acima do prazo)</span>
+              </td>
+              <td class="text-end">{{ e.prazo ? textoMinutos(e.prazo) : 'Na hora' }}</td>
+              <td class="text-end">{{ e.noPrazo }} de {{ e.atendidos }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <app-grafico titulo="Para onde foram os pacientes" [rotulos]="rotulosDestino" [series]="seriesDestino" [horizontal]="true" unidade="pacientes"
+        textoSemDados="Nenhum atendimento no mês"></app-grafico>
+    </div>
+  </div>
+
+  <p class="small text-muted">
+    Os atendimentos contam pelo dia da chegada. A ocupação usa os leitos ativos hoje<span *ngIf="mes === mesAtual"> e vai até agora</span>.
+    O tempo internado é das {{ d.altas }} {{ d.altas === 1 ? 'saída' : 'saídas' }} do mês.
+  </p>
+</section>

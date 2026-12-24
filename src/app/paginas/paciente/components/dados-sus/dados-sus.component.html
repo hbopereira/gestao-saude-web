@@ -1,0 +1,42 @@
+<div class="row g-3">
+
+  <div class="col-sm-6 col-xl-3">
+    <label class="form-label" for="susSexo">Sexo</label>
+    <select id="susSexo" [appErroCampo]="campos()['sexo']" class="form-select" [(ngModel)]="dados().sexo">
+      <option [ngValue]="null">Não informado</option>
+      <option value="FEMININO">Feminino</option>
+      <option value="MASCULINO">Masculino</option>
+    </select>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <label class="form-label" for="susRaca">Raça/cor</label>
+    <select id="susRaca" [appErroCampo]="campos()['racaCor']" class="form-select" [(ngModel)]="dados().racaCor">
+      <option [ngValue]="null">Não informada</option>
+      <option *ngFor="let r of racas" [value]="r.valor">{{ r.descricao }}</option>
+    </select>
+    <div class="form-text">Como a própria pessoa se declara</div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3" *ngIf="dados().racaCor === 'INDIGENA'">
+    <label class="form-label" for="susEtnia">Etnia</label>
+    <input id="susEtnia" [appErroCampo]="campos()['etnia']" type="text" class="form-control" maxlength="100" autocomplete="off" [(ngModel)]="dados().etnia">
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <label class="form-label" for="susNacionalidade">Nacionalidade</label>
+    <select id="susNacionalidade" [appErroCampo]="campos()['nacionalidade']" class="form-select" [(ngModel)]="dados().nacionalidade">
+      <option [ngValue]="null">Não informada</option>
+      <option value="BRASILEIRA">Brasileira</option>
+      <option value="ESTRANGEIRA">Estrangeira</option>
+    </select>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <label class="form-label" for="susMunicipio">Município onde mora</label>
+    <app-busca-select *ngIf="pronto" inputId="susMunicipio" [appErroCampo]="campos()['municipioId']" [(ngModel)]="dados().municipioId"
+      [conhecido]="municipio" [buscar]="buscarMunicipios" [rotulo]="rotuloMunicipio" placeholder="Digite o nome"></app-busca-select>
+    <button *ngIf="!dados().municipioId" type="button" class="btn btn-link btn-sm px-0" (click)="moraAqui()">É de Godoy Moreira</button>
+  </div>
+
+</div>

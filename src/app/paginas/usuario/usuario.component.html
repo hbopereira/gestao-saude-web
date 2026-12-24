@@ -46,6 +46,22 @@
         <div class="form-text">Sai na receita da alta</div>
       </div>
 
+      <ng-container *ngIf="temPerfil('MEDICO') || temPerfil('ENFERMAGEM')">
+        <div class="col-md-6 col-xl-3">
+          <label class="form-label" for="cns">Cartão do SUS (opcional)</label>
+          <input id="cns" [appErroCampo]="campos['cns']" appMascara="cns" type="text" class="form-control" maxlength="18" autocomplete="off"
+            placeholder="000 0000 0000 0000" [(ngModel)]="novoUsuario.cns" [class.is-invalid]="cnsComErro()">
+          <div class="invalid-feedback">Número do cartão inválido</div>
+          <div class="form-text">Usado no faturamento do SUS</div>
+        </div>
+        <div class="col-md-6 col-xl-2">
+          <label class="form-label" for="cbo">Ocupação, CBO (opcional)</label>
+          <input id="cbo" [appErroCampo]="campos['cbo']" appMascara="cbo" type="text" class="form-control" maxlength="7" autocomplete="off"
+            placeholder="0000-00" [(ngModel)]="novoUsuario.cbo">
+          <div class="form-text">O mesmo código do CNES</div>
+        </div>
+      </ng-container>
+
     </div>
 
     <!-- BOTÕES -->

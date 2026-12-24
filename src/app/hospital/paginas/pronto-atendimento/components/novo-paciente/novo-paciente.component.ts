@@ -2,7 +2,8 @@ import { Component, inject, output } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { Paciente } from '../../../../../model/paciente';
+import { DadosSus, Paciente } from '../../../../../model/paciente';
+import { DadosSusComponent } from '../../../../../paginas/paciente/components/dados-sus/dados-sus.component';
 import { PacienteService } from '../../../../../paginas/paciente/paciente.service';
 import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
 import { MascaraDirective } from '../../../../../templates/mascara/mascara.directive';
@@ -13,7 +14,7 @@ import { cnsValido, cpfValido, hoje, preenchido } from '../../../../../util/vali
 // Cadastro rápido no balcão, sem sair da recepção. O restante se completa depois, na tela de pacientes
 @Component({
   selector: 'app-novo-paciente',
-  imports: [ErroCampoDirective, FormsModule, MascaraDirective],
+  imports: [DadosSusComponent, ErroCampoDirective, FormsModule, MascaraDirective],
   templateUrl: './novo-paciente.component.html',
 })
 export class NovoPacienteComponent {
@@ -30,6 +31,7 @@ export class NovoPacienteComponent {
   cns = '';
   telefone = '';
   nomeMae = '';
+  dadosSus: DadosSus = { sexo: null, racaCor: null, etnia: null, nacionalidade: 'BRASILEIRA', municipioId: null };
   salvando = false;
   campos: CamposComErro = {};
 
@@ -56,6 +58,7 @@ export class NovoPacienteComponent {
     this.pacienteService.salvar({
       nome: this.nome, dataNascimento: this.dataNascimento, cpf: this.cpf || null, cns: this.cns || null,
       telefone: this.telefone || null, nomeMae: this.nomeMae.trim() || null, endereco: null, alergias: null,
+      ...this.dadosSus,
     }).subscribe({
       next: (paciente) => this.cadastrado.emit(paciente),
       error: (e: HttpErrorResponse) => {

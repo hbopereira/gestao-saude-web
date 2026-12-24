@@ -6,6 +6,7 @@ export const RECEPCAO = 'RECEPCAO';
 export const ENFERMAGEM = 'ENFERMAGEM';
 export const MEDICO = 'MEDICO';
 export const POSTO = 'POSTO';
+export const FATURAMENTO = 'FATURAMENTO';
 
 export const DO_HOSPITAL = [ADMIN, RECEPCAO, ENFERMAGEM, MEDICO];
 
@@ -17,4 +18,5 @@ export const PERFIS = [
   { valor: ENFERMAGEM, descricao: 'Enfermagem' },
   { valor: MEDICO, descricao: 'Médico' },
   { valor: POSTO, descricao: 'Posto de saúde' },
+  { valor: FATURAMENTO, descricao: 'Faturamento do hospital' },
 ];

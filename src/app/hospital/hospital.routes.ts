@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { ADMIN, DO_HOSPITAL, ENFERMAGEM, MEDICO, POSTO } from '../constantes/perfis';
+import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FATURAMENTO, MEDICO, POSTO } from '../constantes/perfis';
 
 // Sistema Hospitalar. app.routes.ts exige um perfil do hospital; aqui, só o que é mais restrito.
 // A tela da TV fica fora daqui porque não tem login
@@ -63,6 +63,31 @@ export const HOSPITAL_ROUTES: Routes = [
     loadComponent: () => import('./paginas/retorno/retorno.component').then((m) => m.RetornoComponent),
     title: 'Pacientes para acompanhar',
     data: { perfis: [ADMIN, POSTO] },
+  },
+  {
+    path: 'faturamento',
+    loadComponent: () => import('./paginas/faturamento/faturamento.component').then((m) => m.FaturamentoComponent),
+    title: 'Faturamento do mês',
+    data: { perfis: [ADMIN, FATURAMENTO] },
+  },
+  {
+    path: 'faturamento/:id',
+    loadComponent: () =>
+      import('./paginas/faturamento/internacao-faturar/internacao-faturar.component').then((m) => m.InternacaoFaturarComponent),
+    title: 'Internação para faturar',
+    data: { perfis: [ADMIN, FATURAMENTO] },
+  },
+  {
+    path: 'procedimentos',
+    loadComponent: () => import('./paginas/faturamento/procedimento/procedimento.component').then((m) => m.ProcedimentoComponent),
+    title: 'Procedimentos do SUS',
+    data: { perfis: [ADMIN, FATURAMENTO] },
+  },
+  {
+    path: 'indicadores',
+    loadComponent: () => import('./paginas/indicadores/indicadores.component').then((m) => m.IndicadoresComponent),
+    title: 'Indicadores do hospital',
+    data: { perfis: [ADMIN, ENFERMAGEM, MEDICO, FATURAMENTO] },
   },
   {
     path: 'configuracoes',

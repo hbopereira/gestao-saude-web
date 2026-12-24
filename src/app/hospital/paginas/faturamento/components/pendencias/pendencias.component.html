@@ -1,0 +1,36 @@
+<h5>Falta corrigir</h5>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item" *ngFor="let a of abas">
+    <button type="button" class="nav-link" [class.active]="a.tipo === tipo" [attr.aria-current]="a.tipo === tipo ? 'true' : null" (click)="abrir(a.tipo)">
+      {{ a.titulo }} <span class="badge" [class]="quantidade(a.tipo) ? 'text-bg-warning' : 'text-bg-light border'">{{ quantidade(a.tipo) }}</span>
+    </button>
+  </li>
+</ul>
+
+<div class="alert alert-danger" *ngIf="lista.erro">{{ lista.erro }}</div>
+<div class="table-responsive">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle bg-white">
+    <thead class="table-light">
+      <tr>
+        <th>{{ tipo === 'PROFISSIONAL' ? 'Médico' : 'Paciente' }}</th>
+        <th>{{ tipo === 'CID' ? 'Atendido em' : 'Atendimentos no mês' }}</th>
+        <th *ngIf="tipo === 'CID'">Diagnóstico escrito pelo médico</th>
+        <th class="text-center">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of lista.itens">
+        <td>{{ p.nome }}</td>
+        <td>{{ tipo === 'CID' ? (p.quando | date:'dd/MM/yyyy HH:mm') : p.quantidade }}</td>
+        <td *ngIf="tipo === 'CID'">{{ p.diagnostico || 'Não informado' }}</td>
+        <td class="text-center"><button class="btn btn-outline-primary btn-sm" (click)="corrigindo = p" [attr.aria-label]="'Corrigir ' + p.nome">Corrigir</button></td>
+      </tr>
+      <tr *ngIf="!lista.itens.length"><td colspan="4" class="text-center">{{ lista.carregando ? 'Carregando...' : vazio() }}</td></tr>
+    </tbody>
+  </table>
+</div>
+<app-paginacao [pagina]="lista.pagina" [totalPaginas]="lista.totalPaginas" [totalRegistros]="lista.totalRegistros" descricao="pendências"
+  (mudarPagina)="lista.ir($event)"></app-paginacao>
+
+<app-corrigir-dados *ngIf="corrigindo as c" [tipo]="tipo" [id]="c.id" [nome]="c.nome" [diagnostico]="c.diagnostico" (salvo)="salvo()"
+  (fechada)="corrigindo = null"></app-corrigir-dados>

@@ -10,13 +10,14 @@ import { PaginacaoComponent } from '../../templates/paginacao/paginacao.componen
 import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../templates/toast/toast.service';
 import { cnsValido, cpfValido, formatarCns, formatarCpf, formatarTelefone, hoje, preenchido } from '../../util/validacoes';
+import { DadosSusComponent } from './components/dados-sus/dados-sus.component';
 import { PacienteService } from './paciente.service';
 import { ErroCampoDirective } from '../../templates/erro-campo/erro-campo.directive';
 import { CamposComErro, camposComErro, textoErro } from '../../util/erros';
 
 @Component({
   selector: 'app-paciente',
-  imports: [DatePipe, ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [DadosSusComponent, DatePipe, ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './paciente.component.html',
   styleUrl: './paciente.component.css',
 })
@@ -113,6 +114,7 @@ export class PacienteComponent implements OnInit {
       telefone: p.telefone?.trim() || null,
       endereco: p.endereco?.trim() || null,
       alergias: p.alergias?.trim() || null,
+      etnia: (p.racaCor === 'INDIGENA' && p.etnia?.trim()) || null,
     };
 
     const requisicao = this.editandoId !== null
@@ -179,7 +181,10 @@ export class PacienteComponent implements OnInit {
   }
 
   private pacienteVazio(): Paciente {
-    return { nome: '', cpf: '', cns: '', dataNascimento: '', nomeMae: '', telefone: '', endereco: '', alergias: '' };
+    return {
+      nome: '', cpf: '', cns: '', dataNascimento: '', nomeMae: '', telefone: '', endereco: '', alergias: '',
+      sexo: null, racaCor: null, etnia: null, nacionalidade: 'BRASILEIRA', municipioId: null,
+    };
   }
 
   private mostrarErro(e: HttpErrorResponse): void {

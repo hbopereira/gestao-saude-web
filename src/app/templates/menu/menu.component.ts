@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 
-import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, MEDICO, POSTO, TRANSPORTE } from '../../constantes/perfis';
+import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, FATURAMENTO, MEDICO, POSTO, TRANSPORTE } from '../../constantes/perfis';
 import { AuthService } from '../../seguranca/auth.service';
 
 interface ItemMenu {
@@ -126,6 +126,9 @@ export class MenuComponent {
         { titulo: 'Passagem de plantão', icone: 'bi-arrow-left-right', rota: '/hospital/plantao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: DO_HOSPITAL },
         { titulo: 'Para acompanhar', icone: 'bi-person-check', rota: '/hospital/acompanhamento', perfis: [ADMIN, POSTO] },
+        { titulo: 'Faturamento', icone: 'bi-file-earmark-medical', rota: '/hospital/faturamento', perfis: [ADMIN, FATURAMENTO] },
+        { titulo: 'Procedimentos do SUS', icone: 'bi-card-list', rota: '/hospital/procedimentos', perfis: [ADMIN, FATURAMENTO] },
+        { titulo: 'Indicadores', icone: 'bi-bar-chart', rota: '/hospital/indicadores', perfis: [ADMIN, ENFERMAGEM, MEDICO, FATURAMENTO] },
         { titulo: 'Acessos às fichas', icone: 'bi-shield-check', rota: '/hospital/acessos', perfis: [ADMIN] },
         { titulo: 'Configurações', icone: 'bi-sliders', rota: '/hospital/configuracoes', perfis: [ADMIN] },
       ],

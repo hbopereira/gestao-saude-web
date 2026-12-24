@@ -49,6 +49,7 @@ describe('PacienteComponent', () => {
     const requisicao = http.expectOne({ method: 'POST', url: '/api/pacientes' });
     expect(requisicao.request.body).toEqual({
       nome: 'Maria', dataNascimento: '1960-01-01', cpf: '111.444.777-35', cns: null, nomeMae: null, telefone: null, endereco: null, alergias: null,
+      sexo: null, racaCor: null, etnia: null, nacionalidade: 'BRASILEIRA', municipioId: null,
     });
     requisicao.flush({});
     http.expectOne((r) => r.method === 'GET').flush(pagina([

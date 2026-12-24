@@ -6,10 +6,11 @@ import { FormsModule } from '@angular/forms';
 import { PERFIS } from '../../constantes/perfis';
 import { Usuario } from '../../model/usuario';
 import { AuthService } from '../../seguranca/auth.service';
+import { MascaraDirective } from '../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../templates/toast/toast.service';
-import { preenchido } from '../../util/validacoes';
+import { cnsValido, formatarCns, preenchido } from '../../util/validacoes';
 import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
 import { UsuarioService } from './usuario.service';
 import { ErroCampoDirective } from '../../templates/erro-campo/erro-campo.directive';
@@ -17,7 +18,7 @@ import { CamposComErro, camposComErro, textoErro } from '../../util/erros';
 
 @Component({
   selector: 'app-usuario',
-  imports: [ErroCampoDirective, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './usuario.component.html',
   styleUrl: './usuario.component.css',
 })
@@ -100,9 +101,13 @@ export class UsuarioComponent implements OnInit {
     return senha.length >= SENHA_MINIMO && senha.length <= SENHA_MAXIMO;
   }
 
+  cnsComErro(): boolean {
+    return preenchido(this.novoUsuario.cns) && !cnsValido(this.novoUsuario.cns!);
+  }
+
   formValido(): boolean {
     return preenchido(this.novoUsuario.nome) && this.loginValido() && this.novoUsuario.perfis.length > 0
-      && this.senhaValida();
+      && this.senhaValida() && !this.cnsComErro();
   }
 
   salvarUsuario(): void {
@@ -139,7 +144,7 @@ export class UsuarioComponent implements OnInit {
     this.toast.limpar();
     this.editandoId = usuario.id!;
     this.campos = {};
-    this.novoUsuario = { ...usuario, perfis: [...usuario.perfis], senha: '' };
+    this.novoUsuario = { ...usuario, perfis: [...usuario.perfis], senha: '', cns: formatarCns(usuario.cns), cbo: (usuario.cbo ?? '').replace(/^(\d{4})(\d{2})$/, '$1-$2') };
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

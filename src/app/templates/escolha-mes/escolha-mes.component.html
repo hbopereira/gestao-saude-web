@@ -1,0 +1,5 @@
+<div class="btn-group" role="group" aria-label="Escolher o mês">
+  <button type="button" class="btn btn-outline-secondary" aria-label="Mês anterior" (click)="mudar(-1)"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+  <span class="btn btn-outline-secondary pe-none" style="min-width: 11rem" aria-live="polite">{{ nome }}</span>
+  <button type="button" class="btn btn-outline-secondary" aria-label="Próximo mês" [disabled]="mes() >= atual" (click)="mudar(1)"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+</div>

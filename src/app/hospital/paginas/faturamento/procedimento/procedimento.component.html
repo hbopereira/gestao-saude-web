@@ -1,0 +1,62 @@
+<a class="btn btn-link px-0 mb-2" routerLink="/hospital/faturamento"><i class="bi bi-arrow-left" aria-hidden="true"></i> Faturamento do mês</a>
+<h4 class="mb-1">Procedimentos do SUS</h4>
+<p class="text-muted">Cadastre só os que o hospital usa. O código, o nome e o tipo estão na tabela do SUS (SIGTAP), em sigtap.datasus.gov.br.</p>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h6 class="card-title mb-3">{{ novo.id ? 'Editar procedimento' : 'Novo procedimento' }}</h6>
+    <div class="row g-3">
+      <div class="col-md-4 col-xl-2">
+        <label class="form-label" for="codigo">Código</label>
+        <input id="codigo" [appErroCampo]="campos['codigo']" appMascara="procedimento" type="text" class="form-control" maxlength="14" autocomplete="off"
+          placeholder="00.00.00.000-0" [(ngModel)]="novo.codigo">
+      </div>
+      <div class="col-md-8 col-xl-6">
+        <label class="form-label" for="nome">Nome</label>
+        <input id="nome" [appErroCampo]="campos['nome']" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="novo.nome">
+      </div>
+      <div class="col-md-8 col-xl-4">
+        <label class="form-label" for="registro">Como vai para o SUS</label>
+        <select id="registro" class="form-select" [(ngModel)]="novo.registro">
+          <option *ngFor="let r of registros" [value]="r.valor">{{ r.descricao }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary" (click)="salvar()" [disabled]="!valido() || salvando">{{ novo.id ? 'Atualizar' : 'Adicionar' }}</button>
+      <button *ngIf="novo.id" class="btn btn-success" (click)="limpar()">Novo</button>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col-md-8 col-xl-5">
+    <label class="visually-hidden" for="buscaProcedimento">Buscar</label>
+    <input id="buscaProcedimento" type="search" class="form-control" placeholder="Buscar por nome ou código" [(ngModel)]="busca" (ngModelChange)="buscar()">
+  </div>
+</div>
+
+<div class="alert alert-danger" *ngIf="lista.erro">{{ lista.erro }}</div>
+<div class="table-responsive">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle">
+    <thead class="table-light"><tr><th>Nome</th><th>Código</th><th>Como vai</th><th>Situação</th><th class="text-center">Ações</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let p of lista.itens">
+        <td>{{ p.nome }}</td>
+        <td class="text-nowrap">{{ formatarProcedimento(p.codigo) }}</td>
+        <td>{{ descricao(p.registro) }}</td>
+        <td><span class="badge" [class]="p.ativo ? 'text-bg-success' : 'text-bg-secondary'">{{ p.ativo ? 'Ativo' : 'Inativo' }}</span></td>
+        <td class="text-center">
+          <button class="btn btn-warning btn-sm me-1" (click)="editar(p)" [attr.aria-label]="'Editar ' + p.nome" title="Editar"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm" [class]="p.ativo ? 'btn-danger' : 'btn-success'" (click)="mudarSituacao(p)" [disabled]="salvando"
+            [attr.aria-label]="(p.ativo ? 'Inativar ' : 'Reativar ') + p.nome" [title]="p.ativo ? 'Inativar' : 'Reativar'">
+            <i class="bi" [class]="p.ativo ? 'bi-slash-circle' : 'bi-arrow-counterclockwise'"></i>
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="!lista.itens.length"><td colspan="5" class="text-center">{{ lista.carregando ? 'Carregando...' : 'Nenhum procedimento cadastrado' }}</td></tr>
+    </tbody>
+  </table>
+</div>
+<app-paginacao [pagina]="lista.pagina" [totalPaginas]="lista.totalPaginas" [totalRegistros]="lista.totalRegistros" descricao="procedimentos"
+  (mudarPagina)="lista.ir($event)"></app-paginacao>

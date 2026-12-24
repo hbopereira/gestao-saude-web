@@ -1,0 +1,60 @@
+<div class="d-flex flex-wrap gap-2 mb-3 nao-imprimir">
+  <button class="btn btn-outline-secondary" (click)="fechado.emit()"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</button>
+  <button class="btn btn-primary" (click)="imprimir()"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir</button>
+</div>
+
+<section class="bg-white border rounded p-3 folha folha-receita" *ngIf="ficha() as f">
+  <div class="d-flex align-items-center gap-3 border-bottom pb-2 mb-3">
+    <img src="brasao-godoy-moreira.png" alt="" height="56">
+    <div>
+      <div class="small">Prefeitura Municipal de Godoy Moreira - Secretaria Municipal de Saúde</div>
+      <h5 class="mb-0">Laudo para solicitação de internação hospitalar</h5>
+    </div>
+  </div>
+
+  <div class="small">
+    <p class="mb-2"><strong>Hospital:</strong> {{ f.hospital || '____________________' }} <strong class="ms-3">CNES:</strong> {{ f.cnes || '__________' }}</p>
+
+    <h6 class="border-bottom pb-1">Paciente</h6>
+    <p class="mb-2">
+      <strong>Nome:</strong> {{ f.paciente.nome }}<br>
+      <strong>Cartão do SUS:</strong> {{ formatarCns(f.paciente.cns) || '____________________' }}
+      <strong class="ms-3">CPF:</strong> {{ formatarCpf(f.paciente.cpf) || '____________________' }}<br>
+      <strong>Nascimento:</strong> {{ f.paciente.nascimento | date:'dd/MM/yyyy' }}
+      <strong class="ms-3">Sexo:</strong> {{ sexo() || '__________' }}
+      <strong class="ms-3">Raça/cor:</strong> {{ raca() || '__________' }}<br>
+      <strong>Mãe:</strong> {{ f.paciente.nomeMae || '____________________' }}
+      <strong class="ms-3">Telefone:</strong> {{ formatarTelefone(f.paciente.telefone) || '__________' }}<br>
+      <strong>Endereço:</strong> {{ f.paciente.endereco || '____________________' }}
+      <strong class="ms-3">Município:</strong> {{ f.paciente.municipio || '____________________' }}
+    </p>
+
+    <h6 class="border-bottom pb-1">Justificativa da internação</h6>
+    <p class="mb-1"><strong>Principais sinais e sintomas</strong></p>
+    <p class="mb-2" style="white-space: pre-line">{{ f.sintomas }}</p>
+    <p class="mb-1"><strong>Condições que justificam a internação</strong></p>
+    <p class="mb-2" style="white-space: pre-line">{{ f.justificativa }}</p>
+    <ng-container *ngIf="f.exames">
+      <p class="mb-1"><strong>Principais resultados de exames</strong></p>
+      <p class="mb-2" style="white-space: pre-line">{{ f.exames }}</p>
+    </ng-container>
+    <p class="mb-2"><strong>Diagnóstico inicial:</strong> {{ f.diagnostico }} <strong class="ms-3">CID:</strong> {{ f.cid || '______' }}</p>
+
+    <h6 class="border-bottom pb-1">Procedimento solicitado</h6>
+    <p class="mb-2">
+      {{ procedimento(f.procedimentoPedido) || '______________________________' }}<br>
+      <strong>Caráter:</strong> {{ carater() || '__________' }}<br>
+      <strong>Profissional solicitante:</strong> {{ f.medico.nome }} {{ f.medico.registroConselho }}
+      <strong class="ms-3">Cartão do SUS:</strong> {{ formatarCns(f.medico.cns) || '____________________' }}<br>
+      <strong>Data do pedido:</strong> {{ f.pedidaEm | date:'dd/MM/yyyy' }}
+    </p>
+    <p class="mt-4 mb-3">Assinatura e carimbo: ________________________________________</p>
+
+    <h6 class="border-bottom pb-1">Autorização</h6>
+    <p class="mb-2">
+      <strong>Profissional autorizador:</strong> {{ f.autorizador || '______________________________' }}<br>
+      <strong>Número da AIH:</strong> {{ f.numero || '____________________' }} <strong class="ms-3">Data:</strong> ____/____/______
+    </p>
+    <p class="mt-4 mb-0">Assinatura e carimbo: ________________________________________</p>
+  </div>
+</section>

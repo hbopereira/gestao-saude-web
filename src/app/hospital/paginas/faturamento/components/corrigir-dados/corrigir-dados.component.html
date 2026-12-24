@@ -1,0 +1,45 @@
+<div #janela class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloCorrigir">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" [class.modal-lg]="tipo() === 'PACIENTE'">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloCorrigir">{{ tipo() === 'CID' ? 'Informar o CID' : 'Completar dados' }}</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="fw-semibold">{{ nome() }}</p>
+        <p class="text-muted" *ngIf="carregando">Carregando...</p>
+
+        <app-dados-sus *ngIf="tipo() === 'PACIENTE' && !carregando" [dados]="paciente" [campos]="campos"></app-dados-sus>
+
+        <ng-container *ngIf="tipo() === 'PROFISSIONAL' && !carregando">
+          <label class="form-label" for="corrigirCns">Cartão do SUS do profissional</label>
+          <input id="corrigirCns" [appErroCampo]="campos['cns']" appMascara="cns" type="text" class="form-control" maxlength="18" autocomplete="off"
+            placeholder="000 0000 0000 0000" [(ngModel)]="cns" [class.is-invalid]="cnsComErro()">
+          <div class="invalid-feedback">Número do cartão inválido</div>
+          <label class="form-label mt-3" for="corrigirCbo">Ocupação (CBO)</label>
+          <input id="corrigirCbo" [appErroCampo]="campos['cbo']" appMascara="cbo" type="text" class="form-control" maxlength="7" autocomplete="off"
+            placeholder="0000-00" [(ngModel)]="cbo">
+          <div class="form-text">O mesmo código que está no CNES do hospital</div>
+        </ng-container>
+
+        <ng-container *ngIf="tipo() === 'CID'">
+          <p>Diagnóstico escrito pelo médico: <strong>{{ diagnostico() || 'não informado' }}</strong></p>
+          <label class="form-label" for="corrigirCid">CID</label>
+          <input id="corrigirCid" [appErroCampo]="campos['cid']" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off"
+            placeholder="J06.9" [(ngModel)]="cid">
+          <div class="form-text">Na dúvida, confirme com o médico. Fica registrado que o CID foi informado por você.</div>
+        </ng-container>
+      </div>
+
+      <div class="modal-footer">
+        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!valido() || salvando || carregando" (click)="salvar()">{{ salvando ? 'Aguarde...' : 'Salvar' }}</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

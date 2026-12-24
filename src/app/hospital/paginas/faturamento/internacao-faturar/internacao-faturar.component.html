@@ -1,0 +1,148 @@
+<app-laudo-impresso *ngIf="imprimindo && ficha; else tela" [ficha]="ficha" (fechado)="imprimindo = false"></app-laudo-impresso>
+
+<ng-template #tela>
+<a class="btn btn-link px-0 mb-2" routerLink="/hospital/faturamento"><i class="bi bi-arrow-left" aria-hidden="true"></i> Faturamento do mês</a>
+<p class="text-muted" *ngIf="carregando">Carregando...</p>
+<div class="alert alert-danger" *ngIf="erro">{{ erro }}</div>
+
+<ng-container *ngIf="ficha as f">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h4 class="mb-1">{{ f.paciente.nome }}, {{ idade(f.paciente.nascimento) }}</h4>
+      <span class="badge" [class]="situacoes[f.situacao].cor">{{ situacoes[f.situacao].descricao }}</span>
+      <span class="small text-muted ms-2" *ngIf="f.encerradaEm && f.situacao !== 'ENVIADA'">Enviar até {{ prazo(f) }}</span>
+      <span class="small text-muted ms-2" *ngIf="f.enviadaEm">em {{ nomeDoMes(f.enviadaEm.substring(0, 7)) }}</span>
+    </div>
+    <button class="btn btn-outline-secondary" (click)="imprimir()" [disabled]="salvando || numeroInvalido()">
+      <i class="bi bi-printer" aria-hidden="true"></i> {{ f.situacao === 'ENVIADA' ? 'Imprimir laudo' : 'Salvar e imprimir laudo' }}
+    </button>
+  </div>
+
+  <!-- AVISOS -->
+  <div class="alert alert-warning py-2 d-flex flex-wrap justify-content-between align-items-center gap-2" *ngIf="!f.paciente.completo">
+    <span>O cadastro do paciente está incompleto para o SUS.</span>
+    <button class="btn btn-sm btn-outline-dark" (click)="corrigindo = { tipo: 'PACIENTE', id: f.paciente.id, nome: f.paciente.nome }">Completar paciente</button>
+  </div>
+  <div class="alert alert-warning py-2 d-flex flex-wrap justify-content-between align-items-center gap-2" *ngIf="!f.medico.completo">
+    <span>Falta o Cartão SUS ou a ocupação de {{ f.medico.nome }}.</span>
+    <button class="btn btn-sm btn-outline-dark" (click)="corrigindo = { tipo: 'PROFISSIONAL', id: f.medico.id, nome: f.medico.nome }">Completar médico</button>
+  </div>
+  <div class="alert alert-info py-2" *ngIf="f.situacao !== 'ENVIADA' && faltando(f).length">Ainda falta: {{ faltando(f).join(', ') }}.</div>
+
+  <fieldset [disabled]="f.situacao === 'ENVIADA' || salvando">
+    <!-- LAUDO -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title mb-1">1. Laudo</h6>
+        <p class="small text-muted">Pedido por {{ f.medico.nome }} em {{ f.pedidaEm | date:'dd/MM/yyyy HH:mm' }}. Os textos vêm da consulta; mudar aqui não altera a ficha do paciente.</p>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="sintomas">Principais sinais e sintomas</label>
+            <textarea id="sintomas" [appErroCampo]="campos['sintomas']" class="form-control" rows="3" maxlength="4000" [(ngModel)]="laudo.sintomas"></textarea>
+          </div>
+          <div class="col-lg-6">
+            <label class="form-label" for="justificativa">Por que precisa internar</label>
+            <textarea id="justificativa" [appErroCampo]="campos['justificativa']" class="form-control" rows="2" maxlength="4000" [(ngModel)]="laudo.justificativa"></textarea>
+          </div>
+          <div class="col-lg-6">
+            <label class="form-label" for="exames">Resultados de exames (opcional)</label>
+            <textarea id="exames" class="form-control" rows="2" maxlength="4000" [(ngModel)]="laudo.exames"></textarea>
+          </div>
+          <div class="col-sm-4 col-lg-2">
+            <label class="form-label" for="cid">CID</label>
+            <input id="cid" [appErroCampo]="campos['cid']" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off" [(ngModel)]="laudo.cid">
+          </div>
+          <div class="col-sm-8 col-lg-4">
+            <label class="form-label" for="carater">Caráter</label>
+            <select id="carater" class="form-select" [(ngModel)]="laudo.carater">
+              <option [ngValue]="null">Escolha</option>
+              <option *ngFor="let c of carateres" [value]="c.valor">{{ c.descricao }}</option>
+            </select>
+          </div>
+          <div class="col-lg-6">
+            <label class="form-label" for="procedimentoPedido">Procedimento pedido</label>
+            <app-busca-select inputId="procedimentoPedido" [appErroCampo]="campos['procedimentoPedidoId']" [(ngModel)]="laudo.procedimentoPedidoId"
+              [disabled]="f.situacao === 'ENVIADA'" [conhecido]="f.procedimentoPedido" [buscar]="buscarProcedimentos" [rotulo]="rotuloProcedimento"
+              placeholder="Digite o nome ou o código"></app-busca-select>
+            <div class="form-text">Não achou? <a routerLink="/hospital/procedimentos">Cadastre o procedimento</a>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTORIZAÇÃO -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title">2. Autorização</h6>
+        <div class="row g-3">
+          <div class="col-md-5 col-lg-3">
+            <label class="form-label" for="numeroAih">Número da AIH</label>
+            <input id="numeroAih" [appErroCampo]="campos['numero']" appMascara="aih" type="text" class="form-control" maxlength="13" autocomplete="off"
+              [(ngModel)]="laudo.numero" [class.is-invalid]="numeroInvalido()">
+            <div class="invalid-feedback">São 13 números</div>
+          </div>
+          <div class="col-md-7 col-lg-5">
+            <label class="form-label" for="autorizador">Quem autorizou</label>
+            <input id="autorizador" [appErroCampo]="campos['autorizador']" type="text" class="form-control" maxlength="150" autocomplete="off" [(ngModel)]="laudo.autorizador">
+            <div class="form-text">Não pode ser quem pediu a internação</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FECHAMENTO -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title">3. Fechamento</h6>
+        <p *ngIf="!f.encerradaEm" class="mb-0">Internado desde {{ f.internadaEm | date:'dd/MM/yyyy HH:mm' }}. O fechamento é feito depois da alta.</p>
+        <ng-container *ngIf="f.encerradaEm">
+          <p>Entrou em {{ f.internadaEm | date:'dd/MM/yyyy' }} e saiu em {{ f.encerradaEm | date:'dd/MM/yyyy' }}: {{ dias(f) }} {{ dias(f) === 1 ? 'dia' : 'dias' }}.</p>
+          <p class="small text-muted" *ngIf="f.resumoAlta">Resumo da alta: {{ f.resumoAlta }}</p>
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <label class="form-label" for="motivoSaida">Motivo da saída</label>
+              <select id="motivoSaida" class="form-select" [(ngModel)]="laudo.motivoSaida">
+                <option [ngValue]="null">Escolha</option>
+                <optgroup *ngFor="let g of motivos" [label]="g.grupo">
+                  <option *ngFor="let m of g.motivos" [value]="m.valor">{{ m.descricao }}</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="col-lg-6">
+              <label class="form-label" for="procedimentoRealizado">Procedimento realizado</label>
+              <app-busca-select *ngIf="outroProcedimento" inputId="procedimentoRealizado" [appErroCampo]="campos['procedimentoRealizadoId']"
+                [(ngModel)]="laudo.procedimentoRealizadoId" [disabled]="f.situacao === 'ENVIADA'" [conhecido]="f.procedimentoRealizado"
+                [buscar]="buscarProcedimentos" [rotulo]="rotuloProcedimento" placeholder="Digite o nome ou o código"></app-busca-select>
+              <div class="form-check" [class.mt-2]="outroProcedimento">
+                <input id="mesmoProcedimento" type="checkbox" class="form-check-input" [ngModel]="!outroProcedimento" (ngModelChange)="outroProcedimento = !$event">
+                <label class="form-check-label" for="mesmoProcedimento">O mesmo que foi pedido</label>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="d-flex flex-wrap align-items-end gap-2">
+    <button *ngIf="f.situacao !== 'ENVIADA'" class="btn btn-primary" (click)="salvar()" [disabled]="salvando || numeroInvalido()">
+      <i class="bi bi-check-circle" aria-hidden="true"></i> Salvar
+    </button>
+    <ng-container *ngIf="f.situacao === 'PRONTA'">
+      <div>
+        <label class="form-label small mb-1" for="mesEnvio">Mês do envio</label>
+        <select id="mesEnvio" class="form-select" [(ngModel)]="mesEnvio">
+          <option *ngFor="let m of mesesEnvio" [value]="m">{{ nomeDoMes(m) }}</option>
+        </select>
+      </div>
+      <button class="btn btn-success" (click)="marcarEnviada()" [disabled]="salvando">Marcar como enviada</button>
+    </ng-container>
+    <button *ngIf="f.situacao === 'ENVIADA'" class="btn btn-outline-secondary" (click)="desfazerEnvio()" [disabled]="salvando">Desfazer envio</button>
+  </div>
+  <p class="small text-muted mt-2" *ngIf="f.situacao === 'PRONTA'">
+    O arquivo da AIH ainda não é gerado aqui. Digite no programa do SUS, como hoje, e depois marque como enviada.
+  </p>
+</ng-container>
+
+<app-corrigir-dados *ngIf="corrigindo as c" [tipo]="c.tipo" [id]="c.id" [nome]="c.nome" (salvo)="corrigido()" (fechada)="corrigindo = null"></app-corrigir-dados>
+</ng-template>

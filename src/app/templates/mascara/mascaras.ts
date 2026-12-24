@@ -8,6 +8,9 @@ const FORMATOS = {
   cnh: '00000000000',
   numeroNota: '000000000',
   serieNota: '000',
+  cbo: '0000-00',
+  aih: '0000000000000',
+  procedimento: '00.00.00.000-0',
 };
 
 export type Mascara = keyof typeof FORMATOS | 'telefone' | 'placa' | 'catmat';

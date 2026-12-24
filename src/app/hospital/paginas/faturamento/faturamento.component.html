@@ -1,0 +1,91 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="mb-0">Faturamento do mês</h4>
+  <app-escolha-mes [mes]="mes" (mesChange)="mudarMes($event)"></app-escolha-mes>
+</div>
+
+<div class="alert alert-danger" *ngIf="erro">{{ erro }}</div>
+<p class="text-muted" *ngIf="!resumo && !erro">Carregando...</p>
+
+<ng-container *ngIf="resumo as r">
+  <!-- NÚMEROS -->
+  <div class="row g-2 mb-4">
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
+      <div class="small text-muted">Atendimentos</div><div class="fs-4">{{ r.atendimentos }}</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
+      <div class="small text-muted">Prontos para enviar</div><div class="fs-4">{{ r.prontos }}</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
+      <div class="small text-muted">Com dado faltando</div><div class="fs-4">{{ r.atendimentos - r.prontos }}</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
+      <div class="small text-muted">Internações com alta</div><div class="fs-4">{{ r.internacoesComAlta }}</div>
+    </div></div></div>
+  </div>
+
+  <!-- PRONTO-ATENDIMENTO -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <h6 class="card-title">Pronto-atendimento (BPA)</h6>
+
+      <div *ngIf="r.procedimentoAtendimento as p">
+        Cada atendimento vai como <strong>{{ formatarProcedimento(p.codigo) }} {{ p.nome }}</strong>.
+        <button *ngIf="!trocandoProcedimento" class="btn btn-link btn-sm align-baseline p-0" (click)="trocandoProcedimento = true">Mudar</button>
+      </div>
+      <div class="alert alert-warning py-2" *ngIf="!r.procedimentoAtendimento">
+        Escolha com que procedimento do SUS os atendimentos são enviados. Sem ele, nenhum fica pronto.
+      </div>
+
+      <div class="d-flex flex-wrap align-items-end gap-2 mt-2" *ngIf="trocandoProcedimento || !r.procedimentoAtendimento">
+        <div class="flex-grow-1" style="max-width: 36rem">
+          <label class="form-label" for="procedimentoAtendimento">Procedimento</label>
+          <app-busca-select inputId="procedimentoAtendimento" [(ngModel)]="procedimentoId" [buscar]="buscarProcedimentos"
+            [rotulo]="rotuloProcedimento" placeholder="Digite o nome ou o código"></app-busca-select>
+        </div>
+        <button class="btn btn-primary" (click)="usarProcedimento()" [disabled]="!procedimentoId || salvando">Salvar</button>
+        <a class="btn btn-outline-secondary" routerLink="/hospital/procedimentos">Cadastrar procedimento</a>
+      </div>
+
+      <div class="small text-muted mt-2">
+        O arquivo do BPA ainda não é gerado aqui: falta o formato atual do SUS e um teste de importação no hospital.
+        Por enquanto, a tela serve para deixar os dados completos.
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<!-- O QUE FALTA -->
+<app-pendencias [mes]="mes" [resumo]="resumo" (corrigido)="corrigido()"></app-pendencias>
+
+<!-- INTERNAÇÕES -->
+<h5 class="mt-4">Internações (AIH)</h5>
+<p class="text-muted small mb-2">As que tiveram alta e ainda não foram enviadas continuam na lista nos meses seguintes. Cada uma pode ser enviada até três meses depois da alta.</p>
+<div class="alert alert-danger" *ngIf="aihs.erro">{{ aihs.erro }}</div>
+<div class="table-responsive">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle bg-white">
+    <thead class="table-light">
+      <tr><th>Paciente</th><th>Internado</th><th>Alta</th><th>Número da AIH</th><th>Enviar até</th><th>Situação</th><th class="text-center">Ações</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let i of aihs.itens">
+        <td>{{ i.paciente }}</td>
+        <td class="text-nowrap">{{ i.internadaEm | date:'dd/MM/yyyy' }}</td>
+        <td class="text-nowrap">{{ i.encerradaEm ? (i.encerradaEm | date:'dd/MM/yyyy') : '-' }}</td>
+        <td>{{ i.numero || '-' }}</td>
+        <td>{{ prazo(i) || '-' }}</td>
+        <td>
+          <span class="badge me-1" [class]="situacoes[i.situacao].cor">{{ situacoes[i.situacao].descricao }}</span>
+          <span class="badge text-bg-danger" *ngIf="acabando(i)">Último mês</span>
+        </td>
+        <td class="text-center">
+          <a class="btn btn-outline-primary btn-sm" [routerLink]="['/hospital/faturamento', i.internacaoId]" [attr.aria-label]="'Abrir ' + i.paciente">Abrir</a>
+        </td>
+      </tr>
+      <tr *ngIf="!aihs.itens.length">
+        <td colspan="7" class="text-center">{{ aihs.carregando ? 'Carregando...' : 'Nenhuma internação para este mês' }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<app-paginacao [pagina]="aihs.pagina" [totalPaginas]="aihs.totalPaginas" [totalRegistros]="aihs.totalRegistros" descricao="internações"
+  (mudarPagina)="aihs.ir($event)"></app-paginacao>

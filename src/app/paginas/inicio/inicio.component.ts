@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { DatePipe, NgIf } from '@angular/common';
 
-import { ADMIN, DO_HOSPITAL, FARMACIA, POSTO, TRANSPORTE } from '../../constantes/perfis';
+import { ADMIN, DO_HOSPITAL, FARMACIA, FATURAMENTO, POSTO, TRANSPORTE } from '../../constantes/perfis';
 import { PainelFarmaciaComponent } from '../../farmacia/paginas/painel-farmacia/painel-farmacia.component';
+import { FaturamentoComponent } from '../../hospital/paginas/faturamento/faturamento.component';
 import { PainelHospitalComponent } from '../../hospital/paginas/painel-hospital/painel-hospital.component';
 import { RetornoComponent } from '../../hospital/paginas/retorno/retorno.component';
 import { AuthService } from '../../seguranca/auth.service';
@@ -11,7 +12,7 @@ import { PainelTransporteComponent } from '../../transporte/paginas/painel-trans
 // Tela inicial: cada perfil vê os indicadores dos módulos a que tem acesso; o admin vê todos
 @Component({
   selector: 'app-inicio',
-  imports: [DatePipe, NgIf, PainelFarmaciaComponent, PainelHospitalComponent, PainelTransporteComponent, RetornoComponent],
+  imports: [DatePipe, FaturamentoComponent, NgIf, PainelFarmaciaComponent, PainelHospitalComponent, PainelTransporteComponent, RetornoComponent],
   templateUrl: './inicio.component.html',
 })
 export class InicioComponent {
@@ -30,6 +31,11 @@ export class InicioComponent {
   // Para o posto, a tela inicial já é a lista de quem acompanhar
   get vePosto(): boolean {
     return this.auth.temPerfil([POSTO]);
+  }
+
+  // Para o faturamento também: a tela do mês
+  get veFaturamento(): boolean {
+    return this.auth.temPerfil([FATURAMENTO]);
   }
 
   get veHospital(): boolean {
