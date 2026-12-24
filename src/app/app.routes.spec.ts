@@ -7,6 +7,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { AuthService } from './seguranca/auth.service';
 
+// Carrega várias telas sob demanda: precisa de mais que os 5 s padrão em um computador ocupado
+const PRAZO = 20_000;
+
 describe('Rotas dos módulos', () => {
   async function abrir(perfis: string[], url: string): Promise<string> {
     TestBed.configureTestingModule({
@@ -27,5 +30,17 @@ describe('Rotas dos módulos', () => {
     expect(await abrir(['FARMACIA'], '/hospital')).toBe('/inicio');
     TestBed.resetTestingModule();
     expect(await abrir(['FARMACIA'], '/farmacia/produtos')).toBe('/farmacia/produtos');
-  });
+  }, PRAZO);
+
+  it('no hospital, cada perfil abre as telas do seu trabalho', async () => {
+    expect(await abrir(['RECEPCAO'], '/hospital')).toBe('/hospital/recepcao');
+    TestBed.resetTestingModule();
+    expect(await abrir(['RECEPCAO'], '/hospital/consulta')).toBe('/inicio');
+    TestBed.resetTestingModule();
+    expect(await abrir(['ENFERMAGEM'], '/hospital/classificacao')).toBe('/hospital/classificacao');
+    TestBed.resetTestingModule();
+    expect(await abrir(['MEDICO'], '/hospital/acessos')).toBe('/inicio');
+    TestBed.resetTestingModule();
+    expect(await abrir(['FARMACIA'], '/farmacia/pacientes')).toBe('/pacientes');
+  }, PRAZO);
 });

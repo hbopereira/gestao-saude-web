@@ -1,0 +1,70 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="mb-0">Recepção</h4>
+  <a class="btn btn-outline-secondary btn-sm" *ngIf="enderecoTv" [href]="enderecoTv" target="_blank" rel="noopener">
+    <i class="bi bi-tv"></i>
+    Abrir a TV
+  </a>
+</div>
+
+<!-- CHEGADA -->
+<div class="card mb-4">
+  <div class="card-body">
+    <h6 class="card-title mb-3">Nova chegada</h6>
+
+    <app-novo-paciente *ngIf="cadastrando; else chegada" (cadastrado)="usarPaciente($event)" (cancelar)="cadastrando = false"></app-novo-paciente>
+
+    <ng-template #chegada>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <label class="form-label" for="paciente">Paciente</label>
+          <app-busca-select inputId="paciente" [(ngModel)]="pacienteId" [buscar]="buscarPacientes" [rotulo]="rotuloPaciente"
+            [conhecido]="pacienteNovo" placeholder="Digite o nome, CPF ou cartão do SUS"></app-busca-select>
+          <div class="form-text">
+            Não encontrou?
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="cadastrando = true">Cadastrar paciente</button>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <label class="form-label" for="queixa">O que a pessoa está sentindo</label>
+          <input id="queixa" type="text" class="form-control" [(ngModel)]="queixa" maxlength="255" autocomplete="off"
+            placeholder="Ex.: dor no peito" (keydown.enter)="receber()">
+        </div>
+      </div>
+      <button class="btn btn-primary mt-3" (click)="receber()" [disabled]="!valido() || salvando">
+        <i class="bi bi-plus-circle"></i>
+        Gerar senha
+      </button>
+    </ng-template>
+  </div>
+</div>
+
+<!-- TOTAIS -->
+<div class="row g-3 mb-3" *ngIf="resumo as r">
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body py-2">
+    <div class="small text-muted">Esperando classificação</div><div class="fs-4 fw-semibold">{{ r.aguardandoClassificacao }}</div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body py-2">
+    <div class="small text-muted">Esperando médico</div><div class="fs-4 fw-semibold">{{ r.aguardandoMedico }}</div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body py-2">
+    <div class="small text-muted">Em atendimento</div><div class="fs-4 fw-semibold">{{ r.emAtendimento }}</div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body py-2">
+    <div class="small text-muted">Em observação</div><div class="fs-4 fw-semibold">{{ r.emObservacao }}</div>
+  </div></div></div>
+</div>
+
+<!-- FILA -->
+<app-fila [status]="todos" [acoes]="acoes" vazio="Ninguém no pronto-atendimento" (atualizada)="carregarResumo()"></app-fila>
+
+<ng-template #acoes let-item>
+  <button *ngIf="podeDesistir(item)" class="btn btn-outline-danger btn-sm" (click)="abrirDesistencia(item)"
+    [attr.aria-label]="'Registrar que ' + item.pacienteNome + ' foi embora'">
+    Foi embora
+  </button>
+</ng-template>
+
+<app-estorno *ngIf="desistindo" titulo="Paciente foi embora" acao="Tirar da fila" rotuloMotivo="Motivo"
+  [descricao]="desistindo.senha + ' · ' + desistindo.pacienteNome + ' sairá da fila sem atendimento.'"
+  [salvando]="salvandoDesistencia" [erro]="erroDesistencia" (confirmar)="confirmarDesistencia($event)"
+  (cancelar)="desistindo = null"></app-estorno>

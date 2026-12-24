@@ -4,15 +4,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { Paciente } from '../../model/paciente';
-import { AuthService } from '../../../seguranca/auth.service';
-import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
-import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
-import { ToastService } from '../../../templates/toast/toast.service';
-import { cnsValido, cpfValido, formatarCns, formatarCpf, formatarTelefone, hoje, preenchido } from '../../../util/validacoes';
+import { AuthService } from '../../seguranca/auth.service';
+import { MascaraDirective } from '../../templates/mascara/mascara.directive';
+import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../templates/toast/toast.service';
+import { cnsValido, cpfValido, formatarCns, formatarCpf, formatarTelefone, hoje, preenchido } from '../../util/validacoes';
 import { PacienteService } from './paciente.service';
-import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
-import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
+import { ErroCampoDirective } from '../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../util/erros';
 
 @Component({
   selector: 'app-paciente',
@@ -112,6 +112,7 @@ export class PacienteComponent implements OnInit {
       nomeMae: p.nomeMae?.trim() || null,
       telefone: p.telefone?.trim() || null,
       endereco: p.endereco?.trim() || null,
+      alergias: p.alergias?.trim() || null,
     };
 
     const requisicao = this.editandoId !== null
@@ -144,6 +145,7 @@ export class PacienteComponent implements OnInit {
       nomeMae: paciente.nomeMae ?? '',
       telefone: formatarTelefone(paciente.telefone),
       endereco: paciente.endereco ?? '',
+      alergias: paciente.alergias ?? '',
     };
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -177,7 +179,7 @@ export class PacienteComponent implements OnInit {
   }
 
   private pacienteVazio(): Paciente {
-    return { nome: '', cpf: '', cns: '', dataNascimento: '', nomeMae: '', telefone: '', endereco: '' };
+    return { nome: '', cpf: '', cns: '', dataNascimento: '', nomeMae: '', telefone: '', endereco: '', alergias: '' };
   }
 
   private mostrarErro(e: HttpErrorResponse): void {

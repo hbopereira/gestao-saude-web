@@ -8,7 +8,7 @@ import { Subscription, forkJoin } from 'rxjs';
 import { Dispensacao, RetiradaRecente } from '../../model/dispensacao';
 import { ItemLote } from '../../model/item-lote';
 import { Lote } from '../../model/lote';
-import { Paciente } from '../../model/paciente';
+import { Paciente } from '../../../model/paciente';
 import { Produto } from '../../model/produto';
 import { SaidaEstoque } from '../../model/saida-estoque';
 import { UnidadeSaude } from '../../model/unidade-saude';
@@ -19,7 +19,7 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { formatarCns, formatarCpf, hoje, preenchido } from '../../../util/validacoes';
-import { PacienteService } from '../paciente/paciente.service';
+import { PacienteService } from '../../../paginas/paciente/paciente.service';
 import { SaidaEstoqueService } from '../saida-estoque/saida-estoque.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { DispensacaoService } from './dispensacao.service';

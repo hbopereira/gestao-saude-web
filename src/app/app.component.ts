@@ -19,19 +19,25 @@ import { ToastService } from './templates/toast/toast.service';
 export class AppComponent {
   auth = inject(AuthService);
   inatividade = inject(InatividadeService);
+  private router = inject(Router);
 
   constructor() {
     const toast = inject(ToastService);
     // O controle de inatividade só roda com alguém logado
-    inject(Router).events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
       // A mensagem é da tela que ficou para trás
       toast.limpar();
-      if (this.auth.logado) {
+      if (this.auth.logado && !this.telaCheia) {
         this.inatividade.iniciar();
       } else {
         this.inatividade.parar();
       }
     });
+  }
+
+  // A TV não tem menu nem rodapé, mesmo se aberta por quem está com login
+  get telaCheia(): boolean {
+    return this.router.url.startsWith('/tv/');
   }
 
   sair(): void {

@@ -1,0 +1,71 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { API_URL } from '../../../constantes/api';
+import { Pagina } from '../../../model/pagina';
+import {
+  Classificacao, Consulta, EventoHistorico, FichaAtendimento, ItemFila, ResumoAtendimentos, StatusAtendimento,
+} from '../../model/atendimento';
+
+@Injectable({ providedIn: 'root' })
+export class AtendimentoService {
+  private http = inject(HttpClient);
+  private url = `${API_URL}/pronto-atendimento`;
+
+  // Já vem do mais grave para o menos grave; sem status, traz todos os que estão no hospital
+  fila(status: StatusAtendimento[], pagina: number, tamanho: number): Observable<Pagina<ItemFila>> {
+    let params = new HttpParams().set('page', pagina).set('size', tamanho);
+    if (status.length) {
+      params = params.set('status', status.join(','));
+    }
+    return this.http.get<Pagina<ItemFila>>(this.url, { params });
+  }
+
+  resumo(): Observable<ResumoAtendimentos> {
+    return this.http.get<ResumoAtendimentos>(`${this.url}/resumo`);
+  }
+
+  receber(pacienteId: number, queixa: string): Observable<{ id: number; senha: string }> {
+    return this.http.post<{ id: number; senha: string }>(this.url, { pacienteId, queixa });
+  }
+
+  chamar(id: number, destino: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/chamada`, { destino });
+  }
+
+  desistir(id: number, motivo: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/desistencia`, { motivo });
+  }
+
+  // A API registra quem abriu a ficha
+  ficha(id: number): Observable<FichaAtendimento> {
+    return this.http.get<FichaAtendimento>(`${this.url}/${id}/ficha`);
+  }
+
+  historico(id: number, pagina: number, tamanho: number): Observable<Pagina<EventoHistorico>> {
+    const params = new HttpParams().set('page', pagina).set('size', tamanho);
+    return this.http.get<Pagina<EventoHistorico>>(`${this.url}/${id}/historico`, { params });
+  }
+
+  classificar(id: number, dados: Classificacao): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/classificacao`, dados);
+  }
+
+  // Nulo quando o médico não está com ninguém
+  consultaAtual(): Observable<FichaAtendimento | null> {
+    return this.http.get<FichaAtendimento | null>(`${this.url}/consulta`);
+  }
+
+  chamarProximo(destino: string): Observable<FichaAtendimento> {
+    return this.http.post<FichaAtendimento>(`${this.url}/consulta/proximo`, { destino });
+  }
+
+  atender(id: number, destino: string): Observable<FichaAtendimento> {
+    return this.http.post<FichaAtendimento>(`${this.url}/consulta/${id}`, { destino });
+  }
+
+  concluir(id: number, consulta: Consulta): Observable<void> {
+    return this.http.put<void>(`${this.url}/consulta/${id}`, consulta);
+  }
+}

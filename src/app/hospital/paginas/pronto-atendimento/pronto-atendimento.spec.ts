@@ -1,0 +1,154 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+
+import { ToastService } from '../../../templates/toast/toast.service';
+import { ItemFila } from '../../model/atendimento';
+import { ClassificacaoComponent } from './classificacao/classificacao.component';
+import { ConsultaComponent } from './consulta/consulta.component';
+import { RecepcaoComponent } from './recepcao/recepcao.component';
+import { TvComponent } from './tv/tv.component';
+
+const PRAZOS = [{ risco: 'VERMELHO', minutos: 0 }, { risco: 'LARANJA', minutos: 10 }, { risco: 'VERDE', minutos: 120 }];
+const ha = (minutos: number) => new Date(Date.now() - minutos * 60_000 - 5_000).toLocaleString('sv-SE').replace(' ', 'T');
+const item = (dados: Partial<ItemFila>): ItemFila => ({
+  id: 1, senha: 'A001', pacienteId: 9, pacienteNome: 'Maria da Silva', status: 'AGUARDANDO_MEDICO', risco: 'LARANJA',
+  queixa: 'Dor no peito', chegadaEm: ha(14), medicoNome: null, chamadoEm: null, ...dados,
+});
+const pagina = (content: object[]) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } });
+const FICHA = {
+  id: 1, senha: 'A001', status: 'EM_ATENDIMENTO', chegadaEm: ha(14), queixa: 'Dor no peito', risco: 'LARANJA', classificadoPor: null,
+  paciente: { id: 9, nome: 'Maria da Silva', cpf: null, cns: null, dataNascimento: '1959-01-01', alergias: 'dipirona' },
+  pressaoSistolica: 150, pressaoDiastolica: 90, batimentos: 98, respiracao: null, temperatura: 36.8, saturacao: 96, glicemia: null,
+  avaliacao: null, diagnostico: null, cid: null, orientacoes: null, conduta: null,
+};
+
+describe('Pronto-atendimento', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ chave: 'abc' }) } } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  const responderFila = (itens: ItemFila[]) => {
+    http.match('/api/prazos-risco').forEach((r) => r.flush(PRAZOS));
+    http.match((r) => r.url === '/api/pronto-atendimento' && r.method === 'GET').forEach((r) => r.flush(pagina(itens)));
+    http.match('/api/pronto-atendimento/resumo').forEach((r) => r.flush({
+      aguardandoClassificacao: 1, aguardandoMedico: 2, emAtendimento: 0, emObservacao: 0, encerradosHoje: 0,
+    }));
+  };
+
+  it('recepção marca só quem passou do prazo e gera a senha', () => {
+    const fixture = TestBed.createComponent(RecepcaoComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/tv/chave').flush({ chave: 'abc' });
+    responderFila([item({}), item({ id: 2, senha: 'A002', risco: 'VERDE' }), item({ id: 3, senha: 'A003', risco: null, status: 'AGUARDANDO_CLASSIFICACAO' })]);
+    fixture.detectChanges();
+    const linhas = [...fixture.nativeElement.querySelectorAll('tbody tr')].map((l: any) => l.textContent as string);
+    expect(linhas[0]).toContain('14 min, atrasado');
+    expect(linhas[0]).toContain('prazo 10 min');
+    expect(linhas[1]).not.toContain('atrasado');
+    expect(linhas[2]).toContain('A classificar');
+
+    const tela = fixture.componentInstance;
+    expect(tela.valido()).toBe(false);
+    tela.pacienteId = 9;
+    tela.queixa = ' Febre ';
+    tela.receber();
+    const envio = http.expectOne((r) => r.method === 'POST');
+    expect(envio.request.body).toEqual({ pacienteId: 9, queixa: 'Febre' });
+    envio.flush({ id: 4, senha: 'A004' });
+    responderFila([]);
+    expect(tela.pacienteId).toBeNull();
+    fixture.destroy();
+  });
+
+  it('enfermagem só salva depois de escolher a cor', () => {
+    const fixture = TestBed.createComponent(ClassificacaoComponent);
+    fixture.detectChanges();
+    responderFila([item({ risco: null, status: 'AGUARDANDO_CLASSIFICACAO' })]);
+    const tela = fixture.componentInstance;
+    tela.abrir(item({}));
+    http.expectOne('/api/pronto-atendimento/1/ficha').flush({ ...FICHA, risco: null });
+    fixture.detectChanges();
+    expect(tela.valido()).toBe(false);
+    tela.escolher('AMARELO');
+    tela.dados!.saturacao = 120;
+    tela.salvar();
+    http.expectOne('/api/pronto-atendimento/1/classificacao').flush(
+      { detail: 'Saturação inválida', campos: { saturacao: 'deve ser menor ou igual a 100' } }, { status: 400, statusText: 'x' });
+    expect(tela.campos['saturacao']).toBeTruthy();
+    // O que foi digitado continua na tela
+    expect(tela.dados!.saturacao).toBe(120);
+    fixture.destroy();
+  });
+
+  it('médico chama o próximo, vê a alergia e só dá alta com diagnóstico', () => {
+    const fixture = TestBed.createComponent(ConsultaComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/pronto-atendimento/consulta').flush(null);
+    fixture.detectChanges();
+    responderFila([item({})]);
+    const tela = fixture.componentInstance;
+    tela.local = 'Sala 2';
+    tela.chamarProximo();
+    const chamada = http.expectOne('/api/pronto-atendimento/consulta/proximo');
+    expect(chamada.request.body).toEqual({ destino: 'Sala 2' });
+    chamada.flush(FICHA);
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === '/api/pronto-atendimento/1/historico').flush(pagina([
+      { tipo: 'DISPENSACAO', data: '2026-12-01T10:00:00', titulo: 'Losartana 50 mg', detalhe: 'Para 30 dias' }]));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Alergias: dipirona');
+    expect(fixture.nativeElement.textContent).toContain('Losartana 50 mg');
+
+    tela.consulta!.avaliacao = 'Estável';
+    tela.consulta!.conduta = 'OBSERVACAO';
+    expect(tela.valido()).toBe(true);
+    tela.consulta!.conduta = 'ALTA';
+    expect(tela.valido()).toBe(false);
+    tela.consulta!.diagnostico = 'Gastrite';
+    tela.concluir();
+    http.expectOne((r) => r.method === 'PUT').flush(null);
+    expect(tela.ficha).toBeNull();
+    fixture.destroy();
+  });
+
+  it('TV fala só as chamadas novas, na ordem', () => {
+    const fixture = TestBed.createComponent(TvComponent);
+    const tela = fixture.componentInstance;
+    const falas: string[] = [];
+    (tela as any).falar = (texto: string) => falas.push(texto);
+    const c = (id: number, nome: string) => ({ id, senha: 'A00' + id, nome, destino: 'Consultório 1', chamadoEm: ha(0) });
+    // O que já estava na tela ao ligar não é falado
+    tela.receber([c(1, 'Ana')]);
+    tela.receber([c(3, 'José'), c(2, 'Maria'), c(1, 'Ana')]);
+    tela.receber([c(3, 'José'), c(2, 'Maria'), c(1, 'Ana')]);
+    expect(falas).toEqual(['Senha A 0 0 2. Maria. Consultório 1', 'Senha A 0 0 3. José. Consultório 1']);
+    expect(tela.atual!.nome).toBe('José');
+    fixture.destroy();
+  });
+
+  it('recusa de uma ação aparece na mensagem', () => {
+    const fixture = TestBed.createComponent(ConsultaComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/pronto-atendimento/consulta').flush(null);
+    const erro = vi.spyOn(TestBed.inject(ToastService), 'erro');
+    fixture.componentInstance.chamarProximo();
+    http.expectOne('/api/pronto-atendimento/consulta/proximo').flush(
+      { detail: 'Não há ninguém esperando o médico' }, { status: 409, statusText: 'x' });
+    expect(erro).toHaveBeenCalledWith('Não há ninguém esperando o médico');
+    expect(fixture.componentInstance.salvando).toBe(false);
+    fixture.destroy();
+  });
+});

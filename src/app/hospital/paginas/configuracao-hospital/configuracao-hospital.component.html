@@ -1,0 +1,55 @@
+<h4 class="mb-3">Configurações do hospital</h4>
+
+<div class="row g-4">
+
+  <!-- PRAZOS -->
+  <div class="col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="card-title">Prazo para o atendimento médico</h6>
+        <p class="text-muted small">Em minutos, contados da chegada. O responsável clínico deve confirmar os valores.</p>
+
+        <div class="row g-2 align-items-center mb-2" *ngFor="let p of prazos">
+          <label class="col-6 col-form-label" [for]="'prazo-' + p.risco">
+            <i class="bi bi-circle-fill me-1" [style.color]="risco(p.risco).cor" aria-hidden="true"></i>
+            {{ risco(p.risco).descricao }}
+          </label>
+          <div class="col-6">
+            <input [id]="'prazo-' + p.risco" type="number" class="form-control" min="0" max="1440" step="1" [(ngModel)]="p.minutos">
+          </div>
+        </div>
+
+        <button class="btn btn-primary mt-2" (click)="salvarPrazos()" [disabled]="!prazosValidos() || salvando">
+          <i class="bi bi-check-circle"></i>
+          Salvar prazos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TV -->
+  <div class="col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="card-title">TV da sala de espera</h6>
+        <p class="text-muted small">
+          Abra este endereço no navegador da TV. Não pede login e mostra só a senha, o primeiro nome e o local.
+        </p>
+        <label class="form-label" for="enderecoTv">Endereço</label>
+        <input id="enderecoTv" type="text" class="form-control mb-3" readonly [value]="enderecoTv">
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary" *ngIf="enderecoTv" [href]="enderecoTv" target="_blank" rel="noopener">
+            <i class="bi bi-tv"></i>
+            Abrir a TV
+          </a>
+          <button class="btn btn-outline-secondary" (click)="trocarEndereco()">
+            <i class="bi bi-arrow-repeat"></i>
+            Trocar o endereço
+          </button>
+        </div>
+        <div class="form-text">Ao trocar, a TV que usa o endereço antigo para de mostrar as chamadas.</div>
+      </div>
+    </div>
+  </div>
+
+</div>

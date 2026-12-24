@@ -2,9 +2,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { API_URL } from '../../../constantes/api';
+import { API_URL } from '../../constantes/api';
 import { Paciente } from '../../model/paciente';
-import { Pagina } from '../../../model/pagina';
+import { Pagina } from '../../model/pagina';
 
 @Injectable({ providedIn: 'root' })
 export class PacienteService {

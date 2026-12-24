@@ -1,4 +1,4 @@
-import { Paciente } from './paciente';
+import { Paciente } from '../../model/paciente';
 import { SaidaEstoque } from './saida-estoque';
 import { UnidadeSaude } from './unidade-saude';
 

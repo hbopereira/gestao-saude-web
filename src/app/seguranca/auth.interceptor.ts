@@ -5,7 +5,7 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 
 // Endpoints que não levam o access token nem disparam renovação
-const SEM_TOKEN = ['/auth/login', '/auth/refresh', '/auth/logout'];
+const SEM_TOKEN = ['/auth/login', '/auth/refresh', '/auth/logout', '/tv/chamadas'];
 
 const OCUPADO = 'O sistema está ocupado ou fora do ar. Tente novamente em instantes.';
 

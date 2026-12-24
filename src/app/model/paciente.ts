@@ -8,5 +8,6 @@ export interface Paciente {
   nomeMae: string | null;
   telefone: string | null;
   endereco: string | null;
+  alergias?: string | null;
   ativo?: boolean;
 }

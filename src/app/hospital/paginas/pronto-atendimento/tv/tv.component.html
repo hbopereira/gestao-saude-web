@@ -1,0 +1,32 @@
+<div class="tv">
+  <header>
+    <span>Pronto-atendimento</span>
+    <span>{{ agora | date:'HH:mm' }}</span>
+  </header>
+
+  <main aria-live="assertive">
+    <p class="aviso" *ngIf="enderecoInvalido">Este endereço da TV não vale mais. Peça o novo à recepção.</p>
+
+    <ng-container *ngIf="!enderecoInvalido">
+      <ng-container *ngIf="atual as c; else ninguem">
+        <div class="rotulo">Senha</div>
+        <div class="senha">{{ c.senha }}</div>
+        <div class="nome">{{ c.nome }}</div>
+        <div class="destino">{{ c.destino }}</div>
+      </ng-container>
+      <ng-template #ninguem><p class="aviso">Aguarde ser chamado</p></ng-template>
+    </ng-container>
+  </main>
+
+  <section class="ultimas" *ngIf="!enderecoInvalido && chamadas.length > 1" aria-label="Últimas chamadas">
+    <div *ngFor="let c of chamadas.slice(1)"><strong>{{ c.senha }}</strong> {{ c.destino }}</div>
+  </section>
+
+  <footer>
+    <button type="button" class="btn btn-light" *ngIf="!som && !enderecoInvalido" (click)="ligarSom()">
+      <i class="bi bi-volume-up"></i>
+      Ligar o som e usar a tela inteira
+    </button>
+    <span *ngIf="semConexao">Sem conexão. Tentando de novo...</span>
+  </footer>
+</div>

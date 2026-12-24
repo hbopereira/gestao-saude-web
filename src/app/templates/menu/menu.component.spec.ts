@@ -53,6 +53,10 @@ describe('MenuComponent', () => {
     expect(titulos(criarMenu(['TRANSPORTE']).nativeElement)).toEqual(['Transporte Sanitário']);
   });
 
+  it('perfis do hospital veem só o próprio módulo', () => {
+    expect(titulos(criarMenu(['RECEPCAO']).nativeElement)).toEqual(['Sistema Hospitalar']);
+  });
+
   const links = (elemento: HTMLElement) =>
     [...elemento.querySelectorAll('.nav-link:not(.nav-inicio)')].map((l) => l.textContent?.trim());
 

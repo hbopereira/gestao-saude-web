@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 
-import { ADMIN, FARMACIA, TRANSPORTE } from '../../constantes/perfis';
+import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, MEDICO, TRANSPORTE } from '../../constantes/perfis';
 import { AuthService } from '../../seguranca/auth.service';
 
 interface ItemMenu {
@@ -64,7 +64,7 @@ export class MenuComponent {
           icone: 'bi-person-heart',
           itens: [
             { titulo: 'Dispensação', icone: 'bi-prescription2', rota: '/farmacia/dispensacao', perfis: TODOS },
-            { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/farmacia/pacientes', perfis: TODOS },
+            { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: TODOS },
           ],
         },
         {
@@ -116,7 +116,14 @@ export class MenuComponent {
     {
       titulo: 'Sistema Hospitalar',
       icone: 'bi-hospital',
-      itens: [{ titulo: 'Hospital', icone: 'bi-clipboard2-pulse', rota: '/hospital', perfis: [ADMIN] }],
+      itens: [
+        { titulo: 'Recepção', icone: 'bi-person-plus', rota: '/hospital/recepcao', perfis: DO_HOSPITAL },
+        { titulo: 'Classificação de risco', icone: 'bi-heart-pulse', rota: '/hospital/classificacao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+        { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
+        { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: DO_HOSPITAL },
+        { titulo: 'Acessos às fichas', icone: 'bi-shield-check', rota: '/hospital/acessos', perfis: [ADMIN] },
+        { titulo: 'Configurações', icone: 'bi-sliders', rota: '/hospital/configuracoes', perfis: [ADMIN] },
+      ],
     },
     {
       titulo: 'Transporte Sanitário',
@@ -178,8 +185,10 @@ export class MenuComponent {
 
   // Abre também o grupo em que a tela está
   private abrirModuloDaRota(url: string): void {
-    const temRota = (menu: ModuloMenu) => this.todosItens(menu).some((i) => url.startsWith(i.rota));
-    const modulo = this.modulos.find(temRota);
+    const temRota = (menu: ModuloMenu) => this.todosItens(menu).some((i) => this.podeVer(i) && url.startsWith(i.rota));
+    // Pacientes está em dois módulos: fica no que a pessoa já abriu
+    const modulos = this.modulos.filter(temRota);
+    const modulo = modulos.find((m) => this.abertos.has(m.titulo)) ?? modulos[0];
     const grupo = modulo?.grupos?.find(temRota);
     [modulo, grupo].forEach((menu) => menu && this.abertos.add(menu.titulo));
   }

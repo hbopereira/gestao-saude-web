@@ -1,0 +1,62 @@
+<div class="alert alert-danger" role="alert" *ngIf="erro">
+  {{ erro }} A lista pode estar desatualizada.
+</div>
+
+<div class="table-responsive">
+  <table appTabelaCartoes class="table table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th>Paciente</th>
+        <th>Risco</th>
+        <th>Queixa</th>
+        <th>Espera</th>
+        <th *ngIf="acoes()" class="text-center">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let item of itens">
+        <td>
+          <span class="fw-semibold">{{ item.senha }}</span> · {{ item.pacienteNome }}
+          <div class="small text-muted fw-normal">
+            Chegou {{ horaOuDia(item.chegadaEm) }}<span *ngIf="item.chamadoEm">, chamado {{ horaOuDia(item.chamadoEm) }}</span>
+          </div>
+        </td>
+        <td class="text-nowrap">
+          <ng-container *ngIf="risco(item) as r; else semRisco">
+            <i class="bi bi-circle-fill me-1" [style.color]="r.cor" aria-hidden="true"></i>{{ r.descricao }}
+          </ng-container>
+          <ng-template #semRisco><span class="text-muted">A classificar</span></ng-template>
+        </td>
+        <td>{{ item.queixa }}</td>
+        <td>
+          <ng-container *ngIf="naEspera(item); else situacaoAtual">
+            <span class="badge" [class.text-bg-danger]="atrasado(item)" [class.text-bg-light]="!atrasado(item)"
+              [class.border]="!atrasado(item)">
+              {{ espera(item) }}{{ atrasado(item) ? ', atrasado' : '' }}
+            </span>
+            <div class="small text-muted">{{ textoPrazo(item) }}</div>
+          </ng-container>
+          <ng-template #situacaoAtual>
+            {{ situacao(item.status) }}
+            <div class="small text-muted" *ngIf="item.medicoNome">{{ item.medicoNome }}</div>
+          </ng-template>
+        </td>
+        <td class="text-center" *ngIf="acoes() as botoes">
+          <div class="d-flex flex-wrap gap-1 justify-content-center">
+            <ng-container *ngTemplateOutlet="botoes; context: { $implicit: item }"></ng-container>
+          </div>
+        </td>
+      </tr>
+
+      <tr *ngIf="itens.length === 0">
+        <td [attr.colspan]="acoes() ? 5 : 4" class="text-center">{{ carregando ? 'Carregando...' : vazio() }}</td>
+      </tr>
+    </tbody>
+
+  </table>
+</div>
+
+<app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="pacientes" (mudarPagina)="irParaPagina($event)"></app-paginacao>

@@ -29,11 +29,8 @@ export const FARMACIA_ROUTES: Routes = [
       import('./paginas/saida-estoque/saida-estoque.component').then((m) => m.SaidaEstoqueComponent),
     title: 'Saídas de estoque',
   },
-  {
-    path: 'pacientes',
-    loadComponent: () => import('./paginas/paciente/paciente.component').then((m) => m.PacienteComponent),
-    title: 'Pacientes',
-  },
+  // O cadastro passou a ser comum aos módulos; mantém os favoritos antigos funcionando
+  { path: 'pacientes', redirectTo: '/pacientes' },
   {
     path: 'dispensacao',
     loadComponent: () =>

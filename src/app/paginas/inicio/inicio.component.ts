@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { DatePipe, NgIf } from '@angular/common';
 
-import { ADMIN, FARMACIA, TRANSPORTE } from '../../constantes/perfis';
+import { ADMIN, DO_HOSPITAL, FARMACIA, TRANSPORTE } from '../../constantes/perfis';
 import { PainelFarmaciaComponent } from '../../farmacia/paginas/painel-farmacia/painel-farmacia.component';
 import { PainelHospitalComponent } from '../../hospital/paginas/painel-hospital/painel-hospital.component';
 import { AuthService } from '../../seguranca/auth.service';
@@ -26,8 +26,7 @@ export class InicioComponent {
     return this.auth.temPerfil([ADMIN, TRANSPORTE]);
   }
 
-  // Ainda não tem perfil próprio: só o admin vê
   get veHospital(): boolean {
-    return this.auth.ehAdmin;
+    return this.auth.temPerfil(DO_HOSPITAL);
   }
 }

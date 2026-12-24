@@ -1,3 +1,6 @@
+<router-outlet *ngIf="telaCheia; else comum"></router-outlet>
+
+<ng-template #comum>
 <div class="d-md-flex" *ngIf="auth.logado; else semMenu">
   <app-menu></app-menu>
 
@@ -9,6 +12,8 @@
     <app-rodape></app-rodape>
   </div>
 </div>
+
+</ng-template>
 
 <!-- Login: tela sem menu -->
 <ng-template #semMenu>

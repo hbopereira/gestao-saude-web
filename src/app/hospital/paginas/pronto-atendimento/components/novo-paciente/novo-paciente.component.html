@@ -1,0 +1,38 @@
+<div class="border rounded p-3 bg-light">
+  <div class="fw-semibold mb-2">Cadastrar paciente</div>
+  <div class="row g-3">
+    <div class="col-md-8">
+      <label class="form-label" for="pacienteNome">Nome completo</label>
+      <input id="pacienteNome" [appErroCampo]="campos['nome']" type="text" class="form-control" [(ngModel)]="nome" maxlength="150" autocomplete="off">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="pacienteNascimento">Nascimento</label>
+      <input id="pacienteNascimento" [appErroCampo]="campos['dataNascimento']" type="date" class="form-control" [(ngModel)]="dataNascimento" [max]="hoje">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="pacienteCpf">CPF</label>
+      <input id="pacienteCpf" [appErroCampo]="campos['cpf']" appMascara="cpf" type="text" class="form-control" [(ngModel)]="cpf" maxlength="14"
+        autocomplete="off" [class.is-invalid]="cpfComErro()">
+      <div class="invalid-feedback">CPF inválido</div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="pacienteCns">Cartão do SUS</label>
+      <input id="pacienteCns" [appErroCampo]="campos['cns']" appMascara="cns" type="text" class="form-control" [(ngModel)]="cns" maxlength="18"
+        autocomplete="off" [class.is-invalid]="cnsComErro()">
+      <div class="invalid-feedback">Número do cartão inválido</div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="pacienteTelefone">Telefone (opcional)</label>
+      <input id="pacienteTelefone" appMascara="telefone" type="tel" class="form-control" [(ngModel)]="telefone" maxlength="20" autocomplete="off">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="pacienteMae">Nome da mãe (opcional)</label>
+      <input id="pacienteMae" type="text" class="form-control" [(ngModel)]="nomeMae" maxlength="150" autocomplete="off">
+    </div>
+  </div>
+  <div class="form-text">Informe o CPF, o cartão do SUS ou os dois.</div>
+  <div class="d-flex gap-2 mt-2">
+    <button type="button" class="btn btn-success" (click)="salvar()" [disabled]="!valido() || salvando">Cadastrar e usar</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancelar.emit()" [disabled]="salvando">Voltar</button>
+  </div>
+</div>

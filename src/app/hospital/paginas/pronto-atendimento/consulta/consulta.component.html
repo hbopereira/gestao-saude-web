@@ -1,0 +1,105 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <h4 class="mb-0">Atendimento médico</h4>
+  <div class="d-flex flex-wrap align-items-end gap-2">
+    <div>
+      <label class="form-label small mb-1" for="local">Você está em</label>
+      <input id="local" type="text" class="form-control" [(ngModel)]="local" maxlength="50" autocomplete="off">
+    </div>
+    <button *ngIf="!ficha && !carregando" class="btn btn-primary" (click)="chamarProximo()" [disabled]="!localValido() || salvando">
+      <i class="bi bi-megaphone"></i>
+      Chamar o próximo
+    </button>
+    <button *ngIf="ficha" class="btn btn-outline-secondary" (click)="chamarDeNovo()" [disabled]="!localValido()">
+      <i class="bi bi-megaphone"></i>
+      Chamar de novo
+    </button>
+  </div>
+</div>
+
+<!-- ATENDIMENTO -->
+<div class="card" *ngIf="ficha && consulta as c">
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h5 class="mb-0">{{ ficha.senha }} · {{ ficha.paciente.nome }}, {{ idade(ficha.paciente.dataNascimento) }}</h5>
+      <span *ngIf="risco(ficha.risco) as r">
+        <i class="bi bi-circle-fill me-1" [style.color]="r.cor" aria-hidden="true"></i>{{ r.descricao }}
+      </span>
+    </div>
+
+    <div class="alert alert-danger py-2" *ngIf="ficha.paciente.alergias">
+      <i class="bi bi-exclamation-triangle"></i>
+      Alergias: {{ ficha.paciente.alergias }}
+    </div>
+    <p class="small text-muted" *ngIf="!ficha.paciente.alergias">Alergias: não informadas.</p>
+
+    <p class="mb-1"><span class="fw-semibold">Queixa:</span> {{ ficha.queixa }}</p>
+    <div class="d-flex flex-wrap column-gap-4 small mb-3">
+      <span *ngIf="ficha.pressaoSistolica">Pressão {{ ficha.pressaoSistolica }}/{{ ficha.pressaoDiastolica }}</span>
+      <span *ngIf="ficha.batimentos !== null">Batimentos {{ ficha.batimentos }}</span>
+      <span *ngIf="ficha.respiracao !== null">Respirações {{ ficha.respiracao }}</span>
+      <span *ngIf="ficha.temperatura !== null">Temperatura {{ ficha.temperatura | number:'1.1-1' }} °C</span>
+      <span *ngIf="ficha.saturacao !== null">Saturação {{ ficha.saturacao }}%</span>
+      <span *ngIf="ficha.glicemia !== null">Glicemia {{ ficha.glicemia }}</span>
+      <span class="text-muted">Chegou {{ horaOuDia(ficha.chegadaEm) }}</span>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-xl-8">
+        <label class="form-label" for="avaliacao">Avaliação e conduta</label>
+        <textarea id="avaliacao" [appErroCampo]="campos['avaliacao']" class="form-control mb-3" rows="6" maxlength="4000" [(ngModel)]="c.avaliacao"></textarea>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-9">
+            <label class="form-label" for="diagnostico">Diagnóstico{{ encerra() ? '' : ' (pode ficar para depois)' }}</label>
+            <input id="diagnostico" [appErroCampo]="campos['diagnostico']" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="c.diagnostico">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="cid">CID (opcional)</label>
+            <input id="cid" [appErroCampo]="campos['cid']" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off" placeholder="J06.9" [(ngModel)]="c.cid">
+          </div>
+        </div>
+
+        <label class="form-label" for="orientacoes">Receita e orientações (opcional)</label>
+        <textarea id="orientacoes" [appErroCampo]="campos['orientacoes']" class="form-control" rows="4" maxlength="4000" [(ngModel)]="c.orientacoes"></textarea>
+      </div>
+
+      <div class="col-xl-4">
+        <app-historico [atendimentoId]="ficha.id"></app-historico>
+      </div>
+    </div>
+
+    <fieldset class="mt-4">
+      <legend class="form-label fs-6">Próximo passo</legend>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn" *ngFor="let op of condutas" [class.btn-dark]="c.conduta === op.valor"
+          [class.btn-outline-secondary]="c.conduta !== op.valor" [attr.aria-pressed]="c.conduta === op.valor" (click)="c.conduta = op.valor">
+          <i class="bi" [class]="op.icone" aria-hidden="true"></i>
+          {{ op.descricao }}
+        </button>
+      </div>
+      <div class="form-text">{{ ajudaConduta() }}</div>
+    </fieldset>
+
+    <button class="btn btn-primary mt-3" (click)="concluir()" [disabled]="!valido() || salvando">
+      <i class="bi bi-check-circle"></i>
+      Concluir
+    </button>
+
+  </div>
+</div>
+
+<!-- FILAS -->
+<ng-container *ngIf="!ficha && !carregando">
+  <h6>Esperando médico</h6>
+  <app-fila [status]="esperando" [acoes]="acoes" vazio="Ninguém esperando o médico"></app-fila>
+  <h6 class="mt-4">Em observação</h6>
+  <app-fila [status]="observando" [acoes]="acoes" vazio="Ninguém em observação"></app-fila>
+</ng-container>
+
+<ng-template #acoes let-item>
+  <button class="btn btn-outline-primary btn-sm" (click)="atender(item)" [disabled]="!localValido() || salvando"
+    [attr.aria-label]="(item.status === 'EM_OBSERVACAO' ? 'Reavaliar ' : 'Atender ') + item.pacienteNome">
+    {{ item.status === 'EM_OBSERVACAO' ? 'Reavaliar' : 'Atender' }}
+  </button>
+</ng-template>

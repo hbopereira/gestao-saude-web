@@ -1,6 +1,6 @@
 <h4 class="mb-3">Pacientes</h4>
 
-<!-- FORMULÁRIO (a farmácia também cadastra; só o admin inativa) -->
+<!-- FORMULÁRIO (farmácia e hospital também cadastram; só o admin inativa) -->
 <div class="card mb-4">
   <div class="card-body">
 
@@ -47,6 +47,11 @@
       <div class="col-md-8 col-xl-4">
         <label class="form-label" for="endereco">Endereço (opcional)</label>
         <input id="endereco" [appErroCampo]="campos['endereco']" class="form-control" [(ngModel)]="novoPaciente.endereco" type="text" maxlength="255" autocomplete="off">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="alergias">Alergias (opcional)</label>
+        <input id="alergias" [appErroCampo]="campos['alergias']" class="form-control" [(ngModel)]="novoPaciente.alergias" type="text" maxlength="255" autocomplete="off">
       </div>
 
     </div>

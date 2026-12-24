@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { ADMIN, FARMACIA, TRANSPORTE } from './constantes/perfis';
+import { ADMIN, DO_HOSPITAL, FARMACIA, TRANSPORTE } from './constantes/perfis';
 import { LoginComponent } from './paginas/login/login.component';
 import { authGuard } from './seguranca/auth.guard';
 
@@ -12,6 +12,13 @@ const DO_TRANSPORTE = { perfis: [ADMIN, TRANSPORTE] };
 // dela quando o usuário abre a tela. Só o login vem no pacote inicial.
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, title: 'Entrar' },
+
+  // TV da sala de espera: sem login; a API confere a chave do endereço
+  {
+    path: 'tv/:chave',
+    loadComponent: () => import('./hospital/paginas/pronto-atendimento/tv/tv.component').then((m) => m.TvComponent),
+    title: 'Chamadas',
+  },
 
   // Tudo abaixo exige login; data.perfis restringe a tela a certos perfis
   {
@@ -25,17 +32,24 @@ export const routes: Routes = [
         title: 'Início',
       },
 
+      // Cadastro comum à farmácia e ao hospital
+      {
+        path: 'pacientes',
+        loadComponent: () => import('./paginas/paciente/paciente.component').then((m) => m.PacienteComponent),
+        title: 'Pacientes',
+        data: { perfis: [FARMACIA, ...DO_HOSPITAL] },
+      },
+
       // Um arquivo de rotas por módulo; o perfil vale para todas as telas dele
       {
         path: 'farmacia',
         loadChildren: () => import('./farmacia/farmacia.routes').then((m) => m.FARMACIA_ROUTES),
         data: DA_FARMACIA,
       },
-      // Ainda sem perfil próprio
       {
         path: 'hospital',
         loadChildren: () => import('./hospital/hospital.routes').then((m) => m.HOSPITAL_ROUTES),
-        data: SO_ADMIN,
+        data: { perfis: DO_HOSPITAL },
       },
       {
         path: 'transporte',

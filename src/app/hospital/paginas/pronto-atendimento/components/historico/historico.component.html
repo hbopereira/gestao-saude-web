@@ -1,0 +1,18 @@
+<div class="border rounded p-3 bg-light">
+  <div class="fw-semibold mb-2">Histórico no município</div>
+  <div class="small text-danger" *ngIf="erro">{{ erro }}</div>
+  <ul class="list-unstyled mb-0">
+    <li class="d-flex gap-2 py-2 border-top" *ngFor="let e of eventos">
+      <i class="bi" [class.bi-capsule]="e.tipo === 'DISPENSACAO'" [class.bi-clipboard2-pulse]="e.tipo === 'ATENDIMENTO'" aria-hidden="true"></i>
+      <div>
+        <div>{{ e.titulo }}</div>
+        <div class="small text-muted">
+          {{ e.tipo === 'DISPENSACAO' ? 'Retirou na farmácia' : 'Pronto-atendimento' }} em {{ e.data | date:'dd/MM/yyyy' }}<span *ngIf="e.detalhe">. {{ e.detalhe }}</span>
+        </div>
+      </div>
+    </li>
+  </ul>
+  <div class="small text-muted" *ngIf="!carregando && !erro && eventos.length === 0">Nada registrado antes deste atendimento.</div>
+  <div class="small text-muted" *ngIf="carregando">Carregando...</div>
+  <button type="button" class="btn btn-link btn-sm p-0" *ngIf="temMais && !carregando" (click)="carregarMais()">Ver mais</button>
+</div>
