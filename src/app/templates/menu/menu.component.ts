@@ -120,6 +120,7 @@ export class MenuComponent {
         { titulo: 'Recepção', icone: 'bi-person-plus', rota: '/hospital/recepcao', perfis: DO_HOSPITAL },
         { titulo: 'Classificação de risco', icone: 'bi-heart-pulse', rota: '/hospital/classificacao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
+        { titulo: 'Medicação', icone: 'bi-capsule', rota: '/hospital/medicacao', perfis: [ADMIN, ENFERMAGEM] },
         { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: DO_HOSPITAL },
         { titulo: 'Acessos às fichas', icone: 'bi-shield-check', rota: '/hospital/acessos', perfis: [ADMIN] },
         { titulo: 'Configurações', icone: 'bi-sliders', rota: '/hospital/configuracoes', perfis: [ADMIN] },

@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 
 import { ToastService } from '../../../templates/toast/toast.service';
 import { AdicionarPessoaComponent } from '../viagem/components/adicionar-pessoa/adicionar-pessoa.component';
+import { AgendarViagemComponent } from '../viagem/components/agendar-viagem/agendar-viagem.component';
 import { AgendaTransporteComponent } from './agenda-transporte.component';
 
 const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
@@ -47,6 +48,7 @@ describe('AgendaTransporteComponent', () => {
   });
 
   afterEach(() => {
+    http.match((r) => r.url === '/api/pedidos-ambulancia').filter((r) => !r.cancelled).forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
     http.match((r) => r.url === '/api/viagens' && r.params.has('emAberto')).filter((r) => !r.cancelled).forEach((r) => r.flush(pagina([])));
     http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));
     http.verify();
@@ -202,5 +204,58 @@ describe('AgendaTransporteComponent', () => {
     // Registrada a chegada, fica no mesmo dia
     component.viagemRegistrada({ ...longa, status: 'CONCLUIDA' } as never);
     expect(ids()).toEqual([40]);
+  });
+
+  it('atende o pedido do hospital já com o paciente e o destino', () => {
+    const pedido = {
+      id: 5, pacienteId: 9, pacienteNome: 'Maria da Silva', destino: 'HU Londrina', urgente: true, previstaPara: null, maca: true,
+      oxigenio: true, enfermagem: false, acompanhante: true, solicitadoEm: component.dia + 'T00:00:00', viagemId: null, canceladoEm: null,
+    };
+    http.expectOne((r) => r.url === '/api/pedidos-ambulancia').flush(pagina([pedido, { ...pedido, id: 6, viagemId: 2, canceladoEm: 'x' }]));
+    expect(tela().textContent).toContain('2 pedidos do hospital para resolver');
+    expect(tela().textContent).toContain('Vai de maca, oxigênio');
+    [...tela().querySelectorAll('app-pedidos-hospital button')].map((b) => b as HTMLButtonElement)[0].click();
+    tela();
+    const janela = fixture.debugElement.query(By.directive(AgendarViagemComponent)).componentInstance as AgendarViagemComponent;
+    expect(janela.nova.pessoas).toEqual([
+      { nome: 'Maria da Silva', localPartida: 'Hospital', destino: 'HU Londrina', acompanhante: true, pacienteId: 9 }]);
+    // De maca, só em ambulância
+    Object.assign(janela.nova, { motoristaId: 1, retornoPrevisto: '2099-01-01T10:00' });
+    janela['escolherVeiculo'](carro(1));
+    expect(janela.faltaMaca()).toBe(true);
+    expect(janela.formValido()).toBe(false);
+    janela['escolherVeiculo']({ ...carro(4), tipo: 'AMBULANCIA' });
+    expect(janela.formValido()).toBe(true);
+    janela.salvar();
+    const envio = http.expectOne({ method: 'POST', url: '/api/viagens' });
+    expect(envio.request.body).toMatchObject({ pedidoId: 5, passageiros: 2, destino: 'HU Londrina' });
+    envio.flush(viagem(50, carro(4)));
+    // O aviso é conferido de novo
+    expect(http.match((r) => r.url === '/api/pedidos-ambulancia').length).toBe(1);
+  });
+
+  it('escolher um nome do cadastro liga o passageiro ao paciente, e digitar de novo desliga', () => {
+    vi.useFakeTimers();
+    http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));
+    botao('Pessoa').click();
+    tela();
+    http.expectOne('/api/viagens/1/pessoas').flush([]);
+    const janela = fixture.debugElement.query(By.directive(AdicionarPessoaComponent)).componentInstance as AdicionarPessoaComponent;
+    const nome = tela().querySelector<HTMLInputElement>('#nomePessoa')!;
+    const digitar = (texto: string) => {
+      nome.value = texto;
+      nome.dispatchEvent(new Event('input'));
+      vi.advanceTimersByTime(300);
+    };
+    digitar('Ma');
+    http.expectNone((r) => r.url === '/api/viagens/pacientes');
+    digitar('Mari');
+    http.expectOne((r) => r.url === '/api/viagens/pacientes').flush(pagina([{ id: 9, nome: 'Maria da Silva', dataNascimento: '1980-01-01' }]));
+    tela().querySelector('app-nome-passageiro .dropdown-item')!.dispatchEvent(new Event('mousedown'));
+    expect(janela.nova).toMatchObject({ nome: 'Maria da Silva', pacienteId: 9 });
+    digitar('Mariana');
+    expect(janela.nova.pacienteId).toBeUndefined();
+    http.match((r) => r.url === '/api/viagens/pacientes').forEach((r) => r.flush(pagina([])));
+    vi.useRealTimers();
   });
 });

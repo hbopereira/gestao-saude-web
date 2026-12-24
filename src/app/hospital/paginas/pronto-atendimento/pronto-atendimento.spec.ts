@@ -14,7 +14,7 @@ const PRAZOS = [{ risco: 'VERMELHO', minutos: 0 }, { risco: 'LARANJA', minutos: 
 const ha = (minutos: number) => new Date(Date.now() - minutos * 60_000 - 5_000).toLocaleString('sv-SE').replace(' ', 'T');
 const item = (dados: Partial<ItemFila>): ItemFila => ({
   id: 1, senha: 'A001', pacienteId: 9, pacienteNome: 'Maria da Silva', status: 'AGUARDANDO_MEDICO', risco: 'LARANJA',
-  queixa: 'Dor no peito', chegadaEm: ha(14), medicoNome: null, chamadoEm: null, ...dados,
+  queixa: 'Dor no peito', chegadaEm: ha(14), medicoNome: null, chamadoEm: null, ambulancia: null, ...dados,
 });
 const pagina = (content: object[]) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } });
 const FICHA = {
@@ -44,7 +44,7 @@ describe('Pronto-atendimento', () => {
     http.match('/api/prazos-risco').forEach((r) => r.flush(PRAZOS));
     http.match((r) => r.url === '/api/pronto-atendimento' && r.method === 'GET').forEach((r) => r.flush(pagina(itens)));
     http.match('/api/pronto-atendimento/resumo').forEach((r) => r.flush({
-      aguardandoClassificacao: 1, aguardandoMedico: 2, emAtendimento: 0, emObservacao: 0, encerradosHoje: 0,
+      aguardandoClassificacao: 1, aguardandoMedico: 2, emAtendimento: 0, emObservacao: 0, aguardandoAmbulancia: 0, encerradosHoje: 0,
     }));
   };
 

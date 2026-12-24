@@ -28,8 +28,7 @@
         <!-- NOVA PESSOA -->
         <div class="mb-3">
           <label class="form-label" for="nomePessoa">Nome</label>
-          <input #campoNome id="nomePessoa" name="nomePessoa" type="text" class="form-control" [(ngModel)]="nova.nome"
-            maxlength="150" autocomplete="off">
+          <app-nome-passageiro inputId="nomePessoa" [pessoa]="nova"></app-nome-passageiro>
         </div>
         <div class="mb-3">
           <label class="form-label" for="partidaPessoa">Local de partida</label>

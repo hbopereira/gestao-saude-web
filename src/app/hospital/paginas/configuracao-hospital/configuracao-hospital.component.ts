@@ -4,16 +4,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { concatMap, from, toArray } from 'rxjs';
 
+import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { textoErro } from '../../../util/erros';
 import { inteiroPositivo } from '../../../util/validacoes';
 import { RISCOS } from '../../constantes/hospital';
 import { PrazoRisco } from '../../model/atendimento';
-import { ConfiguracaoHospitalService } from './configuracao-hospital.service';
+import { ConfiguracaoHospitalService, UnidadeEstoque } from './configuracao-hospital.service';
 
 @Component({
   selector: 'app-configuracao-hospital',
-  imports: [FormsModule, NgFor, NgIf],
+  imports: [BuscaSelectComponent, FormsModule, NgFor, NgIf],
   templateUrl: './configuracao-hospital.component.html',
 })
 export class ConfiguracaoHospitalComponent implements OnInit {
@@ -24,9 +25,23 @@ export class ConfiguracaoHospitalComponent implements OnInit {
   salvando = false;
   enderecoTv = '';
 
+  unidadeId: number | null = null;
+  unidadeConhecida: UnidadeEstoque | null = null;
+  unidadeCarregada = false;
+  buscarUnidades = (texto: string, pagina: number) => this.configuracaoService.buscarUnidades(texto, pagina);
+  rotuloUnidade = (u: UnidadeEstoque) => u.nome;
+
   risco = (valor: string) => RISCOS.find((r) => r.valor === valor)!;
 
   ngOnInit(): void {
+    this.configuracaoService.unidade().subscribe({
+      next: (unidade) => {
+        this.unidadeConhecida = unidade;
+        this.unidadeId = unidade?.id ?? null;
+        this.unidadeCarregada = true;
+      },
+      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
+    });
     this.configuracaoService.prazos().subscribe({
       next: (prazos) => (this.prazos = prazos),
       error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
@@ -34,6 +49,24 @@ export class ConfiguracaoHospitalComponent implements OnInit {
     this.configuracaoService.enderecoTv().subscribe({
       next: (endereco) => this.mostrarEndereco(endereco),
       error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
+    });
+  }
+
+  salvarUnidade(): void {
+    if (!this.unidadeId || this.salvando) {
+      return;
+    }
+    this.salvando = true;
+    this.toast.limpar();
+    this.configuracaoService.escolherUnidade(this.unidadeId).subscribe({
+      next: () => {
+        this.toast.sucesso('Estoque do hospital atualizado.');
+        this.salvando = false;
+      },
+      error: (e: HttpErrorResponse) => {
+        this.toast.erro(textoErro(e));
+        this.salvando = false;
+      },
     });
   }
 

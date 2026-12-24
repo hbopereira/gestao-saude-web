@@ -1,0 +1,31 @@
+<div class="alert alert-danger py-2" role="alert" *ngIf="erro">Pedidos do hospital: {{ erro }}</div>
+
+<div class="card border-danger mb-3" *ngIf="pedidos.length">
+  <div class="card-body">
+    <h6 class="card-title" role="status">
+      <i class="bi bi-hospital" aria-hidden="true"></i>
+      {{ totalRegistros === 1 ? '1 pedido do hospital para resolver' : totalRegistros + ' pedidos do hospital para resolver' }}
+    </h6>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 border-top py-2" *ngFor="let p of pedidos">
+      <div class="me-auto">
+        <strong>{{ p.pacienteNome }}</strong>{{ p.acompanhante ? ' e acompanhante' : '' }}, para {{ p.destino }}
+        <span class="badge text-bg-danger" *ngIf="p.urgente && !p.canceladoEm">Urgente</span>
+        <span class="badge text-bg-secondary" *ngIf="p.canceladoEm">Hospital cancelou</span>
+        <div class="small text-muted">
+          <ng-container *ngIf="!p.canceladoEm; else cancelado">
+            {{ p.previstaPara ? 'Sair em ' + (p.previstaPara | date:"dd/MM 'às' HH:mm") + '. ' : '' }}{{ necessidades(p) ? necessidades(p) + '. ' : '' }}Pedido há {{ ha(p) }}
+          </ng-container>
+          <ng-template #cancelado>O paciente não vai mais, e a viagem continua marcada.</ng-template>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" *ngIf="!p.canceladoEm" (click)="agendar.emit(p)"
+        [attr.aria-label]="'Agendar viagem para ' + p.pacienteNome">Agendar viagem</button>
+      <button type="button" class="btn btn-sm btn-outline-danger" *ngIf="p.canceladoEm" (click)="cancelarViagem.emit(p.viagemId!)"
+        [attr.aria-label]="'Cancelar a viagem de ' + p.pacienteNome">Cancelar viagem</button>
+    </div>
+
+    <app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+      descricao="pedidos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+  </div>
+</div>

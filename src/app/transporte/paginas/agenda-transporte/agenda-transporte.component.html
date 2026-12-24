@@ -27,6 +27,8 @@
   <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="carregar()">Tentar de novo</button>
 </div>
 
+<app-pedidos-hospital (agendar)="agendando = { veiculo: null, viagem: null, pedido: $event }" (cancelarViagem)="cancelarPorId($event)"></app-pedidos-hospital>
+
 <!-- ATRASADAS: uma linha, e as outras só se pedir -->
 <div class="alert alert-warning py-2" role="status" *ngIf="atrasadas.length">
   <div class="d-flex flex-wrap align-items-center gap-2" *ngFor="let v of verAtrasadas ? atrasadas : atrasadas.slice(0, 1); let primeira = first" [class.mt-2]="!primeira">
@@ -177,7 +179,7 @@
 </div>
 
 <!-- JANELAS -->
-<app-agendar-viagem *ngIf="agendando as a" [dia]="dia" [veiculo]="a.veiculo" [viagem]="a.viagem" (salva)="viagemSalva($event)"
+<app-agendar-viagem *ngIf="agendando as a" [dia]="dia" [veiculo]="a.veiculo" [viagem]="a.viagem" [pedido]="a.pedido ?? null" (salva)="viagemSalva($event)"
   (fechada)="agendando = null"></app-agendar-viagem>
 
 <app-registrar-viagem *ngIf="registrando as v" [viagem]="v" (registrada)="viagemRegistrada($event)"

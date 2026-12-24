@@ -43,6 +43,31 @@ export interface PessoaViagem {
   // Instituição aonde esta pessoa vai
   destino: string;
   acompanhante: boolean;
+  // Só de quem foi escolhido no cadastro de pacientes
+  pacienteId?: number | null;
+}
+
+export interface PacienteCadastro {
+  id: number;
+  nome: string;
+  dataNascimento: string;
+}
+
+// Transferência pedida pelo hospital. Cancelado só aparece enquanto a viagem continua marcada
+export interface PedidoAmbulancia {
+  id: number;
+  pacienteId: number;
+  pacienteNome: string;
+  destino: string;
+  urgente: boolean;
+  previstaPara: string | null;
+  maca: boolean;
+  oxigenio: boolean;
+  enfermagem: boolean;
+  acompanhante: boolean;
+  solicitadoEm: string;
+  viagemId: number | null;
+  canceladoEm: string | null;
 }
 
 // O que a agenda mostra de cada pessoa
@@ -62,6 +87,8 @@ export interface NovaViagem {
   observacao: string | null;
   // Com nomes, a API calcula o total e ignora o campo passageiros
   pessoas: PessoaViagem[];
+  // O pedido do hospital que a viagem atende
+  pedidoId?: number;
 }
 
 export interface FiltroViagem {

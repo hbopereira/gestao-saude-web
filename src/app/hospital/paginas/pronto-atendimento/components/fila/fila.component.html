@@ -16,7 +16,7 @@
     </thead>
 
     <tbody>
-      <tr *ngFor="let item of itens">
+      <tr *ngFor="let item of itens; trackBy: porId">
         <td>
           <span class="fw-semibold">{{ item.senha }}</span> · {{ item.pacienteNome }}
           <div class="small text-muted fw-normal">
@@ -40,6 +40,7 @@
           </ng-container>
           <ng-template #situacaoAtual>
             {{ situacao(item.status) }}
+            <div class="small text-muted" *ngIf="item.ambulancia as a">Para {{ a.necessidades.destino }}: {{ textoAmbulancia(a) }}</div>
             <div class="small text-muted" *ngIf="item.medicoNome">{{ item.medicoNome }}</div>
           </ng-template>
         </td>

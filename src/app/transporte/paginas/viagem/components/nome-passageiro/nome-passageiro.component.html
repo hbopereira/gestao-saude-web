@@ -1,0 +1,18 @@
+<div class="position-relative">
+  <input [id]="inputId()" type="text" class="form-control" maxlength="150" autocomplete="off" role="combobox" aria-autocomplete="list"
+    [value]="pessoa().nome" [attr.aria-expanded]="sugestoes.length > 0" [attr.aria-controls]="inputId() + '-sugestoes'"
+    [attr.aria-activedescendant]="destacada >= 0 ? inputId() + '-sugestao-' + destacada : null"
+    (input)="digitar($any($event.target).value)" (keydown)="teclar($event)" (blur)="fechar()">
+  <!-- mousedown: o clique vem depois do blur, que já teria fechado a lista -->
+  <div class="dropdown-menu show w-100" role="listbox" [id]="inputId() + '-sugestoes'" *ngIf="sugestoes.length">
+    <button type="button" class="dropdown-item text-wrap" role="option" tabindex="-1" *ngFor="let p of sugestoes; let i = index"
+      [id]="inputId() + '-sugestao-' + i" [class.active]="i === destacada" [attr.aria-selected]="i === destacada"
+      (mousedown)="$event.preventDefault(); escolher(p)">
+      {{ p.nome }} <span class="small">(nascimento {{ p.dataNascimento | date:'dd/MM/yyyy' }})</span>
+    </button>
+  </div>
+</div>
+<div class="small text-success" *ngIf="pessoa().pacienteId">
+  <i class="bi bi-person-check" aria-hidden="true"></i>
+  Do cadastro de pacientes
+</div>

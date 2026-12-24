@@ -9,6 +9,7 @@ import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/
 import { textoErro } from '../../../../../util/erros';
 import { SITUACOES, RISCOS } from '../../../../constantes/hospital';
 import { ItemFila, StatusAtendimento } from '../../../../model/atendimento';
+import { textoAmbulancia } from '../../../../util/ambulancia';
 import { horaOuDia, minutosDesde, textoMinutos } from '../../../../util/tempo';
 import { ConfiguracaoHospitalService } from '../../../configuracao-hospital/configuracao-hospital.service';
 import { AtendimentoService } from '../../atendimento.service';
@@ -42,6 +43,9 @@ export class FilaComponent implements OnInit {
   erro = '';
 
   horaOuDia = horaOuDia;
+  // A atualização automática não recria a linha: o botão em uso não perde o clique nem o foco
+  porId = (_: number, item: { id: number }) => item.id;
+  textoAmbulancia = textoAmbulancia;
   situacao = (status: string) => SITUACOES[status] ?? status;
   risco = (item: ItemFila) => RISCOS.find((r) => r.valor === item.risco);
 

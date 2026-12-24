@@ -1,34 +1,45 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, viewChild } from '@angular/core';
 import { DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 
+import { EstornoComponent } from '../../../../templates/estorno/estorno.component';
 import { ErroCampoDirective } from '../../../../templates/erro-campo/erro-campo.directive';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';
 import { preenchido } from '../../../../util/validacoes';
 import { CONDUTAS, RISCOS } from '../../../constantes/hospital';
-import { Consulta, FichaAtendimento, ItemFila, StatusAtendimento } from '../../../model/atendimento';
+import { Consulta, FichaAtendimento, ItemFila, SituacaoAmbulancia, StatusAtendimento, Transferencia } from '../../../model/atendimento';
+import { Medicacao } from '../../../model/medicacao';
 import { horaOuDia, idade } from '../../../util/tempo';
+import { ListaMedicacaoComponent } from '../../medicacao/components/lista-medicacao/lista-medicacao.component';
+import { FiltroMedicacao, MedicacaoService } from '../../medicacao/medicacao.service';
 import { AtendimentoService } from '../atendimento.service';
 import { FilaComponent } from '../components/fila/fila.component';
 import { HistoricoComponent } from '../components/historico/historico.component';
+import { PrescricaoComponent } from '../components/prescricao/prescricao.component';
+import { TransferenciaComponent } from '../components/transferencia/transferencia.component';
 
 const CHAVE_LOCAL = 'gestao-saude.local-consulta';
 
 // Fila e atendimento do médico na mesma tela
 @Component({
   selector: 'app-consulta',
-  imports: [DecimalPipe, ErroCampoDirective, FilaComponent, FormsModule, HistoricoComponent, NgFor, NgIf],
+  imports: [DecimalPipe, ErroCampoDirective, EstornoComponent, FilaComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent,
+    NgFor, NgIf, PrescricaoComponent, TransferenciaComponent],
   templateUrl: './consulta.component.html',
 })
 export class ConsultaComponent implements OnInit {
   private atendimentoService = inject(AtendimentoService);
+  private medicacaoService = inject(MedicacaoService);
   private toast = inject(ToastService);
 
+  private listaMedicacao = viewChild(ListaMedicacaoComponent);
+  private prescricao = viewChild(PrescricaoComponent);
+
   esperando: StatusAtendimento[] = ['AGUARDANDO_MEDICO'];
-  observando: StatusAtendimento[] = ['EM_OBSERVACAO'];
+  observando: StatusAtendimento[] = ['EM_OBSERVACAO', 'AGUARDANDO_AMBULANCIA'];
   condutas = CONDUTAS;
   idade = idade;
   horaOuDia = horaOuDia;
@@ -42,6 +53,13 @@ export class ConsultaComponent implements OnInit {
   consulta: Consulta | null = null;
   campos: CamposComErro = {};
   salvando = false;
+
+  // Na reavaliação: o que já foi prescrito e a ambulância já pedida
+  jaPrescrito: FiltroMedicacao | null = null;
+  ambulancia: SituacaoAmbulancia | null = null;
+  suspendendo: Medicacao | null = null;
+  salvandoSuspensao = false;
+  erroSuspensao = '';
 
   ngOnInit(): void {
     // Recarregou a página no meio de um atendimento: volta para ele
@@ -80,11 +98,57 @@ export class ConsultaComponent implements OnInit {
   // Encerrar exige o diagnóstico; observação e medicação não
   valido(): boolean {
     const c = this.consulta;
-    return !!c?.conduta && preenchido(c.avaliacao) && (!this.encerra() || preenchido(c.diagnostico));
+    return !!c?.conduta && preenchido(c.avaliacao) && (!this.exigeDiagnostico() || preenchido(c.diagnostico))
+      && (c.conduta !== 'MEDICACAO' || (c.medicacoes.length > 0 && !this.prescricao()?.emEdicao()))
+      && (c.conduta !== 'TRANSFERENCIA' || this.transferenciaValida(c.transferencia));
   }
 
-  encerra(): boolean {
+  exigeDiagnostico(): boolean {
     return this.consulta?.conduta === 'ALTA' || this.consulta?.conduta === 'TRANSFERENCIA';
+  }
+
+  private transferenciaValida(t: Transferencia): boolean {
+    return preenchido(t.destino) && (t.externa || t.urgente || !!t.previstaPara);
+  }
+
+  rotuloConcluir(): string {
+    const c = this.consulta;
+    return c?.conduta === 'MEDICACAO' ? 'Enviar para a enfermagem'
+      : c?.conduta === 'TRANSFERENCIA' && !c.transferencia.externa ? 'Pedir ambulância' : 'Concluir';
+  }
+
+  private textoConcluido(): string {
+    const c = this.consulta!;
+    const senha = this.ficha!.senha;
+    switch (c.conduta) {
+      case 'MEDICACAO': return `Medicação da senha ${senha} enviada para a enfermagem.`;
+      case 'OBSERVACAO': return `Senha ${senha} em observação.`;
+      case 'TRANSFERENCIA': return c.transferencia.externa ? `Atendimento da senha ${senha} encerrado.`
+        : `Transferência da senha ${senha} pedida ao transporte.`;
+      default: return `Atendimento da senha ${senha} encerrado.`;
+    }
+  }
+
+  abrirSuspensao(medicacao: Medicacao): void {
+    this.erroSuspensao = '';
+    this.suspendendo = medicacao;
+  }
+
+  suspender(motivo: string): void {
+    this.salvandoSuspensao = true;
+    this.erroSuspensao = '';
+    this.medicacaoService.suspender(this.suspendendo!.id, motivo).subscribe({
+      next: () => {
+        this.toast.sucesso(`${this.suspendendo!.medicamento} suspenso.`);
+        this.salvandoSuspensao = false;
+        this.suspendendo = null;
+        this.listaMedicacao()?.carregar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.erroSuspensao = textoErro(e);
+        this.salvandoSuspensao = false;
+      },
+    });
   }
 
   ajudaConduta(): string {
@@ -100,8 +164,7 @@ export class ConsultaComponent implements OnInit {
     this.toast.limpar();
     this.atendimentoService.concluir(this.ficha!.id, this.consulta!).subscribe({
       next: () => {
-        this.toast.sucesso(this.encerra() ? `Atendimento da senha ${this.ficha!.senha} encerrado.`
-          : `Senha ${this.ficha!.senha} em observação.`);
+        this.toast.sucesso(this.textoConcluido());
         this.salvando = false;
         this.abrir(null);
       },
@@ -139,6 +202,29 @@ export class ConsultaComponent implements OnInit {
     this.campos = {};
     this.consulta = ficha && {
       avaliacao: ficha.avaliacao ?? '', diagnostico: ficha.diagnostico, cid: ficha.cid, orientacoes: ficha.orientacoes, conduta: null,
+      medicacoes: [], transferencia: {
+        destino: ficha.transferenciaDestino ?? '', externa: false, urgente: true, previstaPara: null, maca: false, oxigenio: false,
+        enfermagem: false, acompanhante: false,
+      },
     };
+    // Só quem já passou por um médico tem conduta anterior
+    this.jaPrescrito = ficha?.conduta ? { atendimentoId: ficha.id } : null;
+    this.ambulancia = null;
+    if (ficha?.pedidoAmbulanciaId) {
+      this.carregarAmbulancia(ficha.id);
+    }
+  }
+
+  // Repetir os mesmos dados mantém o pedido; por isso os campos voltam como foram enviados
+  private carregarAmbulancia(id: number): void {
+    this.atendimentoService.ambulancia(id).subscribe({
+      next: (situacao) => {
+        if (this.ficha?.id === id && situacao) {
+          this.ambulancia = situacao;
+          this.consulta!.transferencia = { ...situacao.necessidades, externa: false };
+        }
+      },
+      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
+    });
   }
 }

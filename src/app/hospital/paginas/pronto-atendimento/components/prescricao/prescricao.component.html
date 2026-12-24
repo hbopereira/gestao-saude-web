@@ -1,0 +1,41 @@
+<div class="border rounded p-3 mt-3">
+  <div class="alert alert-danger py-2" *ngIf="alergias()">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    Alergias: {{ alergias() }}. Confira antes de prescrever.
+  </div>
+
+  <ul class="list-group mb-3" *ngIf="itens().length">
+    <li class="list-group-item d-flex justify-content-between align-items-center gap-2" *ngFor="let p of itens(); let i = index">
+      <span><span class="fw-semibold">{{ p.medicamento }}</span>. {{ p.dose }}, {{ descricaoVia(p.via).toLowerCase() }}</span>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="remover(i)" [attr.aria-label]="'Tirar ' + p.medicamento + ' da lista'">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </li>
+  </ul>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <label class="form-label" for="medicamento">Medicamento</label>
+      <app-busca-select inputId="medicamento" [(ngModel)]="produtoId" [buscar]="buscar" [rotulo]="rotulo" placeholder="Digite o nome"></app-busca-select>
+      <div class="form-text" *ngIf="escolhido() as m" [class.text-danger]="m.saldo === 0">
+        {{ m.saldo === 0 ? 'O hospital está sem estoque. Dá para prescrever, mas combine com a enfermagem.' : 'No hospital: ' + m.saldo }}
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label" for="dose">Dose</label>
+      <input id="dose" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="1 ampola" [(ngModel)]="dose" (keydown.enter)="adicionar()">
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label" for="via">Via</label>
+      <select id="via" class="form-select" [(ngModel)]="via">
+        <option [ngValue]="null">Escolha</option>
+        <option *ngFor="let v of vias" [ngValue]="v.valor">{{ v.descricao }}</option>
+      </select>
+    </div>
+  </div>
+  <button type="button" class="btn btn-outline-primary mt-3" (click)="adicionar()" [disabled]="!valido()">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    Adicionar à lista
+  </button>
+  <div class="small text-muted mt-2" role="status" *ngIf="emEdicao() && itens().length">Falta adicionar à lista o que está nos campos, ou limpar.</div>
+</div>

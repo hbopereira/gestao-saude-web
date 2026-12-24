@@ -11,9 +11,9 @@ export const RISCOS: { valor: Risco; descricao: string; cor: string }[] = [
 
 export const CONDUTAS: { valor: Conduta; descricao: string; icone: string; ajuda: string }[] = [
   { valor: 'ALTA', descricao: 'Alta', icone: 'bi-house-check', ajuda: 'Encerra o atendimento' },
-  { valor: 'MEDICACAO', descricao: 'Medicar aqui', icone: 'bi-capsule', ajuda: 'Continua no hospital, em observação' },
+  { valor: 'MEDICACAO', descricao: 'Medicar aqui', icone: 'bi-capsule', ajuda: 'A enfermagem recebe a lista; o paciente fica em observação' },
   { valor: 'OBSERVACAO', descricao: 'Observação', icone: 'bi-hourglass-split', ajuda: 'Continua no hospital, em observação' },
-  { valor: 'TRANSFERENCIA', descricao: 'Transferir', icone: 'bi-truck-front', ajuda: 'Encerra aqui; combine a ambulância com o transporte' },
+  { valor: 'TRANSFERENCIA', descricao: 'Transferir', icone: 'bi-truck-front', ajuda: 'O paciente fica na lista até a ambulância sair' },
 ];
 
 export const SITUACOES: Record<string, string> = {
@@ -21,4 +21,5 @@ export const SITUACOES: Record<string, string> = {
   AGUARDANDO_MEDICO: 'Esperando médico',
   EM_ATENDIMENTO: 'Em atendimento',
   EM_OBSERVACAO: 'Em observação',
+  AGUARDANDO_AMBULANCIA: 'Esperando ambulância',
 };

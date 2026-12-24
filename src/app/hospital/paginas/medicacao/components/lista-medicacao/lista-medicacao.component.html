@@ -1,0 +1,56 @@
+<div class="alert alert-danger" role="alert" *ngIf="erro">
+  {{ erro }} A lista pode estar desatualizada.
+</div>
+
+<div class="table-responsive">
+  <table appTabelaCartoes class="table table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th *ngIf="comPaciente()">Paciente</th>
+        <th>Medicamento</th>
+        <th>Situação</th>
+        <th *ngIf="acoes()" class="text-center">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let m of itens; trackBy: porId">
+        <td *ngIf="comPaciente()">
+          <span class="fw-semibold">{{ m.senha }}</span> · {{ m.pacienteNome }}
+          <div *ngIf="m.alergias && m.status === 'PENDENTE'">
+            <span class="badge text-bg-danger text-wrap text-start"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Alergia: {{ m.alergias }}</span>
+          </div>
+        </td>
+        <td>
+          <span class="fw-semibold">{{ m.medicamento }}</span>
+          <div>{{ m.dose }}, {{ descricaoVia(m.via).toLowerCase() }}</div>
+        </td>
+        <td>
+          <span class="badge" [class]="status(m.status)?.classe">{{ status(m.status)?.descricao ?? m.status }}</span>
+          <div class="small text-muted fw-normal">
+            <ng-container *ngIf="m.concluidoEm as quando; else pedido">
+              {{ horaOuDia(quando) }}, {{ m.concluidoPor }}<span *ngIf="m.lote">. Lote {{ m.lote }}, quantidade {{ m.quantidade }}</span>
+              <span *ngIf="m.status === 'APLICADA' && !m.lote">. Sem baixa no estoque</span>
+              <div *ngIf="m.motivo">{{ m.motivo }}</div>
+            </ng-container>
+            <ng-template #pedido>Pedido {{ horaOuDia(m.prescritoEm) }}, {{ m.prescritoPor }}</ng-template>
+          </div>
+        </td>
+        <td class="text-center" *ngIf="acoes() as botoes">
+          <div class="d-flex flex-wrap gap-1 justify-content-center">
+            <ng-container *ngTemplateOutlet="botoes; context: { $implicit: m }"></ng-container>
+          </div>
+        </td>
+      </tr>
+
+      <tr *ngIf="itens.length === 0">
+        <td [attr.colspan]="colunas()" class="text-center">{{ carregando ? 'Carregando...' : vazio() }}</td>
+      </tr>
+    </tbody>
+
+  </table>
+</div>
+
+<app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="medicações" (mudarPagina)="irParaPagina($event)"></app-paginacao>

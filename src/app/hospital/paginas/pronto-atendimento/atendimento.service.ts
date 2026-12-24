@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
 import {
-  Classificacao, Consulta, EventoHistorico, FichaAtendimento, ItemFila, ResumoAtendimentos, StatusAtendimento,
+  Classificacao, Consulta, EventoHistorico, FichaAtendimento, ItemFila, ResumoAtendimentos, SituacaoAmbulancia, StatusAtendimento,
 } from '../../model/atendimento';
 
 @Injectable({ providedIn: 'root' })
@@ -65,7 +65,17 @@ export class AtendimentoService {
     return this.http.post<FichaAtendimento>(`${this.url}/consulta/${id}`, { destino });
   }
 
+  // Nulo quando não há pedido em aberto
+  ambulancia(id: number): Observable<SituacaoAmbulancia | null> {
+    return this.http.get<SituacaoAmbulancia | null>(`${this.url}/${id}/ambulancia`);
+  }
+
   concluir(id: number, consulta: Consulta): Observable<void> {
-    return this.http.put<void>(`${this.url}/consulta/${id}`, consulta);
+    return this.http.put<void>(`${this.url}/consulta/${id}`, {
+      ...consulta,
+      // Cada parte só vai com o próximo passo dela
+      medicacoes: consulta.conduta === 'MEDICACAO' ? consulta.medicacoes.map(({ produtoId, dose, via }) => ({ produtoId, dose, via })) : null,
+      transferencia: consulta.conduta === 'TRANSFERENCIA' ? consulta.transferencia : null,
+    });
   }
 }

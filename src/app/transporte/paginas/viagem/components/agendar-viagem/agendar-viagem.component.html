@@ -25,6 +25,13 @@
           </div>
         </div>
 
+        <!-- PEDIDO DO HOSPITAL -->
+        <div class="alert alert-info py-2" *ngIf="pedido() as p">
+          <i class="bi bi-hospital" aria-hidden="true"></i>
+          Pedido do hospital para <strong>{{ p.pacienteNome }}</strong>{{ p.urgente ? ', urgente' : '' }}. {{ necessidades(p) }}
+        </div>
+        <div class="alert alert-warning py-2" role="status" *ngIf="faltaMaca()">O paciente vai de maca: escolha uma ambulância.</div>
+
         <div class="row g-3">
 
           <div class="col-md-6">
@@ -67,11 +74,10 @@
           </span>
         </div>
 
-        <div *ngFor="let p of nova.pessoas; let i = index" class="row g-2 align-items-end border-bottom pb-3 mb-3">
+        <div *ngFor="let p of nova.pessoas; let i = index" class="row g-2 align-items-start border-bottom pb-3 mb-3">
           <div class="col-md-4">
             <label class="form-label small mb-1" [for]="'nome' + i">{{ i + 1 }}. Nome</label>
-            <input [id]="'nome' + i" type="text" class="form-control" [(ngModel)]="p.nome" maxlength="150" autocomplete="off"
-              (keydown.enter)="adicionarPessoa()">
+            <app-nome-passageiro [inputId]="'nome' + i" [pessoa]="p" (enter)="adicionarPessoa()"></app-nome-passageiro>
           </div>
           <div class="col-md-4">
             <label class="form-label small mb-1" [for]="'partida' + i">Local de partida</label>

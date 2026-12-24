@@ -1,3 +1,5 @@
+import { Prescricao } from './medicacao';
+
 export type Risco = 'VERMELHO' | 'LARANJA' | 'AMARELO' | 'VERDE' | 'AZUL';
 
 export type StatusAtendimento =
@@ -5,10 +7,34 @@ export type StatusAtendimento =
   | 'AGUARDANDO_MEDICO'
   | 'EM_ATENDIMENTO'
   | 'EM_OBSERVACAO'
+  | 'AGUARDANDO_AMBULANCIA'
   | 'FINALIZADO'
   | 'DESISTENCIA';
 
 export type Conduta = 'ALTA' | 'MEDICACAO' | 'OBSERVACAO' | 'TRANSFERENCIA';
+
+export interface Necessidades {
+  destino: string;
+  urgente: boolean;
+  previstaPara: string | null;
+  maca: boolean;
+  oxigenio: boolean;
+  enfermagem: boolean;
+  acompanhante: boolean;
+}
+
+// Externa: SAMU ou ambulância de outra cidade, sem pedido ao transporte
+export interface Transferencia extends Necessidades {
+  externa: boolean;
+}
+
+export interface SituacaoAmbulancia {
+  solicitadoEm: string;
+  agendada: boolean;
+  saiu: boolean;
+  saidaPrevista: string | null;
+  necessidades: Necessidades;
+}
 
 // Linha das listas; não traz dados clínicos
 export interface ItemFila {
@@ -22,6 +48,8 @@ export interface ItemFila {
   chegadaEm: string;
   medicoNome: string | null;
   chamadoEm: string | null;
+  // Só de quem espera a transferência
+  ambulancia: SituacaoAmbulancia | null;
 }
 
 export interface ResumoAtendimentos {
@@ -29,6 +57,7 @@ export interface ResumoAtendimentos {
   aguardandoMedico: number;
   emAtendimento: number;
   emObservacao: number;
+  aguardandoAmbulancia: number;
   encerradosHoje: number;
 }
 
@@ -54,6 +83,8 @@ export interface Consulta {
   cid: string | null;
   orientacoes: string | null;
   conduta: Conduta | null;
+  medicacoes: Prescricao[];
+  transferencia: Transferencia;
 }
 
 export interface FichaAtendimento extends Sinais {
@@ -77,10 +108,12 @@ export interface FichaAtendimento extends Sinais {
   cid: string | null;
   orientacoes: string | null;
   conduta: Conduta | null;
+  transferenciaDestino: string | null;
+  pedidoAmbulanciaId: number | null;
 }
 
 export interface EventoHistorico {
-  tipo: 'ATENDIMENTO' | 'DISPENSACAO';
+  tipo: 'ATENDIMENTO' | 'MEDICACAO' | 'DISPENSACAO' | 'VIAGEM';
   data: string;
   titulo: string;
   detalhe: string | null;

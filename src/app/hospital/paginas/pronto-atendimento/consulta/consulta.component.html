@@ -51,7 +51,7 @@
 
         <div class="row g-3 mb-3">
           <div class="col-md-9">
-            <label class="form-label" for="diagnostico">Diagnóstico{{ encerra() ? '' : ' (pode ficar para depois)' }}</label>
+            <label class="form-label" for="diagnostico">Diagnóstico{{ exigeDiagnostico() ? '' : ' (pode ficar para depois)' }}</label>
             <input id="diagnostico" [appErroCampo]="campos['diagnostico']" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="c.diagnostico">
           </div>
           <div class="col-md-3">
@@ -69,6 +69,11 @@
       </div>
     </div>
 
+    <div class="mt-4" *ngIf="jaPrescrito as filtro">
+      <h6>Medicação deste atendimento</h6>
+      <app-lista-medicacao [filtro]="filtro" [comPaciente]="false" [acoes]="acoesMedicacao" vazio="Nada prescrito"></app-lista-medicacao>
+    </div>
+
     <fieldset class="mt-4">
       <legend class="form-label fs-6">Próximo passo</legend>
       <div class="d-flex flex-wrap gap-2">
@@ -81,9 +86,12 @@
       <div class="form-text">{{ ajudaConduta() }}</div>
     </fieldset>
 
+    <app-prescricao *ngIf="c.conduta === 'MEDICACAO'" [itens]="c.medicacoes" [alergias]="ficha.paciente.alergias"></app-prescricao>
+    <app-transferencia *ngIf="c.conduta === 'TRANSFERENCIA'" [dados]="c.transferencia" [situacao]="ambulancia"></app-transferencia>
+
     <button class="btn btn-primary mt-3" (click)="concluir()" [disabled]="!valido() || salvando">
       <i class="bi bi-check-circle"></i>
-      Concluir
+      {{ rotuloConcluir() }}
     </button>
 
   </div>
@@ -93,13 +101,22 @@
 <ng-container *ngIf="!ficha && !carregando">
   <h6>Esperando médico</h6>
   <app-fila [status]="esperando" [acoes]="acoes" vazio="Ninguém esperando o médico"></app-fila>
-  <h6 class="mt-4">Em observação</h6>
+  <h6 class="mt-4">Em observação ou esperando ambulância</h6>
   <app-fila [status]="observando" [acoes]="acoes" vazio="Ninguém em observação"></app-fila>
 </ng-container>
 
 <ng-template #acoes let-item>
   <button class="btn btn-outline-primary btn-sm" (click)="atender(item)" [disabled]="!localValido() || salvando"
-    [attr.aria-label]="(item.status === 'EM_OBSERVACAO' ? 'Reavaliar ' : 'Atender ') + item.pacienteNome">
-    {{ item.status === 'EM_OBSERVACAO' ? 'Reavaliar' : 'Atender' }}
+    [attr.aria-label]="(item.status === 'AGUARDANDO_MEDICO' ? 'Atender ' : 'Reavaliar ') + item.pacienteNome">
+    {{ item.status === 'AGUARDANDO_MEDICO' ? 'Atender' : 'Reavaliar' }}
   </button>
 </ng-template>
+
+<ng-template #acoesMedicacao let-m>
+  <button class="btn btn-outline-danger btn-sm" *ngIf="m.status === 'PENDENTE'" (click)="abrirSuspensao(m)"
+    [attr.aria-label]="'Suspender ' + m.medicamento">Suspender</button>
+</ng-template>
+
+<app-estorno *ngIf="suspendendo as m" titulo="Suspender medicação" acao="Suspender" rotuloMotivo="Motivo"
+  [descricao]="m.medicamento + ' sai da lista da enfermagem.'" [salvando]="salvandoSuspensao" [erro]="erroSuspensao"
+  (confirmar)="suspender($event)" (cancelar)="suspendendo = null"></app-estorno>

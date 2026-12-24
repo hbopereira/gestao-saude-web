@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, HostListener, Injector, OnInit, afterNextRender, inject, input, output } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -7,13 +7,14 @@ import { PessoaViagem, Viagem } from '../../../../model/transporte';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { formatarPlaca, preenchido } from '../../../../../util/validacoes';
 import { totalPessoas } from '../../util/lista-motorista';
+import { NomePassageiroComponent } from '../nome-passageiro/nome-passageiro.component';
 import { ViagemService } from '../../viagem.service';
 import { textoErro } from '../../../../../util/erros';
 
 // Janela que inclui pessoas em uma viagem agendada; cada uma já fica gravada ao clicar em Adicionar
 @Component({
   selector: 'app-adicionar-pessoa',
-  imports: [DatePipe, FormsModule, NgFor, NgIf],
+  imports: [DatePipe, FormsModule, NgFor, NgIf, NomePassageiroComponent],
   templateUrl: './adicionar-pessoa.component.html',
 })
 export class AdicionarPessoaComponent implements OnInit {
@@ -35,8 +36,6 @@ export class AdicionarPessoaComponent implements OnInit {
   erro = '';
   formatarPlaca = formatarPlaca;
 
-  private campoNome = viewChild<ElementRef<HTMLInputElement>>('campoNome');
-
   ngOnInit(): void {
     this.viagem = this.inicial();
     this.nova = this.pessoaVazia(this.viagem.destino);
@@ -52,7 +51,7 @@ export class AdicionarPessoaComponent implements OnInit {
   // Já traz o destino da pessoa anterior, que costuma ser o mesmo
   private prepararProxima(): void {
     this.nova = this.pessoaVazia(this.pessoas?.at(-1)?.destino ?? this.viagem.destino);
-    afterNextRender(() => this.campoNome()?.nativeElement.focus(), { injector: this.injector });
+    afterNextRender(() => document.getElementById('nomePessoa')?.focus(), { injector: this.injector });
   }
 
   // Quem tem nome ocupa primeiro os lugares reservados sem nome
@@ -75,7 +74,8 @@ export class AdicionarPessoaComponent implements OnInit {
       return;
     }
     const n = this.nova;
-    const pessoa = { nome: n.nome.trim(), localPartida: n.localPartida.trim(), destino: n.destino.trim(), acompanhante: n.acompanhante };
+    const pessoa = { nome: n.nome.trim(), localPartida: n.localPartida.trim(), destino: n.destino.trim(), acompanhante: n.acompanhante,
+      pacienteId: n.pacienteId };
     this.salvando = true;
     this.toast.limpar();
     this.erro = '';

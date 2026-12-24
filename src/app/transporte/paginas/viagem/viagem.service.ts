@@ -4,7 +4,7 @@ import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { FiltroViagem, NovaViagem, PassageiroViagem, PessoaViagem, Viagem } from '../../model/transporte';
+import { FiltroViagem, NovaViagem, PacienteCadastro, PassageiroViagem, PessoaViagem, Viagem } from '../../model/transporte';
 
 @Injectable({ providedIn: 'root' })
 export class ViagemService {
@@ -38,6 +38,16 @@ export class ViagemService {
       return (outras.length ? forkJoin(outras) : of([])).pipe(
         map((paginas) => [primeira, ...paginas].flatMap((p) => p.content)));
     }));
+  }
+
+  buscarPorId(id: number): Observable<Viagem> {
+    return this.http.get<Viagem>(`${this.url}/${id}`);
+  }
+
+  // Sugestões do cadastro para o nome digitado; poucas, porque digitar mais letras já aproxima
+  buscarPacientes(busca: string): Observable<PacienteCadastro[]> {
+    const params = new HttpParams().set('busca', busca).set('page', 0).set('size', 5);
+    return this.http.get<Pagina<PacienteCadastro>>(`${this.url}/pacientes`, { params }).pipe(map((r) => r.content));
   }
 
   listarPessoas(id: number): Observable<PessoaViagem[]> {

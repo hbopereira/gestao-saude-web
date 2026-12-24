@@ -7,7 +7,7 @@ import { Observable, Subscription, map, tap } from 'rxjs';
 
 import { STATUS_VIAGEM } from '../../constantes/transporte';
 import { Relatorio } from '../../../model/relatorio';
-import { Veiculo, Viagem } from '../../model/transporte';
+import { PedidoAmbulancia, Veiculo, Viagem } from '../../model/transporte';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { CalendarioComponent, EventoCalendario, semanasDoMes } from '../../../templates/calendario/calendario.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
@@ -23,6 +23,7 @@ import { Ocupacao, atraso, diaNaAgenda, resumirOcupacao, saidaAtrasada } from '.
 import { RegistrarViagemComponent } from '../viagem/components/registrar-viagem/registrar-viagem.component';
 import { listaMotorista, totalPessoas } from '../viagem/util/lista-motorista';
 import { ViagemService } from '../viagem/viagem.service';
+import { PedidosHospitalComponent } from './components/pedidos-hospital/pedidos-hospital.component';
 import { textoErro } from '../../../util/erros';
 
 type Passageiro = { nome: string; acompanhante: boolean };
@@ -32,7 +33,7 @@ type Passageiro = { nome: string; acompanhante: boolean };
 @Component({
   selector: 'app-agenda-transporte',
   imports: [AdicionarPessoaComponent, AgendarViagemComponent, BuscaSelectComponent, CalendarioComponent, DatePipe, EstornoComponent,
-    FolhaRelatorioComponent, FormsModule, NgFor, NgIf, PaginacaoComponent, RegistrarViagemComponent, RouterLink],
+    FolhaRelatorioComponent, FormsModule, NgFor, NgIf, PaginacaoComponent, PedidosHospitalComponent, RegistrarViagemComponent, RouterLink],
   templateUrl: './agenda-transporte.component.html',
 })
 export class AgendaTransporteComponent implements OnInit {
@@ -40,6 +41,7 @@ export class AgendaTransporteComponent implements OnInit {
   private viagemService = inject(ViagemService);
   private rota = inject(ActivatedRoute);
   private toast = inject(ToastService);
+  private pedidos = viewChild(PedidosHospitalComponent);
   private painelDia = viewChild<ElementRef<HTMLElement>>('painelDia');
 
   formatarPlaca = formatarPlaca;
@@ -78,7 +80,7 @@ export class AgendaTransporteComponent implements OnInit {
   assinatura = '';
 
   // Janelas
-  agendando: { veiculo: Veiculo | null; viagem: Viagem | null } | null = null;
+  agendando: { veiculo: Veiculo | null; viagem: Viagem | null; pedido?: PedidoAmbulancia } | null = null;
   registrando: Viagem | null = null;
   adicionando: Viagem | null = null;
   cancelando: Viagem | null = null;
@@ -294,6 +296,8 @@ export class AgendaTransporteComponent implements OnInit {
 
   // Aplica a mudança ao que já foi carregado, sem consultar o mês de novo
   private trocar(viagem: Viagem): void {
+    // Agendar ou cancelar pode resolver ou reabrir um pedido do hospital
+    this.pedidos()?.carregar();
     const outras = (lista: Viagem[]) => lista.filter((v) => v.id !== viagem.id);
     const ordem = (a: Viagem, b: Viagem) => a.saidaPrevista.localeCompare(b.saidaPrevista) || a.id - b.id;
     this.viagens = [...outras(this.viagens), ...(viagem.status === 'CANCELADA' ? [] : [viagem])].sort(ordem);
@@ -321,6 +325,14 @@ export class AgendaTransporteComponent implements OnInit {
     const volta = diaNaAgenda(viagem);
     const mudouDeDia = this.saiEm(viagem, volta) ? '' : ` A viagem agora aparece no dia da volta, ${volta.substring(8)}/${volta.substring(5, 7)}.`;
     this.toast.sucesso(viagem.status === 'EM_ANDAMENTO' ? `Saída para ${viagem.destino} registrada.${mudouDeDia}` : `Chegada de ${viagem.destino} registrada.`);
+  }
+
+  // O hospital desistiu do pedido, mas a viagem é de outro dia ou de outra página
+  cancelarPorId(id: number): void {
+    this.viagemService.buscarPorId(id).subscribe({
+      next: (viagem) => this.abrirCancelamento(viagem),
+      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
+    });
   }
 
   abrirCancelamento(viagem: Viagem): void {

@@ -8,7 +8,14 @@ import { AtendimentoService } from '../../atendimento.service';
 
 const TAMANHO = 5;
 
-// O que o paciente já fez no município: retiradas na farmácia e outras passagens pelo pronto-atendimento
+const TIPOS: Record<EventoHistorico['tipo'], { texto: string; icone: string }> = {
+  ATENDIMENTO: { texto: 'Pronto-atendimento', icone: 'bi-clipboard2-pulse' },
+  MEDICACAO: { texto: 'Aplicado no hospital', icone: 'bi-bandaid' },
+  DISPENSACAO: { texto: 'Retirou na farmácia', icone: 'bi-capsule' },
+  VIAGEM: { texto: 'Viagem pelo transporte', icone: 'bi-truck-front' },
+};
+
+// O que o paciente já fez no município: atendimentos, remédios e viagens
 @Component({
   selector: 'app-historico',
   imports: [DatePipe, NgFor, NgIf],
@@ -20,6 +27,7 @@ export class HistoricoComponent implements OnChanges {
   atendimentoId = input.required<number>();
 
   eventos: EventoHistorico[] = [];
+  tipos = TIPOS;
   temMais = false;
   carregando = false;
   erro = '';

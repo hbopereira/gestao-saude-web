@@ -2,6 +2,27 @@
 
 <div class="row g-4">
 
+  <!-- ESTOQUE -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-title">Estoque usado no hospital</h6>
+        <p class="text-muted small">O medicamento aplicado pela enfermagem sai desta unidade. A farmácia abastece por transferência.</p>
+        <div class="d-flex flex-wrap align-items-end gap-2" *ngIf="unidadeCarregada">
+          <div class="flex-grow-1" style="max-width: 30rem">
+            <label class="form-label" for="unidadeEstoque">Unidade de saúde</label>
+            <app-busca-select inputId="unidadeEstoque" [(ngModel)]="unidadeId" [conhecido]="unidadeConhecida" [buscar]="buscarUnidades"
+              [rotulo]="rotuloUnidade" placeholder="Digite o nome"></app-busca-select>
+          </div>
+          <button class="btn btn-primary" (click)="salvarUnidade()" [disabled]="!unidadeId || salvando">
+            <i class="bi bi-check-circle"></i>
+            Salvar unidade
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- PRAZOS -->
   <div class="col-xl-6">
     <div class="card h-100">

@@ -1,0 +1,54 @@
+<div #janela class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloAplicar">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloAplicar">Aplicar medicação</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body" *ngIf="medicacao() as m">
+        <p class="mb-1">{{ m.senha }} · {{ m.pacienteNome }}</p>
+        <p class="fw-semibold">{{ m.medicamento }}. {{ m.dose }}, {{ descricaoVia(m.via).toLowerCase() }}</p>
+        <div class="alert alert-danger py-2" *ngIf="m.alergias">
+          <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+          Alergias: {{ m.alergias }}. Confira antes de aplicar.
+        </div>
+
+        <div class="row g-3" *ngIf="!semBaixa">
+          <div class="col-sm-8">
+            <label class="form-label" for="lote">Lote</label>
+            <select id="lote" class="form-select" [(ngModel)]="loteId" [disabled]="!lotes.length">
+              <option *ngIf="!lotes.length" [ngValue]="null">{{ carregando ? 'Carregando...' : 'Sem lote no hospital' }}</option>
+              <option *ngFor="let l of lotes" [ngValue]="l.id">{{ l.numero }}, vence {{ l.validade | date:'dd/MM/yyyy' }} ({{ l.quantidade }})</option>
+            </select>
+            <button type="button" class="btn btn-link btn-sm p-0" *ngIf="temMais && !carregando" (click)="carregarMais()">Ver mais lotes</button>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label" for="quantidade">Quantidade usada</label>
+            <input id="quantidade" type="number" class="form-control" min="1" step="1" [(ngModel)]="quantidade" [class.is-invalid]="passaDoSaldo()">
+            <div class="invalid-feedback">O lote tem {{ saldo() }}</div>
+          </div>
+        </div>
+        <p class="small text-danger mt-2 mb-0" *ngIf="!carregando && !lotes.length && !semBaixa && !erro">
+          O hospital está sem estoque deste medicamento. Peça à farmácia ou avise o médico.
+        </p>
+
+        <div class="form-check mt-3">
+          <input id="semBaixa" type="checkbox" class="form-check-input" [(ngModel)]="semBaixa">
+          <label class="form-check-label" for="semBaixa">Usei um frasco que já estava aberto (não baixa do estoque)</label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!valido()" (click)="confirmar()">
+          {{ salvando ? 'Aguarde...' : semBaixa ? 'Confirmar aplicação' : 'Confirmar e baixar do estoque' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

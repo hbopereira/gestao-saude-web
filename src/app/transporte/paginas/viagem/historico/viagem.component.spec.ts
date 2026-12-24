@@ -34,6 +34,7 @@ describe('Transporte', () => {
   }
 
   afterEach(() => {
+    http.match((r) => r.url === '/api/pedidos-ambulancia').filter((r) => !r.cancelled).forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
     // Atrasadas e nomes da agenda, conferidos no teste dela
     http.match((r) => r.url === '/api/viagens' && r.params.has('emAberto')).filter((r) => !r.cancelled).forEach((r) => r.flush(pagina([])));
     http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));

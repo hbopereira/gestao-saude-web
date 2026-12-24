@@ -1,0 +1,23 @@
+<h4 class="mb-3">Medicação</h4>
+
+<h6>Para aplicar agora</h6>
+<app-lista-medicacao [filtro]="pendentes" [acoes]="acoes" vazio="Nada para aplicar"></app-lista-medicacao>
+
+<h6 class="mt-4">Concluídas desde ontem</h6>
+<app-lista-medicacao [filtro]="concluidas" vazio="Nada concluído ainda"></app-lista-medicacao>
+
+<ng-template #acoes let-m>
+  <button class="btn btn-primary btn-sm" (click)="aplicando = m" [attr.aria-label]="'Aplicar ' + m.medicamento + ' em ' + m.pacienteNome">
+    Aplicar
+  </button>
+  <button class="btn btn-outline-secondary btn-sm" (click)="abrirRecusa(m)"
+    [attr.aria-label]="'Registrar que ' + m.medicamento + ' não foi aplicado em ' + m.pacienteNome">
+    Não aplicado
+  </button>
+</ng-template>
+
+<app-aplicar-medicacao *ngIf="aplicando as m" [medicacao]="m" (aplicada)="aplicada()" (fechada)="aplicando = null"></app-aplicar-medicacao>
+
+<app-estorno *ngIf="recusando as m" titulo="Medicação não aplicada" acao="Registrar" rotuloMotivo="Por que não foi aplicada"
+  [descricao]="m.medicamento + ', ' + m.pacienteNome + '. O estoque não muda.'" [salvando]="salvando" [erro]="erro"
+  (confirmar)="naoAplicar($event)" (cancelar)="recusando = null"></app-estorno>

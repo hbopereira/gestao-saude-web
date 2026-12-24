@@ -5,21 +5,23 @@ import { FormsModule } from '@angular/forms';
 import { Observable, Subscription, tap } from 'rxjs';
 
 import { Pagina } from '../../../../../model/pagina';
-import { Motorista, NovaViagem, PessoaViagem, Veiculo, Viagem } from '../../../../model/transporte';
+import { Motorista, NovaViagem, PedidoAmbulancia, PessoaViagem, Veiculo, Viagem } from '../../../../model/transporte';
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
 import { formatarPlaca, inteiroPositivo, preenchido } from '../../../../../util/validacoes';
 import { MotoristaService } from '../../../motorista/motorista.service';
 import { VeiculoService } from '../../../veiculo/veiculo.service';
 import { totalPessoas } from '../../util/lista-motorista';
 import { Horario, Ocupacao, resumirOcupacao } from '../../util/ocupacao';
+import { necessidades } from '../../util/pedido';
 import { ViagemService } from '../../viagem.service';
+import { NomePassageiroComponent } from '../nome-passageiro/nome-passageiro.component';
 import { textoErro } from '../../../../../util/erros';
 
 // Janela para agendar uma viagem ou alterar uma já agendada.
 // Não fecha com Esc nem ao clicar fora, para não perder o que foi digitado
 @Component({
   selector: 'app-agendar-viagem',
-  imports: [BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf],
+  imports: [BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, NomePassageiroComponent],
   templateUrl: './agendar-viagem.component.html',
 })
 export class AgendarViagemComponent implements OnInit {
@@ -33,6 +35,8 @@ export class AgendarViagemComponent implements OnInit {
   veiculo = input<Veiculo | null>(null);
   // Preenchida ao alterar
   viagem = input<Viagem | null>(null);
+  // Transferência do hospital que esta viagem vai atender
+  pedido = input<PedidoAmbulancia | null>(null);
 
   salva = output<Viagem>();
   fechada = output<void>();
@@ -43,7 +47,8 @@ export class AgendarViagemComponent implements OnInit {
     this.veiculoService.listar(pagina, 20, texto, true).pipe(
       tap((resposta) => resposta.content.forEach((v) => this.veiculosVistos.set(v.id!, v))));
   buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listar(pagina, 20, texto, true);
-  rotuloVeiculo = (v: Veiculo) => `${v.modelo} - ${formatarPlaca(v.placa)} (${v.capacidade} lugares)`;
+  rotuloVeiculo = (v: Veiculo) => `${v.modelo} - ${formatarPlaca(v.placa)} (${v.tipo === 'AMBULANCIA' ? 'ambulância, ' : ''}${v.capacidade} lugares)`;
+  necessidades = necessidades;
   rotuloMotorista = (m: { nome: string }) => m.nome;
 
   nova = {
@@ -73,12 +78,31 @@ export class AgendarViagemComponent implements OnInit {
       return;
     }
     this.nova.saidaPrevista = `${this.dia()}T07:00`;
+    const pedido = this.pedido();
+    if (pedido) {
+      this.preencherPedido(pedido);
+    }
     const veiculo = this.veiculo();
     if (veiculo) {
       this.escolherVeiculo(veiculo);
     }
     this.pronto = true;
     this.conferirOcupacao();
+  }
+
+  private preencherPedido(p: PedidoAmbulancia): void {
+    // sv-SE dá a data como 2026-12-24 09:00, na hora local
+    this.nova.saidaPrevista = p.previstaPara?.substring(0, 16)
+      ?? new Date().toLocaleString('sv-SE').substring(0, 16).replace(' ', 'T');
+    this.nova.destino = p.destino;
+    this.nova.observacao = necessidades(p);
+    this.comObservacao = !!this.nova.observacao;
+    this.nova.pessoas = [{ nome: p.pacienteNome, localPartida: 'Hospital', destino: p.destino, acompanhante: p.acompanhante, pacienteId: p.pacienteId }];
+  }
+
+  faltaMaca(): boolean {
+    const veiculo = this.veiculosVistos.get(this.nova.veiculoId ?? 0);
+    return !!this.pedido()?.maca && !!veiculo && veiculo.tipo !== 'AMBULANCIA';
   }
 
   private carregar(v: Viagem): void {
@@ -191,7 +215,7 @@ export class AgendarViagemComponent implements OnInit {
   formValido(): boolean {
     const n = this.nova;
     return this.pronto && !!n.veiculoId && !!n.motoristaId && preenchido(n.destino) && !!n.saidaPrevista && !!n.retornoPrevisto
-      && !this.retornoInvalido() && inteiroPositivo(this.total(), true) && !this.lotado()
+      && !this.retornoInvalido() && inteiroPositivo(this.total(), true) && !this.lotado() && !this.faltaMaca()
       && n.pessoas.every((p) => this.pessoaCompleta(p));
   }
 
@@ -208,7 +232,9 @@ export class AgendarViagemComponent implements OnInit {
       observacao: n.observacao.trim() || null,
       pessoas: n.pessoas.map((p) => ({
         nome: p.nome.trim(), localPartida: p.localPartida.trim(), destino: p.destino.trim(), acompanhante: p.acompanhante,
+        pacienteId: p.pacienteId,
       })),
+      pedidoId: this.pedido()?.id,
     };
     const atual = this.viagem();
     const requisicao = atual ? this.viagemService.alterar(atual.id, dados) : this.viagemService.agendar(dados);

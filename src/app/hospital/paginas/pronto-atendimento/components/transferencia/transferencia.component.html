@@ -1,0 +1,58 @@
+<div class="border rounded p-3 mt-3" *ngIf="dados() as t">
+  <div class="alert alert-info py-2" *ngIf="situacao() as s">
+    <i class="bi bi-truck-front" aria-hidden="true"></i>
+    Situação do pedido: {{ textoAmbulancia(s) }}. Se mudar algo aqui, um novo pedido é feito.
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <label class="form-label" for="destinoTransferencia">Para onde</label>
+      <input id="destinoTransferencia" type="text" class="form-control" maxlength="150" autocomplete="off"
+        placeholder="Ex.: Hospital Universitário, Londrina" [(ngModel)]="t.destino">
+    </div>
+    <div class="col-lg-6">
+      <label class="form-label" for="quemLeva">Quem leva</label>
+      <select id="quemLeva" class="form-select" [(ngModel)]="t.externa">
+        <option [ngValue]="false">Ambulância do município</option>
+        <option [ngValue]="true">SAMU ou ambulância de outra cidade</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-text" *ngIf="t.externa">Conclua quando o paciente sair: o atendimento é encerrado.</div>
+
+  <ng-container *ngIf="!t.externa">
+    <div class="row g-3 mt-0">
+      <div class="col-sm-6">
+        <label class="form-label" for="quando">Quando</label>
+        <select id="quando" class="form-select" [(ngModel)]="t.urgente">
+          <option [ngValue]="true">Agora, urgente</option>
+          <option [ngValue]="false">Com hora marcada</option>
+        </select>
+      </div>
+      <div class="col-sm-6" *ngIf="!t.urgente">
+        <label class="form-label" for="previstaPara">Dia e hora da saída</label>
+        <input id="previstaPara" type="datetime-local" class="form-control" [(ngModel)]="t.previstaPara">
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap column-gap-4 row-gap-2 mt-3">
+      <div class="form-check">
+        <input id="maca" type="checkbox" class="form-check-input" [(ngModel)]="t.maca">
+        <label class="form-check-label" for="maca">Vai de maca</label>
+      </div>
+      <div class="form-check">
+        <input id="oxigenio" type="checkbox" class="form-check-input" [(ngModel)]="t.oxigenio">
+        <label class="form-check-label" for="oxigenio">Oxigênio</label>
+      </div>
+      <div class="form-check">
+        <input id="enfermagem" type="checkbox" class="form-check-input" [(ngModel)]="t.enfermagem">
+        <label class="form-check-label" for="enfermagem">Enfermagem junto</label>
+      </div>
+      <div class="form-check">
+        <input id="acompanhante" type="checkbox" class="form-check-input" [(ngModel)]="t.acompanhante">
+        <label class="form-check-label" for="acompanhante">Acompanhante</label>
+      </div>
+    </div>
+  </ng-container>
+</div>
