@@ -1,16 +1,5 @@
 <h4 class="mb-3">BNAFAR - posição de estoque</h4>
 
-<!-- MENSAGENS -->
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
-
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <div class="alert alert-info" role="note">
   O sistema confere os dados e monta o arquivo, mas ainda não envia ao Ministério da Saúde: falta a credencial do município.
 </div>
@@ -54,7 +43,7 @@
       </div>
       <div class="col-md-5 col-xl-4" *ngIf="falta('CNPJ do fabricante')">
         <label class="form-label" for="cnpjFabricante">CNPJ do fabricante</label>
-        <input id="cnpjFabricante" type="text" class="form-control" [(ngModel)]="dados.cnpjFabricante" maxlength="18"
+        <input id="cnpjFabricante" appMascara="cnpj" type="text" class="form-control" [(ngModel)]="dados.cnpjFabricante" maxlength="18"
           [class.is-invalid]="cnpjComErro()">
         <div class="invalid-feedback">CNPJ inválido</div>
       </div>
@@ -73,7 +62,7 @@
 <h5 class="mb-3">O que falta preencher</h5>
 
 <div class="table-responsive">
-  <table class="table table-striped table-bordered align-middle">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle">
     <thead class="table-light">
       <tr>
         <th>Cadastro</th>

@@ -6,20 +6,25 @@ import { Observable } from 'rxjs';
 
 import { CATEGORIAS_CNH } from '../../constantes/transporte';
 import { Motorista } from '../../model/transporte';
+import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { cpfValido, formatarCpf, hoje, preenchido } from '../../../util/validacoes';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
+import { cpfValido, formatarCpf, formatarTelefone, hoje, preenchido } from '../../../util/validacoes';
 import { MotoristaService } from './motorista.service';
 
 @Component({
   selector: 'app-motorista',
-  imports: [DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [DatePipe, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './motorista.component.html',
 })
 export class MotoristaComponent implements OnInit {
   private motoristaService = inject(MotoristaService);
+  private toast = inject(ToastService);
 
   categorias = CATEGORIAS_CNH;
   formatarCpf = formatarCpf;
+  formatarTelefone = formatarTelefone;
   hoje = hoje();
 
   motoristas: Motorista[] = [];
@@ -33,8 +38,6 @@ export class MotoristaComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -93,14 +96,14 @@ export class MotoristaComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     const motorista: Motorista = { ...this.novo, cnh: this.novo.cnh.trim(), telefone: this.novo.telefone?.trim() || null };
     const requisicao = this.editandoId !== null
       ? this.motoristaService.atualizar(this.editandoId, motorista)
       : this.motoristaService.salvar(motorista);
     requisicao.subscribe({
       next: () => {
-        this.mensagem = this.editandoId !== null ? 'Motorista atualizado.' : 'Motorista cadastrado.';
+        this.toast.sucesso(this.editandoId !== null ? 'Motorista atualizado.' : 'Motorista cadastrado.');
         this.salvando = false;
         this.novoForm();
         this.carregar();
@@ -113,9 +116,9 @@ export class MotoristaComponent implements OnInit {
   }
 
   editar(motorista: Motorista): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.editandoId = motorista.id!;
-    this.novo = { ...motorista, cpf: formatarCpf(motorista.cpf), telefone: motorista.telefone ?? '' };
+    this.novo = { ...motorista, cpf: formatarCpf(motorista.cpf), telefone: formatarTelefone(motorista.telefone) };
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -125,13 +128,13 @@ export class MotoristaComponent implements OnInit {
   }
 
   mudarSituacao(motorista: Motorista): void {
-    this.limparMensagens();
+    this.toast.limpar();
     const requisicao = motorista.ativo
       ? this.motoristaService.inativar(motorista.id!)
       : this.motoristaService.atualizar(motorista.id!, { ...motorista, ativo: true });
     (requisicao as Observable<unknown>).subscribe({
       next: () => {
-        this.mensagem = `${motorista.nome} ${motorista.ativo ? 'inativado' : 'reativado'}.`;
+        this.toast.sucesso(`${motorista.nome} ${motorista.ativo ? 'inativado' : 'reativado'}.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -142,14 +145,8 @@ export class MotoristaComponent implements OnInit {
     return { nome: '', cpf: '', telefone: '', cnh: '', categoriaCnh: '', validadeCnh: '' };
   }
 
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
-  }
-
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }

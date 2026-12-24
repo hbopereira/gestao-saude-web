@@ -1,16 +1,5 @@
 <h4 class="mb-3">Unidades de saúde</h4>
 
-<!-- MENSAGENS -->
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
-
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <!-- FORMULÁRIO (só o admin cadastra; a farmácia apenas consulta) -->
 <div class="card mb-4" *ngIf="auth.ehAdmin">
   <div class="card-body">
@@ -34,8 +23,7 @@
 
       <div class="col-md-4 col-xl-2">
         <label class="form-label" for="cnes">CNES (opcional)</label>
-        <input id="cnes" type="text" class="form-control" [(ngModel)]="novaUnidade.cnes" maxlength="7"
-          inputmode="numeric" placeholder="1234567" [class.is-invalid]="!cnesValido()">
+        <input id="cnes" appMascara="cnes" type="text" class="form-control" [(ngModel)]="novaUnidade.cnes" maxlength="7" placeholder="1234567" [class.is-invalid]="!cnesValido()">
         <div class="invalid-feedback">O CNES tem 7 dígitos</div>
       </div>
 
@@ -79,7 +67,7 @@
 
 <!-- TABELA -->
 <div class="table-responsive">
-  <table class="table table-striped table-bordered align-middle">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle">
 
     <thead class="table-light">
       <tr>

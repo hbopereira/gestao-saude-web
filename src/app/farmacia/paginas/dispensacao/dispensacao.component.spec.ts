@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ToastService } from '../../../templates/toast/toast.service';
 import { DispensacaoComponent } from './dispensacao.component';
 
 const pagina = (content: object[]) => ({
@@ -14,6 +15,8 @@ const LOTE = {
   id: 12, numero: 'A1', validade: '2090-01-01', quantidade: 20, unidadeSaude: { id: 3 },
   produto: { id: 1, nome: 'Losartana', concentracao: '50 mg', tipo: 'MEDICAMENTO' },
 } as never;
+
+const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('DispensacaoComponent', () => {
   let component: DispensacaoComponent;
@@ -57,7 +60,7 @@ describe('DispensacaoComponent', () => {
     });
     requisicao.flush({ paciente: { nome: 'Maria' } });
     http.expectOne((r) => r.url === '/api/dispensacoes').flush(pagina([]));
-    expect(component.mensagem).toContain('Maria');
+    expect(toast()).toContain('Maria');
     expect(component.unidadeSaudeId).toBe(3);
     expect(component.pacienteId).toBeNull();
     expect(component.itens).toEqual([]);
@@ -86,7 +89,7 @@ describe('DispensacaoComponent', () => {
     expect(requisicao.request.body).toMatchObject({ compradorNome: 'Maria', justificativa: null });
     requisicao.flush({ detail: 'Informe a justificativa' }, { status: 400, statusText: 'Bad Request' });
     consultaRetirada().flush(null);
-    expect(component.erro).toBe('Informe a justificativa');
+    expect(toast()).toBe('Informe a justificativa');
   });
 
   it('trocar o paciente limpa itens e receita e busca o histórico dele', () => {

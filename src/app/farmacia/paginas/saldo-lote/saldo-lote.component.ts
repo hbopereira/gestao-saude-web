@@ -8,6 +8,8 @@ import { Produto } from '../../model/produto';
 import { UnidadeSaude } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { SaldoLoteService } from './saldo-lote.service';
@@ -17,13 +19,14 @@ const DIAS_ALERTA_VENCIMENTO = 30;
 
 @Component({
   selector: 'app-saldo-lote',
-  imports: [BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './saldo-lote.component.html',
 })
 export class SaldoLoteComponent implements OnInit {
   private saldoLoteService = inject(SaldoLoteService);
   private produtoService = inject(ProdutoService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   // Filtros: buscam no servidor, 20 por página; inclui inativos, que ainda podem ter lotes
   buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto);
@@ -41,7 +44,6 @@ export class SaldoLoteComponent implements OnInit {
   totalRegistros = 0;
 
   carregando = false;
-  erro = '';
 
   ngOnInit(): void {
     this.carregar();
@@ -49,7 +51,7 @@ export class SaldoLoteComponent implements OnInit {
 
   carregar(): void {
     this.carregando = true;
-    this.erro = '';
+    this.toast.limpar();
     this.saldoLoteService.listar(this.pagina, this.tamanho, this.filtroProdutoId, this.filtroUnidadeId).subscribe({
       next: (resposta) => {
         this.lotes = resposta.content;
@@ -108,6 +110,6 @@ export class SaldoLoteComponent implements OnInit {
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }

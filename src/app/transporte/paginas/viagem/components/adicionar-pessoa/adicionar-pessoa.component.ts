@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { PessoaViagem, Viagem } from '../../../../model/transporte';
+import { ToastService } from '../../../../../templates/toast/toast.service';
 import { formatarPlaca, preenchido } from '../../../../../util/validacoes';
 import { totalPessoas } from '../../util/lista-motorista';
 import { ViagemService } from '../../viagem.service';
@@ -17,6 +18,7 @@ import { ViagemService } from '../../viagem.service';
 export class AdicionarPessoaComponent implements OnInit {
   private viagemService = inject(ViagemService);
   private injector = inject(Injector);
+  private toast = inject(ToastService);
 
   // Como estava ao abrir a janela; depois vale a que a API devolve
   inicial = input.required<Viagem>({ alias: 'viagem' });
@@ -29,7 +31,6 @@ export class AdicionarPessoaComponent implements OnInit {
   pessoas: PessoaViagem[] | null = null;
   nova = this.pessoaVazia('');
   salvando = false;
-  mensagem = '';
   erro = '';
   formatarPlaca = formatarPlaca;
 
@@ -75,13 +76,13 @@ export class AdicionarPessoaComponent implements OnInit {
     const n = this.nova;
     const pessoa = { nome: n.nome.trim(), localPartida: n.localPartida.trim(), destino: n.destino.trim(), acompanhante: n.acompanhante };
     this.salvando = true;
-    this.mensagem = '';
+    this.toast.limpar();
     this.erro = '';
     this.viagemService.adicionarPessoa(this.viagem.id, pessoa).subscribe({
       next: (viagem) => {
         this.viagem = viagem;
         this.pessoas = [...this.pessoas!, pessoa];
-        this.mensagem = `${pessoa.nome} está na viagem.`;
+        this.toast.sucesso(`${pessoa.nome} está na viagem.`);
         this.salvando = false;
         this.adicionada.emit({ viagem, pessoas: this.pessoas });
         this.prepararProxima();

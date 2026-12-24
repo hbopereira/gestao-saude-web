@@ -12,6 +12,8 @@ import { BuscaSelectComponent } from '../../../templates/busca-select/busca-sele
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
@@ -19,14 +21,17 @@ import { InventarioService } from './inventario.service';
 
 @Component({
   selector: 'app-inventario',
-  imports: [BuscaSelectComponent, DatePipe, DecimalPipe, EstornoComponent, FolhaRelatorioComponent, FormsModule,
-    NgClass, NgFor, NgIf, NgTemplateOutlet, PaginacaoComponent],
+  imports: [
+    BuscaSelectComponent, DatePipe, DecimalPipe, EstornoComponent, FolhaRelatorioComponent, FormsModule, NgClass,
+    NgFor, NgIf, NgTemplateOutlet, PaginacaoComponent, TabelaCartoesDirective,
+  ],
   templateUrl: './inventario.component.html',
 })
 export class InventarioComponent implements OnInit {
   private inventarioService = inject(InventarioService);
   private produtoService = inject(ProdutoService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   // Inclui inativos, que ainda podem ter estoque para contar
   buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto);
@@ -37,8 +42,6 @@ export class InventarioComponent implements OnInit {
   tamanho = 20;
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   // Lista de inventários
   inventarios: Inventario[] = [];
@@ -87,7 +90,7 @@ export class InventarioComponent implements OnInit {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.carregando = false;
       },
     });
@@ -103,7 +106,7 @@ export class InventarioComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     this.inventarioService.abrir(this.unidadeSaudeId).subscribe({
       next: (inventario) => {
         this.salvando = false;
@@ -111,14 +114,14 @@ export class InventarioComponent implements OnInit {
         this.escolher(inventario);
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.salvando = false;
       },
     });
   }
 
   escolher(inventario: Inventario): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.atual = inventario;
     this.situacao = '';
     this.busca = '';
@@ -135,7 +138,7 @@ export class InventarioComponent implements OnInit {
     this.atual = null;
     this.resumo = null;
     this.itens = [];
-    this.limparMensagens();
+    this.toast.limpar();
     this.irParaPagina(0);
   }
 
@@ -159,7 +162,7 @@ export class InventarioComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.erro = this.textoErro(e);
+          this.toast.erro(this.textoErro(e));
           this.carregando = false;
         },
       });
@@ -181,14 +184,14 @@ export class InventarioComponent implements OnInit {
   contar(item: InventarioItem, campo: HTMLInputElement): void {
     const quantidade = campo.value === '' ? null : Number(campo.value);
     const desfazer = (mensagem: string) => {
-      this.erro = `${this.nomeProduto(item.lote.produto)}, lote ${item.lote.numero}: ${mensagem}`;
+      this.toast.erro(`${this.nomeProduto(item.lote.produto)}, lote ${item.lote.numero}: ${mensagem}`);
       campo.value = item.quantidadeContada?.toString() ?? '';
     };
     if (campo.validity.badInput || (quantidade !== null && !inteiroPositivo(quantidade, true))) {
       desfazer('digite um número inteiro, zero ou maior.');
       return;
     }
-    this.limparMensagens();
+    this.toast.limpar();
     this.gravando.add(item.id);
     this.inventarioService.contar(this.atual!.id, item.id, quantidade).subscribe({
       next: (gravado) => {
@@ -219,14 +222,14 @@ export class InventarioComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     this.inventarioService.incluir(this.atual!.id, {
       produtoId: this.novo.produtoId!,
       numeroLote: this.novo.numeroLote.trim(),
       validade: this.novo.validade,
     }).subscribe({
       next: (item) => {
-        this.mensagem = `Lote ${item.lote.numero} incluído. Digite a quantidade contada.`;
+        this.toast.sucesso(`Lote ${item.lote.numero} incluído. Digite a quantidade contada.`);
         this.salvando = false;
         this.incluindo = false;
         this.novo = this.novoVazio();
@@ -237,7 +240,7 @@ export class InventarioComponent implements OnInit {
         this.carregarResumo();
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.salvando = false;
       },
     });
@@ -246,10 +249,10 @@ export class InventarioComponent implements OnInit {
   // ----- Folha e conclusão -----
 
   abrirFolha(): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.inventarioService.folha(this.atual!.id).subscribe({
       next: (folha) => (this.folha = folha),
-      error: (e: HttpErrorResponse) => (this.erro = this.textoErro(e)),
+      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
     });
   }
 
@@ -258,7 +261,7 @@ export class InventarioComponent implements OnInit {
   }
 
   pedirConfirmacao(acao: 'CONCLUIR' | 'CANCELAR'): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.erroConfirmacao = '';
     this.confirmacao = acao;
   }
@@ -284,7 +287,7 @@ export class InventarioComponent implements OnInit {
           this.salvando = false;
           this.confirmacao = null;
           this.escolher(inventario);
-          this.mensagem = concluir ? 'Inventário concluído. O estoque foi acertado.' : 'Inventário cancelado.';
+          this.toast.sucesso(concluir ? 'Inventário concluído. O estoque foi acertado.' : 'Inventário cancelado.');
         },
         error: (e: HttpErrorResponse) => {
           this.erroConfirmacao = this.textoErro(e);
@@ -297,17 +300,12 @@ export class InventarioComponent implements OnInit {
     this.consultaResumo?.unsubscribe();
     this.consultaResumo = this.inventarioService.resumo(this.atual!.id).subscribe({
       next: (resumo) => (this.resumo = resumo),
-      error: (e: HttpErrorResponse) => (this.erro = this.textoErro(e)),
+      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
     });
   }
 
   private novoVazio() {
     return { produtoId: null as number | null, numeroLote: '', validade: '' };
-  }
-
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
   }
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar

@@ -16,6 +16,8 @@ import { BuscaSelectComponent } from '../../../templates/busca-select/busca-sele
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { formatarCnpj, hoje, inteiroPositivo } from '../../../util/validacoes';
 import { FornecedorService } from '../fornecedor/fornecedor.service';
 import { ProdutoService } from '../produto/produto.service';
@@ -25,8 +27,10 @@ import { PedidoCompraService } from './pedido-compra.service';
 // O pedido não mexe no estoque: quem dá entrada é a nota fiscal lançada a partir dele
 @Component({
   selector: 'app-pedido-compra',
-  imports: [BuscaSelectComponent, CurrencyPipe, DatePipe, DecimalPipe, EstornoComponent, FolhaRelatorioComponent,
-    FormsModule, NgFor, NgIf, PaginacaoComponent, RouterLink],
+  imports: [
+    BuscaSelectComponent, CurrencyPipe, DatePipe, DecimalPipe, EstornoComponent, FolhaRelatorioComponent,
+    FormsModule, NgFor, NgIf, PaginacaoComponent, RouterLink, TabelaCartoesDirective,
+  ],
   templateUrl: './pedido-compra.component.html',
 })
 export class PedidoCompraComponent implements OnInit {
@@ -34,6 +38,7 @@ export class PedidoCompraComponent implements OnInit {
   private fornecedorService = inject(FornecedorService);
   private produtoService = inject(ProdutoService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   // Guarda os produtos vistos, para montar a lista com o nome do escolhido
   private produtosVistos = new Map<number, Produto>();
@@ -65,8 +70,6 @@ export class PedidoCompraComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   folha: Relatorio | null = null;
 
@@ -91,7 +94,7 @@ export class PedidoCompraComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.erro = this.textoErro(e);
+          this.toast.erro(this.textoErro(e));
           this.carregando = false;
         },
       });
@@ -152,7 +155,7 @@ export class PedidoCompraComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     this.pedidoCompraService.registrar({
       fornecedorId: this.novo.fornecedorId!,
       unidadeSaudeId: this.novo.unidadeSaudeId!,
@@ -163,16 +166,15 @@ export class PedidoCompraComponent implements OnInit {
       })),
     }).subscribe({
       next: (pedido) => {
-        this.mensagem = `Pedido nº ${pedido.id} registrado para ${pedido.fornecedor.razaoSocial}.`;
+        this.toast.sucesso(`Pedido nº ${pedido.id} registrado para ${pedido.fornecedor.razaoSocial}.`);
         this.salvando = false;
         this.novo = this.pedidoVazio();
         this.itens = [];
         this.irParaPagina(0);
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.salvando = false;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     });
   }
@@ -219,7 +221,7 @@ export class PedidoCompraComponent implements OnInit {
   }
 
   abrirEncerramento(pedido: PedidoCompra): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.erroEncerramento = '';
     this.encerrando = pedido;
   }
@@ -229,7 +231,7 @@ export class PedidoCompraComponent implements OnInit {
     this.erroEncerramento = '';
     this.pedidoCompraService.encerrar(this.encerrando!.id, motivo).subscribe({
       next: (pedido) => {
-        this.mensagem = `Pedido nº ${pedido.id} ${pedido.status === 'CANCELADO' ? 'cancelado' : 'encerrado'}.`;
+        this.toast.sucesso(`Pedido nº ${pedido.id} ${pedido.status === 'CANCELADO' ? 'cancelado' : 'encerrado'}.`);
         this.salvandoEncerramento = false;
         this.encerrando = null;
         this.carregar();
@@ -245,11 +247,6 @@ export class PedidoCompraComponent implements OnInit {
     return {
       fornecedorId: null as number | null, unidadeSaudeId: null as number | null, previsaoEntrega: '', observacao: '',
     };
-  }
-
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
   }
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar

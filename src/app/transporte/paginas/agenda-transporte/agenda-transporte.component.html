@@ -176,13 +176,6 @@
 
 </div>
 
-<!-- RESULTADO DA ÚLTIMA AÇÃO: fixo no canto, à vista em qualquer ponto da agenda -->
-<div class="alert alert-dismissible position-fixed bottom-0 end-0 m-3 z-3 shadow-sm" *ngIf="aviso as a" [attr.role]="a.erro ? 'alert' : 'status'"
-  [class.alert-success]="!a.erro" [class.alert-danger]="a.erro">
-  {{ a.texto }}
-  <button type="button" class="btn-close" aria-label="Fechar aviso" (click)="aviso = null"></button>
-</div>
-
 <!-- JANELAS -->
 <app-agendar-viagem *ngIf="agendando as a" [dia]="dia" [veiculo]="a.veiculo" [viagem]="a.viagem" (salva)="viagemSalva($event)"
   (fechada)="agendando = null"></app-agendar-viagem>

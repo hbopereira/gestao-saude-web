@@ -2,9 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { ToastService } from '../../../templates/toast/toast.service';
 import { UnidadeSaudeComponent } from './unidade-saude.component';
 
 const LISTA_VAZIA = { content: [], page: { size: 20, number: 0, totalElements: 0, totalPages: 0 } };
+
+const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('UnidadeSaudeComponent', () => {
   let component: UnidadeSaudeComponent;
@@ -44,6 +47,6 @@ describe('UnidadeSaudeComponent', () => {
     expect(requisicao.request.body.cnes).toBeNull();
     requisicao.flush({});
     http.expectOne((r) => r.method === 'GET').flush(LISTA_VAZIA);
-    expect(component.mensagem).toBe('Unidade cadastrada.');
+    expect(toast()).toBe('Unidade cadastrada.');
   });
 });

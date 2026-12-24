@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ToastService } from '../../../templates/toast/toast.service';
 import { TransferenciaComponent } from './transferencia.component';
 
 const pagina = (content: object[]) => ({
@@ -14,6 +15,8 @@ const LOTE = {
   id: 12, numero: 'A1', validade: '2090-01-01', quantidade: 20, unidadeSaude: { id: 3 },
   produto: { id: 1, nome: 'Losartana', concentracao: '50 mg', tipo: 'MEDICAMENTO' },
 } as never;
+
+const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('TransferenciaComponent', () => {
   let component: TransferenciaComponent;
@@ -45,7 +48,7 @@ describe('TransferenciaComponent', () => {
     expect(requisicao.request.body).toEqual({ origemId: 3, destinoId: 4, observacao: null, itens: [{ loteId: 12, quantidade: 5 }] });
     requisicao.flush({ destino: { nome: 'Posto Rural' } });
     http.expectOne((r) => r.method === 'GET').flush(pagina([]));
-    expect(component.mensagem).toContain('Posto Rural');
+    expect(toast()).toContain('Posto Rural');
     expect(component.itens).toEqual([]);
   });
 
@@ -66,6 +69,6 @@ describe('TransferenciaComponent', () => {
     http.expectOne('/api/transferencias/7/recebimento')
       .flush({ detail: 'Esta transferência já foi recebida' }, { status: 409, statusText: 'Conflict' });
     http.expectOne((r) => r.method === 'GET').flush(pagina([]));
-    expect(component.erro).toBe('Esta transferência já foi recebida');
+    expect(toast()).toBe('Esta transferência já foi recebida');
   });
 });

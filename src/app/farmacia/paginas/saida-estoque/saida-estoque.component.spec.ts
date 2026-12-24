@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { ToastService } from '../../../templates/toast/toast.service';
 import { SaidaEstoqueComponent } from './saida-estoque.component';
 
 const pagina = (content: object[]) => ({
@@ -20,6 +21,8 @@ const LOTES = [
   { id: 10, numero: 'V0', validade: dataDaqui(-1), quantidade: 5, produto: { id: 1 }, unidadeSaude: { id: 3 } },
   { id: 12, numero: 'A1', validade: dataDaqui(60), quantidade: 20, produto: { id: 1 }, unidadeSaude: { id: 3 } },
 ];
+
+const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('SaidaEstoqueComponent', () => {
   let component: SaidaEstoqueComponent;
@@ -77,7 +80,7 @@ describe('SaidaEstoqueComponent', () => {
     http.expectOne((r) => r.url === '/api/lotes').flush(pagina(LOTES));
     http.expectOne((r) => r.url === '/api/saidas-estoque').flush(pagina([]));
 
-    expect(component.mensagem).toBe('Saída registrada. Saldo do lote A1: 18.');
+    expect(toast()).toBe('Saída registrada. Saldo do lote A1: 18.');
     expect(component.novaSaida.tipo).toBe('PERDA');
     expect(component.novaSaida.produtoId).toBe(1);
   });
@@ -97,7 +100,7 @@ describe('SaidaEstoqueComponent', () => {
     expect(requisicao.request.body).toEqual({ motivo: 'Lote errado' });
     requisicao.flush({ lote });
     http.match((r) => r.method === 'GET').forEach((r) => r.flush(pagina([])));
-    expect(component.mensagem).toBe('Saída estornada. Saldo do lote A1: 20.');
+    expect(toast()).toBe('Saída estornada. Saldo do lote A1: 20.');
     expect(component.estornando).toBeNull();
   });
 });

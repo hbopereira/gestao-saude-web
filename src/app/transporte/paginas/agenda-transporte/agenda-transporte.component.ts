@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, inject, viewChild } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -13,6 +13,7 @@ import { CalendarioComponent, EventoCalendario, semanasDoMes } from '../../../te
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { formatarPlaca, hoje } from '../../../util/validacoes';
 import { acompanharHora } from '../../../util/relogio';
 import { VeiculoService } from '../veiculo/veiculo.service';
@@ -33,10 +34,11 @@ type Passageiro = { nome: string; acompanhante: boolean };
     FolhaRelatorioComponent, FormsModule, NgFor, NgIf, PaginacaoComponent, RegistrarViagemComponent, RouterLink],
   templateUrl: './agenda-transporte.component.html',
 })
-export class AgendaTransporteComponent implements OnInit, OnDestroy {
+export class AgendaTransporteComponent implements OnInit {
   private veiculoService = inject(VeiculoService);
   private viagemService = inject(ViagemService);
   private rota = inject(ActivatedRoute);
+  private toast = inject(ToastService);
   private painelDia = viewChild<ElementRef<HTMLElement>>('painelDia');
 
   formatarPlaca = formatarPlaca;
@@ -83,8 +85,6 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
   erroCancelamento = '';
   // Id da viagem com o menu Mais aberto
   maisDe: number | null = null;
-  aviso: { texto: string; erro: boolean } | null = null;
-  private fimDoAviso?: ReturnType<typeof setTimeout>;
 
   carregandoViagens = false;
   private carregandoVeiculos = false;
@@ -311,7 +311,7 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
     if (dia !== this.dia) {
       this.escolherDia(dia);
     }
-    this.avisar(`Viagem para ${viagem.destino} ${alterada ? 'alterada' : 'agendada'}.`);
+    this.toast.sucesso(`Viagem para ${viagem.destino} ${alterada ? 'alterada' : 'agendada'}.`);
   }
 
   viagemRegistrada(viagem: Viagem): void {
@@ -319,7 +319,7 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
     this.trocar(viagem);
     const volta = diaNaAgenda(viagem);
     const mudouDeDia = this.saiEm(viagem, volta) ? '' : ` A viagem agora aparece no dia da volta, ${volta.substring(8)}/${volta.substring(5, 7)}.`;
-    this.avisar(viagem.status === 'EM_ANDAMENTO' ? `Saída para ${viagem.destino} registrada.${mudouDeDia}` : `Chegada de ${viagem.destino} registrada.`);
+    this.toast.sucesso(viagem.status === 'EM_ANDAMENTO' ? `Saída para ${viagem.destino} registrada.${mudouDeDia}` : `Chegada de ${viagem.destino} registrada.`);
   }
 
   abrirCancelamento(viagem: Viagem): void {
@@ -335,7 +335,7 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
         this.salvandoCancelamento = false;
         this.cancelando = null;
         this.trocar(viagem);
-        this.avisar(`Viagem para ${viagem.destino} cancelada.`);
+        this.toast.sucesso(`Viagem para ${viagem.destino} cancelada.`);
       },
       error: (e: HttpErrorResponse) => {
         this.erroCancelamento = this.textoErro(e);
@@ -348,14 +348,14 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
     this.viagemService.listarPessoas(v.id).subscribe({
       next: (pessoas) => {
         if (!pessoas.length) {
-          this.avisar(`A viagem para ${v.destino} ainda não tem os nomes das pessoas.`, true);
+          this.toast.erro(`A viagem para ${v.destino} ainda não tem os nomes das pessoas.`);
           return;
         }
         this.assinatura = 'Assinatura do motorista';
         this.folha = listaMotorista(v, pessoas);
         window.scrollTo({ top: 0 });
       },
-      error: (e: HttpErrorResponse) => this.avisar(this.textoErro(e), true),
+      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
     });
   }
 
@@ -377,19 +377,6 @@ export class AgendaTransporteComponent implements OnInit, OnDestroy {
   @HostListener('document:keydown.escape')
   fecharMais(): void {
     this.maisDe = null;
-  }
-
-  // Some sozinho quando deu certo; o erro espera ser fechado
-  private avisar(texto: string, erro = false): void {
-    clearTimeout(this.fimDoAviso);
-    this.aviso = { texto, erro };
-    if (!erro) {
-      this.fimDoAviso = setTimeout(() => (this.aviso = null), 6000);
-    }
-  }
-
-  ngOnDestroy(): void {
-    clearTimeout(this.fimDoAviso);
   }
 
   status(valor: string) {

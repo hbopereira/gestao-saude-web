@@ -12,21 +12,26 @@ import { Transferencia } from '../../model/transferencia';
 import { UnidadeSaude } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
-import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
+import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { TransferenciaService } from './transferencia.service';
 
 // O saldo sai da origem no envio e entra no destino só quando o recebimento é confirmado
 @Component({
   selector: 'app-transferencia',
-  imports: [BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf,
-    PaginacaoComponent],
+  imports: [
+    BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf,
+    PaginacaoComponent, TabelaCartoesDirective,
+  ],
   templateUrl: './transferencia.component.html',
 })
 export class TransferenciaComponent implements OnInit {
   private transferenciaService = inject(TransferenciaService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   private itensLote = viewChild(ItensLoteComponent);
 
@@ -50,8 +55,6 @@ export class TransferenciaComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   // Transferência com o recebimento a confirmar na própria linha
   recebendoId: number | null = null;
@@ -77,7 +80,7 @@ export class TransferenciaComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.erro = this.textoErro(e);
+          this.toast.erro(this.textoErro(e));
           this.carregando = false;
         },
       });
@@ -111,7 +114,7 @@ export class TransferenciaComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     this.transferenciaService.enviar({
       origemId: this.origemId!,
       destinoId: this.destinoId!,
@@ -119,7 +122,7 @@ export class TransferenciaComponent implements OnInit {
       itens: this.itens.map((i) => ({ loteId: i.lote.id!, quantidade: i.quantidade })),
     }).subscribe({
       next: (enviada) => {
-        this.mensagem = `Transferência enviada. O saldo entra em ${enviada.destino.nome} quando o recebimento for confirmado.`;
+        this.toast.sucesso(`Transferência enviada. O saldo entra em ${enviada.destino.nome} quando o recebimento for confirmado.`);
         this.salvando = false;
         this.itens = [];
         this.destinoId = null;
@@ -127,7 +130,7 @@ export class TransferenciaComponent implements OnInit {
         this.irParaPagina(0);
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.salvando = false;
       },
     });
@@ -138,16 +141,16 @@ export class TransferenciaComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     this.transferenciaService.receber(transferencia.id).subscribe({
       next: () => {
-        this.mensagem = `Recebimento confirmado. O saldo entrou em ${transferencia.destino.nome}.`;
+        this.toast.sucesso(`Recebimento confirmado. O saldo entrou em ${transferencia.destino.nome}.`);
         this.salvando = false;
         this.recebendoId = null;
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.salvando = false;
         this.recebendoId = null;
         this.carregar();
@@ -156,7 +159,7 @@ export class TransferenciaComponent implements OnInit {
   }
 
   abrirCancelamento(transferencia: Transferencia): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.erroCancelamento = '';
     this.cancelando = transferencia;
   }
@@ -166,7 +169,7 @@ export class TransferenciaComponent implements OnInit {
     this.erroCancelamento = '';
     this.transferenciaService.cancelar(this.cancelando!.id, motivo).subscribe({
       next: (cancelada) => {
-        this.mensagem = `Transferência cancelada. O saldo voltou para ${cancelada.origem.nome}.`;
+        this.toast.sucesso(`Transferência cancelada. O saldo voltou para ${cancelada.origem.nome}.`);
         this.salvandoCancelamento = false;
         this.cancelando = null;
         this.carregar();
@@ -185,11 +188,6 @@ export class TransferenciaComponent implements OnInit {
   descricaoItem(item: { lote: Lote; quantidade: number }): string {
     const p = item.lote.produto as Produto;
     return `${item.quantidade} de ${[p.nome, p.concentracao].filter(Boolean).join(' ')}, lote ${item.lote.numero}`;
-  }
-
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
   }
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar

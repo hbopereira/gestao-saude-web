@@ -4,7 +4,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { RELATORIOS } from '../../constantes/relatorios';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { RelatorioComponent } from './relatorio.component';
+
+const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('RelatorioComponent', () => {
   let component: RelatorioComponent;
@@ -60,7 +63,7 @@ describe('RelatorioComponent', () => {
     const excel = http.expectOne((r) => r.url === '/api/relatorios/ESTOQUE/excel');
     expect(excel.request.params.get('fim')).toBe(component.fim);
     excel.flush(new Blob(), { status: 500, statusText: 'Erro' });
-    expect(component.erro).toContain('Excel');
+    expect(toast()).toContain('Excel');
   });
 
   it('mostra uma página por vez e imprime o relatório inteiro', async () => {

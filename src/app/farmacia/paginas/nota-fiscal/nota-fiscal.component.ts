@@ -14,7 +14,10 @@ import { Produto } from '../../model/produto';
 import { UnidadeSaude } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
+import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { cnpjValido, hoje, inteiroPositivo, limparCnpj, preenchido } from '../../../util/validacoes';
 import { FornecedorService } from '../fornecedor/fornecedor.service';
 import { PedidoCompraService } from '../pedido-compra/pedido-compra.service';
@@ -33,8 +36,10 @@ interface ItemNota {
 
 @Component({
   selector: 'app-nota-fiscal',
-  imports: [BuscaSelectComponent, CurrencyPipe, DatePipe, EstornoComponent, FormsModule, NgFor, NgIf,
-    PaginacaoComponent],
+  imports: [
+    BuscaSelectComponent, CurrencyPipe, DatePipe, EstornoComponent, FormsModule, MascaraDirective, NgFor, NgIf,
+    PaginacaoComponent, TabelaCartoesDirective,
+  ],
   templateUrl: './nota-fiscal.component.html',
 })
 export class NotaFiscalComponent implements OnInit {
@@ -45,6 +50,7 @@ export class NotaFiscalComponent implements OnInit {
   private router = inject(Router);
   private produtoService = inject(ProdutoService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   // Guarda os produtos vistos, para montar a lista com o nome do escolhido
   private produtosVistos = new Map<number, Produto>();
@@ -90,8 +96,6 @@ export class NotaFiscalComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   estornando: NotaFiscal | null = null;
   salvandoEstorno = false;
@@ -118,7 +122,7 @@ export class NotaFiscalComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.erro = this.textoErro(e);
+          this.toast.erro(this.textoErro(e));
           this.carregando = false;
         },
       });
@@ -157,7 +161,7 @@ export class NotaFiscalComponent implements OnInit {
         this.carregandoItens = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.fecharItens();
       },
     });
@@ -172,7 +176,7 @@ export class NotaFiscalComponent implements OnInit {
         this.nota.fornecedorId = pedido.fornecedor.id!;
         this.nota.unidadeSaudeId = pedido.unidadeSaude.id!;
       },
-      error: (e: HttpErrorResponse) => (this.erro = this.textoErro(e)),
+      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
     });
   }
 
@@ -258,7 +262,7 @@ export class NotaFiscalComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     const n = this.nota;
     this.notaService.registrar({
       fornecedorId: n.fornecedorId!,
@@ -272,7 +276,7 @@ export class NotaFiscalComponent implements OnInit {
       itens: this.itens.map(({ produto, ...resto }) => ({ produtoId: produto.id!, ...resto })),
     }).subscribe({
       next: (salva) => {
-        this.mensagem = `Nota ${salva.numero} lançada. Os itens entraram no estoque de ${salva.unidadeSaude.nome}.`;
+        this.toast.sucesso(`Nota ${salva.numero} lançada. Os itens entraram no estoque de ${salva.unidadeSaude.nome}.`);
         this.salvando = false;
         // Mantém a unidade, que costuma ser sempre a mesma
         this.nota = { ...this.notaVazia(), unidadeSaudeId: this.pedido ? null : n.unidadeSaudeId };
@@ -283,9 +287,8 @@ export class NotaFiscalComponent implements OnInit {
         this.irParaPagina(0);
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.salvando = false;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     });
   }
@@ -293,7 +296,7 @@ export class NotaFiscalComponent implements OnInit {
   // ----- Estorno -----
 
   abrirEstorno(nota: NotaFiscal): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.erroEstorno = '';
     this.estornando = nota;
   }
@@ -303,7 +306,7 @@ export class NotaFiscalComponent implements OnInit {
     this.erroEstorno = '';
     this.notaService.estornar(this.estornando!.id, motivo).subscribe({
       next: (estornada) => {
-        this.mensagem = `Nota ${estornada.numero} estornada. Os itens saíram do estoque.`;
+        this.toast.sucesso(`Nota ${estornada.numero} estornada. Os itens saíram do estoque.`);
         this.salvandoEstorno = false;
         this.estornando = null;
         this.carregar();
@@ -336,11 +339,6 @@ export class NotaFiscalComponent implements OnInit {
       produtoId: null as number | null, numeroLote: '', validade: '', quantidade: null as number | null,
       valorUnitario: null as number | null, cnpjFabricante: '',
     };
-  }
-
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
   }
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar

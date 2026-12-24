@@ -11,11 +11,12 @@ import { ProdutoService } from '../../paginas/produto/produto.service';
 import { SaldoLoteService } from '../../paginas/saldo-lote/saldo-lote.service';
 import { hoje, inteiroPositivo } from '../../../util/validacoes';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 
 // Monta a lista de lotes de uma unidade, usada na dispensação e na transferência
 @Component({
   selector: 'app-itens-lote',
-  imports: [BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf],
+  imports: [BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, TabelaCartoesDirective],
   templateUrl: './itens-lote.component.html',
 })
 export class ItensLoteComponent {

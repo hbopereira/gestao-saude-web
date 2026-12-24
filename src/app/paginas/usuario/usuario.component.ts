@@ -7,19 +7,22 @@ import { PERFIS } from '../../constantes/perfis';
 import { Usuario } from '../../model/usuario';
 import { AuthService } from '../../seguranca/auth.service';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../templates/toast/toast.service';
 import { preenchido } from '../../util/validacoes';
 import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
 import { UsuarioService } from './usuario.service';
 
 @Component({
   selector: 'app-usuario',
-  imports: [FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './usuario.component.html',
   styleUrl: './usuario.component.css',
 })
 export class UsuarioComponent implements OnInit {
   private usuarioService = inject(UsuarioService);
   auth = inject(AuthService);
+  private toast = inject(ToastService);
 
   perfisDisponiveis = PERFIS;
 
@@ -34,8 +37,6 @@ export class UsuarioComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -106,7 +107,7 @@ export class UsuarioComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
 
     const usuario: Usuario = { ...this.novoUsuario, senha: this.novoUsuario.senha || null };
     const requisicao = this.editandoId !== null
@@ -115,9 +116,9 @@ export class UsuarioComponent implements OnInit {
 
     requisicao.subscribe({
       next: () => {
-        this.mensagem = this.editandoId !== null
+        this.toast.sucesso(this.editandoId !== null
           ? (usuario.senha ? 'Usuário atualizado. A nova senha é provisória e as sessões dele foram encerradas.' : 'Usuário atualizado.')
-          : 'Usuário cadastrado. Passe a senha provisória a ele: será pedida a troca no primeiro acesso.';
+          : 'Usuário cadastrado. Passe a senha provisória a ele: será pedida a troca no primeiro acesso.');
         this.salvando = false;
         this.novoUsuarioForm();
         this.carregar();
@@ -130,7 +131,7 @@ export class UsuarioComponent implements OnInit {
   }
 
   editarUsuario(usuario: Usuario): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.editandoId = usuario.id!;
     this.novoUsuario = { ...usuario, perfis: [...usuario.perfis], senha: '' };
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -142,10 +143,10 @@ export class UsuarioComponent implements OnInit {
   }
 
   inativarUsuario(usuario: Usuario): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.usuarioService.inativar(usuario.id!).subscribe({
       next: () => {
-        this.mensagem = `${usuario.nome} inativado. As sessões abertas dele foram encerradas.`;
+        this.toast.sucesso(`${usuario.nome} inativado. As sessões abertas dele foram encerradas.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -153,10 +154,10 @@ export class UsuarioComponent implements OnInit {
   }
 
   reativarUsuario(usuario: Usuario): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.usuarioService.atualizar(usuario.id!, { ...usuario, ativo: true, senha: null }).subscribe({
       next: () => {
-        this.mensagem = `${usuario.nome} reativado.`;
+        this.toast.sucesso(`${usuario.nome} reativado.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -171,13 +172,8 @@ export class UsuarioComponent implements OnInit {
     return { nome: '', login: '', senha: '', perfis: [] };
   }
 
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
-  }
-
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }

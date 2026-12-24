@@ -1,0 +1,12 @@
+/* Na frente das janelas (modal) */
+.toast-container {
+  z-index: 1090;
+  max-width: 100%;
+}
+
+/* No celular, abaixo do botão do menu */
+@media (max-width: 767.98px) {
+  .toast-container {
+    margin-top: 3.5rem;
+  }
+}

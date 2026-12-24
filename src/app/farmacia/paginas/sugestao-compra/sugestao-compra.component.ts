@@ -7,17 +7,20 @@ import { Subscription } from 'rxjs';
 
 import { ItemPedido, SugestaoCompra } from '../../model/pedido-compra';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { inteiroPositivo } from '../../../util/validacoes';
 import { PedidoCompraService } from '../pedido-compra/pedido-compra.service';
 
 @Component({
   selector: 'app-sugestao-compra',
-  imports: [DecimalPipe, FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [DecimalPipe, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './sugestao-compra.component.html',
 })
 export class SugestaoCompraComponent implements OnInit {
   private pedidoCompraService = inject(PedidoCompraService);
   private router = inject(Router);
+  private toast = inject(ToastService);
 
   opcoesMeses = [1, 2, 3, 6, 12];
   filtro = { mesesConsumo: 3, mesesCobertura: 3, busca: '', todos: false };
@@ -31,7 +34,6 @@ export class SugestaoCompraComponent implements OnInit {
   totalPaginas = 0;
   totalRegistros = 0;
   carregando = false;
-  erro = '';
   private consulta?: Subscription;
   private esperaBusca?: ReturnType<typeof setTimeout>;
 
@@ -44,7 +46,7 @@ export class SugestaoCompraComponent implements OnInit {
   carregar(): void {
     this.consulta?.unsubscribe();
     this.carregando = true;
-    this.erro = '';
+    this.toast.limpar();
     this.consulta = this.pedidoCompraService.sugerir(this.pagina, this.tamanho, this.filtro).subscribe({
       next: (resposta) => {
         this.sugestoes = resposta.content;
@@ -53,7 +55,7 @@ export class SugestaoCompraComponent implements OnInit {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+        this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
         this.carregando = false;
       },
     });

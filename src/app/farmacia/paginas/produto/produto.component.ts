@@ -9,17 +9,21 @@ import { FORMAS_FARMACEUTICAS } from '../../constantes/formas-farmaceuticas';
 import { Produto } from '../../model/produto';
 import { ProdutoService } from './produto.service';
 import { AuthService } from '../../../seguranca/auth.service';
+import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 
 @Component({
   selector: 'app-produto',
-  imports: [FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './produto.component.html',
   styleUrl: './produto.component.css',
 })
 export class ProdutoComponent implements OnInit {
   auth = inject(AuthService);
   private produtoService = inject(ProdutoService);
+  private toast = inject(ToastService);
 
   formas = FORMAS_FARMACEUTICAS;
   listas = LISTAS_CONTROLE;
@@ -41,8 +45,6 @@ export class ProdutoComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -104,7 +106,7 @@ export class ProdutoComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
 
     const p = this.novoProduto;
     const produto = {
@@ -129,7 +131,7 @@ export class ProdutoComponent implements OnInit {
 
     requisicao.subscribe({
       next: () => {
-        this.mensagem = this.editandoId !== null ? 'Produto atualizado.' : 'Produto cadastrado.';
+        this.toast.sucesso(this.editandoId !== null ? 'Produto atualizado.' : 'Produto cadastrado.');
         this.salvando = false;
         this.novoProdutoForm();
         this.carregar();
@@ -142,7 +144,7 @@ export class ProdutoComponent implements OnInit {
   }
 
   editarProduto(produto: Produto): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.editandoId = produto.id!;
     this.novoProduto = {
       ...produto,
@@ -163,10 +165,10 @@ export class ProdutoComponent implements OnInit {
   }
 
   inativarProduto(produto: Produto): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.produtoService.inativar(produto.id!).subscribe({
       next: () => {
-        this.mensagem = `${produto.nome} inativado.`;
+        this.toast.sucesso(`${produto.nome} inativado.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -174,10 +176,10 @@ export class ProdutoComponent implements OnInit {
   }
 
   reativarProduto(produto: Produto): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.produtoService.atualizar(produto.id!, { ...produto, ativo: true }).subscribe({
       next: () => {
-        this.mensagem = `${produto.nome} reativado.`;
+        this.toast.sucesso(`${produto.nome} reativado.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -207,13 +209,8 @@ export class ProdutoComponent implements OnInit {
     return !!texto && texto.trim().length > 0;
   }
 
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
-  }
-
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }

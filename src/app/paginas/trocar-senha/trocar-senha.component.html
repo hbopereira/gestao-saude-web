@@ -4,16 +4,6 @@
   Sua senha é provisória. Defina uma nova senha para continuar.
 </div>
 
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
-
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <div class="card">
   <div class="card-body">
     <form (ngSubmit)="salvar()">

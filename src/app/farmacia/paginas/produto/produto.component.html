@@ -1,16 +1,5 @@
 <h4 class="mb-3">Produtos</h4>
 
-<!-- MENSAGENS -->
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
-
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <!-- FORMULÁRIO (só o admin cadastra; a farmácia apenas consulta) -->
 <div class="card mb-4" *ngIf="auth.ehAdmin">
   <div class="card-body">
@@ -87,7 +76,7 @@
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="codigoCatmat">Código CATMAT (opcional)</label>
-        <input id="codigoCatmat" type="text" class="form-control" [(ngModel)]="novoProduto.codigoCatmat"
+        <input id="codigoCatmat" appMascara="catmat" type="text" class="form-control" [(ngModel)]="novoProduto.codigoCatmat"
           maxlength="14" placeholder="BR0000000U0000" [class.is-invalid]="!catmatValido()">
         <div class="invalid-feedback">Use BR e 7 números, com ou sem U e 4 números</div>
         <div class="form-text">Exigido no envio à BNAFAR</div>
@@ -135,7 +124,7 @@
 
 <!-- TABELA -->
 <div class="table-responsive">
-  <table class="table table-striped table-bordered align-middle">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle">
 
     <thead class="table-light">
       <tr>

@@ -4,8 +4,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
+import { ToastService } from '../../../templates/toast/toast.service';
 import { AdicionarPessoaComponent } from '../viagem/components/adicionar-pessoa/adicionar-pessoa.component';
 import { AgendaTransporteComponent } from './agenda-transporte.component';
+
+const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('AgendaTransporteComponent', () => {
   let component: AgendaTransporteComponent;
@@ -135,7 +138,7 @@ describe('AgendaTransporteComponent', () => {
     envio.flush(antiga(20, { status: 'CONCLUIDA' }));
     expect(tela().querySelector('.modal')).toBeNull();
     expect(linhas()).toHaveLength(1);
-    expect(tela().textContent).toContain('Chegada de D20 registrada.');
+    expect(toast()).toContain('Chegada de D20 registrada.');
   });
 
   it('o menu Mais altera, imprime a lista e cancela a viagem', () => {
@@ -144,7 +147,7 @@ describe('AgendaTransporteComponent', () => {
     botao('Lista do motorista').click();
     http.expectOne('/api/viagens/1/pessoas').flush([]);
     expect(component.folha).toBeNull();
-    expect(tela().textContent).toContain('ainda não tem os nomes');
+    expect(toast()).toContain('ainda não tem os nomes');
     // O menu fecha depois da escolha
     expect(botao('Alterar viagem')).toBeUndefined();
     component.abrirLista(component.linhas[0].viagens[0]);
@@ -170,7 +173,7 @@ describe('AgendaTransporteComponent', () => {
     component.viagemSalva({ ...viagem(30, carro(1)), saidaPrevista: component.dia + 'T10:00:00', retornoPrevisto: component.dia + 'T11:00:00' } as never);
     expect(tela().querySelector('.modal')).toBeNull();
     expect(component.linhas[0].viagens.map((v) => v.id)).toEqual([1, 30]);
-    expect(tela().textContent).toContain('Viagem para D30 agendada.');
+    expect(toast()).toContain('Viagem para D30 agendada.');
   });
 
   it('com volta em outro dia, a viagem passa para o dia da volta quando a saída é registrada', () => {
@@ -187,7 +190,7 @@ describe('AgendaTransporteComponent', () => {
     component.viagemRegistrada({ ...longa, status: 'EM_ANDAMENTO', saidaEm: hoje + 'T00:05:00' } as never);
     expect(ids()).not.toContain(40);
     const [, mes, dia] = amanha.split('-');
-    expect(tela().textContent).toContain(`A viagem agora aparece no dia da volta, ${dia}/${mes}.`);
+    expect(toast()).toContain(`A viagem agora aparece no dia da volta, ${dia}/${mes}.`);
     // No dia da saída, o carro continua ocupado
     expect(component.linhas[0].deOutroDia?.id).toBe(40);
     expect(component.eventos.find((e) => e.id === 40)).toMatchObject({ inicio: amanha, fim: amanha, texto: 'Volta 13:08 Carro 1: D40' });

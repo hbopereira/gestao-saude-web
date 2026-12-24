@@ -75,6 +75,11 @@ export function formatarCns(cns: string | null | undefined): string {
   return (cns ?? '').replace(/^(\d{3})(\d{4})(\d{4})(\d{4})$/, '$1 $2 $3 $4');
 }
 
+// 43999990000 -> (43) 99999-0000; o que não tiver 10 ou 11 dígitos fica como foi gravado
+export function formatarTelefone(telefone: string | null | undefined): string {
+  return (telefone ?? '').replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
+}
+
 // Data local de hoje no formato da API (aaaa-mm-dd)
 export function hoje(): string {
   return new Date().toLocaleDateString('sv-SE');

@@ -17,11 +17,6 @@
 <div [class.d-none]="folha">
 <h4 class="mb-3">Histórico de viagens</h4>
 
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <!-- FILTROS -->
 <div class="row g-3 mb-3">
   <div class="col-md-6 col-xl-3">
@@ -48,7 +43,7 @@
 
 <!-- TABELA -->
 <div class="table-responsive">
-  <table class="table table-bordered align-middle">
+  <table appTabelaCartoes class="table table-bordered align-middle">
 
     <thead class="table-light">
       <tr>

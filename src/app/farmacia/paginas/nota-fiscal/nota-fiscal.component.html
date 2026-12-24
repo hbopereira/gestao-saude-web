@@ -1,16 +1,5 @@
 <h4 class="mb-3">Notas fiscais</h4>
 
-<!-- MENSAGENS -->
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
-
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <!-- FORMULÁRIO -->
 <div class="card mb-4">
   <div class="card-body">
@@ -49,12 +38,12 @@
 
       <div class="col-8 col-md-3">
         <label class="form-label" for="numero">Número da nota</label>
-        <input id="numero" type="text" inputmode="numeric" class="form-control" [(ngModel)]="nota.numero" maxlength="9">
+        <input id="numero" appMascara="numeroNota" type="text" class="form-control" [(ngModel)]="nota.numero" maxlength="11">
       </div>
 
       <div class="col-4 col-md-2">
         <label class="form-label" for="serie">Série</label>
-        <input id="serie" type="text" inputmode="numeric" class="form-control" [(ngModel)]="nota.serie" maxlength="3">
+        <input id="serie" appMascara="serieNota" type="text" class="form-control" [(ngModel)]="nota.serie" maxlength="3">
       </div>
 
       <div class="col-6 col-md-3">
@@ -104,7 +93,7 @@
 
       <div class="col-md-4">
         <label class="form-label" for="cnpjFabricante">CNPJ do fabricante (opcional)</label>
-        <input id="cnpjFabricante" type="text" class="form-control" [(ngModel)]="item.cnpjFabricante" maxlength="18"
+        <input id="cnpjFabricante" appMascara="cnpj" type="text" class="form-control" [(ngModel)]="item.cnpjFabricante" maxlength="18"
           [class.is-invalid]="cnpjComErro()">
         <div class="invalid-feedback">CNPJ inválido</div>
       </div>
@@ -121,7 +110,7 @@
     <div class="form-text">Quantidade e valor na menor unidade: um comprimido, um frasco... Se a nota traz caixas, converta antes.</div>
 
     <div class="table-responsive mt-3" *ngIf="itens.length">
-      <table class="table table-sm table-bordered align-middle mb-0">
+      <table appTabelaCartoes class="table table-sm table-bordered align-middle mb-0">
         <thead class="table-light">
           <tr>
             <th>Produto</th>
@@ -194,7 +183,7 @@
 
 <!-- TABELA -->
 <div class="table-responsive">
-  <table class="table table-bordered align-middle">
+  <table appTabelaCartoes class="table table-bordered align-middle">
 
     <thead class="table-light">
       <tr>

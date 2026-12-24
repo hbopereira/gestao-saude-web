@@ -11,6 +11,8 @@ import { FiltroViagem, Veiculo, Viagem } from '../../../model/transporte';
 import { BuscaSelectComponent } from '../../../../templates/busca-select/busca-select.component';
 import { FolhaRelatorioComponent } from '../../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../../templates/toast/toast.service';
 import { formatarPlaca } from '../../../../util/validacoes';
 import { VeiculoService } from '../../veiculo/veiculo.service';
 import { listaMotorista } from '../util/lista-motorista';
@@ -20,13 +22,17 @@ import { ViagemService } from '../viagem.service';
 // Histórico, só para consulta: agendar, registrar e cancelar ficam na agenda
 @Component({
   selector: 'app-viagem',
-  imports: [BuscaSelectComponent, DatePipe, DecimalPipe, FolhaRelatorioComponent, FormsModule, NgFor, NgIf, PaginacaoComponent, RouterLink],
+  imports: [
+    BuscaSelectComponent, DatePipe, DecimalPipe, FolhaRelatorioComponent, FormsModule, NgFor, NgIf,
+    PaginacaoComponent, RouterLink, TabelaCartoesDirective,
+  ],
   templateUrl: './viagem.component.html',
 })
 export class ViagemComponent implements OnInit {
   private viagemService = inject(ViagemService);
   private veiculoService = inject(VeiculoService);
   private rota = inject(ActivatedRoute);
+  private toast = inject(ToastService);
 
   // Entram também os inativos, que podem ter viagens antigas
   buscarTodosVeiculos = (texto: string, pagina: number) => this.veiculoService.listar(pagina, 20, texto);
@@ -49,7 +55,6 @@ export class ViagemComponent implements OnInit {
   private consulta?: Subscription;
 
   carregando = false;
-  erro = '';
 
   ngOnInit(): void {
     this.carregar();
@@ -78,11 +83,11 @@ export class ViagemComponent implements OnInit {
   }
 
   abrirLista(v: Viagem): void {
-    this.erro = '';
+    this.toast.limpar();
     this.viagemService.listarPessoas(v.id).subscribe({
       next: (pessoas) => {
         if (!pessoas.length) {
-          this.erro = `A viagem para ${v.destino} não tem os nomes das pessoas.`;
+          this.toast.erro(`A viagem para ${v.destino} não tem os nomes das pessoas.`);
         } else {
           this.folha = listaMotorista(v, pessoas);
         }
@@ -106,6 +111,6 @@ export class ViagemComponent implements OnInit {
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }

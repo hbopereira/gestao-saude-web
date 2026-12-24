@@ -13,6 +13,8 @@ import { UnidadeSaude } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
 import { SaldoLoteService } from '../saldo-lote/saldo-lote.service';
@@ -30,7 +32,10 @@ interface NovaSaida {
 
 @Component({
   selector: 'app-saida-estoque',
-  imports: [BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [
+    BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, NgFor, NgIf, PaginacaoComponent,
+    TabelaCartoesDirective,
+  ],
   templateUrl: './saida-estoque.component.html',
 })
 export class SaidaEstoqueComponent implements OnInit {
@@ -38,6 +43,7 @@ export class SaidaEstoqueComponent implements OnInit {
   private saldoLoteService = inject(SaldoLoteService);
   private produtoService = inject(ProdutoService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   // Campos de seleção: buscam no servidor, 20 por página, só cadastros ativos
   buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto, true);
@@ -61,8 +67,6 @@ export class SaidaEstoqueComponent implements OnInit {
   carregando = false;
   carregandoLotes = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   // Saída escolhida para estorno; com ela preenchida, a janela de confirmação aparece
   estornando: SaidaEstoque | null = null;
@@ -156,7 +160,7 @@ export class SaidaEstoqueComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
 
     const s = this.novaSaida;
     const saida: SaidaEstoque = {
@@ -169,7 +173,7 @@ export class SaidaEstoqueComponent implements OnInit {
     this.saidaService.salvar(saida).subscribe({
       next: (salva) => {
         const lote = salva.lote as Lote;
-        this.mensagem = `Saída registrada. Saldo do lote ${lote.numero}: ${lote.quantidade}.`;
+        this.toast.sucesso(`Saída registrada. Saldo do lote ${lote.numero}: ${lote.quantidade}.`);
         this.salvando = false;
         // Mantém unidade, produto e tipo para a próxima saída; o saldo dos lotes é recarregado
         this.novaSaida = { ...this.saidaVazia(), unidadeSaudeId: s.unidadeSaudeId, produtoId: s.produtoId, tipo: s.tipo };
@@ -189,7 +193,7 @@ export class SaidaEstoqueComponent implements OnInit {
   }
 
   abrirEstorno(saida: SaidaEstoque): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.erroEstorno = '';
     this.estornando = saida;
   }
@@ -204,7 +208,7 @@ export class SaidaEstoqueComponent implements OnInit {
     this.saidaService.estornar(this.estornando!.id!, motivo).subscribe({
       next: (estornada) => {
         const lote = estornada.lote as Lote;
-        this.mensagem = `Saída estornada. Saldo do lote ${lote.numero}: ${lote.quantidade}.`;
+        this.toast.sucesso(`Saída estornada. Saldo do lote ${lote.numero}: ${lote.quantidade}.`);
         this.salvandoEstorno = false;
         this.estornando = null;
         // O saldo mudou: atualiza os lotes do formulário
@@ -227,14 +231,9 @@ export class SaidaEstoqueComponent implements OnInit {
     return { unidadeSaudeId: null, produtoId: null, loteId: null, tipo: 'CONSUMO', quantidade: null, observacao: '' };
   }
 
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
-  }
-
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = this.textoErro(e);
+    this.toast.erro(this.textoErro(e));
   }
 
   private textoErro(e: HttpErrorResponse): string {

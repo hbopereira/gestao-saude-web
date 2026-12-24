@@ -14,8 +14,10 @@ import { Requisicao } from '../../model/requisicao';
 import { UnidadeSaude } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
-import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
+import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { inteiroPositivo } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
@@ -24,14 +26,17 @@ import { RequisicaoService } from './requisicao.service';
 // Uma unidade pede e a outra atende. O pedido não mexe no estoque: atender gera a transferência
 @Component({
   selector: 'app-requisicao',
-  imports: [BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf,
-    PaginacaoComponent, RouterLink],
+  imports: [
+    BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf,
+    PaginacaoComponent, RouterLink, TabelaCartoesDirective,
+  ],
   templateUrl: './requisicao.component.html',
 })
 export class RequisicaoComponent implements OnInit {
   private requisicaoService = inject(RequisicaoService);
   private produtoService = inject(ProdutoService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   private itensLote = viewChild(ItensLoteComponent);
 
@@ -71,8 +76,6 @@ export class RequisicaoComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   cancelando: Requisicao | null = null;
   salvandoCancelamento = false;
@@ -95,7 +98,7 @@ export class RequisicaoComponent implements OnInit {
           this.carregando = false;
         },
         error: (e: HttpErrorResponse) => {
-          this.erro = this.textoErro(e);
+          this.toast.erro(this.textoErro(e));
           this.carregando = false;
         },
       });
@@ -144,7 +147,7 @@ export class RequisicaoComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     this.requisicaoService.solicitar({
       solicitanteId: this.solicitanteId!,
       fornecedoraId: this.fornecedoraId!,
@@ -152,14 +155,14 @@ export class RequisicaoComponent implements OnInit {
       itens: this.itens.map((i) => ({ produtoId: i.produto.id!, quantidade: i.quantidade })),
     }).subscribe({
       next: (r) => {
-        this.mensagem = `Requisição nº ${r.id} enviada para ${r.fornecedora.nome}.`;
+        this.toast.sucesso(`Requisição nº ${r.id} enviada para ${r.fornecedora.nome}.`);
         this.salvando = false;
         this.itens = [];
         this.observacao = '';
         this.irParaPagina(0);
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.salvando = false;
       },
     });
@@ -169,7 +172,7 @@ export class RequisicaoComponent implements OnInit {
 
   abrirAtendimento(requisicao: Requisicao): void {
     this.fecharAtendimento();
-    this.limparMensagens();
+    this.toast.limpar();
     this.atendendo = requisicao;
     this.carregandoSugestao = true;
     this.sugestao = this.requisicaoService.sugerir(requisicao.id).subscribe({
@@ -178,7 +181,7 @@ export class RequisicaoComponent implements OnInit {
         this.carregandoSugestao = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.carregandoSugestao = false;
       },
     });
@@ -222,17 +225,17 @@ export class RequisicaoComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     this.requisicaoService.atender(this.atendendo!.id, this.observacaoEnvio.trim() || null,
       this.lotes.map((l) => ({ loteId: l.lote.id!, quantidade: l.quantidade }))).subscribe({
       next: (r) => {
-        this.mensagem = `Requisição nº ${r.id} atendida. O saldo entra em ${r.solicitante.nome} quando o recebimento for confirmado em Transferências.`;
+        this.toast.sucesso(`Requisição nº ${r.id} atendida. O saldo entra em ${r.solicitante.nome} quando o recebimento for confirmado em Transferências.`);
         this.salvando = false;
         this.fecharAtendimento();
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.salvando = false;
         this.carregar();
       },
@@ -242,7 +245,7 @@ export class RequisicaoComponent implements OnInit {
   // ----- Cancelamento -----
 
   abrirCancelamento(requisicao: Requisicao): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.erroCancelamento = '';
     this.cancelando = requisicao;
   }
@@ -253,7 +256,7 @@ export class RequisicaoComponent implements OnInit {
     this.erroCancelamento = '';
     this.requisicaoService.cancelar(requisicao.id, motivo).subscribe({
       next: () => {
-        this.mensagem = `Requisição nº ${requisicao.id} cancelada.`;
+        this.toast.sucesso(`Requisição nº ${requisicao.id} cancelada.`);
         this.salvandoCancelamento = false;
         this.cancelando = null;
         if (this.atendendo?.id === requisicao.id) {
@@ -274,11 +277,6 @@ export class RequisicaoComponent implements OnInit {
 
   statusTransferencia(valor: string): string {
     return STATUS_TRANSFERENCIA.find((s) => s.valor === valor)?.descricao.toLowerCase() ?? valor;
-  }
-
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
   }
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar

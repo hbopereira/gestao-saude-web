@@ -6,19 +6,23 @@ import { FormsModule } from '@angular/forms';
 import { TIPOS_UNIDADE } from '../../constantes/tipos-unidade';
 import { UnidadeSaude } from '../../model/unidade-saude';
 import { AuthService } from '../../../seguranca/auth.service';
+import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { preenchido } from '../../../util/validacoes';
 import { UnidadeSaudeService } from './unidade-saude.service';
 
 @Component({
   selector: 'app-unidade-saude',
-  imports: [FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './unidade-saude.component.html',
   styleUrl: './unidade-saude.component.css',
 })
 export class UnidadeSaudeComponent implements OnInit {
   auth = inject(AuthService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   tipos = TIPOS_UNIDADE;
 
@@ -33,8 +37,6 @@ export class UnidadeSaudeComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -89,7 +91,7 @@ export class UnidadeSaudeComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
 
     const unidade = { ...this.novaUnidade, cnes: this.novaUnidade.cnes?.trim() || null };
 
@@ -99,7 +101,7 @@ export class UnidadeSaudeComponent implements OnInit {
 
     requisicao.subscribe({
       next: () => {
-        this.mensagem = this.editandoId !== null ? 'Unidade atualizada.' : 'Unidade cadastrada.';
+        this.toast.sucesso(this.editandoId !== null ? 'Unidade atualizada.' : 'Unidade cadastrada.');
         this.salvando = false;
         this.novaUnidadeForm();
         this.carregar();
@@ -112,7 +114,7 @@ export class UnidadeSaudeComponent implements OnInit {
   }
 
   editarUnidade(unidade: UnidadeSaude): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.editandoId = unidade.id!;
     this.novaUnidade = { ...unidade, cnes: unidade.cnes ?? '' };
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -124,10 +126,10 @@ export class UnidadeSaudeComponent implements OnInit {
   }
 
   inativarUnidade(unidade: UnidadeSaude): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.unidadeSaudeService.inativar(unidade.id!).subscribe({
       next: () => {
-        this.mensagem = `${unidade.nome} inativada.`;
+        this.toast.sucesso(`${unidade.nome} inativada.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -135,10 +137,10 @@ export class UnidadeSaudeComponent implements OnInit {
   }
 
   reativarUnidade(unidade: UnidadeSaude): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.unidadeSaudeService.atualizar(unidade.id!, { ...unidade, ativo: true }).subscribe({
       next: () => {
-        this.mensagem = `${unidade.nome} reativada.`;
+        this.toast.sucesso(`${unidade.nome} reativada.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -153,13 +155,8 @@ export class UnidadeSaudeComponent implements OnInit {
     return { nome: '', cnes: '', tipo: '', endereco: '' };
   }
 
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
-  }
-
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }

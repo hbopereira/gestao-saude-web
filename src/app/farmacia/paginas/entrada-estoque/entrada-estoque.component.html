@@ -1,16 +1,5 @@
 <h4 class="mb-3">Entradas de estoque</h4>
 
-<!-- MENSAGENS -->
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
-
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <!-- FORMULÁRIO -->
 <div class="card mb-4">
   <div class="card-body">
@@ -64,7 +53,7 @@
 
       <div class="col-md-7 col-xl-3">
         <label class="form-label" for="cnpjFabricante">CNPJ do fabricante (opcional)</label>
-        <input id="cnpjFabricante" type="text" class="form-control" [(ngModel)]="novaEntrada.cnpjFabricante"
+        <input id="cnpjFabricante" appMascara="cnpj" type="text" class="form-control" [(ngModel)]="novaEntrada.cnpjFabricante"
           maxlength="18" [class.is-invalid]="cnpjComErro()">
         <div class="invalid-feedback">CNPJ inválido</div>
         <div class="form-text">Exigido no envio à BNAFAR</div>
@@ -84,7 +73,7 @@
 
 <!-- TABELA -->
 <div class="table-responsive">
-  <table class="table table-striped table-bordered align-middle">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle">
 
     <thead class="table-light">
       <tr>

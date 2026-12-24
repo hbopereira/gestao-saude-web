@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
+import { ToastService } from '../../templates/toast/toast.service';
 import { AuthService } from '../../seguranca/auth.service';
 
 export const SENHA_MINIMO = 8;
@@ -17,13 +18,12 @@ export const SENHA_MAXIMO = 72;
 export class TrocarSenhaComponent {
   auth = inject(AuthService);
   private router = inject(Router);
+  private toast = inject(ToastService);
 
   senhaAtual = '';
   novaSenha = '';
   confirmacao = '';
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   tamanhoValido(): boolean {
     return this.novaSenha.length >= SENHA_MINIMO && this.novaSenha.length <= SENHA_MAXIMO;
@@ -42,7 +42,7 @@ export class TrocarSenhaComponent {
       return;
     }
     this.salvando = true;
-    this.erro = '';
+    this.toast.limpar();
     const obrigatoria = this.auth.usuario?.trocarSenha;
     this.auth.trocarSenha(this.senhaAtual, this.novaSenha).subscribe({
       next: () => {
@@ -51,11 +51,11 @@ export class TrocarSenhaComponent {
         if (obrigatoria) {
           this.router.navigateByUrl('/');
         } else {
-          this.mensagem = 'Senha alterada.';
+          this.toast.sucesso('Senha alterada.');
         }
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+        this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
         this.salvando = false;
       },
     });

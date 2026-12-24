@@ -1,16 +1,5 @@
 <h4 class="mb-3">Veículos</h4>
 
-<!-- MENSAGENS -->
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
-
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <!-- FORMULÁRIO -->
 <div class="card mb-4">
   <div class="card-body">
@@ -26,7 +15,7 @@
 
       <div class="col-md-6 col-xl-2">
         <label class="form-label" for="placa">Placa</label>
-        <input id="placa" type="text" class="form-control text-uppercase" [(ngModel)]="novo.placa" maxlength="8"
+        <input id="placa" appMascara="placa" type="text" class="form-control text-uppercase" [(ngModel)]="novo.placa" maxlength="8"
           autocomplete="off" [class.is-invalid]="placaComErro()">
         <div class="invalid-feedback">Use ABC1D23 ou ABC-1234</div>
       </div>
@@ -75,7 +64,7 @@
 
 <!-- TABELA -->
 <div class="table-responsive">
-  <table class="table table-striped table-bordered align-middle">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle">
 
     <thead class="table-light">
       <tr>

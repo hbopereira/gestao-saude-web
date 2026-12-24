@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 
 import { SEM_DADOS, graficoTotais, nomeMes } from '../../../templates/grafico/dados-grafico';
 import { GraficoComponent } from '../../../templates/grafico/grafico.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { TIPOS_SAIDA } from '../../constantes/tipos-saida';
 import { PainelFarmacia } from '../../model/painel-farmacia';
 import { PainelFarmaciaService } from './painel-farmacia.service';
@@ -12,7 +13,7 @@ import { PainelFarmaciaService } from './painel-farmacia.service';
 // Indicadores da farmácia na tela inicial
 @Component({
   selector: 'app-painel-farmacia',
-  imports: [DatePipe, GraficoComponent, NgFor, NgIf, RouterLink],
+  imports: [DatePipe, GraficoComponent, NgFor, NgIf, RouterLink, TabelaCartoesDirective],
   templateUrl: './painel-farmacia.component.html',
   styleUrl: '../../../templates/painel/painel.css',
 })

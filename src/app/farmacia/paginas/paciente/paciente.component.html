@@ -1,16 +1,5 @@
 <h4 class="mb-3">Pacientes</h4>
 
-<!-- MENSAGENS -->
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
-
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <!-- FORMULÁRIO (a farmácia também cadastra; só o admin inativa) -->
 <div class="card mb-4">
   <div class="card-body">
@@ -36,14 +25,14 @@
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="cpf">CPF</label>
-        <input id="cpf" class="form-control" [(ngModel)]="novoPaciente.cpf" type="text" maxlength="14"
+        <input id="cpf" appMascara="cpf" class="form-control" [(ngModel)]="novoPaciente.cpf" type="text" maxlength="14"
           placeholder="000.000.000-00" autocomplete="off" [class.is-invalid]="cpfComErro()">
         <div class="invalid-feedback">CPF inválido</div>
       </div>
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="cns">Cartão do SUS (CNS)</label>
-        <input id="cns" class="form-control" [(ngModel)]="novoPaciente.cns" type="text" maxlength="18"
+        <input id="cns" appMascara="cns" class="form-control" [(ngModel)]="novoPaciente.cns" type="text" maxlength="18"
           placeholder="000 0000 0000 0000" autocomplete="off" [class.is-invalid]="cnsComErro()">
         <div class="invalid-feedback">Número do cartão inválido</div>
         <div class="form-text">Informe o CPF, o cartão ou os dois</div>
@@ -51,7 +40,7 @@
 
       <div class="col-md-4 col-xl-2">
         <label class="form-label" for="telefone">Telefone (opcional)</label>
-        <input id="telefone" class="form-control" [(ngModel)]="novoPaciente.telefone" type="tel" maxlength="20"
+        <input id="telefone" appMascara="telefone" class="form-control" [(ngModel)]="novoPaciente.telefone" type="tel" maxlength="20"
           placeholder="(43) 90000-0000" autocomplete="off">
       </div>
 
@@ -94,7 +83,7 @@
 
 <!-- TABELA -->
 <div class="table-responsive">
-  <table class="table table-striped table-bordered align-middle">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle">
 
     <thead class="table-light">
       <tr>
@@ -118,7 +107,7 @@
         <td class="text-nowrap">{{ paciente.dataNascimento | date:'dd/MM/yyyy' }}</td>
         <td class="text-nowrap">{{ formatarCpf(paciente.cpf) || '-' }}</td>
         <td class="text-nowrap">{{ formatarCns(paciente.cns) || '-' }}</td>
-        <td>{{ paciente.telefone || '-' }}</td>
+        <td>{{ formatarTelefone(paciente.telefone) || '-' }}</td>
         <td>
           <span class="badge" [class.text-bg-success]="paciente.ativo" [class.text-bg-secondary]="!paciente.ativo">
             {{ paciente.ativo ? 'Ativo' : 'Inativo' }}

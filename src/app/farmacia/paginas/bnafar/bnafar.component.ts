@@ -7,19 +7,23 @@ import { Subscription } from 'rxjs';
 
 import { ConferenciaBnafar, DadosLote, PendenciaBnafar } from '../../model/bnafar';
 import { AuthService } from '../../../seguranca/auth.service';
+import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { baixarArquivo } from '../../../util/arquivos';
 import { cnpjValido, hoje, limparCnpj, ontem, preenchido } from '../../../util/validacoes';
 import { BnafarService } from './bnafar.service';
 
 @Component({
   selector: 'app-bnafar',
-  imports: [FormsModule, NgFor, NgIf, PaginacaoComponent, RouterLink],
+  imports: [FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, RouterLink, TabelaCartoesDirective],
   templateUrl: './bnafar.component.html',
 })
 export class BnafarComponent implements OnInit {
   auth = inject(AuthService);
   private bnafarService = inject(BnafarService);
+  private toast = inject(ToastService);
 
   hoje = hoje();
   // O Ministério recebe todo dia a posição do dia anterior
@@ -35,8 +39,6 @@ export class BnafarComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   ngOnInit(): void {
     this.conferir();
@@ -56,7 +58,7 @@ export class BnafarComponent implements OnInit {
   irParaPagina(pagina: number): void {
     this.consulta?.unsubscribe();
     this.pagina = pagina;
-    this.erro = '';
+    this.toast.limparErros();
     this.carregando = true;
     this.consulta = this.bnafarService.conferir(this.data, pagina, this.tamanho).subscribe({
       next: (conferencia) => {
@@ -76,8 +78,7 @@ export class BnafarComponent implements OnInit {
   }
 
   completar(pendencia: PendenciaBnafar): void {
-    this.mensagem = '';
-    this.erro = '';
+    this.toast.limpar();
     this.lote = pendencia;
     this.dados = { valorUnitario: null, cnpjFabricante: '' };
   }
@@ -102,13 +103,13 @@ export class BnafarComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.erro = '';
+    this.toast.limpar();
     this.bnafarService.completarLote(this.lote!.id, {
       valorUnitario: this.dados.valorUnitario,
       cnpjFabricante: limparCnpj(this.dados.cnpjFabricante) || null,
     }).subscribe({
       next: () => {
-        this.mensagem = 'Lote atualizado.';
+        this.toast.sucesso('Lote atualizado.');
         this.salvando = false;
         this.lote = null;
         this.irParaPagina(this.pagina);
@@ -122,7 +123,7 @@ export class BnafarComponent implements OnInit {
 
   baixar(): void {
     const data = this.data;
-    this.erro = '';
+    this.toast.limpar();
     this.bnafarService.gerar(data).subscribe({
       next: (registros) => baixarArquivo(
         new Blob([JSON.stringify(registros, null, 2)], { type: 'application/json' }),
@@ -133,6 +134,6 @@ export class BnafarComponent implements OnInit {
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }

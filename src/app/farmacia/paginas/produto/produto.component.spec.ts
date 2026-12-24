@@ -2,9 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ToastService } from '../../../templates/toast/toast.service';
 import { ProdutoComponent } from './produto.component';
 
 const LISTA_VAZIA = { content: [], page: { size: 20, number: 0, totalElements: 0, totalPages: 0 } };
+
+const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('ProdutoComponent', () => {
   let fixture: ComponentFixture<ProdutoComponent>;
@@ -73,7 +76,7 @@ describe('ProdutoComponent', () => {
     });
     requisicao.flush({});
     http.expectOne((r) => r.method === 'GET').flush(LISTA_VAZIA);
-    expect(component.mensagem).toBe('Produto cadastrado.');
+    expect(toast()).toBe('Produto cadastrado.');
   });
 
   it('deve recusar código CATMAT fora do formato', () => {
@@ -113,6 +116,6 @@ describe('ProdutoComponent', () => {
       .flush({ detail: 'Produto já cadastrado com o id 1' }, { status: 409, statusText: 'Conflict' });
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.alert-danger').textContent).toContain('já cadastrado com o id 1');
+    expect(toast()).toContain('já cadastrado com o id 1');
   });
 });

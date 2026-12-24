@@ -5,21 +5,26 @@ import { FormsModule } from '@angular/forms';
 
 import { Paciente } from '../../model/paciente';
 import { AuthService } from '../../../seguranca/auth.service';
+import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { cnsValido, cpfValido, formatarCns, formatarCpf, hoje, preenchido } from '../../../util/validacoes';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
+import { cnsValido, cpfValido, formatarCns, formatarCpf, formatarTelefone, hoje, preenchido } from '../../../util/validacoes';
 import { PacienteService } from './paciente.service';
 
 @Component({
   selector: 'app-paciente',
-  imports: [DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [DatePipe, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './paciente.component.html',
   styleUrl: './paciente.component.css',
 })
 export class PacienteComponent implements OnInit {
   auth = inject(AuthService);
   private pacienteService = inject(PacienteService);
+  private toast = inject(ToastService);
 
   formatarCpf = formatarCpf;
+  formatarTelefone = formatarTelefone;
   formatarCns = formatarCns;
   hoje = hoje();
 
@@ -34,8 +39,6 @@ export class PacienteComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -94,7 +97,7 @@ export class PacienteComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
 
     // Campos opcionais vazios vão como nulo
     const p = this.novoPaciente;
@@ -113,7 +116,7 @@ export class PacienteComponent implements OnInit {
 
     requisicao.subscribe({
       next: () => {
-        this.mensagem = this.editandoId !== null ? 'Paciente atualizado.' : 'Paciente cadastrado.';
+        this.toast.sucesso(this.editandoId !== null ? 'Paciente atualizado.' : 'Paciente cadastrado.');
         this.salvando = false;
         this.novoPacienteForm();
         this.carregar();
@@ -126,14 +129,14 @@ export class PacienteComponent implements OnInit {
   }
 
   editarPaciente(paciente: Paciente): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.editandoId = paciente.id!;
     this.novoPaciente = {
       ...paciente,
       cpf: formatarCpf(paciente.cpf),
       cns: formatarCns(paciente.cns),
       nomeMae: paciente.nomeMae ?? '',
-      telefone: paciente.telefone ?? '',
+      telefone: formatarTelefone(paciente.telefone),
       endereco: paciente.endereco ?? '',
     };
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -145,10 +148,10 @@ export class PacienteComponent implements OnInit {
   }
 
   inativarPaciente(paciente: Paciente): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.pacienteService.inativar(paciente.id!).subscribe({
       next: () => {
-        this.mensagem = `${paciente.nome} inativado.`;
+        this.toast.sucesso(`${paciente.nome} inativado.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -156,10 +159,10 @@ export class PacienteComponent implements OnInit {
   }
 
   reativarPaciente(paciente: Paciente): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.pacienteService.atualizar(paciente.id!, { ...paciente, ativo: true }).subscribe({
       next: () => {
-        this.mensagem = `${paciente.nome} reativado.`;
+        this.toast.sucesso(`${paciente.nome} reativado.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -170,13 +173,8 @@ export class PacienteComponent implements OnInit {
     return { nome: '', cpf: '', cns: '', dataNascimento: '', nomeMae: '', telefone: '', endereco: '' };
   }
 
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
-  }
-
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }

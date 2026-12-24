@@ -1,10 +1,5 @@
 <h4 class="mb-3">Sugestão de compra</h4>
 
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <!-- FILTROS -->
 <div class="card mb-4">
   <div class="card-body">
@@ -43,8 +38,13 @@
 </div>
 
 <!-- TABELA -->
+<!-- No celular, o cabeçalho da tabela não aparece -->
+<div class="form-check mb-2 d-md-none" *ngIf="sugestoes.length">
+  <input id="todosCelular" type="checkbox" class="form-check-input" [checked]="todosDaPagina()" (change)="alternarPagina()">
+  <label class="form-check-label" for="todosCelular">Escolher todos desta página</label>
+</div>
 <div class="table-responsive">
-  <table class="table table-bordered align-middle">
+  <table appTabelaCartoes class="table table-bordered align-middle">
 
     <thead class="table-light">
       <tr>

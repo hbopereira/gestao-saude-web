@@ -1,16 +1,5 @@
 <h4 class="mb-3">Fornecedores</h4>
 
-<!-- MENSAGENS -->
-<div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-  {{ mensagem }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-</div>
-
-<div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-  {{ erro }}
-  <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-</div>
-
 <!-- FORMULÁRIO (só o admin cadastra; a farmácia apenas consulta) -->
 <div class="card mb-4" *ngIf="auth.ehAdmin">
   <div class="card-body">
@@ -27,7 +16,7 @@
 
       <div class="col-md-4 col-xl-3">
         <label class="form-label" for="cnpj">CNPJ</label>
-        <input id="cnpj" type="text" class="form-control" [(ngModel)]="novoFornecedor.cnpj" maxlength="18"
+        <input id="cnpj" appMascara="cnpj" type="text" class="form-control" [(ngModel)]="novoFornecedor.cnpj" maxlength="18"
           placeholder="00.000.000/0000-00" [class.is-invalid]="cnpjComErro()">
         <div class="invalid-feedback">CNPJ inválido</div>
       </div>
@@ -40,7 +29,7 @@
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="telefone">Telefone (opcional)</label>
-        <input id="telefone" type="tel" class="form-control" [(ngModel)]="novoFornecedor.telefone" maxlength="20"
+        <input id="telefone" appMascara="telefone" type="tel" class="form-control" [(ngModel)]="novoFornecedor.telefone" maxlength="20"
           placeholder="(43) 3333-0000">
       </div>
 
@@ -85,7 +74,7 @@
 
 <!-- TABELA -->
 <div class="table-responsive">
-  <table class="table table-striped table-bordered align-middle">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle">
 
     <thead class="table-light">
       <tr>
@@ -106,7 +95,7 @@
           <div class="small text-muted" *ngIf="fornecedor.nomeFantasia">{{ fornecedor.nomeFantasia }}</div>
         </td>
         <td class="text-nowrap">{{ formatarCnpj(fornecedor.cnpj) }}</td>
-        <td>{{ fornecedor.telefone || '-' }}</td>
+        <td>{{ formatarTelefone(fornecedor.telefone) || '-' }}</td>
         <td>{{ fornecedor.email || '-' }}</td>
         <td>
           <span class="badge" [class.text-bg-success]="fornecedor.ativo" [class.text-bg-secondary]="!fornecedor.ativo">

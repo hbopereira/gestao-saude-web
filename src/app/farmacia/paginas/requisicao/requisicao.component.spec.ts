@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ToastService } from '../../../templates/toast/toast.service';
 import { RequisicaoComponent } from './requisicao.component';
 
 const pagina = (content: object[]) => ({
@@ -15,6 +16,8 @@ const REQUISICAO = {
   id: 7, solicitante: { id: 3, nome: 'Posto' }, fornecedora: { id: 4, nome: 'Almoxarifado' }, status: 'PENDENTE',
   itens: [{ id: 1, produto: GAZE, quantidade: 10, quantidadeAtendida: null }],
 } as never;
+
+const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('RequisicaoComponent', () => {
   let component: RequisicaoComponent;
@@ -63,7 +66,7 @@ describe('RequisicaoComponent', () => {
     requisicao.flush(REQUISICAO);
     responderLista();
     expect(component.itens).toEqual([]);
-    expect(component.mensagem).toContain('Almoxarifado');
+    expect(toast()).toContain('Almoxarifado');
   });
 
   it('deve atender com os lotes sugeridos e barrar o que passa do pedido', () => {
@@ -85,6 +88,6 @@ describe('RequisicaoComponent', () => {
     requisicao.flush(REQUISICAO);
     responderLista();
     expect(component.atendendo).toBeNull();
-    expect(component.mensagem).toContain('Posto');
+    expect(toast()).toContain('Posto');
   });
 });

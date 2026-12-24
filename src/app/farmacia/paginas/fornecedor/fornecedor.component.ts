@@ -5,21 +5,26 @@ import { FormsModule } from '@angular/forms';
 
 import { Fornecedor } from '../../model/fornecedor';
 import { AuthService } from '../../../seguranca/auth.service';
+import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { cnpjValido, formatarCnpj, preenchido } from '../../../util/validacoes';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
+import { cnpjValido, formatarCnpj, formatarTelefone, preenchido } from '../../../util/validacoes';
 import { FornecedorService } from './fornecedor.service';
 
 @Component({
   selector: 'app-fornecedor',
-  imports: [FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './fornecedor.component.html',
   styleUrl: './fornecedor.component.css',
 })
 export class FornecedorComponent implements OnInit {
   auth = inject(AuthService);
   private fornecedorService = inject(FornecedorService);
+  private toast = inject(ToastService);
 
   formatarCnpj = formatarCnpj;
+  formatarTelefone = formatarTelefone;
 
   fornecedores: Fornecedor[] = [];
   novoFornecedor: Fornecedor = this.fornecedorVazio();
@@ -32,8 +37,6 @@ export class FornecedorComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -92,7 +95,7 @@ export class FornecedorComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
 
     // Campos opcionais vazios vão como nulo
     const f = this.novoFornecedor;
@@ -109,7 +112,7 @@ export class FornecedorComponent implements OnInit {
 
     requisicao.subscribe({
       next: () => {
-        this.mensagem = this.editandoId !== null ? 'Fornecedor atualizado.' : 'Fornecedor cadastrado.';
+        this.toast.sucesso(this.editandoId !== null ? 'Fornecedor atualizado.' : 'Fornecedor cadastrado.');
         this.salvando = false;
         this.novoFornecedorForm();
         this.carregar();
@@ -122,13 +125,13 @@ export class FornecedorComponent implements OnInit {
   }
 
   editarFornecedor(fornecedor: Fornecedor): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.editandoId = fornecedor.id!;
     this.novoFornecedor = {
       ...fornecedor,
       cnpj: formatarCnpj(fornecedor.cnpj),
       nomeFantasia: fornecedor.nomeFantasia ?? '',
-      telefone: fornecedor.telefone ?? '',
+      telefone: formatarTelefone(fornecedor.telefone),
       email: fornecedor.email ?? '',
     };
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -140,10 +143,10 @@ export class FornecedorComponent implements OnInit {
   }
 
   inativarFornecedor(fornecedor: Fornecedor): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.fornecedorService.inativar(fornecedor.id!).subscribe({
       next: () => {
-        this.mensagem = `${fornecedor.razaoSocial} inativado.`;
+        this.toast.sucesso(`${fornecedor.razaoSocial} inativado.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -151,10 +154,10 @@ export class FornecedorComponent implements OnInit {
   }
 
   reativarFornecedor(fornecedor: Fornecedor): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.fornecedorService.atualizar(fornecedor.id!, { ...fornecedor, ativo: true }).subscribe({
       next: () => {
-        this.mensagem = `${fornecedor.razaoSocial} reativado.`;
+        this.toast.sucesso(`${fornecedor.razaoSocial} reativado.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -165,13 +168,8 @@ export class FornecedorComponent implements OnInit {
     return { razaoSocial: '', nomeFantasia: '', cnpj: '', telefone: '', email: '' };
   }
 
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
-  }
-
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }

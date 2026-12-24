@@ -1,0 +1,13 @@
+<!-- O leitor de tela anuncia o que entra aqui -->
+<div class="toast-container position-fixed top-0 end-0 p-3 nao-imprimir" aria-live="polite">
+  <div *ngFor="let t of toast.mensagens()" class="toast show border-0" [class.text-bg-success]="!t.erro"
+    [class.text-bg-danger]="t.erro" [attr.role]="t.erro ? 'alert' : 'status'">
+    <div class="d-flex">
+      <div class="toast-body d-flex gap-2">
+        <i class="bi" [class.bi-check-circle-fill]="!t.erro" [class.bi-exclamation-triangle-fill]="t.erro" aria-hidden="true"></i>
+        <span>{{ t.texto }}</span>
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" aria-label="Fechar mensagem" (click)="toast.fechar(t)"></button>
+    </div>
+  </div>
+</div>

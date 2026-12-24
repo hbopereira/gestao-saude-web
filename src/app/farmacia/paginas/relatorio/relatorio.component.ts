@@ -11,6 +11,7 @@ import { UnidadeSaude } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { baixarArquivo } from '../../../util/arquivos';
 import { hoje } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
@@ -27,6 +28,7 @@ export class RelatorioComponent {
   private relatorioService = inject(RelatorioService);
   private produtoService = inject(ProdutoService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   // Inclui inativos, que ainda podem ter movimento no período
   buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto);
@@ -56,7 +58,6 @@ export class RelatorioComponent {
   carregando = false;
   baixando = false;
   preparando = false;
-  erro = '';
 
   // O que está na tela deixa de valer quando um filtro muda
   mudarFiltro(): void {
@@ -65,7 +66,7 @@ export class RelatorioComponent {
     this.preparando = false;
     this.relatorio = null;
     this.completo = null;
-    this.erro = '';
+    this.toast.limpar();
   }
 
   mudarTipo(): void {
@@ -107,7 +108,7 @@ export class RelatorioComponent {
     this.consulta?.unsubscribe();
     this.preparando = false;
     this.completo = null;
-    this.erro = '';
+    this.toast.limpar();
     this.carregando = true;
     this.consulta = this.relatorioService.pagina(this.filtroGerado!, pagina, this.tamanho).subscribe({
       next: (relatorio) => {
@@ -115,7 +116,7 @@ export class RelatorioComponent {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.carregando = false;
       },
     });
@@ -136,7 +137,7 @@ export class RelatorioComponent {
       window.print();
       return;
     }
-    this.erro = '';
+    this.toast.limpar();
     this.completo = null;
     this.preparando = true;
     this.consulta = this.relatorioService.gerar(this.filtroGerado!).subscribe({
@@ -146,7 +147,7 @@ export class RelatorioComponent {
         afterNextRender(() => window.print(), { injector: this.injector });
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.preparando = false;
       },
     });
@@ -155,14 +156,14 @@ export class RelatorioComponent {
   baixarExcel(): void {
     const filtro = this.filtroGerado!;
     this.baixando = true;
-    this.erro = '';
+    this.toast.limpar();
     this.relatorioService.excel(filtro).subscribe({
       next: (arquivo) => {
         baixarArquivo(arquivo, `${filtro.tipo.toLowerCase().replaceAll('_', '-')}-${filtro.fim}.xlsx`);
         this.baixando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = e.error?.detail ?? 'Não foi possível gerar o Excel. Gere o relatório de novo e tente outra vez.';
+        this.toast.erro(e.error?.detail ?? 'Não foi possível gerar o Excel. Gere o relatório de novo e tente outra vez.');
         this.baixando = false;
       },
     });

@@ -1,16 +1,6 @@
 <div class="nao-imprimir">
   <h4 class="mb-3">Inventário</h4>
 
-  <!-- MENSAGENS -->
-  <div class="alert alert-success alert-dismissible" role="status" *ngIf="mensagem">
-    {{ mensagem }}
-    <button type="button" class="btn-close" aria-label="Fechar" (click)="mensagem = ''"></button>
-  </div>
-
-  <div class="alert alert-danger alert-dismissible" role="alert" *ngIf="erro">
-    {{ erro }}
-    <button type="button" class="btn-close" aria-label="Fechar" (click)="erro = ''"></button>
-  </div>
 </div>
 
 <!-- FOLHA PARA IMPRIMIR -->
@@ -51,7 +41,7 @@
   </div>
 
   <div class="table-responsive">
-    <table class="table table-bordered align-middle">
+    <table appTabelaCartoes class="table table-bordered align-middle">
       <thead class="table-light">
         <tr>
           <th>Nº</th>
@@ -185,7 +175,7 @@
   </div>
 
   <div class="table-responsive">
-    <table class="table table-bordered align-middle">
+    <table appTabelaCartoes class="table table-bordered align-middle">
       <thead class="table-light">
         <tr>
           <th>Produto</th>

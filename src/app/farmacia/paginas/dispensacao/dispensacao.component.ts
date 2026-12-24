@@ -14,8 +14,10 @@ import { SaidaEstoque } from '../../model/saida-estoque';
 import { UnidadeSaude } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
-import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
+import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { formatarCns, formatarCpf, hoje, preenchido } from '../../../util/validacoes';
 import { PacienteService } from '../paciente/paciente.service';
 import { SaidaEstoqueService } from '../saida-estoque/saida-estoque.service';
@@ -24,8 +26,10 @@ import { DispensacaoService } from './dispensacao.service';
 
 @Component({
   selector: 'app-dispensacao',
-  imports: [BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf,
-    PaginacaoComponent, RouterLink],
+  imports: [
+    BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf,
+    PaginacaoComponent, RouterLink, TabelaCartoesDirective,
+  ],
   templateUrl: './dispensacao.component.html',
 })
 export class DispensacaoComponent implements OnInit {
@@ -33,6 +37,7 @@ export class DispensacaoComponent implements OnInit {
   private pacienteService = inject(PacienteService);
   private saidaService = inject(SaidaEstoqueService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
+  private toast = inject(ToastService);
 
   private itensLote = viewChild(ItensLoteComponent);
 
@@ -64,8 +69,6 @@ export class DispensacaoComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   estornando: SaidaEstoque | null = null;
   salvandoEstorno = false;
@@ -87,7 +90,7 @@ export class DispensacaoComponent implements OnInit {
         this.carregando = false;
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.carregando = false;
       },
     });
@@ -136,7 +139,7 @@ export class DispensacaoComponent implements OnInit {
           this.receita.compradorDocumento = this.documento(p);
         }
       },
-      error: (e: HttpErrorResponse) => (this.erro = this.textoErro(e)),
+      error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
     });
   }
 
@@ -181,7 +184,7 @@ export class DispensacaoComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     const r = this.receita;
     const controlado = this.temControlado();
     this.dispensacaoService.registrar({
@@ -200,14 +203,14 @@ export class DispensacaoComponent implements OnInit {
       })),
     }).subscribe({
       next: (salva) => {
-        this.mensagem = `Dispensação registrada para ${salva.paciente.nome}.`;
+        this.toast.sucesso(`Dispensação registrada para ${salva.paciente.nome}.`);
         this.salvando = false;
         // Mantém a unidade para o próximo paciente da fila
         this.pacienteId = null;
         this.trocarPaciente();
       },
       error: (e: HttpErrorResponse) => {
-        this.erro = this.textoErro(e);
+        this.toast.erro(this.textoErro(e));
         this.salvando = false;
         // Outra unidade pode ter entregado neste meio-tempo
         this.conferirRetiradas();
@@ -216,7 +219,7 @@ export class DispensacaoComponent implements OnInit {
   }
 
   abrirEstorno(item: SaidaEstoque): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.erroEstorno = '';
     this.estornando = item;
   }
@@ -230,7 +233,7 @@ export class DispensacaoComponent implements OnInit {
     this.erroEstorno = '';
     this.saidaService.estornar(this.estornando!.id!, motivo).subscribe({
       next: () => {
-        this.mensagem = 'Item estornado.';
+        this.toast.sucesso('Item estornado.');
         this.salvandoEstorno = false;
         this.estornando = null;
         this.conferirRetiradas();
@@ -265,7 +268,7 @@ export class DispensacaoComponent implements OnInit {
       .subscribe({
         next: (respostas) => (this.retiradas = respostas.filter((r) => r !== null)),
         // Sem o aviso na tela, a API ainda confere ao registrar
-        error: (e: HttpErrorResponse) => (this.erro = this.textoErro(e)),
+        error: (e: HttpErrorResponse) => this.toast.erro(this.textoErro(e)),
       });
   }
 
@@ -274,11 +277,6 @@ export class DispensacaoComponent implements OnInit {
       dataReceita: '', numeroReceita: '', prescritor: '', registroPrescritor: '',
       compradorNome: '', compradorDocumento: '', justificativa: '',
     };
-  }
-
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
   }
 
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar

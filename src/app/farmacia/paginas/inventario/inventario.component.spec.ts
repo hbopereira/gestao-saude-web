@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ToastService } from '../../../templates/toast/toast.service';
 import { InventarioComponent } from './inventario.component';
 
 const pagina = (content: object[], totalPages = 1) => ({
@@ -15,6 +16,8 @@ const ITEM = {
   id: 1, saldoSistema: null, quantidadeContada: null, diferenca: null,
   lote: { numero: 'A1', validade: '2090-01-01', produto: { nome: 'Gaze' } },
 };
+
+const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('InventarioComponent', () => {
   let component: InventarioComponent;
@@ -73,11 +76,11 @@ describe('InventarioComponent', () => {
   it('deve voltar o campo ao gravado quando o valor é inválido ou a gravação falha', () => {
     digitar('1.5');
     expect(campo().value).toBe('');
-    expect(component.erro).toContain('lote A1');
+    expect(toast()).toContain('lote A1');
     digitar('3');
     http.expectOne('/api/inventarios/5/itens/1').flush({ detail: 'Falhou' }, { status: 409, statusText: 'Erro' });
     expect(campo().value).toBe('');
-    expect(component.erro).toContain('Falhou');
+    expect(toast()).toContain('Falhou');
     expect(component.gravando.size).toBe(0);
   });
 

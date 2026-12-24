@@ -6,17 +6,21 @@ import { Observable } from 'rxjs';
 
 import { TIPOS_VEICULO } from '../../constantes/transporte';
 import { Veiculo } from '../../model/transporte';
+import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
+import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { ToastService } from '../../../templates/toast/toast.service';
 import { formatarPlaca, inteiroPositivo, placaValida, preenchido } from '../../../util/validacoes';
 import { VeiculoService } from './veiculo.service';
 
 @Component({
   selector: 'app-veiculo',
-  imports: [FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './veiculo.component.html',
 })
 export class VeiculoComponent implements OnInit {
   private veiculoService = inject(VeiculoService);
+  private toast = inject(ToastService);
 
   tipos = TIPOS_VEICULO;
   formatarPlaca = formatarPlaca;
@@ -33,8 +37,6 @@ export class VeiculoComponent implements OnInit {
 
   carregando = false;
   salvando = false;
-  mensagem = '';
-  erro = '';
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -85,14 +87,14 @@ export class VeiculoComponent implements OnInit {
       return;
     }
     this.salvando = true;
-    this.limparMensagens();
+    this.toast.limpar();
     const veiculo = this.novo;
     const requisicao = this.editandoId !== null
       ? this.veiculoService.atualizar(this.editandoId, veiculo)
       : this.veiculoService.salvar(veiculo);
     requisicao.subscribe({
       next: () => {
-        this.mensagem = this.editandoId !== null ? 'Veículo atualizado.' : 'Veículo cadastrado.';
+        this.toast.sucesso(this.editandoId !== null ? 'Veículo atualizado.' : 'Veículo cadastrado.');
         this.salvando = false;
         this.novoForm();
         this.carregar();
@@ -105,7 +107,7 @@ export class VeiculoComponent implements OnInit {
   }
 
   editar(veiculo: Veiculo): void {
-    this.limparMensagens();
+    this.toast.limpar();
     this.editandoId = veiculo.id!;
     this.novo = { ...veiculo, placa: formatarPlaca(veiculo.placa) };
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -117,13 +119,13 @@ export class VeiculoComponent implements OnInit {
   }
 
   mudarSituacao(veiculo: Veiculo): void {
-    this.limparMensagens();
+    this.toast.limpar();
     const requisicao = veiculo.ativo
       ? this.veiculoService.inativar(veiculo.id!)
       : this.veiculoService.atualizar(veiculo.id!, { ...veiculo, ativo: true });
     (requisicao as Observable<unknown>).subscribe({
       next: () => {
-        this.mensagem = `${veiculo.placa} ${veiculo.ativo ? 'inativado' : 'reativado'}.`;
+        this.toast.sucesso(`${veiculo.placa} ${veiculo.ativo ? 'inativado' : 'reativado'}.`);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -134,14 +136,8 @@ export class VeiculoComponent implements OnInit {
     return { placa: '', modelo: '', tipo: '', capacidade: null };
   }
 
-  private limparMensagens(): void {
-    this.mensagem = '';
-    this.erro = '';
-  }
-
   // Usa a mensagem da API; sem ela, a API provavelmente está fora do ar
   private mostrarErro(e: HttpErrorResponse): void {
-    this.erro = e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.toast.erro(e.error?.detail ?? 'Não foi possível acessar o servidor. Tente novamente.');
   }
 }
