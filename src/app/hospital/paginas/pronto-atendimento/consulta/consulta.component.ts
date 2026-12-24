@@ -8,11 +8,11 @@ import { EstornoComponent } from '../../../../templates/estorno/estorno.componen
 import { ErroCampoDirective } from '../../../../templates/erro-campo/erro-campo.directive';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';
-import { hoje, preenchido } from '../../../../util/validacoes';
+import { preenchido } from '../../../../util/validacoes';
 import { CONDUTAS, RISCOS } from '../../../constantes/hospital';
-import { Consulta, FichaAtendimento, ItemFila, SituacaoAmbulancia, StatusAtendimento, Transferencia } from '../../../model/atendimento';
-import { Alta } from '../../../model/alta';
+import { Consulta, FichaAtendimento, ItemFila, SituacaoAmbulancia, StatusAtendimento } from '../../../model/atendimento';
 import { Medicacao } from '../../../model/medicacao';
+import { altaValida, novaAlta, novaTransferencia, transferenciaValida } from '../../../util/conduta';
 import { horaOuDia, idade } from '../../../util/tempo';
 import { ListaMedicacaoComponent } from '../../medicacao/components/lista-medicacao/lista-medicacao.component';
 import { FiltroMedicacao, MedicacaoService } from '../../medicacao/medicacao.service';
@@ -108,12 +108,8 @@ export class ConsultaComponent implements OnInit {
     const c = this.consulta;
     return !!c?.conduta && preenchido(c.avaliacao) && (!this.exigeDiagnostico() || preenchido(c.diagnostico))
       && (c.conduta !== 'MEDICACAO' || (c.medicacoes.length > 0 && !this.prescricao()?.emEdicao()))
-      && (c.conduta !== 'TRANSFERENCIA' || this.transferenciaValida(c.transferencia))
-      && (c.conduta !== 'ALTA' || (this.altaValida(c.alta) && !this.alta()?.emEdicao()));
-  }
-
-  private altaValida(a: Alta): boolean {
-    return a.volta === 'NAO' || (!!a.volta && a.ate >= hoje() && (a.volta !== 'POSTO' || !!a.unidadeSaudeId));
+      && (c.conduta !== 'TRANSFERENCIA' || transferenciaValida(c.transferencia))
+      && (c.conduta !== 'ALTA' || (altaValida(c.alta) && !this.alta()?.emEdicao()));
   }
 
   // O que ainda impede a alta, para o botão desligado não ficar sem explicação
@@ -130,16 +126,12 @@ export class ConsultaComponent implements OnInit {
   }
 
   exigeDiagnostico(): boolean {
-    return this.consulta?.conduta === 'ALTA' || this.consulta?.conduta === 'TRANSFERENCIA';
-  }
-
-  private transferenciaValida(t: Transferencia): boolean {
-    return preenchido(t.destino) && (t.externa || t.urgente || !!t.previstaPara);
+    return ['ALTA', 'TRANSFERENCIA', 'INTERNACAO'].includes(this.consulta?.conduta ?? '');
   }
 
   rotuloConcluir(): string {
     const c = this.consulta;
-    return c?.conduta === 'MEDICACAO' ? 'Enviar para a enfermagem'
+    return c?.conduta === 'MEDICACAO' ? 'Enviar para a enfermagem' : c?.conduta === 'INTERNACAO' ? 'Pedir internação'
       : c?.conduta === 'TRANSFERENCIA' && !c.transferencia.externa ? 'Pedir ambulância' : 'Concluir';
   }
 
@@ -149,6 +141,7 @@ export class ConsultaComponent implements OnInit {
     switch (c.conduta) {
       case 'MEDICACAO': return `Medicação da senha ${senha} enviada para a enfermagem.`;
       case 'ALTA': return `Alta da senha ${senha} registrada.${c.alta.receita.length ? ' A farmácia já recebeu a receita.' : ''}`;
+      case 'INTERNACAO': return `Internação da senha ${senha} pedida. O paciente está na tela Leitos.`;
       case 'OBSERVACAO': return `Senha ${senha} em observação.`;
       case 'TRANSFERENCIA': return c.transferencia.externa ? `Atendimento da senha ${senha} encerrado.`
         : `Transferência da senha ${senha} pedida ao transporte.`;
@@ -230,11 +223,7 @@ export class ConsultaComponent implements OnInit {
     this.campos = {};
     this.consulta = ficha && {
       avaliacao: ficha.avaliacao ?? '', diagnostico: ficha.diagnostico, cid: ficha.cid, orientacoes: ficha.orientacoes, conduta: null,
-      medicacoes: [], transferencia: {
-        destino: ficha.transferenciaDestino ?? '', externa: false, urgente: true, previstaPara: null, maca: false, oxigenio: false,
-        enfermagem: false, acompanhante: false,
-      },
-      alta: { receita: [], volta: null, unidadeSaudeId: null, ate: '', recado: '' },
+      medicacoes: [], transferencia: novaTransferencia(ficha.transferenciaDestino ?? ''), alta: novaAlta(),
     };
     // Só quem já passou por um médico tem conduta anterior
     this.jaPrescrito = ficha?.conduta ? { atendimentoId: ficha.id } : null;

@@ -1,0 +1,32 @@
+<div #janela class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloLeito">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloLeito">{{ troca() ? 'Trocar de leito' : 'Escolher leito' }}</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="fw-semibold">{{ paciente() }}</p>
+        <label class="form-label" for="leito">Leito livre</label>
+        <select id="leito" class="form-select" [(ngModel)]="leitoId" [disabled]="!livres.length">
+          <option [ngValue]="null">{{ carregando ? 'Carregando...' : livres.length ? 'Escolha' : 'Nenhum leito livre' }}</option>
+          <option *ngFor="let l of livres" [ngValue]="l.id">{{ l.setor }}, {{ l.nome }}</option>
+        </select>
+        <div class="form-text" *ngIf="troca()">O leito de agora vai para a limpeza.</div>
+        <div class="form-text" *ngIf="!carregando && !livres.length">Se um leito já foi limpo, marque "Limpeza terminada" no mapa.</div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!leitoId || salvando" (click)="confirmar()">
+          {{ salvando ? 'Aguarde...' : troca() ? 'Trocar' : 'Internar' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

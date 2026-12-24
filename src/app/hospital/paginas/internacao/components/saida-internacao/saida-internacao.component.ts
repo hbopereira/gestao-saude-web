@@ -1,0 +1,113 @@
+import { Component, OnInit, inject, input, output, viewChild } from '@angular/core';
+import { NgFor, NgIf } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+
+import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
+import { ToastService } from '../../../../../templates/toast/toast.service';
+import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
+import { preenchido } from '../../../../../util/validacoes';
+import { Conduta, Consulta, SituacaoAmbulancia } from '../../../../model/atendimento';
+import { FichaInternacao } from '../../../../model/internacao';
+import { altaValida, novaAlta, novaTransferencia, transferenciaValida } from '../../../../util/conduta';
+import { AtendimentoService } from '../../../pronto-atendimento/atendimento.service';
+import { AltaComponent } from '../../../pronto-atendimento/components/alta/alta.component';
+import { TransferenciaComponent } from '../../../pronto-atendimento/components/transferencia/transferencia.component';
+import { InternacaoService } from '../../internacao.service';
+
+const SAIDAS: { valor: Conduta; descricao: string; icone: string; ajuda: string }[] = [
+  { valor: 'ALTA', descricao: 'Alta', icone: 'bi-house-check', ajuda: 'O paciente vai para casa, com receita e retorno se precisar' },
+  { valor: 'TRANSFERENCIA', descricao: 'Transferir', icone: 'bi-truck-front', ajuda: 'O leito fica livre quando a ambulância sair' },
+  { valor: 'EVASAO', descricao: 'Saiu sem alta', icone: 'bi-door-open', ajuda: 'O paciente foi embora sem a alta do médico' },
+  { valor: 'OBITO', descricao: 'Óbito', icone: 'bi-file-earmark-text', ajuda: 'Encerra a internação. A declaração de óbito é feita fora do sistema' },
+];
+
+// Como o paciente deixa o leito. Usa a mesma receita, retorno e ambulância do pronto-atendimento
+@Component({
+  selector: 'app-saida-internacao',
+  imports: [AltaComponent, ErroCampoDirective, FormsModule, NgFor, NgIf, TransferenciaComponent],
+  templateUrl: './saida-internacao.component.html',
+})
+export class SaidaInternacaoComponent implements OnInit {
+  private internacaoService = inject(InternacaoService);
+  private atendimentoService = inject(AtendimentoService);
+  private toast = inject(ToastService);
+
+  ficha = input.required<FichaInternacao>();
+  // true = imprimir a receita
+  registrada = output<boolean>();
+  fechada = output<void>();
+
+  private alta = viewChild(AltaComponent);
+
+  saidas = SAIDAS;
+  saida!: Consulta;
+  ambulancia: SituacaoAmbulancia | null = null;
+  campos: CamposComErro = {};
+  salvando = false;
+
+  ngOnInit(): void {
+    const f = this.ficha();
+    this.saida = {
+      avaliacao: '', diagnostico: f.diagnostico, cid: f.cid, orientacoes: null, conduta: null, medicacoes: [],
+      transferencia: novaTransferencia(f.transferenciaDestino ?? ''), alta: novaAlta(),
+    };
+    if (f.pedidoAmbulanciaId) {
+      this.atendimentoService.ambulancia(f.atendimentoId).subscribe({
+        next: (situacao) => {
+          if (situacao) {
+            this.ambulancia = situacao;
+            this.saida.transferencia = { ...situacao.necessidades, externa: false };
+          }
+        },
+        error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
+      });
+    }
+  }
+
+  ajuda(): string {
+    return this.saidas.find((s) => s.valor === this.saida.conduta)?.ajuda ?? 'Escolha como o paciente vai sair';
+  }
+
+  // O que ainda impede, para o botão desligado não ficar sem explicação
+  falta(): string {
+    const s = this.saida;
+    return !s.conduta ? '' : !preenchido(s.avaliacao) ? 'Falta o resumo da internação.'
+      : s.conduta !== 'EVASAO' && !preenchido(s.diagnostico) ? 'Falta o diagnóstico.'
+        : s.conduta === 'TRANSFERENCIA' && !transferenciaValida(s.transferencia) ? 'Informe para onde e quando o paciente vai.'
+          : s.conduta === 'ALTA' && this.alta()?.emEdicao() ? 'Falta adicionar à receita o medicamento que está nos campos.'
+            : s.conduta === 'ALTA' && !altaValida(s.alta) ? 'Informe se o paciente precisa voltar, onde e até quando.' : '';
+  }
+
+  valido(): boolean {
+    return !!this.saida.conduta && !this.falta() && !this.salvando;
+  }
+
+  rotulo(): string {
+    const s = this.saida;
+    return s.conduta === 'ALTA' ? 'Só dar alta' : s.conduta === 'TRANSFERENCIA' && !s.transferencia.externa ? 'Pedir ambulância' : 'Registrar saída';
+  }
+
+  confirmar(imprimir = false): void {
+    if (!this.valido()) {
+      return;
+    }
+    this.salvando = true;
+    this.campos = {};
+    this.toast.limpar();
+    this.internacaoService.darSaida(this.ficha().id, this.saida).subscribe({
+      next: () => {
+        const s = this.saida;
+        this.toast.sucesso(s.conduta === 'TRANSFERENCIA' && !s.transferencia.externa
+          ? 'Ambulância pedida. O leito fica livre quando ela sair com o paciente.'
+          : `Saída de ${this.ficha().pacienteNome} registrada. O leito foi para a limpeza.`);
+        this.registrada.emit(imprimir);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.toast.erro(textoErro(e));
+        this.campos = camposComErro(e);
+        this.salvando = false;
+      },
+    });
+  }
+}

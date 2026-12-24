@@ -1,0 +1,61 @@
+<div class="row g-4">
+
+  <div class="col-xl-6">
+    <h6>Sinais e anotações da enfermagem</h6>
+    <div class="alert alert-danger py-2" role="alert" *ngIf="sinais.erro">{{ sinais.erro }}</div>
+    <ul class="list-group mb-2">
+      <li class="list-group-item" *ngFor="let s of sinais.itens; trackBy: porId">
+        <div class="d-flex justify-content-between gap-2">
+          <span class="small text-muted">{{ horaOuDia(s.medidoEm) }}, {{ s.autor }}</span>
+          <button type="button" class="btn btn-link btn-sm p-0" *ngIf="aberta() && !s.anuladoEm && s.autorId === usuarioId" (click)="abrirAnulacao(s.id, true)"
+            [attr.aria-label]="'Anular o registro das ' + horaOuDia(s.medidoEm)">Anular</button>
+        </div>
+        <div [class.text-decoration-line-through]="s.anuladoEm">
+          <div class="d-flex flex-wrap column-gap-3">
+            <span *ngIf="s.temperatura !== null">Temperatura {{ s.temperatura | number:'1.1-1' }} °C</span>
+            <span *ngIf="s.pressaoSistolica !== null">Pressão {{ s.pressaoSistolica }}/{{ s.pressaoDiastolica }}</span>
+            <span *ngIf="s.saturacao !== null">Oxigênio {{ s.saturacao }}%</span>
+            <span *ngIf="s.batimentos !== null">Batimentos {{ s.batimentos }}</span>
+            <span *ngIf="s.respiracao !== null">Respirações {{ s.respiracao }}</span>
+            <span *ngIf="s.glicemia !== null">Glicemia {{ s.glicemia }}</span>
+            <span *ngIf="s.dor !== null">Dor {{ s.dor }} de 10</span>
+          </div>
+          <div class="text-danger" *ngIf="s.alterados && !s.anuladoEm">Fora do limite: {{ s.alterados }}</div>
+          <div *ngIf="s.anotacao" style="white-space: pre-line">{{ s.anotacao }}</div>
+        </div>
+        <div class="small text-muted" *ngIf="s.anuladoEm">Anulado: {{ s.motivoAnulacao }}</div>
+      </li>
+      <li class="list-group-item text-muted" *ngIf="!sinais.itens.length">{{ sinais.carregando ? 'Carregando...' : 'Nada registrado ainda' }}</li>
+    </ul>
+    <app-paginacao *ngIf="sinais.totalPaginas > 1" [pagina]="sinais.pagina" [totalPaginas]="sinais.totalPaginas"
+      [totalRegistros]="sinais.totalRegistros" (mudarPagina)="sinais.ir($event)"></app-paginacao>
+  </div>
+
+  <div class="col-xl-6">
+    <h6>Evolução médica</h6>
+    <div class="alert alert-danger py-2" role="alert" *ngIf="evolucoes.erro">{{ evolucoes.erro }}</div>
+    <ul class="list-group mb-2">
+      <li class="list-group-item" *ngFor="let e of evolucoes.itens; trackBy: porId">
+        <div class="d-flex justify-content-between gap-2">
+          <span class="small text-muted">{{ horaOuDia(e.registradaEm) }}, {{ e.autor }}</span>
+          <button type="button" class="btn btn-link btn-sm p-0" *ngIf="aberta() && !e.anuladaEm && e.autorId === usuarioId" (click)="abrirAnulacao(e.id, false)"
+            [attr.aria-label]="'Anular a evolução das ' + horaOuDia(e.registradaEm)">Anular</button>
+        </div>
+        <div [class.text-decoration-line-through]="e.anuladaEm">
+          <div *ngIf="e.texto" style="white-space: pre-line">{{ e.texto }}</div>
+          <div class="small" *ngIf="e.cuidados">Cuidados: {{ e.cuidados }}</div>
+          <div class="small text-muted">Sinais a cada {{ e.sinaisCadaHoras }} h</div>
+        </div>
+        <div class="small text-muted" *ngIf="e.anuladaEm">Anulado: {{ e.motivoAnulacao }}</div>
+      </li>
+      <li class="list-group-item text-muted" *ngIf="!evolucoes.itens.length">{{ evolucoes.carregando ? 'Carregando...' : 'Nada registrado ainda' }}</li>
+    </ul>
+    <app-paginacao *ngIf="evolucoes.totalPaginas > 1" [pagina]="evolucoes.pagina" [totalPaginas]="evolucoes.totalPaginas"
+      [totalRegistros]="evolucoes.totalRegistros" (mudarPagina)="evolucoes.ir($event)"></app-paginacao>
+  </div>
+
+</div>
+
+<app-estorno *ngIf="anulando as a" titulo="Anular registro" acao="Anular" rotuloMotivo="Motivo"
+  [descricao]="a.sinais ? 'Estes sinais deixam de valer para o alerta.' : 'O texto continua visível, riscado. Os cuidados e a prescrição não mudam.'"
+  [salvando]="salvando" [erro]="erro" (confirmar)="anular($event)" (cancelar)="anulando = null"></app-estorno>

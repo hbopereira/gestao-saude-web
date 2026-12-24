@@ -1,0 +1,50 @@
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">Saída do paciente</h5>
+      <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechada.emit()"></button>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn" *ngFor="let op of saidas" [class.btn-dark]="saida.conduta === op.valor"
+        [class.btn-outline-secondary]="saida.conduta !== op.valor" [attr.aria-pressed]="saida.conduta === op.valor" (click)="saida.conduta = op.valor">
+        <i class="bi" [class]="op.icone" aria-hidden="true"></i>
+        {{ op.descricao }}
+      </button>
+    </div>
+    <div class="form-text mb-3">{{ ajuda() }}</div>
+
+    <ng-container *ngIf="saida.conduta">
+      <label class="form-label" for="resumoSaida">Resumo da internação</label>
+      <textarea id="resumoSaida" [appErroCampo]="campos['avaliacao']" class="form-control mb-3" rows="4" maxlength="4000" [(ngModel)]="saida.avaliacao"></textarea>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-9">
+          <label class="form-label" for="diagnosticoSaida">Diagnóstico{{ saida.conduta === 'EVASAO' ? ' (opcional)' : '' }}</label>
+          <input id="diagnosticoSaida" [appErroCampo]="campos['diagnostico']" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="saida.diagnostico">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="cidSaida">CID (opcional)</label>
+          <input id="cidSaida" [appErroCampo]="campos['cid']" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off" [(ngModel)]="saida.cid">
+        </div>
+      </div>
+
+      <ng-container *ngIf="saida.conduta === 'ALTA'">
+        <label class="form-label" for="orientacoesSaida">Orientações ao paciente (opcional)</label>
+        <textarea id="orientacoesSaida" [appErroCampo]="campos['orientacoes']" class="form-control" rows="3" maxlength="4000" [(ngModel)]="saida.orientacoes"></textarea>
+        <app-alta [dados]="saida.alta" [alergias]="ficha().alergias"></app-alta>
+      </ng-container>
+      <app-transferencia *ngIf="saida.conduta === 'TRANSFERENCIA'" [dados]="saida.transferencia" [situacao]="ambulancia"></app-transferencia>
+
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button class="btn btn-primary" *ngIf="saida.conduta === 'ALTA' && saida.alta.receita.length" (click)="confirmar(true)" [disabled]="!valido()">
+          <i class="bi bi-printer" aria-hidden="true"></i>
+          Dar alta e imprimir receita
+        </button>
+        <button class="btn" [class.btn-primary]="!saida.alta.receita.length || saida.conduta !== 'ALTA'"
+          [class.btn-outline-primary]="saida.alta.receita.length && saida.conduta === 'ALTA'" (click)="confirmar()" [disabled]="!valido()">{{ rotulo() }}</button>
+      </div>
+      <div class="form-text" role="status" *ngIf="falta() as f">{{ f }}</div>
+    </ng-container>
+  </div>
+</div>

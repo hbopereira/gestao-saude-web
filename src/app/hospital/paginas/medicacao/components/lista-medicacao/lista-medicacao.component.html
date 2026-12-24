@@ -34,7 +34,7 @@
               <span *ngIf="m.status === 'APLICADA' && !m.lote">. Sem baixa no estoque</span>
               <div *ngIf="m.motivo">{{ m.motivo }}</div>
             </ng-container>
-            <ng-template #pedido>Pedido {{ horaOuDia(m.prescritoEm) }}, {{ m.prescritoPor }}</ng-template>
+            <ng-template #pedido><span *ngIf="m.previstoPara as hora">Para {{ horaOuDia(hora) }}. </span>Pedido {{ horaOuDia(m.prescritoEm) }}, {{ m.prescritoPor }}</ng-template>
           </div>
         </td>
         <td class="text-center" *ngIf="acoes() as botoes">

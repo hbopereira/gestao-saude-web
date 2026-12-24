@@ -18,6 +18,20 @@ export interface Prescricao {
   via: ViaMedicacao;
 }
 
+// O que a janela de aplicação precisa saber
+export interface ParaAplicar {
+  id: number;
+  // No internado, o leito
+  senha: string;
+  pacienteNome: string;
+  alergias: string | null;
+  medicamento: string;
+  dose: string;
+  via: ViaMedicacao;
+  // O id é da prescrição, e a dose é criada na hora
+  sePrecisar?: boolean;
+}
+
 export interface Medicacao {
   id: number;
   atendimentoId: number;
@@ -35,6 +49,8 @@ export interface Medicacao {
   motivo: string | null;
   quantidade: number | null;
   lote: string | null;
+  // Só do internado
+  previstoPara?: string | null;
 }
 
 export interface LoteDisponivel {

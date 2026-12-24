@@ -1,0 +1,105 @@
+<app-receita-impressa *ngIf="imprimindo && ficha; else tela" [atendimentoId]="ficha.atendimentoId" (fechada)="imprimindo = false"></app-receita-impressa>
+
+<ng-template #tela>
+<a class="btn btn-link px-0 mb-2" routerLink="/hospital/leitos"><i class="bi bi-arrow-left" aria-hidden="true"></i> Leitos</a>
+<p class="text-muted" *ngIf="carregando">Carregando...</p>
+
+<ng-container *ngIf="ficha as f">
+  <!-- CABEÇALHO -->
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h4 class="mb-1">{{ f.pacienteNome }}, {{ idade(f.nascimento) }}</h4>
+      <div>
+        <ng-container *ngIf="f.leito; else semLeito">{{ f.setor }}, {{ f.leito }}, {{ diaInternacao(f.internadaEm!) }}</ng-container>
+        <ng-template #semLeito>{{ f.status === 'AGUARDANDO_LEITO' ? 'Esperando leito' : 'Internação encerrada' }}</ng-template>
+      </div>
+      <div class="small text-muted">{{ f.diagnostico || f.motivo }}. Internação pedida por {{ f.medico }}, {{ horaOuDia(f.pedidaEm) }}</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2" *ngIf="aberta()">
+      <button class="btn btn-outline-primary" (click)="medindo = true"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Medir sinais</button>
+      <button class="btn btn-outline-secondary" *ngIf="ehEnfermagem" (click)="trocandoLeito = true">{{ f.leito ? 'Trocar de leito' : 'Escolher leito' }}</button>
+      <button class="btn btn-outline-danger" *ngIf="ehMedico && f.status === 'AGUARDANDO_LEITO'" (click)="cancelarPedido()" [disabled]="salvando">Cancelar pedido</button>
+      <button class="btn btn-outline-dark" *ngIf="ehMedico && !saindo" (click)="saindo = true">Dar alta ou transferir</button>
+    </div>
+  </div>
+
+  <div class="alert alert-danger py-2" *ngIf="f.alergias"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Alergias: {{ f.alergias }}</div>
+  <p class="small text-muted" *ngIf="!f.alergias">Alergias: não informadas.</p>
+  <div class="alert alert-danger py-2" *ngIf="aberta() && f.alerta">Fora do limite na última medida: {{ f.alerta }}</div>
+  <div class="alert alert-warning py-2" *ngIf="aberta() && f.semLimites">
+    Não há limites de sinais definidos para esta idade: o sistema não vai avisar. O administrador define em Configurações.
+  </div>
+  <div class="alert alert-info py-2 d-flex flex-wrap justify-content-between align-items-center gap-2" *ngIf="aberta() && f.pedidoAmbulanciaId">
+    <span><i class="bi bi-truck-front" aria-hidden="true"></i> Transferência pedida para {{ f.transferenciaDestino }}. O leito fica livre quando a ambulância sair.</span>
+    <button class="btn btn-outline-dark btn-sm" *ngIf="ehMedico" (click)="cancelarTransferencia()" [disabled]="salvando">Cancelar transferência</button>
+  </div>
+
+  <app-saida-internacao class="d-block mb-4" *ngIf="saindo" [ficha]="f" (registrada)="saidaRegistrada($event)" (fechada)="saindo = false"></app-saida-internacao>
+
+  <!-- O DIA -->
+  <div class="card mb-4" *ngIf="ehMedico && aberta() && dia as d">
+    <div class="card-body">
+      <h5 class="card-title">Hoje</h5>
+      <label class="form-label" for="evolucao">Como o paciente está</label>
+      <textarea id="evolucao" class="form-control mb-3" rows="3" maxlength="4000" [(ngModel)]="d.evolucao"></textarea>
+      <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+          <label class="form-label" for="cuidados">Dieta e cuidados</label>
+          <input id="cuidados" type="text" class="form-control" maxlength="1000" autocomplete="off" placeholder="Dieta leve, repouso" [(ngModel)]="d.cuidados">
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label class="form-label" for="cadaHoras">Medir sinais a cada</label>
+          <select id="cadaHoras" class="form-select" [(ngModel)]="d.sinaisCadaHoras">
+            <option *ngFor="let h of horasSinais" [ngValue]="h">{{ h }} {{ h === 1 ? 'hora' : 'horas' }}</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label class="form-label" for="altaPrevista">Alta prevista (opcional)</label>
+          <input id="altaPrevista" type="date" class="form-control" [min]="hoje" [(ngModel)]="d.altaPrevista" [class.is-invalid]="altaVencida()">
+          <div class="invalid-feedback">Esta data já passou. Mude ou apague.</div>
+        </div>
+      </div>
+      <app-prescricao-dia [internacaoId]="f.id" [itens]="d.prescricoes"></app-prescricao-dia>
+      <button class="btn btn-primary mt-3" (click)="salvarDia()" [disabled]="!diaValido()">
+        <i class="bi bi-check-circle" aria-hidden="true"></i>
+        Salvar o dia
+      </button>
+    </div>
+  </div>
+
+  <!-- PRESCRIÇÃO VALENDO -->
+  <h6>Prescrição valendo agora</h6>
+  <p *ngIf="f.cuidados"><span class="fw-semibold">Cuidados:</span> {{ f.cuidados }}. Sinais a cada {{ f.sinaisCadaHoras }} h.</p>
+  <div class="alert alert-danger py-2" role="alert" *ngIf="prescricoes.erro">{{ prescricoes.erro }}</div>
+  <ul class="list-group mb-2">
+    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" *ngFor="let p of prescricoes.itens; trackBy: porId">
+      <span>
+        <span class="fw-semibold">{{ p.medicamento }}</span>
+        <span class="d-block">{{ textoPrescricao(p) }}</span>
+        <span class="d-block small text-muted">{{ p.prescritaPor }}, vale até {{ p.validaAte | date:'dd/MM HH:mm' }}</span>
+      </span>
+      <button class="btn btn-outline-danger btn-sm" *ngIf="ehMedico && aberta()" (click)="abrirSuspensao(p)" [attr.aria-label]="'Suspender ' + p.medicamento">Suspender</button>
+    </li>
+    <li class="list-group-item text-muted" *ngIf="!prescricoes.itens.length">{{ prescricoes.carregando ? 'Carregando...' : 'Nenhum medicamento valendo' }}</li>
+  </ul>
+  <app-paginacao *ngIf="prescricoes.totalPaginas > 1" [pagina]="prescricoes.pagina" [totalPaginas]="prescricoes.totalPaginas"
+    [totalRegistros]="prescricoes.totalRegistros" descricao="medicamentos" (mudarPagina)="prescricoes.ir($event)"></app-paginacao>
+
+  <!-- REGISTROS -->
+  <app-registros class="d-block my-4" [internacaoId]="f.id" [aberta]="aberta()" (mudou)="carregar()"></app-registros>
+
+  <h6>Doses</h6>
+  <app-lista-medicacao [filtro]="filtroDoses" [comPaciente]="false" vazio="Nenhuma dose ainda"></app-lista-medicacao>
+
+  <div class="mt-4" *ngIf="aberta()"><app-historico [atendimentoId]="f.atendimentoId"></app-historico></div>
+
+  <app-medir-sinais *ngIf="medindo" [internacaoId]="f.id" [paciente]="(f.leito ? f.leito + ', ' : '') + f.pacienteNome" (medido)="medido()"
+    (fechada)="medindo = false"></app-medir-sinais>
+  <app-escolher-leito *ngIf="trocandoLeito" [internacaoId]="f.id" [paciente]="f.pacienteNome" [troca]="!!f.leito" (escolhido)="leitoEscolhido($event)"
+    (fechada)="trocandoLeito = false"></app-escolher-leito>
+</ng-container>
+</ng-template>
+
+<app-estorno *ngIf="suspendendo as p" titulo="Suspender medicamento" acao="Suspender" rotuloMotivo="Motivo"
+  [descricao]="'As próximas doses de ' + p.medicamento + ' saem da lista da enfermagem.'" [salvando]="salvando" [erro]="erroSuspensao"
+  (confirmar)="suspender($event)" (cancelar)="suspendendo = null"></app-estorno>

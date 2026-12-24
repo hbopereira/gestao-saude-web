@@ -1,0 +1,44 @@
+<div class="card">
+  <div class="card-body">
+    <h6 class="card-title">Leitos</h6>
+    <div class="row g-3 align-items-end mb-3">
+      <div class="col-md-5">
+        <label class="form-label" for="setorLeito">Quarto ou enfermaria</label>
+        <input id="setorLeito" [appErroCampo]="campos['setor']" type="text" class="form-control" maxlength="60" autocomplete="off"
+          placeholder="Enfermaria feminina" [(ngModel)]="leito.setor">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="nomeLeito">Leito</label>
+        <input id="nomeLeito" [appErroCampo]="campos['nome']" type="text" class="form-control" maxlength="30" autocomplete="off" placeholder="Leito 1"
+          [(ngModel)]="leito.nome" (keydown.enter)="salvar()">
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-primary" (click)="salvar()" [disabled]="!valido()">{{ leito.id ? 'Atualizar' : 'Adicionar' }}</button>
+        <button class="btn btn-outline-secondary" *ngIf="leito.id" (click)="editar({ setor: '', nome: '' })">Voltar</button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table appTabelaCartoes class="table table-bordered align-middle">
+        <thead class="table-light"><tr><th>Quarto ou enfermaria</th><th>Leito</th><th>Situação</th><th class="text-center">Ações</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let l of leitos.itens">
+            <td>{{ l.setor }}</td>
+            <td>{{ l.nome }}</td>
+            <td><span class="badge" [class]="l.ativo ? 'text-bg-success' : 'text-bg-secondary'">{{ l.ativo ? 'Ativo' : 'Inativo' }}</span></td>
+            <td class="text-center">
+              <div class="d-flex flex-wrap gap-1 justify-content-center">
+                <button class="btn btn-outline-primary btn-sm" (click)="editar(l)" [attr.aria-label]="'Editar ' + l.nome">Editar</button>
+                <button class="btn btn-outline-secondary btn-sm" (click)="mudarSituacao(l)" [disabled]="salvando"
+                  [attr.aria-label]="(l.ativo ? 'Inativar ' : 'Ativar ') + l.nome">{{ l.ativo ? 'Inativar' : 'Ativar' }}</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!leitos.itens.length"><td colspan="4" class="text-center">{{ leitos.carregando ? 'Carregando...' : leitos.erro || 'Nenhum leito cadastrado' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <app-paginacao [pagina]="leitos.pagina" [totalPaginas]="leitos.totalPaginas" [totalRegistros]="leitos.totalRegistros" descricao="leitos"
+      (mudarPagina)="leitos.ir($event)"></app-paginacao>
+  </div>
+</div>

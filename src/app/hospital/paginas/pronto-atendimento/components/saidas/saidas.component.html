@@ -19,7 +19,7 @@
             Transferido para {{ s.destino }}, saiu {{ horaOuDia(s.encerradoEm) }}
             <span class="badge text-bg-success ms-1" *ngIf="s.chegouEm as chegou">Chegou {{ horaOuDia(chegou) }}</span>
           </ng-container>
-          <ng-template #alta>Alta {{ horaOuDia(s.encerradoEm) }}</ng-template>
+          <ng-template #alta>{{ s.conduta === 'EVASAO' ? 'Saiu sem alta' : s.conduta === 'OBITO' ? 'Óbito' : 'Alta' }} {{ horaOuDia(s.encerradoEm) }}</ng-template>
         </td>
         <td class="text-center" *ngIf="comReceita()">
           <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="s.comReceita" (click)="imprimir.emit(s.id)"

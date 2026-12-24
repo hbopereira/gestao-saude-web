@@ -1,0 +1,78 @@
+<h4 class="mb-3">Enfermagem dos internados</h4>
+
+<h6>Próximas 12 horas</h6>
+<div class="alert alert-danger" role="alert" *ngIf="tarefas.erro">{{ tarefas.erro }} A lista pode estar desatualizada.</div>
+<div class="table-responsive">
+  <table appTabelaCartoes class="table table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Horário</th>
+        <th>Paciente</th>
+        <th>O que fazer</th>
+        <th class="text-center">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let t of tarefas.itens; trackBy: porTarefa">
+        <td>
+          <span class="fw-semibold">{{ horaOuDia(t.quando) }}</span>
+          <span class="badge ms-1" [class]="prazo(t.quando).classe">{{ prazo(t.quando).texto }}</span>
+        </td>
+        <td>
+          <a [routerLink]="['/hospital/internacao', t.internacao]">{{ t.paciente }}</a>
+          <div class="small text-muted fw-normal">{{ t.leito ? t.leito + ', ' + t.setor : 'Sem leito' }}</div>
+          <span class="badge text-bg-danger text-wrap text-start" *ngIf="t.alergias && t.tipo === 'MEDICACAO'">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Alergia: {{ t.alergias }}</span>
+        </td>
+        <td>
+          <ng-container *ngIf="t.tipo === 'MEDICACAO'; else sinais">
+            <span class="fw-semibold">{{ t.medicamento }}</span>
+            <div>{{ t.dose }}, {{ descricaoVia(t.via!).toLowerCase() }}</div>
+          </ng-container>
+          <ng-template #sinais>Medir sinais</ng-template>
+        </td>
+        <td class="text-center">
+          <div class="d-flex flex-wrap gap-1 justify-content-center">
+            <ng-container *ngIf="t.tipo === 'MEDICACAO'; else medir">
+              <button class="btn btn-primary btn-sm" *ngIf="podeAplicar(t.quando)" (click)="aplicar(t)"
+                [attr.aria-label]="'Aplicar ' + t.medicamento + ' em ' + t.paciente">Aplicar</button>
+              <button class="btn btn-outline-secondary btn-sm" *ngIf="podeAplicar(t.quando)" (click)="abrirRecusa(t)"
+                [attr.aria-label]="'Registrar que ' + t.medicamento + ' não foi aplicado em ' + t.paciente">Não aplicado</button>
+              <span class="small text-muted" *ngIf="!podeAplicar(t.quando)">Libera uma hora antes</span>
+            </ng-container>
+            <ng-template #medir>
+              <button class="btn btn-outline-primary btn-sm" (click)="medindo = t" [attr.aria-label]="'Medir sinais de ' + t.paciente">Medir</button>
+            </ng-template>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="!tarefas.itens.length">
+        <td colspan="4" class="text-center">{{ tarefas.carregando ? 'Carregando...' : 'Nada para fazer agora' }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<app-paginacao *ngIf="tarefas.totalPaginas > 1" [pagina]="tarefas.pagina" [totalPaginas]="tarefas.totalPaginas"
+  [totalRegistros]="tarefas.totalRegistros" descricao="tarefas" (mudarPagina)="tarefas.ir($event)"></app-paginacao>
+
+<h6 class="mt-4">Se precisar</h6>
+<div class="alert alert-danger" role="alert" *ngIf="sePrecisar.erro">{{ sePrecisar.erro }}</div>
+<ul class="list-group mb-2">
+  <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" *ngFor="let p of sePrecisar.itens; trackBy: porId">
+    <span>
+      <span class="fw-semibold">{{ p.pacienteNome }}</span>, {{ p.leito ?? 'sem leito' }}
+      <span class="d-block">{{ p.medicamento }}. {{ textoPrescricao(p) }}</span>
+    </span>
+    <button class="btn btn-outline-primary btn-sm" (click)="aplicarSePrecisar(p)" [attr.aria-label]="'Aplicar ' + p.medicamento + ' em ' + p.pacienteNome">Aplicar</button>
+  </li>
+  <li class="list-group-item text-muted" *ngIf="!sePrecisar.itens.length">{{ sePrecisar.carregando ? 'Carregando...' : 'Nenhum medicamento para usar se precisar' }}</li>
+</ul>
+<app-paginacao *ngIf="sePrecisar.totalPaginas > 1" [pagina]="sePrecisar.pagina" [totalPaginas]="sePrecisar.totalPaginas"
+  [totalRegistros]="sePrecisar.totalRegistros" descricao="medicamentos" (mudarPagina)="sePrecisar.ir($event)"></app-paginacao>
+
+<app-aplicar-medicacao *ngIf="aplicando as m" [medicacao]="m" (aplicada)="aplicada()" (fechada)="aplicando = null"></app-aplicar-medicacao>
+<app-medir-sinais *ngIf="medindo as t" [internacaoId]="t.internacao" [paciente]="(t.leito ? t.leito + ', ' : '') + t.paciente" (medido)="medido()"
+  (fechada)="medindo = null"></app-medir-sinais>
+<app-estorno *ngIf="recusando as t" titulo="Medicação não aplicada" acao="Registrar" rotuloMotivo="Por que não foi aplicada"
+  [descricao]="t.medicamento + ', ' + t.paciente + '. O estoque não muda.'" [salvando]="salvando" [erro]="erro"
+  (confirmar)="naoAplicar($event)" (cancelar)="recusando = null"></app-estorno>

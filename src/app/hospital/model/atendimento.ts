@@ -9,10 +9,12 @@ export type StatusAtendimento =
   | 'EM_ATENDIMENTO'
   | 'EM_OBSERVACAO'
   | 'AGUARDANDO_AMBULANCIA'
+  | 'INTERNADO'
   | 'FINALIZADO'
   | 'DESISTENCIA';
 
-export type Conduta = 'ALTA' | 'MEDICACAO' | 'OBSERVACAO' | 'TRANSFERENCIA';
+// EVASAO e OBITO só na saída de quem está internado
+export type Conduta = 'ALTA' | 'MEDICACAO' | 'OBSERVACAO' | 'TRANSFERENCIA' | 'INTERNACAO' | 'EVASAO' | 'OBITO';
 
 export interface Necessidades {
   destino: string;

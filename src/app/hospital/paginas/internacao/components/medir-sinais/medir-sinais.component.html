@@ -1,0 +1,33 @@
+<div #janela class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloSinais">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloSinais">Medir sinais</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="fw-semibold">{{ paciente() }}</p>
+        <div class="row g-3">
+          <div class="col-6 col-sm-4" *ngFor="let s of sinais">
+            <label class="form-label" [for]="'sinal-' + s.campo">{{ s.rotulo }}</label>
+            <input [id]="'sinal-' + s.campo" type="number" class="form-control" min="0" [step]="s.passo" inputmode="decimal"
+              [appErroCampo]="campos[s.campo]" [(ngModel)]="dados[s.campo]">
+          </div>
+        </div>
+        <label class="form-label mt-3" for="anotacao">Anotação (opcional)</label>
+        <textarea id="anotacao" class="form-control" rows="2" maxlength="500" [appErroCampo]="campos['anotacao']" [(ngModel)]="dados.anotacao"></textarea>
+        <div class="form-text">Preencha só o que mediu.</div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!valido()" (click)="salvar()">{{ salvando ? 'Aguarde...' : 'Salvar' }}</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

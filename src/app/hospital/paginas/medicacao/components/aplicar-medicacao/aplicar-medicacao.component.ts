@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { textoErro } from '../../../../../util/erros';
 import { inteiroPositivo } from '../../../../../util/validacoes';
 import { descricaoVia } from '../../../../constantes/medicacao';
-import { LoteDisponivel, Medicacao } from '../../../../model/medicacao';
+import { LoteDisponivel, ParaAplicar } from '../../../../model/medicacao';
 import { MedicacaoService } from '../../medicacao.service';
 
 // Janela que confirma a aplicação e dá baixa no lote usado
@@ -19,7 +19,7 @@ export class AplicarMedicacaoComponent implements OnInit {
   private medicacaoService = inject(MedicacaoService);
   private injector = inject(Injector);
 
-  medicacao = input.required<Medicacao>();
+  medicacao = input.required<ParaAplicar>();
   aplicada = output<void>();
   fechada = output<void>();
 
@@ -48,7 +48,7 @@ export class AplicarMedicacaoComponent implements OnInit {
 
   private carregar(pagina: number): void {
     this.carregando = true;
-    this.medicacaoService.lotes(this.medicacao().id, pagina).subscribe({
+    this.medicacaoService.lotes(this.medicacao().id, pagina, this.medicacao().sePrecisar).subscribe({
       next: (resposta) => {
         this.lotes = [...this.lotes, ...resposta.content];
         this.pagina = pagina;
@@ -83,7 +83,7 @@ export class AplicarMedicacaoComponent implements OnInit {
     this.salvando = true;
     this.erro = '';
     const [lote, quantidade] = this.semBaixa ? [null, 0] : [this.loteId, this.quantidade!];
-    this.medicacaoService.aplicar(this.medicacao().id, lote, quantidade).subscribe({
+    this.medicacaoService.aplicar(this.medicacao().id, lote, quantidade, this.medicacao().sePrecisar).subscribe({
       next: () => this.aplicada.emit(),
       error: (e: HttpErrorResponse) => {
         this.erro = textoErro(e);

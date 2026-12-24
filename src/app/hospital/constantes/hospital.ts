@@ -14,6 +14,7 @@ export const CONDUTAS: { valor: Conduta; descricao: string; icone: string; ajuda
   { valor: 'MEDICACAO', descricao: 'Medicar aqui', icone: 'bi-capsule', ajuda: 'A enfermagem recebe a lista; o paciente fica em observação' },
   { valor: 'OBSERVACAO', descricao: 'Observação', icone: 'bi-hourglass-split', ajuda: 'Continua no hospital, em observação' },
   { valor: 'TRANSFERENCIA', descricao: 'Transferir', icone: 'bi-truck-front', ajuda: 'O paciente fica na lista até a ambulância sair' },
+  { valor: 'INTERNACAO', descricao: 'Internar', icone: 'bi-hospital', ajuda: 'A enfermagem escolhe o leito; a prescrição continua na ficha do internado' },
 ];
 
 export const SITUACOES: Record<string, string> = {

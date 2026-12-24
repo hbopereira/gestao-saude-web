@@ -1,0 +1,68 @@
+<div class="border rounded p-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <span class="fw-semibold">Prescrever para as próximas 24 horas</span>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="repetir()" [disabled]="buscando">
+      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+      Repetir a anterior
+    </button>
+  </div>
+
+  <ul class="list-group mb-3" *ngIf="itens().length">
+    <li class="list-group-item d-flex justify-content-between align-items-center gap-2" *ngFor="let p of itens(); let i = index">
+      <span><span class="fw-semibold">{{ p.medicamento }}</span><span class="d-block">{{ textoPrescricao(p) }}</span></span>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="remover(i)" [attr.aria-label]="'Tirar ' + p.medicamento + ' da lista'">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </li>
+  </ul>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <label class="form-label" for="medicamentoDia">Medicamento</label>
+      <app-busca-select inputId="medicamentoDia" [(ngModel)]="produtoId" [buscar]="buscar" [rotulo]="rotulo" placeholder="Digite o nome"></app-busca-select>
+      <div class="form-text" *ngIf="escolhido() as m" [class.text-danger]="m.saldo === 0">
+        {{ m.saldo === 0 ? 'O hospital está sem estoque. Dá para prescrever, mas combine com a enfermagem.' : 'No hospital: ' + m.saldo }}
+      </div>
+      <div class="form-text text-danger" *ngIf="repetido()">Já está na lista.</div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label" for="doseDia">Dose</label>
+      <input id="doseDia" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="1 ampola" [(ngModel)]="dose">
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label" for="viaDia">Via</label>
+      <select id="viaDia" class="form-select" [(ngModel)]="via">
+        <option [ngValue]="null">Escolha</option>
+        <option *ngFor="let v of vias" [ngValue]="v.valor">{{ v.descricao }}</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label" for="frequencia">Quando dar</label>
+      <select id="frequencia" class="form-select" [(ngModel)]="frequencia">
+        <option [ngValue]="null">Escolha</option>
+        <option *ngFor="let f of frequencias" [ngValue]="f.valor">{{ f.descricao }}</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-4" *ngIf="!sePrecisar()">
+      <label class="form-label" for="primeira">{{ frequencia === 0 ? 'Hora da dose' : 'Primeira dose' }}</label>
+      <input id="primeira" type="datetime-local" class="form-control" [(ngModel)]="primeiraEm">
+    </div>
+    <ng-container *ngIf="sePrecisar()">
+      <div class="col-sm-6 col-lg-5">
+        <label class="form-label" for="condicao">Em que caso</label>
+        <input id="condicao" type="text" class="form-control" maxlength="150" autocomplete="off" placeholder="se tiver febre" [(ngModel)]="condicao">
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <label class="form-label" for="intervalo">Intervalo mínimo</label>
+        <select id="intervalo" class="form-select" [(ngModel)]="intervalo">
+          <option [ngValue]="null">Escolha</option>
+          <option *ngFor="let h of intervalos" [ngValue]="h">{{ h }} horas</option>
+        </select>
+      </div>
+    </ng-container>
+  </div>
+  <button type="button" class="btn btn-outline-primary mt-3" (click)="adicionar()" [disabled]="!valido()">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    Adicionar à lista
+  </button>
+</div>

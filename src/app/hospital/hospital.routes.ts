@@ -35,6 +35,30 @@ export const HOSPITAL_ROUTES: Routes = [
     data: { perfis: [ADMIN, ENFERMAGEM] },
   },
   {
+    path: 'leitos',
+    loadComponent: () => import('./paginas/internacao/leitos/leitos.component').then((m) => m.LeitosComponent),
+    title: 'Leitos',
+    data: { perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+  },
+  {
+    path: 'internacao/:id',
+    loadComponent: () => import('./paginas/internacao/internado/internado.component').then((m) => m.InternadoComponent),
+    title: 'Paciente internado',
+    data: { perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+  },
+  {
+    path: 'enfermagem',
+    loadComponent: () => import('./paginas/internacao/enfermagem/enfermagem.component').then((m) => m.EnfermagemComponent),
+    title: 'Enfermagem dos internados',
+    data: { perfis: [ADMIN, ENFERMAGEM] },
+  },
+  {
+    path: 'plantao',
+    loadComponent: () => import('./paginas/internacao/plantao/plantao.component').then((m) => m.PlantaoComponent),
+    title: 'Passagem de plantão',
+    data: { perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+  },
+  {
     path: 'acompanhamento',
     loadComponent: () => import('./paginas/retorno/retorno.component').then((m) => m.RetornoComponent),
     title: 'Pacientes para acompanhar',

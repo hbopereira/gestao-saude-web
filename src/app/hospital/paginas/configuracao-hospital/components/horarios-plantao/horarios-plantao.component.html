@@ -1,0 +1,20 @@
+<div class="card">
+  <div class="card-body">
+    <h6 class="card-title">Troca de plantão da enfermagem</h6>
+    <div class="d-flex flex-wrap align-items-end gap-2">
+      <div>
+        <label class="form-label" for="plantaoDia">O do dia começa</label>
+        <input id="plantaoDia" type="time" class="form-control" [(ngModel)]="dia">
+      </div>
+      <div>
+        <label class="form-label" for="plantaoNoite">O da noite começa</label>
+        <input id="plantaoNoite" type="time" class="form-control" [(ngModel)]="noite">
+      </div>
+      <button class="btn btn-primary" (click)="salvar()" [disabled]="!dia || !noite || foraDeOrdem() || salvando">
+        <i class="bi bi-check-circle" aria-hidden="true"></i>
+        Salvar horários
+      </button>
+    </div>
+    <div class="small text-danger mt-1" *ngIf="foraDeOrdem()">O da noite precisa começar depois do dia.</div>
+  </div>
+</div>

@@ -10,11 +10,14 @@ import { textoErro } from '../../../util/erros';
 import { inteiroPositivo } from '../../../util/validacoes';
 import { RISCOS } from '../../constantes/hospital';
 import { PrazoRisco } from '../../model/atendimento';
+import { CadastroLeitosComponent } from './components/cadastro-leitos/cadastro-leitos.component';
+import { HorariosPlantaoComponent } from './components/horarios-plantao/horarios-plantao.component';
+import { LimitesSinaisComponent } from './components/limites-sinais/limites-sinais.component';
 import { ConfiguracaoHospitalService, UnidadeEstoque } from './configuracao-hospital.service';
 
 @Component({
   selector: 'app-configuracao-hospital',
-  imports: [BuscaSelectComponent, FormsModule, NgFor, NgIf],
+  imports: [BuscaSelectComponent, CadastroLeitosComponent, FormsModule, HorariosPlantaoComponent, LimitesSinaisComponent, NgFor, NgIf],
   templateUrl: './configuracao-hospital.component.html',
 })
 export class ConfiguracaoHospitalComponent implements OnInit {

@@ -9,6 +9,7 @@ import {
 } from '../../model/atendimento';
 import { ItemSaida, ReceitaImpressa } from '../../model/alta';
 import { Medicamento } from '../../model/medicacao';
+import { corpoConsulta } from '../../util/conduta';
 
 @Injectable({ providedIn: 'root' })
 export class AtendimentoService {
@@ -87,17 +88,7 @@ export class AtendimentoService {
     return this.http.get<ReceitaImpressa>(`${this.url}/consulta/${id}/receita`);
   }
 
-  concluir(id: number, { alta, ...consulta }: Consulta): Observable<void> {
-    const comAlta = consulta.conduta === 'ALTA';
-    return this.http.put<void>(`${this.url}/consulta/${id}`, {
-      ...consulta,
-      // Cada parte só vai com o próximo passo dela
-      medicacoes: consulta.conduta === 'MEDICACAO' ? consulta.medicacoes.map(({ produtoId, dose, via }) => ({ produtoId, dose, via })) : null,
-      transferencia: consulta.conduta === 'TRANSFERENCIA' ? consulta.transferencia : null,
-      receita: comAlta ? alta.receita : null,
-      retorno: comAlta && alta.volta && alta.volta !== 'NAO' ? {
-        local: alta.volta, unidadeSaudeId: alta.volta === 'POSTO' ? alta.unidadeSaudeId : null, ate: alta.ate, recado: alta.recado.trim() || null,
-      } : null,
-    });
+  concluir(id: number, consulta: Consulta): Observable<void> {
+    return this.http.put<void>(`${this.url}/consulta/${id}`, corpoConsulta(consulta));
   }
 }

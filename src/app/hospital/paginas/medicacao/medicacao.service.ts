@@ -37,15 +37,19 @@ export class MedicacaoService {
     return this.http.get<Pagina<Medicamento>>(`${this.url}/medicamentos`, { params });
   }
 
-  // O que vence primeiro vem antes
-  lotes(id: number, pagina: number): Observable<Pagina<LoteDisponivel>> {
+  // O que vence primeiro vem antes. sePrecisar: o id é da prescrição do internado
+  lotes(id: number, pagina: number, sePrecisar = false): Observable<Pagina<LoteDisponivel>> {
     const params = new HttpParams().set('page', pagina).set('size', 10);
-    return this.http.get<Pagina<LoteDisponivel>>(`${this.url}/${id}/lotes`, { params });
+    return this.http.get<Pagina<LoteDisponivel>>(`${this.alvo(id, sePrecisar)}/lotes`, { params });
   }
 
   // Quantidade zero: saiu de um frasco já aberto, sem baixa no estoque
-  aplicar(id: number, loteId: number | null, quantidade: number): Observable<void> {
-    return this.http.post<void>(`${this.url}/${id}/aplicacao`, { loteId, quantidade });
+  aplicar(id: number, loteId: number | null, quantidade: number, sePrecisar = false): Observable<void> {
+    return this.http.post<void>(`${this.alvo(id, sePrecisar)}/aplicacao`, { loteId, quantidade });
+  }
+
+  private alvo(id: number, sePrecisar: boolean): string {
+    return sePrecisar ? `${API_URL}/internacoes/prescricoes/${id}` : `${this.url}/${id}`;
   }
 
   naoAplicar(id: number, motivo: string): Observable<void> {

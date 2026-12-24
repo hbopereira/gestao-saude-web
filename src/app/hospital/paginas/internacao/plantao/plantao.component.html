@@ -1,0 +1,91 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 nao-imprimir">
+  <h4 class="mb-0">Passagem de plantão</h4>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-outline-secondary" (click)="abrirAtual()" [disabled]="carregando">
+      <i class="bi" [class]="anterior ? 'bi-arrow-left' : 'bi-arrow-clockwise'" aria-hidden="true"></i>
+      {{ anterior ? 'Voltar ao plantão atual' : 'Atualizar' }}
+    </button>
+    <button class="btn btn-outline-secondary" (click)="imprimir()" [disabled]="!resumo"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir</button>
+  </div>
+</div>
+
+<p class="text-muted" *ngIf="carregando && !resumo">Carregando...</p>
+
+<section class="card folha folha-receita mb-4" *ngIf="resumo as r">
+  <div class="card-body">
+    <div class="so-imprimir">
+      <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
+        <img src="brasao-godoy-moreira.png" alt="" height="64">
+        <div>
+          <div class="small">Prefeitura Municipal de Godoy Moreira - Secretaria Municipal de Saúde</div>
+          <h5 class="mb-0">Passagem de plantão</h5>
+        </div>
+      </div>
+    </div>
+    <h5 class="card-title">Plantão de {{ r.plantao.inicio | date:'dd/MM HH:mm' }} a {{ r.plantao.fim | date:'dd/MM HH:mm' }}</h5>
+    <p class="small text-muted" *ngIf="!r.plantao.id">Ainda não foi passado. Este é o resumo de agora.</p>
+    <p class="mb-1" *ngIf="r.plantao.passadoEm">Passado por {{ r.plantao.passadoPor }}, {{ horaOuDia(r.plantao.passadoEm) }}</p>
+    <p class="mb-1" *ngIf="r.plantao.recebidoEm">Recebido por {{ r.plantao.recebidoPor }}, {{ horaOuDia(r.plantao.recebidoEm) }}</p>
+    <div class="alert alert-info py-2 my-2" *ngIf="r.plantao.recado">Recado: {{ r.plantao.recado }}</div>
+
+    <ul class="list-group list-group-flush my-3">
+      <li class="list-group-item px-0" *ngFor="let p of r.pacientes" style="break-inside: avoid">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="fw-semibold">{{ p.leito }}: {{ p.paciente }}</span>
+          <span class="badge text-bg-danger" *ngIf="p.situacao === 'ATENCAO'">Atenção</span>
+          <span class="badge text-bg-warning" *ngIf="p.situacao === 'PENDENTE'">Pendente</span>
+        </div>
+        <div class="small">{{ p.diagnostico }}<span class="text-danger" *ngIf="p.alergias">. Alergias: {{ p.alergias }}</span></div>
+        <div class="row g-2 mt-0">
+          <div class="col-md-6">
+            <div class="small text-muted">O que aconteceu</div>
+            <div *ngFor="let l of linhas(p.acontecimentos)">{{ l }}</div>
+            <div *ngIf="!p.acontecimentos">Sem mudança no plantão.</div>
+          </div>
+          <div class="col-md-6">
+            <div class="small text-muted">O que fazer</div>
+            <div *ngFor="let l of linhas(p.fazer)">{{ l }}</div>
+            <div *ngIf="!p.fazer">Nada marcado.</div>
+          </div>
+        </div>
+      </li>
+      <li class="list-group-item px-0 text-muted" *ngIf="!r.pacientes.length">Ninguém internado.</li>
+    </ul>
+
+    <div class="nao-imprimir">
+      <ng-container *ngIf="podePassar()">
+        <label class="form-label" for="recado">Recado para quem entra (opcional)</label>
+        <textarea id="recado" class="form-control mb-3" rows="2" maxlength="1000" [(ngModel)]="recado"></textarea>
+      </ng-container>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" *ngIf="podeReceber()" (click)="receber()" [disabled]="salvando">Receber o plantão</button>
+        <button class="btn" *ngIf="podePassar()" [class.btn-primary]="!r.plantao.id" [class.btn-outline-primary]="r.plantao.id" (click)="passar()"
+          [disabled]="salvando">{{ r.plantao.id ? 'Passar de novo, com os dados de agora' : 'Passar o plantão' }}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="nao-imprimir">
+  <h6>Plantões passados</h6>
+  <div class="alert alert-danger" role="alert" *ngIf="anteriores.erro">{{ anteriores.erro }}</div>
+  <div class="table-responsive">
+    <table appTabelaCartoes class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr><th>Plantão</th><th>Passou</th><th>Recebeu</th><th class="text-center">Ações</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of anteriores.itens">
+          <td>{{ p.inicio | date:'dd/MM HH:mm' }} a {{ p.fim | date:'dd/MM HH:mm' }}</td>
+          <td>{{ p.passadoPor }}</td>
+          <td>{{ p.recebidoPor ?? 'Ninguém recebeu ainda' }}</td>
+          <td class="text-center"><button class="btn btn-outline-secondary btn-sm" (click)="ver(p)"
+            [attr.aria-label]="'Ver o plantão de ' + (p.inicio | date:'dd/MM HH:mm')">Ver</button></td>
+        </tr>
+        <tr *ngIf="!anteriores.itens.length"><td colspan="4" class="text-center">{{ anteriores.carregando ? 'Carregando...' : 'Nenhum plantão passado ainda' }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <app-paginacao *ngIf="anteriores.totalPaginas > 1" [pagina]="anteriores.pagina" [totalPaginas]="anteriores.totalPaginas"
+    [totalRegistros]="anteriores.totalRegistros" descricao="plantões" (mudarPagina)="anteriores.ir($event)"></app-paginacao>
+</section>

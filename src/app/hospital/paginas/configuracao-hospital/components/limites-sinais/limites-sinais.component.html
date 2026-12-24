@@ -1,0 +1,24 @@
+<div class="card">
+  <div class="card-body">
+    <h6 class="card-title">Limites dos sinais dos internados</h6>
+    <div class="alert alert-warning py-2">Valores de exemplo. O responsável clínico precisa confirmar antes do uso. Campo vazio não avisa.</div>
+    <div class="row g-4">
+      <div class="col-xl-6" *ngFor="let f of faixas">
+        <div class="fw-semibold mb-2">{{ f.titulo }}</div>
+        <div class="row g-2 mb-1 small text-muted"><div class="col-6"></div><div class="col-3">Menor</div><div class="col-3">Maior</div></div>
+        <div class="row g-2 align-items-center mb-2" *ngFor="let l of f.limites">
+          <div class="col-6">{{ nome(l.sinal) }}</div>
+          <div class="col-3">
+            <input type="number" class="form-control" min="0" step="0.1" [(ngModel)]="l.minimo" [class.is-invalid]="invalido(l)"
+              [attr.aria-label]="nome(l.sinal) + ', menor valor, ' + f.titulo">
+          </div>
+          <div class="col-3">
+            <input type="number" class="form-control" min="0" step="0.1" [(ngModel)]="l.maximo" [class.is-invalid]="invalido(l)"
+              [attr.aria-label]="nome(l.sinal) + ', maior valor, ' + f.titulo">
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary mt-2" (click)="salvar()" [disabled]="!valido()"><i class="bi bi-check-circle" aria-hidden="true"></i> Salvar limites</button>
+  </div>
+</div>
