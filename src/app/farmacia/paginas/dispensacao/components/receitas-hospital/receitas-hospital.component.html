@@ -1,0 +1,26 @@
+<div class="alert alert-info mt-3 mb-0" *ngFor="let r of receitas">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <strong>
+      <i class="bi bi-prescription2" aria-hidden="true"></i>
+      Receita do hospital, {{ r.emitidaEm | date:"dd/MM/yyyy 'às' HH:mm" }}, {{ r.prescritor }}{{ r.registroPrescritor ? ', ' + r.registroPrescritor : '' }}
+    </strong>
+    <button *ngIf="usandoId() !== r.id; else emUso" type="button" class="btn btn-primary btn-sm" (click)="escolher(r)" [disabled]="!unidadeId() || montando">
+      {{ montando ? 'Aguarde...' : 'Usar esta receita' }}
+    </button>
+    <ng-template #emUso>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="deixar.emit()">Não usar</button>
+    </ng-template>
+  </div>
+  <ul class="mb-0 mt-2">
+    <li *ngFor="let i of r.itens">
+      {{ i.medicamento }}: {{ i.comoUsar }}{{ i.dias ? ', por ' + i.dias + (i.dias === 1 ? ' dia' : ' dias') : '' }}. Total {{ i.quantidade }}<span *ngIf="i.entregue">, já entregue {{ i.entregue }}</span>
+      <span class="badge text-bg-secondary ms-1" *ngIf="!i.produtoId">Fora da lista, o paciente compra</span>
+      <span class="badge text-bg-success ms-1" *ngIf="i.produtoId && falta(i) === 0">Entregue</span>
+      <span class="badge text-bg-warning ms-1" *ngIf="semEstoque.has(i.id)">Sem estoque, fica pendente</span>
+      <span class="badge text-bg-warning ms-1" *ngIf="i.controlado">Controlado: exige a receita em papel</span>
+    </li>
+  </ul>
+  <div class="small mt-2">
+    Retirar até {{ r.validaAte | date:'dd/MM/yyyy' }}.<span *ngIf="!unidadeId()"> Escolha a unidade de saúde para usar a receita.</span>
+  </div>
+</div>

@@ -14,6 +14,8 @@ export interface Usuario {
   login: string;
   senha?: string | null;
   perfis: string[];
+  // CRM do médico, que sai na receita
+  registroConselho?: string | null;
   ativo?: boolean;
   trocarSenha?: boolean;
 }

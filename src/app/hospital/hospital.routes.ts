@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { ADMIN, ENFERMAGEM, MEDICO } from '../constantes/perfis';
+import { ADMIN, DO_HOSPITAL, ENFERMAGEM, MEDICO, POSTO } from '../constantes/perfis';
 
 // Sistema Hospitalar. app.routes.ts exige um perfil do hospital; aqui, só o que é mais restrito.
 // A tela da TV fica fora daqui porque não tem login
@@ -11,6 +11,8 @@ export const HOSPITAL_ROUTES: Routes = [
     loadComponent: () =>
       import('./paginas/pronto-atendimento/recepcao/recepcao.component').then((m) => m.RecepcaoComponent),
     title: 'Recepção',
+    // O posto de saúde entra no módulo só para a tela dele
+    data: { perfis: DO_HOSPITAL },
   },
   {
     path: 'classificacao',
@@ -31,6 +33,12 @@ export const HOSPITAL_ROUTES: Routes = [
     loadComponent: () => import('./paginas/medicacao/medicacao.component').then((m) => m.MedicacaoComponent),
     title: 'Medicação',
     data: { perfis: [ADMIN, ENFERMAGEM] },
+  },
+  {
+    path: 'acompanhamento',
+    loadComponent: () => import('./paginas/retorno/retorno.component').then((m) => m.RetornoComponent),
+    title: 'Pacientes para acompanhar',
+    data: { perfis: [ADMIN, POSTO] },
   },
   {
     path: 'configuracoes',

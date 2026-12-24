@@ -27,6 +27,8 @@ export class ItensLoteComponent {
   unidadeId = input.required<number | null>();
   // Mostra o campo de dias de tratamento (dispensação)
   comDias = input(false);
+  // Deixa mudar a quantidade de um item que já está na lista
+  editavel = input(false);
   itens = model.required<ItemLote[]>();
 
   buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto, true);
@@ -106,6 +108,16 @@ export class ItensLoteComponent {
     this.quantidade = null;
     this.dias = null;
     this.carregarLotes();
+  }
+
+  porLote = (_: number, item: ItemLote) => item.lote.id;
+
+  mudarQuantidade(item: ItemLote, quantidade: number): void {
+    this.itens.set(this.itens().map((i) => (i === item ? { ...i, quantidade } : i)));
+  }
+
+  quantidadeInvalida(item: ItemLote): boolean {
+    return !inteiroPositivo(item.quantidade) || item.quantidade > (item.lote.quantidade ?? 0);
   }
 
   remover(item: ItemLote): void {

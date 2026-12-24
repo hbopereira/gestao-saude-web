@@ -43,6 +43,7 @@ describe('Pronto-atendimento', () => {
   const responderFila = (itens: ItemFila[]) => {
     http.match('/api/prazos-risco').forEach((r) => r.flush(PRAZOS));
     http.match((r) => r.url === '/api/pronto-atendimento' && r.method === 'GET').forEach((r) => r.flush(pagina(itens)));
+    http.match((r) => r.url === '/api/pronto-atendimento/saidas').forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
     http.match('/api/pronto-atendimento/resumo').forEach((r) => r.flush({
       aguardandoClassificacao: 1, aguardandoMedico: 2, emAtendimento: 0, emObservacao: 0, aguardandoAmbulancia: 0, encerradosHoje: 0,
     }));
@@ -118,6 +119,8 @@ describe('Pronto-atendimento', () => {
     tela.consulta!.conduta = 'ALTA';
     expect(tela.valido()).toBe(false);
     tela.consulta!.diagnostico = 'Gastrite';
+    expect(tela.faltaNaAlta()).toContain('precisa voltar');
+    tela.consulta!.alta.volta = 'NAO';
     tela.concluir();
     http.expectOne((r) => r.method === 'PUT').flush(null);
     expect(tela.ficha).toBeNull();

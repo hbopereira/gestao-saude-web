@@ -23,6 +23,26 @@
     </div>
   </div>
 
+  <!-- RECEITA -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-title">Validade da receita da alta</h6>
+        <p class="text-muted small">Por quantos dias a farmácia aceita a receita que o médico faz na alta.</p>
+        <div class="d-flex flex-wrap align-items-end gap-2">
+          <div style="max-width: 10rem">
+            <label class="form-label" for="diasReceita">Dias (1 a 180)</label>
+            <input id="diasReceita" type="number" class="form-control" min="1" max="180" step="1" [(ngModel)]="diasReceita">
+          </div>
+          <button class="btn btn-primary" (click)="salvarDias()" [disabled]="!diasValidos() || salvando">
+            <i class="bi bi-check-circle"></i>
+            Salvar validade
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- PRAZOS -->
   <div class="col-xl-6">
     <div class="card h-100">

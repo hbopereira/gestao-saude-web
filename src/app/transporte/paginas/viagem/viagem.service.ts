@@ -75,6 +75,10 @@ export class ViagemService {
     return this.http.post<Viagem>(`${this.url}/${id}/${momento}`, { quando, km });
   }
 
+  chegarAoDestino(id: number, quando: string): Observable<Viagem> {
+    return this.http.post<Viagem>(`${this.url}/${id}/chegada-destino`, { quando });
+  }
+
   cancelar(id: number, motivo: string): Observable<Viagem> {
     return this.http.post<Viagem>(`${this.url}/${id}/cancelamento`, { motivo });
   }

@@ -8,7 +8,7 @@ import { agora, formatarPlaca, inteiroPositivo } from '../../../../../util/valid
 import { ViagemService } from '../../viagem.service';
 import { textoErro } from '../../../../../util/erros';
 
-// Janela que registra a saída de uma viagem agendada ou a chegada de uma em andamento
+// Janela que registra a saída de uma viagem agendada ou a chegada de uma em andamento, ao destino ou de volta
 @Component({
   selector: 'app-registrar-viagem',
   imports: [DatePipe, DecimalPipe, FormsModule, NgIf],
@@ -19,11 +19,13 @@ export class RegistrarViagemComponent implements OnInit {
   private campoQuando = viewChild.required<ElementRef<HTMLInputElement>>('campoQuando');
 
   viagem = input.required<Viagem>();
+  // A ambulância deixou o paciente; a viagem continua até a volta
+  noDestino = input(false);
 
   registrada = output<Viagem>();
   fechada = output<void>();
 
-  momento: 'saida' | 'chegada' = 'saida';
+  momento: 'saida' | 'chegada' | 'destino' = 'saida';
   quando = agora();
   km: number | null = null;
   salvando = false;
@@ -35,7 +37,7 @@ export class RegistrarViagemComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.momento = this.viagem().status === 'EM_ANDAMENTO' ? 'chegada' : 'saida';
+    this.momento = this.noDestino() ? 'destino' : this.viagem().status === 'EM_ANDAMENTO' ? 'chegada' : 'saida';
   }
 
   saidaAntesDoDia(): boolean {
@@ -52,7 +54,9 @@ export class RegistrarViagemComponent implements OnInit {
     }
     this.salvando = true;
     this.erro = '';
-    this.viagemService.registrar(this.viagem().id, this.momento, this.quando, this.km).subscribe({
+    const requisicao = this.momento === 'destino' ? this.viagemService.chegarAoDestino(this.viagem().id, this.quando)
+      : this.viagemService.registrar(this.viagem().id, this.momento, this.quando, this.km);
+    requisicao.subscribe({
       next: (viagem) => this.registrada.emit(viagem),
       error: (e: HttpErrorResponse) => {
         this.erro = textoErro(e);

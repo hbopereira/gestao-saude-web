@@ -13,6 +13,8 @@ export interface NovaDispensacao {
   compradorDocumento: string | null;
   justificativa: string | null;
   observacao: string | null;
+  // Receita da alta do hospital
+  receitaId: number | null;
   itens: { loteId: number; quantidade: number; diasTratamento: number | null }[];
 }
 

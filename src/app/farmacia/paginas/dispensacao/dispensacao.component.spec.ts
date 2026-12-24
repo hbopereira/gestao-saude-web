@@ -3,6 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { By } from '@angular/platform-browser';
+
+import { ReceitasHospitalComponent } from './components/receitas-hospital/receitas-hospital.component';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { DispensacaoComponent } from './dispensacao.component';
 
@@ -56,7 +59,7 @@ describe('DispensacaoComponent', () => {
     const requisicao = http.expectOne({ method: 'POST', url: '/api/dispensacoes' });
     expect(requisicao.request.body).toEqual({
       pacienteId: 9, unidadeSaudeId: 3, dataReceita: component.hoje, numeroReceita: null, prescritor: 'Dr. José',
-      registroPrescritor: null, compradorNome: null, compradorDocumento: null, justificativa: null, observacao: 'Perdeu a cartela', itens: [{ loteId: 12, quantidade: 10, diasTratamento: 30 }],
+      registroPrescritor: null, compradorNome: null, compradorDocumento: null, justificativa: null, observacao: 'Perdeu a cartela', receitaId: null, itens: [{ loteId: 12, quantidade: 10, diasTratamento: 30 }],
     });
     requisicao.flush({ paciente: { nome: 'Maria' } });
     http.expectOne((r) => r.url === '/api/dispensacoes').flush(pagina([]));
@@ -110,5 +113,43 @@ describe('DispensacaoComponent', () => {
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('7 de Losartana 50 mg, lote A1');
+    http.expectOne((r) => r.url === '/api/receitas').flush(pagina([]));
+  });
+
+  it('usa a receita do hospital com os lotes que vencem primeiro', () => {
+    const item = (id: number, produtoId: number | null, entregue: number) => ({
+      id, produtoId, medicamento: 'Remédio ' + id, comoUsar: '1 ao dia', dias: 30, quantidade: 30, entregue, controlado: false });
+    component.unidadeSaudeId = 3;
+    component.pacienteId = 9;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === '/api/receitas').flush(pagina([{
+      id: 7, emitidaEm: '2026-12-01T14:20:00', validaAte: '2090-01-01', prescritor: 'Dra. Teste', registroPrescritor: 'CRM-PR 1',
+      itens: [item(1, 1, 5), item(2, 2, 0), item(3, null, 0)],
+    }]));
+    const receitas: ReceitasHospitalComponent = fixture.debugElement.query(By.directive(ReceitasHospitalComponent)).componentInstance;
+    receitas.escolher(receitas.receitas[0]);
+    const lotes = http.match((r) => r.url === '/api/lotes');
+    expect(lotes.map((l) => l.request.params.get('produtoId'))).toEqual(['1', '2']);
+    // Vencido não entra; faltam 25: 20 do primeiro lote e 5 do segundo
+    lotes[0].flush(pagina([{ ...(LOTE as object), id: 11, validade: '2020-01-01' }, LOTE, { ...(LOTE as object), id: 13, quantidade: 50 }]));
+    lotes[1].flush(pagina([]));
+    consultaRetirada().flush(null);
+    expect(component.itens.map((i) => [i.lote.id, i.quantidade])).toEqual([[12, 20], [13, 5]]);
+    expect(component.observacao).toBe('Restante da receita');
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Sem estoque, fica pendente');
+    expect(fixture.nativeElement.querySelector('#prescritor').readOnly).toBe(true);
+
+    component.itens[0].quantidade = 21;
+    expect(component.problema()).toContain('Confira as quantidades');
+    component.itens[0].quantidade = 10;
+    component.salvar();
+    const envio = http.expectOne({ method: 'POST', url: '/api/dispensacoes' });
+    expect(envio.request.body).toMatchObject({ receitaId: 7, prescritor: 'Dra. Teste', dataReceita: '2026-12-01' });
+    envio.flush({ paciente: { nome: 'Maria' } });
+    http.expectOne((r) => r.url === '/api/dispensacoes').flush(pagina([]));
+    expect(component.receitaId).toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import { Alta } from './alta';
 import { Prescricao } from './medicacao';
 
 export type Risco = 'VERMELHO' | 'LARANJA' | 'AMARELO' | 'VERDE' | 'AZUL';
@@ -85,6 +86,7 @@ export interface Consulta {
   conduta: Conduta | null;
   medicacoes: Prescricao[];
   transferencia: Transferencia;
+  alta: Alta;
 }
 
 export interface FichaAtendimento extends Sinais {

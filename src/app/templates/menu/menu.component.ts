@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 
-import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, MEDICO, TRANSPORTE } from '../../constantes/perfis';
+import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, MEDICO, POSTO, TRANSPORTE } from '../../constantes/perfis';
 import { AuthService } from '../../seguranca/auth.service';
 
 interface ItemMenu {
@@ -122,6 +122,7 @@ export class MenuComponent {
         { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
         { titulo: 'Medicação', icone: 'bi-capsule', rota: '/hospital/medicacao', perfis: [ADMIN, ENFERMAGEM] },
         { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: DO_HOSPITAL },
+        { titulo: 'Para acompanhar', icone: 'bi-person-check', rota: '/hospital/acompanhamento', perfis: [ADMIN, POSTO] },
         { titulo: 'Acessos às fichas', icone: 'bi-shield-check', rota: '/hospital/acessos', perfis: [ADMIN] },
         { titulo: 'Configurações', icone: 'bi-sliders', rota: '/hospital/configuracoes', perfis: [ADMIN] },
       ],

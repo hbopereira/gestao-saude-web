@@ -1,0 +1,55 @@
+<div class="d-flex flex-wrap gap-2 mb-3 nao-imprimir">
+  <button type="button" class="btn btn-outline-secondary" (click)="fechada.emit()">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    Voltar
+  </button>
+  <button type="button" class="btn btn-primary" (click)="imprimir()" [disabled]="!dados">
+    <i class="bi bi-printer" aria-hidden="true"></i>
+    Imprimir ou salvar em PDF
+  </button>
+</div>
+
+<p class="text-muted" *ngIf="!dados">Carregando a receita...</p>
+
+<ng-container *ngIf="dados as d">
+  <div class="alert alert-warning nao-imprimir" *ngIf="!d.receita.registroPrescritor">
+    O CRM não está no cadastro do usuário. Escreva ou carimbe na receita, e peça ao administrador para cadastrar.
+  </div>
+
+  <section class="bg-white border rounded p-3 folha folha-receita">
+    <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
+      <img src="brasao-godoy-moreira.png" alt="" height="64">
+      <div>
+        <div class="small">Prefeitura Municipal de Godoy Moreira - Secretaria Municipal de Saúde</div>
+        <h5 class="mb-0">Receita médica</h5>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <div><strong>Paciente:</strong> {{ d.paciente }}</div>
+      <div><strong>Nascimento:</strong> {{ d.nascimento | date:'dd/MM/yyyy' }}</div>
+      <div *ngIf="d.endereco"><strong>Endereço:</strong> {{ d.endereco }}</div>
+    </div>
+
+    <ol class="mb-4">
+      <li class="mb-3" *ngFor="let i of d.receita.itens">
+        <div><strong>{{ i.medicamento }}</strong>, quantidade {{ i.quantidade }}</div>
+        <div>{{ i.comoUsar }}{{ i.dias ? ', por ' + i.dias + (i.dias === 1 ? ' dia' : ' dias') : '' }}</div>
+      </li>
+    </ol>
+
+    <div class="mb-4" *ngIf="d.orientacoes">
+      <strong>Orientações</strong>
+      <div style="white-space: pre-line">{{ d.orientacoes }}</div>
+    </div>
+
+    <div class="small">
+      Godoy Moreira, {{ d.receita.emitidaEm | date:"d 'de' MMMM 'de' y" }}. Retirar na farmácia até {{ d.receita.validaAte | date:'dd/MM/yyyy' }}.
+    </div>
+
+    <div class="assinatura">
+      {{ d.receita.prescritor }}
+      <div>{{ d.receita.registroPrescritor || 'CRM:' }}</div>
+    </div>
+  </section>
+</ng-container>

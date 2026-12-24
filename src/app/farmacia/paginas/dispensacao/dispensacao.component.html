@@ -22,9 +22,14 @@
         <div class="form-text">Não encontrou? <a routerLink="/pacientes">Cadastrar paciente</a></div>
       </div>
 
+      <div class="col-12 mt-0">
+        <app-receitas-hospital [pacienteId]="pacienteId" [unidadeId]="unidadeSaudeId" [usandoId]="receitaId" (usar)="usarReceita($event)"
+          (deixar)="deixarReceita()"></app-receitas-hospital>
+      </div>
+
       <div class="col-6 col-xl-3">
         <label class="form-label" for="dataReceita">Data da receita</label>
-        <input id="dataReceita" type="date" class="form-control" [(ngModel)]="receita.dataReceita" [max]="hoje">
+        <input id="dataReceita" type="date" class="form-control" [(ngModel)]="receita.dataReceita" [readonly]="!!receitaId" [max]="hoje">
       </div>
 
       <div class="col-6 col-xl-2">
@@ -34,13 +39,13 @@
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="prescritor">Prescritor</label>
-        <input id="prescritor" type="text" class="form-control" [(ngModel)]="receita.prescritor" maxlength="150"
+        <input id="prescritor" type="text" class="form-control" [(ngModel)]="receita.prescritor" [readonly]="!!receitaId" maxlength="150"
           placeholder="Nome de quem receitou">
       </div>
 
       <div class="col-md-6 col-xl-3">
         <label class="form-label" for="registroPrescritor">{{ temControlado() ? 'Conselho' : 'Conselho (opcional)' }}</label>
-        <input id="registroPrescritor" type="text" class="form-control" [(ngModel)]="receita.registroPrescritor"
+        <input id="registroPrescritor" type="text" class="form-control" [(ngModel)]="receita.registroPrescritor" [readonly]="!!receitaId"
           maxlength="30" placeholder="CRM-PR 12345">
       </div>
 
@@ -48,7 +53,7 @@
 
     <hr>
 
-    <app-itens-lote [unidadeId]="unidadeSaudeId" [comDias]="true" [itens]="itens"
+    <app-itens-lote [unidadeId]="unidadeSaudeId" [comDias]="true" [editavel]="true" [itens]="itens"
       (itensChange)="mudarItens($event)"></app-itens-lote>
 
     <!-- CONTROLADOS -->

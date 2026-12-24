@@ -43,4 +43,14 @@ describe('Rotas dos módulos', () => {
     TestBed.resetTestingModule();
     expect(await abrir(['FARMACIA'], '/farmacia/pacientes')).toBe('/pacientes');
   }, PRAZO);
+
+  it('o posto de saúde só abre a tela de acompanhamento', async () => {
+    expect(await abrir(['POSTO'], '/hospital/acompanhamento')).toBe('/hospital/acompanhamento');
+    TestBed.resetTestingModule();
+    expect(await abrir(['POSTO'], '/hospital/recepcao')).toBe('/inicio');
+    TestBed.resetTestingModule();
+    expect(await abrir(['POSTO'], '/pacientes')).toBe('/inicio');
+    TestBed.resetTestingModule();
+    expect(await abrir(['RECEPCAO'], '/hospital/acompanhamento')).toBe('/inicio');
+  }, PRAZO);
 });

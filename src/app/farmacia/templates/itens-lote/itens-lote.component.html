@@ -60,11 +60,18 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let item of itens()">
+      <tr *ngFor="let item of itens(); trackBy: porLote">
         <td>{{ nomeProduto(item.lote.produto) }}</td>
         <td>{{ item.lote.numero }}</td>
         <td>{{ item.lote.validade | date:'dd/MM/yyyy' }}</td>
-        <td class="text-end">{{ item.quantidade }}</td>
+        <td class="text-end">
+          <ng-container *ngIf="editavel(); else fixa">
+            <input type="number" class="form-control form-control-sm ms-auto text-end" style="max-width: 6rem" min="1" step="1" [value]="item.quantidade"
+              [class.is-invalid]="quantidadeInvalida(item)" (change)="mudarQuantidade(item, $any($event.target).valueAsNumber)"
+              [attr.aria-label]="'Quantidade de ' + nomeProduto(item.lote.produto) + ' lote ' + item.lote.numero">
+          </ng-container>
+          <ng-template #fixa>{{ item.quantidade }}</ng-template>
+        </td>
         <td class="text-end" *ngIf="comDias()">{{ item.diasTratamento ?? '-' }}</td>
         <td class="text-center">
           <button type="button" class="btn btn-sm btn-outline-danger" (click)="remover(item)"

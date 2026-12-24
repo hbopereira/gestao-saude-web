@@ -1,0 +1,86 @@
+<div class="border rounded p-3 mt-3">
+  <div class="alert alert-danger py-2" *ngIf="alergias()">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    Alergias: {{ alergias() }}. Confira antes de receitar.
+  </div>
+
+  <!-- RECEITA -->
+  <h6>Receita para casa</h6>
+  <ul class="list-group mb-3" *ngIf="dados().receita.length">
+    <li class="list-group-item d-flex justify-content-between align-items-center gap-2" *ngFor="let i of dados().receita; let n = index">
+      <div>
+        <span class="fw-semibold">{{ i.medicamento }}</span>
+        <span class="badge ms-2" *ngIf="selo(i) as s" [class]="s.classe">{{ s.texto }}</span>
+        <div>{{ i.comoUsar }}{{ i.dias ? ', por ' + i.dias + (i.dias === 1 ? ' dia' : ' dias') : '' }}. Total: {{ i.quantidade }}</div>
+      </div>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="remover(n)" [attr.aria-label]="'Tirar ' + i.medicamento + ' da receita'">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </li>
+  </ul>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <label class="form-label" for="remedio">Medicamento</label>
+      <app-busca-select *ngIf="!foraDaLista; else digitado" inputId="remedio" [(ngModel)]="produtoId" [buscar]="buscar" [rotulo]="rotulo"
+        placeholder="Digite o nome"></app-busca-select>
+      <ng-template #digitado>
+        <input id="remedio" type="text" class="form-control" maxlength="255" autocomplete="off" placeholder="Nome e concentração" [(ngModel)]="nome">
+      </ng-template>
+      <div class="form-text">
+        <span *ngIf="escolhido() as m" class="me-1">{{ m.saldo > 0 ? 'Tem na farmácia.' : 'Sem estoque hoje na farmácia.' }}{{ m.controlado ? ' Controlado: precisa também da receita própria em papel.' : '' }}</span>
+        <span *ngIf="foraDaLista" class="me-1">O paciente compra fora.</span>
+        <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="trocarModo()">{{ foraDaLista ? 'Buscar na lista da farmácia' : 'Não está na lista?' }}</button>
+      </div>
+      <div class="text-danger small" *ngIf="repetido()">Este medicamento já está na receita.</div>
+    </div>
+    <div class="col-lg-6">
+      <label class="form-label" for="comoUsar">Como usar</label>
+      <input id="comoUsar" type="text" class="form-control" maxlength="150" autocomplete="off" placeholder="1 comprimido de 8 em 8 horas"
+        [(ngModel)]="comoUsar" (keydown.enter)="adicionar()">
+    </div>
+    <div class="col-6 col-lg-3">
+      <label class="form-label" for="diasReceita">Dias (opcional)</label>
+      <input id="diasReceita" type="number" class="form-control" min="1" max="365" step="1" [(ngModel)]="dias" (keydown.enter)="adicionar()">
+    </div>
+    <div class="col-6 col-lg-3">
+      <label class="form-label" for="totalReceita">Total a entregar</label>
+      <input id="totalReceita" type="number" class="form-control" min="1" max="9999" step="1" [(ngModel)]="quantidade" (keydown.enter)="adicionar()">
+    </div>
+  </div>
+  <button type="button" class="btn btn-outline-primary mt-3" (click)="adicionar()" [disabled]="!valido()">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    Adicionar à receita
+  </button>
+  <div class="small text-muted mt-2" role="status" *ngIf="emEdicao()">
+    Falta adicionar à receita o que está nos campos, ou
+    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="limpar()">limpar</button>.
+  </div>
+
+  <!-- RETORNO -->
+  <fieldset class="mt-4">
+    <legend class="h6">Precisa voltar?</legend>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn" *ngFor="let op of opcoes" [class.btn-dark]="dados().volta === op.valor"
+        [class.btn-outline-secondary]="dados().volta !== op.valor" [attr.aria-pressed]="dados().volta === op.valor"
+        (click)="escolherVolta(op.valor)">{{ op.descricao }}</button>
+    </div>
+  </fieldset>
+
+  <div class="row g-3 mt-0" *ngIf="dados().volta === 'POSTO' || dados().volta === 'HOSPITAL'">
+    <div class="col-lg-5" *ngIf="dados().volta === 'POSTO'">
+      <label class="form-label" for="posto">Qual posto</label>
+      <app-busca-select inputId="posto" [(ngModel)]="dados().unidadeSaudeId" [buscar]="buscarPostos" [rotulo]="rotuloPosto" [conhecido]="postoUnico"
+        placeholder="Digite o nome"></app-busca-select>
+    </div>
+    <div class="col-sm-5 col-lg-3">
+      <label class="form-label" for="voltarAte">Voltar até</label>
+      <input id="voltarAte" type="date" class="form-control" [min]="hoje" [(ngModel)]="dados().ate">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="recado">{{ dados().volta === 'POSTO' ? 'Recado para o posto (opcional)' : 'Recado para o retorno (opcional)' }}</label>
+      <input id="recado" type="text" class="form-control" maxlength="255" autocomplete="off" placeholder="Ex.: medir a pressão" [(ngModel)]="dados().recado">
+      <div class="form-text">Quem acompanha vê o recado, a data e o telefone. Não vê o diagnóstico.</div>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { ADMIN, DO_HOSPITAL, FARMACIA, TRANSPORTE } from './constantes/perfis';
+import { ADMIN, DO_HOSPITAL, FARMACIA, POSTO, TRANSPORTE } from './constantes/perfis';
 import { LoginComponent } from './paginas/login/login.component';
 import { authGuard } from './seguranca/auth.guard';
 
@@ -49,7 +49,7 @@ export const routes: Routes = [
       {
         path: 'hospital',
         loadChildren: () => import('./hospital/hospital.routes').then((m) => m.HOSPITAL_ROUTES),
-        data: { perfis: DO_HOSPITAL },
+        data: { perfis: [...DO_HOSPITAL, POSTO] },
       },
       {
         path: 'transporte',

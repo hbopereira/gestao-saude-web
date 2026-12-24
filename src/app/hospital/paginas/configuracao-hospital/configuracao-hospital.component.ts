@@ -25,6 +25,8 @@ export class ConfiguracaoHospitalComponent implements OnInit {
   salvando = false;
   enderecoTv = '';
 
+  diasReceita: number | null = null;
+
   unidadeId: number | null = null;
   unidadeConhecida: UnidadeEstoque | null = null;
   unidadeCarregada = false;
@@ -40,6 +42,10 @@ export class ConfiguracaoHospitalComponent implements OnInit {
         this.unidadeId = unidade?.id ?? null;
         this.unidadeCarregada = true;
       },
+      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
+    });
+    this.configuracaoService.validadeReceita().subscribe({
+      next: (dias) => (this.diasReceita = dias),
       error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
     });
     this.configuracaoService.prazos().subscribe({
@@ -61,6 +67,28 @@ export class ConfiguracaoHospitalComponent implements OnInit {
     this.configuracaoService.escolherUnidade(this.unidadeId).subscribe({
       next: () => {
         this.toast.sucesso('Estoque do hospital atualizado.');
+        this.salvando = false;
+      },
+      error: (e: HttpErrorResponse) => {
+        this.toast.erro(textoErro(e));
+        this.salvando = false;
+      },
+    });
+  }
+
+  diasValidos(): boolean {
+    return inteiroPositivo(this.diasReceita) && this.diasReceita! <= 180;
+  }
+
+  salvarDias(): void {
+    if (!this.diasValidos() || this.salvando) {
+      return;
+    }
+    this.salvando = true;
+    this.toast.limpar();
+    this.configuracaoService.alterarValidadeReceita(this.diasReceita!).subscribe({
+      next: () => {
+        this.toast.sucesso('Validade atualizada. Vale para as próximas altas.');
         this.salvando = false;
       },
       error: (e: HttpErrorResponse) => {

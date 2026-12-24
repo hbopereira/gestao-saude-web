@@ -57,8 +57,17 @@
   </div></div></div>
 </div>
 
-<!-- FILA -->
-<app-fila [status]="todos" [acoes]="acoes" vazio="Ninguém no pronto-atendimento" (atualizada)="carregarResumo()"></app-fila>
+<!-- LISTAS -->
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item" *ngFor="let a of abas">
+    <button type="button" class="nav-link" [class.active]="aba === a.valor" [attr.aria-current]="aba === a.valor ? 'true' : null" (click)="aba = a.valor">{{ a.descricao }}</button>
+  </li>
+</ul>
+<app-saidas *ngIf="aba === 'saidas'"></app-saidas>
+<app-lista-retorno *ngIf="aba === 'retornos'" local="HOSPITAL"></app-lista-retorno>
+
+<!-- A fila fica montada nas outras abas: é ela que atualiza os totais -->
+<app-fila [hidden]="aba !== 'fila'" [status]="todos" [acoes]="acoes" vazio="Ninguém no pronto-atendimento" (atualizada)="carregarResumo()"></app-fila>
 
 <ng-template #acoes let-item>
   <button *ngIf="podeDesistir(item)" class="btn btn-outline-danger btn-sm" (click)="abrirDesistencia(item)"

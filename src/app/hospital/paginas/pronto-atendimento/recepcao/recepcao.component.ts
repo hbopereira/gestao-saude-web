@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, viewChild } from '@angular/core';
-import { NgIf } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
@@ -12,13 +12,16 @@ import { textoErro } from '../../../../util/erros';
 import { formatarCns, formatarCpf, preenchido } from '../../../../util/validacoes';
 import { ItemFila, ResumoAtendimentos, StatusAtendimento } from '../../../model/atendimento';
 import { ConfiguracaoHospitalService } from '../../configuracao-hospital/configuracao-hospital.service';
+import { ListaRetornoComponent } from '../../retorno/components/lista-retorno/lista-retorno.component';
 import { AtendimentoService } from '../atendimento.service';
 import { FilaComponent } from '../components/fila/fila.component';
+import { SaidasComponent } from '../components/saidas/saidas.component';
 import { NovoPacienteComponent } from '../components/novo-paciente/novo-paciente.component';
 
 @Component({
   selector: 'app-recepcao',
-  imports: [BuscaSelectComponent, EstornoComponent, FilaComponent, FormsModule, NgIf, NovoPacienteComponent],
+  imports: [BuscaSelectComponent, EstornoComponent, FilaComponent, FormsModule, ListaRetornoComponent, NgFor, NgIf, NovoPacienteComponent,
+    SaidasComponent],
   templateUrl: './recepcao.component.html',
 })
 export class RecepcaoComponent implements OnInit {
@@ -28,6 +31,13 @@ export class RecepcaoComponent implements OnInit {
   private toast = inject(ToastService);
 
   private fila = viewChild.required(FilaComponent);
+
+  abas: { valor: 'fila' | 'saidas' | 'retornos'; descricao: string }[] = [
+    { valor: 'fila', descricao: 'No hospital agora' },
+    { valor: 'saidas', descricao: 'Saíram desde ontem' },
+    { valor: 'retornos', descricao: 'Retornos marcados' },
+  ];
+  aba: 'fila' | 'saidas' | 'retornos' = 'fila';
 
   // Todos os que estão no hospital
   todos: StatusAtendimento[] = [];

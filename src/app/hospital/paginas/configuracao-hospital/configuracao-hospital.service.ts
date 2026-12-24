@@ -38,6 +38,15 @@ export class ConfiguracaoHospitalService {
     return this.http.get<Pagina<UnidadeEstoque>>(`${API_URL}/unidades-saude`, { params });
   }
 
+  // Por quantos dias a farmácia aceita a receita da alta
+  validadeReceita(): Observable<number> {
+    return this.http.get<{ dias: number }>(`${API_URL}/configuracao-hospital/receita`).pipe(map((r) => r.dias));
+  }
+
+  alterarValidadeReceita(dias: number): Observable<void> {
+    return this.http.put<void>(`${API_URL}/configuracao-hospital/receita`, { dias });
+  }
+
   // Endereço da tela que fica aberta na TV, sem login
   enderecoTv(): Observable<string> {
     return this.http.get<{ chave: string }>(`${API_URL}/tv/chave`).pipe(map((r) => `/tv/${r.chave}`));

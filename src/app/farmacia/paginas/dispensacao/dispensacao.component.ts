@@ -18,10 +18,11 @@ import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.compo
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
-import { formatarCns, formatarCpf, hoje, preenchido } from '../../../util/validacoes';
+import { formatarCns, formatarCpf, hoje, inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { PacienteService } from '../../../paginas/paciente/paciente.service';
 import { SaidaEstoqueService } from '../saida-estoque/saida-estoque.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
+import { ReceitaEscolhida, ReceitasHospitalComponent } from './components/receitas-hospital/receitas-hospital.component';
 import { DispensacaoService } from './dispensacao.service';
 import { textoErro } from '../../../util/erros';
 
@@ -29,7 +30,7 @@ import { textoErro } from '../../../util/erros';
   selector: 'app-dispensacao',
   imports: [
     BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf,
-    PaginacaoComponent, RouterLink, TabelaCartoesDirective,
+    PaginacaoComponent, ReceitasHospitalComponent, RouterLink, TabelaCartoesDirective,
   ],
   templateUrl: './dispensacao.component.html',
 })
@@ -41,6 +42,7 @@ export class DispensacaoComponent implements OnInit {
   private toast = inject(ToastService);
 
   private itensLote = viewChild(ItensLoteComponent);
+  private receitasHospital = viewChild(ReceitasHospitalComponent);
 
   // Campos de seleção: buscam no servidor, 20 por página, só cadastros ativos
   buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listar(pagina, 20, texto, true);
@@ -55,6 +57,8 @@ export class DispensacaoComponent implements OnInit {
   pacienteId: number | null = null;
   receita = this.receitaVazia();
   observacao = '';
+  // Receita da alta em uso: a data e o prescritor vêm dela e não mudam
+  receitaId: number | null = null;
   itens: ItemLote[] = [];
 
   // O que o paciente já retirou e ainda está usando
@@ -104,16 +108,42 @@ export class DispensacaoComponent implements OnInit {
 
   // Os lotes são da unidade: trocar esvazia os itens
   trocarUnidade(): void {
+    if (this.receitaId) {
+      this.deixarReceita();
+      return;
+    }
     this.mudarItens([]);
   }
 
   // A receita e os itens são do paciente: trocar limpa os dois, para não irem no nome de outro
   trocarPaciente(): void {
+    this.receitaId = null;
     this.receita = this.receitaVazia();
     this.observacao = '';
     this.mudarItens([]);
     this.pagina = 0;
     this.carregar();
+  }
+
+  // Entrega o que ainda falta; o farmacêutico pode trocar o lote e diminuir a quantidade
+  usarReceita({ receita, itens }: ReceitaEscolhida): void {
+    this.receitaId = receita.id;
+    this.receita = {
+      ...this.receitaVazia(), dataReceita: receita.emitidaEm.substring(0, 10), prescritor: receita.prescritor,
+      registroPrescritor: receita.registroPrescritor ?? '',
+    };
+    this.observacao = receita.itens.some((i) => i.entregue > 0) ? 'Restante da receita' : '';
+    this.mudarItens(itens);
+    if (!itens.length) {
+      this.toast.erro('Nenhum medicamento desta receita tem estoque nesta unidade.');
+    }
+  }
+
+  deixarReceita(): void {
+    this.receitaId = null;
+    this.receita = this.receitaVazia();
+    this.observacao = '';
+    this.mudarItens([]);
   }
 
   mudarItens(itens: ItemLote[]): void {
@@ -148,6 +178,9 @@ export class DispensacaoComponent implements OnInit {
   problema(): string {
     if (this.itens.length === 0) {
       return '';
+    }
+    if (this.itens.some((i) => !inteiroPositivo(i.quantidade) || i.quantidade > (i.lote.quantidade ?? 0))) {
+      return 'Confira as quantidades: devem ser de 1 até o saldo do lote.';
     }
     if (this.itensLote()?.pendente) {
       return 'Há um produto escolhido que ainda não foi adicionado. Clique em Adicionar item ou limpe o campo.';
@@ -199,6 +232,7 @@ export class DispensacaoComponent implements OnInit {
       compradorDocumento: controlado ? r.compradorDocumento.trim() : null,
       justificativa: (controlado && r.justificativa.trim()) || null,
       observacao: this.observacao.trim() || null,
+      receitaId: this.receitaId,
       itens: this.itens.map((i) => ({
         loteId: i.lote.id!, quantidade: i.quantidade, diasTratamento: i.diasTratamento,
       })),
@@ -239,6 +273,7 @@ export class DispensacaoComponent implements OnInit {
         this.estornando = null;
         this.conferirRetiradas();
         this.carregar();
+        this.receitasHospital()?.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.erroEstorno = textoErro(e);

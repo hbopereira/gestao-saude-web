@@ -123,6 +123,7 @@
                 <span class="badge text-bg-danger ms-1" *ngIf="atraso(v) as a">{{ a }}</span>
                 <div class="small text-muted"><strong>Motorista:</strong> {{ v.motorista.nome }}</div>
                 <div class="small text-muted"><strong>Passageiros ({{ v.passageiros }} de {{ l.veiculo.capacidade }} lugares):</strong> {{ nomes(v) }}</div>
+                <div class="small text-muted" *ngIf="v.chegouDestinoEm"><strong>Chegou ao destino:</strong> {{ v.chegouDestinoEm | date:formatoHora(v.chegouDestinoEm) }}</div>
                 <div class="small text-muted" *ngIf="v.observacao"><strong>Obs.:</strong> {{ v.observacao }}</div>
 
                 <!-- AÇÕES: a principal muda com a situação da viagem -->
@@ -146,6 +147,8 @@
                     </div>
                   </ng-container>
                   <ng-container *ngIf="v.status !== 'AGENDADA'">
+                    <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO' && v.pedidoHospital && !v.chegouDestinoEm"
+                      (click)="chegando = v" [attr.aria-label]="'Registrar que chegou ao destino, ' + v.destino">Chegou ao destino</button>
                     <button type="button" class="btn btn-sm btn-primary" *ngIf="v.status === 'EM_ANDAMENTO'" (click)="registrando = v"
                       [attr.aria-label]="'Registrar chegada de ' + v.destino">Registrar chegada</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="abrirLista(v)"
@@ -184,6 +187,9 @@
 
 <app-registrar-viagem *ngIf="registrando as v" [viagem]="v" (registrada)="viagemRegistrada($event)"
   (fechada)="registrando = null"></app-registrar-viagem>
+
+<app-registrar-viagem *ngIf="chegando as v" [viagem]="v" [noDestino]="true" (registrada)="chegouAoDestino($event)"
+  (fechada)="chegando = null"></app-registrar-viagem>
 
 <app-estorno *ngIf="cancelando as v" titulo="Cancelar viagem"
   [descricao]="v.destino + '. O veículo e o motorista ficam livres neste horário.'" rotuloMotivo="Motivo"

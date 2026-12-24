@@ -5,6 +5,7 @@ export const TRANSPORTE = 'TRANSPORTE';
 export const RECEPCAO = 'RECEPCAO';
 export const ENFERMAGEM = 'ENFERMAGEM';
 export const MEDICO = 'MEDICO';
+export const POSTO = 'POSTO';
 
 export const DO_HOSPITAL = [ADMIN, RECEPCAO, ENFERMAGEM, MEDICO];
 
@@ -15,4 +16,5 @@ export const PERFIS = [
   { valor: RECEPCAO, descricao: 'Recepção do hospital' },
   { valor: ENFERMAGEM, descricao: 'Enfermagem' },
   { valor: MEDICO, descricao: 'Médico' },
+  { valor: POSTO, descricao: 'Posto de saúde' },
 ];

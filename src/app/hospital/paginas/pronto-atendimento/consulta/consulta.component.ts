@@ -8,17 +8,21 @@ import { EstornoComponent } from '../../../../templates/estorno/estorno.componen
 import { ErroCampoDirective } from '../../../../templates/erro-campo/erro-campo.directive';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';
-import { preenchido } from '../../../../util/validacoes';
+import { hoje, preenchido } from '../../../../util/validacoes';
 import { CONDUTAS, RISCOS } from '../../../constantes/hospital';
 import { Consulta, FichaAtendimento, ItemFila, SituacaoAmbulancia, StatusAtendimento, Transferencia } from '../../../model/atendimento';
+import { Alta } from '../../../model/alta';
 import { Medicacao } from '../../../model/medicacao';
 import { horaOuDia, idade } from '../../../util/tempo';
 import { ListaMedicacaoComponent } from '../../medicacao/components/lista-medicacao/lista-medicacao.component';
 import { FiltroMedicacao, MedicacaoService } from '../../medicacao/medicacao.service';
 import { AtendimentoService } from '../atendimento.service';
+import { AltaComponent } from '../components/alta/alta.component';
 import { FilaComponent } from '../components/fila/fila.component';
 import { HistoricoComponent } from '../components/historico/historico.component';
 import { PrescricaoComponent } from '../components/prescricao/prescricao.component';
+import { ReceitaImpressaComponent } from '../components/receita-impressa/receita-impressa.component';
+import { SaidasComponent } from '../components/saidas/saidas.component';
 import { TransferenciaComponent } from '../components/transferencia/transferencia.component';
 
 const CHAVE_LOCAL = 'gestao-saude.local-consulta';
@@ -26,8 +30,8 @@ const CHAVE_LOCAL = 'gestao-saude.local-consulta';
 // Fila e atendimento do médico na mesma tela
 @Component({
   selector: 'app-consulta',
-  imports: [DecimalPipe, ErroCampoDirective, EstornoComponent, FilaComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent,
-    NgFor, NgIf, PrescricaoComponent, TransferenciaComponent],
+  imports: [AltaComponent, DecimalPipe, ErroCampoDirective, EstornoComponent, FilaComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent,
+    NgFor, NgIf, PrescricaoComponent, ReceitaImpressaComponent, SaidasComponent, TransferenciaComponent],
   templateUrl: './consulta.component.html',
 })
 export class ConsultaComponent implements OnInit {
@@ -37,6 +41,7 @@ export class ConsultaComponent implements OnInit {
 
   private listaMedicacao = viewChild(ListaMedicacaoComponent);
   private prescricao = viewChild(PrescricaoComponent);
+  private alta = viewChild(AltaComponent);
 
   esperando: StatusAtendimento[] = ['AGUARDANDO_MEDICO'];
   observando: StatusAtendimento[] = ['EM_OBSERVACAO', 'AGUARDANDO_AMBULANCIA'];
@@ -60,6 +65,9 @@ export class ConsultaComponent implements OnInit {
   suspendendo: Medicacao | null = null;
   salvandoSuspensao = false;
   erroSuspensao = '';
+
+  // Atendimento da receita que está na tela para imprimir
+  imprimindo: number | null = null;
 
   ngOnInit(): void {
     // Recarregou a página no meio de um atendimento: volta para ele
@@ -100,7 +108,25 @@ export class ConsultaComponent implements OnInit {
     const c = this.consulta;
     return !!c?.conduta && preenchido(c.avaliacao) && (!this.exigeDiagnostico() || preenchido(c.diagnostico))
       && (c.conduta !== 'MEDICACAO' || (c.medicacoes.length > 0 && !this.prescricao()?.emEdicao()))
-      && (c.conduta !== 'TRANSFERENCIA' || this.transferenciaValida(c.transferencia));
+      && (c.conduta !== 'TRANSFERENCIA' || this.transferenciaValida(c.transferencia))
+      && (c.conduta !== 'ALTA' || (this.altaValida(c.alta) && !this.alta()?.emEdicao()));
+  }
+
+  private altaValida(a: Alta): boolean {
+    return a.volta === 'NAO' || (!!a.volta && a.ate >= hoje() && (a.volta !== 'POSTO' || !!a.unidadeSaudeId));
+  }
+
+  // O que ainda impede a alta, para o botão desligado não ficar sem explicação
+  faltaNaAlta(): string {
+    const c = this.consulta;
+    if (c?.conduta !== 'ALTA' || this.valido()) {
+      return '';
+    }
+    const a = c.alta;
+    return !preenchido(c.avaliacao) ? 'Falta a avaliação.' : !preenchido(c.diagnostico) ? 'Falta o diagnóstico.'
+      : this.alta()?.emEdicao() ? 'Falta adicionar à receita o medicamento que está nos campos.'
+        : !a.volta ? 'Responda se o paciente precisa voltar.'
+          : a.volta === 'POSTO' && !a.unidadeSaudeId ? 'Escolha o posto.' : 'Informe até quando o paciente deve voltar.';
   }
 
   exigeDiagnostico(): boolean {
@@ -122,6 +148,7 @@ export class ConsultaComponent implements OnInit {
     const senha = this.ficha!.senha;
     switch (c.conduta) {
       case 'MEDICACAO': return `Medicação da senha ${senha} enviada para a enfermagem.`;
+      case 'ALTA': return `Alta da senha ${senha} registrada.${c.alta.receita.length ? ' A farmácia já recebeu a receita.' : ''}`;
       case 'OBSERVACAO': return `Senha ${senha} em observação.`;
       case 'TRANSFERENCIA': return c.transferencia.externa ? `Atendimento da senha ${senha} encerrado.`
         : `Transferência da senha ${senha} pedida ao transporte.`;
@@ -155,7 +182,7 @@ export class ConsultaComponent implements OnInit {
     return CONDUTAS.find((c) => c.valor === this.consulta?.conduta)?.ajuda ?? 'Escolha o próximo passo do paciente';
   }
 
-  concluir(): void {
+  concluir(imprimir = false): void {
     if (!this.valido() || this.salvando) {
       return;
     }
@@ -166,6 +193,7 @@ export class ConsultaComponent implements OnInit {
       next: () => {
         this.toast.sucesso(this.textoConcluido());
         this.salvando = false;
+        this.imprimindo = imprimir ? this.ficha!.id : null;
         this.abrir(null);
       },
       error: (e: HttpErrorResponse) => {
@@ -206,6 +234,7 @@ export class ConsultaComponent implements OnInit {
         destino: ficha.transferenciaDestino ?? '', externa: false, urgente: true, previstaPara: null, maca: false, oxigenio: false,
         enfermagem: false, acompanhante: false,
       },
+      alta: { receita: [], volta: null, unidadeSaudeId: null, ate: '', recado: '' },
     };
     // Só quem já passou por um médico tem conduta anterior
     this.jaPrescrito = ficha?.conduta ? { atendimentoId: ficha.id } : null;

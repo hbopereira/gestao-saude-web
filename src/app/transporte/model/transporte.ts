@@ -31,6 +31,9 @@ export interface Viagem {
   status: string;
   saidaEm: string | null;
   kmSaida: number | null;
+  // Só nas viagens que atendem a um pedido do hospital
+  pedidoHospital: boolean;
+  chegouDestinoEm: string | null;
   retornoEm: string | null;
   kmRetorno: number | null;
   motivoCancelamento: string | null;

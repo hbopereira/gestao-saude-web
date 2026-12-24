@@ -1,0 +1,38 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloRetorno">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" (ngSubmit)="registrar()">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloRetorno">Registrar retorno</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-danger" role="alert" *ngIf="erro">{{ erro }}</div>
+        <p>O que aconteceu com {{ retorno().pacienteNome }}?</p>
+        <div class="form-check mb-2" *ngFor="let op of opcoes">
+          <input class="form-check-input" type="radio" name="resultado" [id]="'resultado-' + op.valor" [value]="op.valor" [(ngModel)]="resultado">
+          <label class="form-check-label" [for]="'resultado-' + op.valor">
+            {{ op.descricao }}
+            <span class="d-block small text-muted">{{ op.ajuda }}</span>
+          </label>
+        </div>
+        <div class="mt-3" *ngIf="resultado === 'REMARCADO'">
+          <label class="form-label" for="novaData">Nova data</label>
+          <input id="novaData" name="novaData" type="date" class="form-control" [min]="hoje" [(ngModel)]="novaData">
+        </div>
+        <div class="mt-3">
+          <label class="form-label" for="observacaoRetorno">Observação (opcional)</label>
+          <input id="observacaoRetorno" name="observacao" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="observacao">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!valido()">{{ salvando ? 'Aguarde...' : 'Registrar' }}</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

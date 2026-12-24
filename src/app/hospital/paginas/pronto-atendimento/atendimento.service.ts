@@ -7,6 +7,8 @@ import { Pagina } from '../../../model/pagina';
 import {
   Classificacao, Consulta, EventoHistorico, FichaAtendimento, ItemFila, ResumoAtendimentos, SituacaoAmbulancia, StatusAtendimento,
 } from '../../model/atendimento';
+import { ItemSaida, ReceitaImpressa } from '../../model/alta';
+import { Medicamento } from '../../model/medicacao';
 
 @Injectable({ providedIn: 'root' })
 export class AtendimentoService {
@@ -70,12 +72,32 @@ export class AtendimentoService {
     return this.http.get<SituacaoAmbulancia | null>(`${this.url}/${id}/ambulancia`);
   }
 
-  concluir(id: number, consulta: Consulta): Observable<void> {
+  saidas(pagina: number, tamanho: number): Observable<Pagina<ItemSaida>> {
+    const params = new HttpParams().set('page', pagina).set('size', tamanho);
+    return this.http.get<Pagina<ItemSaida>>(`${this.url}/saidas`, { params });
+  }
+
+  // Com o saldo das farmácias que entregam ao paciente
+  medicamentosParaCasa(busca: string, pagina: number): Observable<Pagina<Medicamento>> {
+    const params = new HttpParams().set('page', pagina).set('size', 20).set('busca', busca.trim());
+    return this.http.get<Pagina<Medicamento>>(`${this.url}/consulta/medicamentos`, { params });
+  }
+
+  receita(id: number): Observable<ReceitaImpressa> {
+    return this.http.get<ReceitaImpressa>(`${this.url}/consulta/${id}/receita`);
+  }
+
+  concluir(id: number, { alta, ...consulta }: Consulta): Observable<void> {
+    const comAlta = consulta.conduta === 'ALTA';
     return this.http.put<void>(`${this.url}/consulta/${id}`, {
       ...consulta,
       // Cada parte só vai com o próximo passo dela
       medicacoes: consulta.conduta === 'MEDICACAO' ? consulta.medicacoes.map(({ produtoId, dose, via }) => ({ produtoId, dose, via })) : null,
       transferencia: consulta.conduta === 'TRANSFERENCIA' ? consulta.transferencia : null,
+      receita: comAlta ? alta.receita : null,
+      retorno: comAlta && alta.volta && alta.volta !== 'NAO' ? {
+        local: alta.volta, unidadeSaudeId: alta.volta === 'POSTO' ? alta.unidadeSaudeId : null, ate: alta.ate, recado: alta.recado.trim() || null,
+      } : null,
     });
   }
 }

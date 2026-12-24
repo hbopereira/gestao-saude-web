@@ -1,0 +1,42 @@
+<div class="alert alert-danger" role="alert" *ngIf="erro">{{ erro }} A lista pode estar desatualizada.</div>
+
+<div class="table-responsive">
+  <table appTabelaCartoes class="table table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th>Paciente</th>
+        <th>Situação</th>
+        <th *ngIf="comReceita()" class="text-center">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let s of itens; trackBy: porId">
+        <td><span class="fw-semibold">{{ s.senha }}</span> · {{ s.pacienteNome }}</td>
+        <td>
+          <ng-container *ngIf="s.conduta === 'TRANSFERENCIA'; else alta">
+            Transferido para {{ s.destino }}, saiu {{ horaOuDia(s.encerradoEm) }}
+            <span class="badge text-bg-success ms-1" *ngIf="s.chegouEm as chegou">Chegou {{ horaOuDia(chegou) }}</span>
+          </ng-container>
+          <ng-template #alta>Alta {{ horaOuDia(s.encerradoEm) }}</ng-template>
+        </td>
+        <td class="text-center" *ngIf="comReceita()">
+          <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="s.comReceita" (click)="imprimir.emit(s.id)"
+            [attr.aria-label]="'Imprimir a receita de ' + s.pacienteNome">
+            <i class="bi bi-printer" aria-hidden="true"></i>
+            Receita
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="itens.length === 0">
+        <td [attr.colspan]="comReceita() ? 3 : 2" class="text-center">{{ carregando ? 'Carregando...' : 'Ninguém saiu desde ontem' }}</td>
+      </tr>
+    </tbody>
+
+  </table>
+</div>
+
+<app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="pacientes" (mudarPagina)="irParaPagina($event)"></app-paginacao>

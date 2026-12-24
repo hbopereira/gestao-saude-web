@@ -1,3 +1,6 @@
+<app-receita-impressa *ngIf="imprimindo as id; else atendimento" [atendimentoId]="id" (fechada)="imprimindo = null"></app-receita-impressa>
+
+<ng-template #atendimento>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
   <h4 class="mb-0">Atendimento médico</h4>
   <div class="d-flex flex-wrap align-items-end gap-2">
@@ -60,7 +63,7 @@
           </div>
         </div>
 
-        <label class="form-label" for="orientacoes">Receita e orientações (opcional)</label>
+        <label class="form-label" for="orientacoes">Orientações ao paciente (opcional)</label>
         <textarea id="orientacoes" [appErroCampo]="campos['orientacoes']" class="form-control" rows="4" maxlength="4000" [(ngModel)]="c.orientacoes"></textarea>
       </div>
 
@@ -89,10 +92,23 @@
     <app-prescricao *ngIf="c.conduta === 'MEDICACAO'" [itens]="c.medicacoes" [alergias]="ficha.paciente.alergias"></app-prescricao>
     <app-transferencia *ngIf="c.conduta === 'TRANSFERENCIA'" [dados]="c.transferencia" [situacao]="ambulancia"></app-transferencia>
 
-    <button class="btn btn-primary mt-3" (click)="concluir()" [disabled]="!valido() || salvando">
-      <i class="bi bi-check-circle"></i>
-      {{ rotuloConcluir() }}
-    </button>
+    <app-alta *ngIf="c.conduta === 'ALTA'" [dados]="c.alta" [alergias]="ficha.paciente.alergias"></app-alta>
+
+    <div class="d-flex flex-wrap gap-2 mt-3" *ngIf="c.conduta === 'ALTA'; else outros">
+      <button *ngIf="c.alta.receita.length" class="btn btn-primary" (click)="concluir(true)" [disabled]="!valido() || salvando">
+        <i class="bi bi-printer" aria-hidden="true"></i>
+        Dar alta e imprimir receita
+      </button>
+      <button class="btn" [class.btn-primary]="!c.alta.receita.length" [class.btn-outline-primary]="c.alta.receita.length" (click)="concluir()"
+        [disabled]="!valido() || salvando">Só dar alta</button>
+    </div>
+    <div class="form-text" role="status" *ngIf="faltaNaAlta() as falta">{{ falta }}</div>
+    <ng-template #outros>
+      <button class="btn btn-primary mt-3" (click)="concluir()" [disabled]="!valido() || salvando">
+        <i class="bi bi-check-circle"></i>
+        {{ rotuloConcluir() }}
+      </button>
+    </ng-template>
 
   </div>
 </div>
@@ -103,7 +119,10 @@
   <app-fila [status]="esperando" [acoes]="acoes" vazio="Ninguém esperando o médico"></app-fila>
   <h6 class="mt-4">Em observação ou esperando ambulância</h6>
   <app-fila [status]="observando" [acoes]="acoes" vazio="Ninguém em observação"></app-fila>
+  <h6 class="mt-4">Altas e transferências desde ontem</h6>
+  <app-saidas [comReceita]="true" (imprimir)="imprimindo = $event"></app-saidas>
 </ng-container>
+</ng-template>
 
 <ng-template #acoes let-item>
   <button class="btn btn-outline-primary btn-sm" (click)="atender(item)" [disabled]="!localValido() || salvando"

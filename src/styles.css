@@ -14,6 +14,16 @@ body {
   margin: 10mm;
 }
 
+/* A receita da alta sai em pé */
+@page receita {
+  size: A4 portrait;
+  margin: 15mm;
+}
+
+.folha-receita {
+  page: receita;
+}
+
 @media print {
   body {
     background: none;
@@ -41,6 +51,10 @@ body {
 
   .folha {
     font-size: 9pt;
+  }
+
+  .folha-receita {
+    font-size: 12pt;
   }
 
   .folha .table-responsive {

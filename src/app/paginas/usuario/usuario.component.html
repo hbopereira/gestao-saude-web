@@ -39,6 +39,13 @@
         </div>
       </div>
 
+      <div class="col-md-6 col-xl-3" *ngIf="temPerfil('MEDICO')">
+        <label class="form-label" for="registroConselho">CRM</label>
+        <input id="registroConselho" [appErroCampo]="campos['registroConselho']" type="text" class="form-control text-uppercase" maxlength="30"
+          autocomplete="off" placeholder="CRM-PR 12345" [(ngModel)]="novoUsuario.registroConselho">
+        <div class="form-text">Sai na receita da alta</div>
+      </div>
+
     </div>
 
     <!-- BOTÕES -->
