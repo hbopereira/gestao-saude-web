@@ -82,6 +82,11 @@ export class AtendimentoService {
     return this.http.post<FichaAtendimento>(`${this.url}/consulta/${id}`, { destino });
   }
 
+  // Vai também com quem o paciente estava na lista, para a API recusar se já mudou
+  assumir(id: number, medicoAnteriorId: number): Observable<FichaAtendimento> {
+    return this.http.post<FichaAtendimento>(`${this.url}/consulta/${id}/assumir`, { medicoAnteriorId });
+  }
+
   // Nulo quando não há pedido em aberto
   ambulancia(id: number): Observable<SituacaoAmbulancia | null> {
     return this.http.get<SituacaoAmbulancia | null>(`${this.url}/${id}/ambulancia`);

@@ -16,7 +16,7 @@ const PRAZOS = [{ risco: 'VERMELHO', minutos: 0 }, { risco: 'LARANJA', minutos: 
 const ha = (minutos: number) => new Date(Date.now() - minutos * 60_000 - 5_000).toLocaleString('sv-SE').replace(' ', 'T');
 const item = (dados: Partial<ItemFila>): ItemFila => ({
   id: 1, senha: 'A001', pacienteId: 9, pacienteNome: 'Maria da Silva', status: 'AGUARDANDO_MEDICO', risco: 'LARANJA',
-  queixa: 'Dor no peito', chegadaEm: ha(14), medicoNome: null, chamadoEm: null, ambulancia: null, ...dados,
+  queixa: 'Dor no peito', chegadaEm: ha(14), medicoId: null, medicoNome: null, chamadoEm: null, ambulancia: null, ...dados,
 });
 const pagina = (content: object[]) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } });
 const FICHA = {
@@ -188,6 +188,32 @@ describe('Pronto-atendimento', () => {
     tela.concluir();
     http.expectOne((r) => r.method === 'PUT').flush(null);
     expect(tela.ficha).toBeNull();
+    fixture.destroy();
+  });
+
+  it('médico assume o paciente que está com outro', () => {
+    const fixture = TestBed.createComponent(ConsultaComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/pronto-atendimento/consulta').flush(null);
+    const desenhar = () => { fixture.changeDetectorRef.markForCheck(); fixture.detectChanges(); };
+    desenhar();
+    http.expectOne((r) => r.url === '/api/pronto-atendimento' && r.params.get('status') === 'EM_ATENDIMENTO')
+      .flush(pagina([item({ status: 'EM_ATENDIMENTO', medicoId: 7, medicoNome: 'Dr. Teste' })]));
+    responderFila([]);
+    desenhar();
+    const tela = fixture.nativeElement as HTMLElement;
+    tela.querySelector<HTMLButtonElement>('[aria-label="Assumir Maria da Silva"]')!.click();
+    desenhar();
+    const janela = tela.querySelector('app-assumir')!;
+    expect(janela.textContent).toContain('Dr. Teste');
+    janela.querySelector<HTMLButtonElement>('.btn-primary')!.click();
+    const envio = http.expectOne('/api/pronto-atendimento/consulta/1/assumir');
+    expect(envio.request.body).toEqual({ medicoAnteriorId: 7 });
+    envio.flush(FICHA);
+    desenhar();
+    http.match((r) => r.url.endsWith('/historico')).forEach((r) => r.flush(pagina([])));
+    expect(tela.querySelector('app-assumir')).toBeNull();
+    expect(tela.textContent).toContain('Alergias: dipirona');
     fixture.destroy();
   });
 

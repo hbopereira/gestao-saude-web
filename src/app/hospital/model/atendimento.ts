@@ -49,6 +49,7 @@ export interface ItemFila {
   risco: Risco | null;
   queixa: string;
   chegadaEm: string;
+  medicoId: number | null;
   medicoNome: string | null;
   chamadoEm: string | null;
   // Só de quem espera a transferência

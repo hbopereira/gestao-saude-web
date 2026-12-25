@@ -18,6 +18,7 @@ import { ListaMedicacaoComponent } from '../../medicacao/components/lista-medica
 import { FiltroMedicacao, MedicacaoService } from '../../medicacao/medicacao.service';
 import { AtendimentoService } from '../atendimento.service';
 import { AltaComponent } from '../components/alta/alta.component';
+import { AssumirComponent } from '../components/assumir/assumir.component';
 import { FilaComponent } from '../components/fila/fila.component';
 import { HistoricoComponent } from '../components/historico/historico.component';
 import { PrescricaoComponent } from '../components/prescricao/prescricao.component';
@@ -30,7 +31,7 @@ const CHAVE_LOCAL = 'gestao-saude.local-consulta';
 // Fila e atendimento do médico na mesma tela
 @Component({
   selector: 'app-consulta',
-  imports: [AltaComponent, DecimalPipe, ErroCampoDirective, EstornoComponent, FilaComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent,
+  imports: [AltaComponent, AssumirComponent, DecimalPipe, ErroCampoDirective, EstornoComponent, FilaComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent,
     NgFor, NgIf, PrescricaoComponent, ReceitaImpressaComponent, SaidasComponent, TransferenciaComponent],
   templateUrl: './consulta.component.html',
 })
@@ -44,6 +45,7 @@ export class ConsultaComponent implements OnInit {
   private alta = viewChild(AltaComponent);
 
   esperando: StatusAtendimento[] = ['AGUARDANDO_MEDICO'];
+  atendendo: StatusAtendimento[] = ['EM_ATENDIMENTO'];
   observando: StatusAtendimento[] = ['EM_OBSERVACAO', 'AGUARDANDO_AMBULANCIA'];
   condutas = CONDUTAS;
   idade = idade;
@@ -63,6 +65,8 @@ export class ConsultaComponent implements OnInit {
   jaPrescrito: FiltroMedicacao | null = null;
   ambulancia: SituacaoAmbulancia | null = null;
   suspendendo: Medicacao | null = null;
+  // Paciente de outro médico, esperando a confirmação
+  assumindo: ItemFila | null = null;
   salvandoSuspensao = false;
   erroSuspensao = '';
 
@@ -89,6 +93,19 @@ export class ConsultaComponent implements OnInit {
 
   atender(item: ItemFila): void {
     this.iniciar((local) => this.atendimentoService.atender(item.id, local));
+  }
+
+  abrirAssumir(item: ItemFila): void {
+    this.toast.limpar();
+    this.assumindo = item;
+  }
+
+  // Não chama na TV: o paciente pode já estar na sala. Se precisar, há o Chamar de novo
+  assumiu(ficha: FichaAtendimento): void {
+    this.assumindo = null;
+    this.abrir(ficha);
+    this.toast.sucesso(`Você assumiu o atendimento da senha ${ficha.senha}.`);
+    window.scrollTo({ top: 0 });
   }
 
   chamarDeNovo(): void {

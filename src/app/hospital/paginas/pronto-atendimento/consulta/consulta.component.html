@@ -117,6 +117,8 @@
 <ng-container *ngIf="!ficha && !carregando">
   <h6>Esperando médico</h6>
   <app-fila [status]="esperando" [acoes]="acoes" vazio="Ninguém esperando o médico"></app-fila>
+  <h6 class="mt-4">Em atendimento com outro médico</h6>
+  <app-fila [status]="atendendo" [acoes]="acaoAssumir" vazio="Ninguém com outro médico"></app-fila>
   <h6 class="mt-4">Em observação ou esperando ambulância</h6>
   <app-fila [status]="observando" [acoes]="acoes" vazio="Ninguém em observação"></app-fila>
   <h6 class="mt-4">Altas e transferências desde ontem</h6>
@@ -130,6 +132,13 @@
     {{ item.status === 'AGUARDANDO_MEDICO' ? 'Atender' : 'Reavaliar' }}
   </button>
 </ng-template>
+
+<ng-template #acaoAssumir let-item>
+  <button class="btn btn-outline-primary btn-sm" (click)="abrirAssumir(item)" [disabled]="salvando"
+    [attr.aria-label]="'Assumir ' + item.pacienteNome">Assumir</button>
+</ng-template>
+
+<app-assumir *ngIf="assumindo as item" [item]="item" (assumido)="assumiu($event)" (fechado)="assumindo = null"></app-assumir>
 
 <ng-template #acoesMedicacao let-m>
   <button class="btn btn-outline-danger btn-sm" *ngIf="m.status === 'PENDENTE'" (click)="abrirSuspensao(m)"

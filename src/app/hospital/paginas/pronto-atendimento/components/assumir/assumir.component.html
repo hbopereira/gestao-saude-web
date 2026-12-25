@@ -1,0 +1,24 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloAssumir">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloAssumir">Assumir atendimento</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-danger" role="alert" *ngIf="erro">{{ erro }}</div>
+        <p>{{ item().senha }} · {{ item().pacienteNome }} está com <strong>{{ item().medicoNome }}</strong> e passa para você.</p>
+        <p class="mb-0">Se {{ item().medicoNome }} estiver escrevendo na ficha agora, o que ainda não foi concluído não será salvo.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button #botaoVoltar type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="salvando" (click)="confirmar()">{{ salvando ? 'Aguarde...' : 'Assumir' }}</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>
