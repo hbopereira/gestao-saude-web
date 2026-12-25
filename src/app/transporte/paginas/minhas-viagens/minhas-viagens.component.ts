@@ -1,14 +1,15 @@
 import { Component, DestroyRef, HostListener, Injector, OnInit, afterNextRender, inject } from '@angular/core';
-import { DatePipe, NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault } from '@angular/common';
+import { DatePipe, DecimalPipe, NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, interval } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { textoErro } from '../../../util/erros';
-import { formatarPlaca, hoje } from '../../../util/validacoes';
-import { Etapa, ViagemMotorista } from '../../model/minhas-viagens';
+import { formatarPlaca, hoje, inteiroPositivo } from '../../../util/validacoes';
+import { Etapa, KmViagem, ViagemMotorista } from '../../model/minhas-viagens';
 import { LocalizacaoService } from './localizacao.service';
 import { MinhasViagensService } from './minhas-viagens.service';
 import { RegistrosService } from './registros.service';
@@ -16,6 +17,8 @@ import { aplicar, etapaSeguinte, horaDoToque } from './util/etapas';
 
 const ENVIAR_A_CADA = 15_000;
 const ATUALIZAR_A_CADA = 60_000;
+// O que a API aceita
+const KM_MAXIMO = 9_999_999;
 
 const ETAPAS: Record<Etapa, { botao: string; icone: string; pergunta: string }> = {
   saida: { botao: 'Registrar saída', icone: 'bi-play-fill', pergunta: 'Você está saindo agora' },
@@ -26,7 +29,7 @@ const ETAPAS: Record<Etapa, { botao: string; icone: string; pergunta: string }> 
 // Tela do motorista no celular: um botão por vez, que muda conforme a viagem anda
 @Component({
   selector: 'app-minhas-viagens',
-  imports: [DatePipe, NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault, PaginacaoComponent],
+  imports: [DatePipe, DecimalPipe, FormsModule, NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault, PaginacaoComponent],
   templateUrl: './minhas-viagens.component.html',
   styleUrl: './minhas-viagens.component.css',
 })
@@ -46,6 +49,7 @@ export class MinhasViagensComponent implements OnInit {
   abertaId: number | null = null;
   // O toque espera o Sim; a hora que vale é a do primeiro toque
   confirmando: { viagem: ViagemMotorista; etapa: Etapa; em: number } | null = null;
+  km: KmViagem = { kmSaida: null, kmRetorno: null };
 
   pagina = 0;
   tamanho = 10;
@@ -159,7 +163,8 @@ export class MinhasViagensComponent implements OnInit {
   pedirConfirmacao(viagem: ViagemMotorista, etapa: Etapa): void {
     this.toast.limpar();
     this.confirmando = { viagem, etapa, em: Date.now() };
-    this.focar('confirmarEtapa');
+    this.km = { kmSaida: viagem.kmSaida, kmRetorno: null };
+    this.focar(etapa === 'saida' || (etapa === 'volta' && viagem.kmSaida === null) ? 'kmSaida' : etapa === 'volta' ? 'kmRetorno' : 'confirmarEtapa');
   }
 
   desistir(): void {
@@ -167,12 +172,30 @@ export class MinhasViagensComponent implements OnInit {
     this.focar('botaoEtapa');
   }
 
+  // O que está errado no que ele digitou; vazio enquanto falta digitar
+  erroKm(): string {
+    const { kmSaida, kmRetorno } = this.km;
+    if ([kmSaida, kmRetorno].some((km) => km !== null && (!inteiroPositivo(km, true) || km > KM_MAXIMO))) {
+      return 'Digite só os números do painel, sem ponto nem vírgula';
+    }
+    return kmSaida !== null && kmRetorno !== null && kmRetorno < kmSaida ? 'O km final é menor que o inicial. Confira os dois' : '';
+  }
+
+  podeConfirmar(): boolean {
+    const { etapa } = this.confirmando!;
+    return etapa === 'destino' || (!this.erroKm() && this.km.kmSaida !== null && (etapa === 'saida' || this.km.kmRetorno !== null));
+  }
+
   confirmar(): void {
+    if (!this.podeConfirmar()) {
+      return;
+    }
     const { viagem, etapa, em } = this.confirmando!;
+    const km = etapa === 'destino' ? null : this.km;
     this.confirmando = null;
     // Antes de trocar: a localização só vai depois que a saída for gravada
-    this.registros.registrar(viagem.id, etapa, em);
-    this.trocar(aplicar(viagem, etapa, em));
+    this.registros.registrar(viagem.id, etapa, em, km);
+    this.trocar(aplicar(viagem, etapa, em, km));
     this.focar('situacaoViagem');
   }
 
@@ -204,7 +227,7 @@ export class MinhasViagensComponent implements OnInit {
   // O que ainda não foi enviado já aparece na tela
   private comPendentes(viagem: ViagemMotorista): ViagemMotorista {
     return this.registros.pendentes().filter((r) => r.viagemId === viagem.id)
-      .reduce((v, r) => (etapaSeguinte(v) === r.etapa ? aplicar(v, r.etapa, r.em) : v), viagem);
+      .reduce((v, r) => (etapaSeguinte(v) === r.etapa ? aplicar(v, r.etapa, r.em, r.km) : v), viagem);
   }
 
   private focar(id: string): void {

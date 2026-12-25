@@ -1,4 +1,4 @@
-import { Etapa, ViagemMotorista } from '../../../model/minhas-viagens';
+import { Etapa, KmViagem, ViagemMotorista } from '../../../model/minhas-viagens';
 
 export function etapaSeguinte(v: ViagemMotorista): Etapa | null {
   if (v.status === 'AGENDADA') {
@@ -16,14 +16,14 @@ export function horaDoToque(em: number): string {
 }
 
 // Mostra o registro na hora, antes da resposta da API
-export function aplicar(v: ViagemMotorista, etapa: Etapa, em: number): ViagemMotorista {
+export function aplicar(v: ViagemMotorista, etapa: Etapa, em: number, km: KmViagem | null): ViagemMotorista {
   const quando = horaDoToque(em);
   switch (etapa) {
     case 'saida':
-      return { ...v, status: 'EM_ANDAMENTO', saidaEm: quando };
+      return { ...v, ...km, status: 'EM_ANDAMENTO', saidaEm: quando };
     case 'destino':
       return { ...v, chegouDestinoEm: quando };
     case 'volta':
-      return { ...v, status: 'CONCLUIDA', retornoEm: quando };
+      return { ...v, ...km, status: 'CONCLUIDA', retornoEm: quando };
   }
 }

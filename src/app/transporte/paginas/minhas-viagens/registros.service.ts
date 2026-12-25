@@ -4,7 +4,7 @@ import { Observable, Subject } from 'rxjs';
 
 import { AuthService } from '../../../seguranca/auth.service';
 import { textoErro } from '../../../util/erros';
-import { Etapa, ViagemMotorista } from '../../model/minhas-viagens';
+import { Etapa, KmViagem, ViagemMotorista } from '../../model/minhas-viagens';
 import { MinhasViagensService } from './minhas-viagens.service';
 
 export interface Registro {
@@ -13,12 +13,14 @@ export interface Registro {
   etapa: Etapa;
   // Momento do toque, em milissegundos
   em: number;
+  // Nulo na chegada ao destino
+  km: KmViagem | null;
 }
 
 const CHAVE = 'gestao-saude.registros-motorista';
 
 // Guarda no celular o que o motorista registrou, até a API confirmar: na estrada a internet falha.
-// Só o número da viagem e a hora, sem nome de paciente
+// Só o número da viagem, a hora e o km, sem nome de paciente
 @Injectable({ providedIn: 'root' })
 export class RegistrosService {
   private auth = inject(AuthService);
@@ -44,8 +46,8 @@ export class RegistrosService {
     return this.todos().filter((r) => r.usuarioId === this.auth.usuario?.id);
   }
 
-  registrar(viagemId: number, etapa: Etapa, em: number): void {
-    this.gravar([...this.todos(), { usuarioId: this.auth.usuario!.id, viagemId, etapa, em }]);
+  registrar(viagemId: number, etapa: Etapa, em: number, km: KmViagem | null): void {
+    this.gravar([...this.todos(), { usuarioId: this.auth.usuario!.id, viagemId, etapa, em, km }]);
     this.enviar();
   }
 
@@ -57,7 +59,7 @@ export class RegistrosService {
     }
     this.enviando = true;
     const haSegundos = Math.max(0, Math.round((Date.now() - registro.em) / 1000));
-    this.service.registrar(registro.viagemId, registro.etapa, haSegundos).subscribe({
+    this.service.registrar(registro.viagemId, registro.etapa, haSegundos, registro.km).subscribe({
       next: (viagem) => {
         this.enviando = false;
         this.falhou = false;

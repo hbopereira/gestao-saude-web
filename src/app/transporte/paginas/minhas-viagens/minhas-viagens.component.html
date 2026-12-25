@@ -27,20 +27,36 @@
 
     <div class="card-body pt-0" *ngIf="abertaId === v.id">
       <ol class="etapas">
-        <li [class.feita]="v.saidaEm">Saída<span *ngIf="v.saidaEm">{{ v.saidaEm | date:'HH:mm' }}</span></li>
+        <li [class.feita]="v.saidaEm">Saída<span *ngIf="v.saidaEm">{{ v.saidaEm | date:'HH:mm' }}</span><span *ngIf="v.kmSaida !== null">{{ v.kmSaida | number }} km</span></li>
         <li [class.feita]="v.chegouDestinoEm">Destino<span *ngIf="v.chegouDestinoEm">{{ v.chegouDestinoEm | date:'HH:mm' }}</span></li>
-        <li [class.feita]="v.retornoEm">Volta<span *ngIf="v.retornoEm">{{ v.retornoEm | date:'HH:mm' }}</span></li>
+        <li [class.feita]="v.retornoEm">Volta<span *ngIf="v.retornoEm">{{ v.retornoEm | date:'HH:mm' }}</span><span *ngIf="v.kmRetorno !== null">{{ v.kmRetorno | number }} km</span></li>
       </ol>
 
       <div id="situacaoViagem" tabindex="-1">
         <ng-container *ngIf="etapaSeguinte(v) as etapa; else terminada">
           <ng-container *ngIf="confirmando?.viagem?.id === v.id; else botao">
+            <form (ngSubmit)="confirmar()">
             <p class="mb-2">{{ etapas[etapa].pergunta }}, às {{ hora(confirmando!.em) }}?</p>
+            <ng-container *ngIf="etapa !== 'destino'">
+              <div class="mb-3">
+                <label class="form-label" for="kmSaida">Km inicial</label>
+                <input id="kmSaida" name="kmSaida" type="number" inputmode="numeric" class="form-control form-control-lg" min="0" step="1" autocomplete="off"
+                  placeholder="Km do painel" [(ngModel)]="km.kmSaida">
+              </div>
+              <div class="mb-3" *ngIf="etapa === 'volta'">
+                <label class="form-label" for="kmRetorno">Km final</label>
+                <input id="kmRetorno" name="kmRetorno" type="number" inputmode="numeric" class="form-control form-control-lg" min="0" step="1" autocomplete="off"
+                  placeholder="Km do painel" [(ngModel)]="km.kmRetorno">
+              </div>
+              <p class="text-danger" role="alert" *ngIf="erroKm() as erro">{{ erro }}</p>
+              <p *ngIf="!erroKm() && km.kmSaida !== null && km.kmRetorno !== null">{{ km.kmRetorno - km.kmSaida | number }} km rodados</p>
+            </ng-container>
             <p class="small text-muted mb-2" *ngIf="etapa === 'saida'">
               O celular vai pedir para usar a localização: toque em Permitir. Ela vai para o mapa do transporte só até você registrar a volta.
             </p>
-            <button type="button" id="confirmarEtapa" class="btn btn-success grande" (click)="confirmar()">Sim, confirmar</button>
+            <button type="submit" id="confirmarEtapa" class="btn btn-success grande" [disabled]="!podeConfirmar()">Sim, confirmar</button>
             <button type="button" class="btn btn-outline-secondary w-100 mt-2 py-2" (click)="desistir()">Ainda não</button>
+            </form>
           </ng-container>
           <ng-template #botao>
             <button type="button" id="botaoEtapa" class="btn btn-success grande" [disabled]="impedimento(v)" (click)="pedirConfirmacao(v, etapa)">

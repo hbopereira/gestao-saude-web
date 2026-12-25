@@ -222,16 +222,16 @@ describe('Transporte', () => {
     expect(tela.valido()).toBe(false);
   });
 
-  it('deve registrar a saída com a hora e o km', () => {
+  it('deve registrar a saída com a hora', () => {
     preparar();
     const fixture = TestBed.createComponent(RegistrarViagemComponent);
     fixture.componentRef.setInput('viagem', VIAGEM);
     fixture.detectChanges();
     const tela = fixture.componentInstance;
-    Object.assign(tela, { quando: '2020-01-10T07:10', km: 1000 });
+    Object.assign(tela, { quando: '2020-01-10T07:10' });
     tela.registrar();
     const requisicao = http.expectOne('/api/viagens/7/saida');
-    expect(requisicao.request.body).toEqual({ quando: '2020-01-10T07:10', km: 1000 });
+    expect(requisicao.request.body).toEqual({ quando: '2020-01-10T07:10' });
     requisicao.flush(VIAGEM);
   });
 

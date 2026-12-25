@@ -1,17 +1,17 @@
 import { Component, ElementRef, HostListener, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
-import { DatePipe, DecimalPipe, NgIf } from '@angular/common';
+import { DatePipe, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { Viagem } from '../../../../model/transporte';
-import { agora, formatarPlaca, inteiroPositivo } from '../../../../../util/validacoes';
+import { agora, formatarPlaca } from '../../../../../util/validacoes';
 import { ViagemService } from '../../viagem.service';
 import { textoErro } from '../../../../../util/erros';
 
 // Janela que registra a saída de uma viagem agendada ou a chegada de volta de uma em andamento
 @Component({
   selector: 'app-registrar-viagem',
-  imports: [DatePipe, DecimalPipe, FormsModule, NgIf],
+  imports: [DatePipe, FormsModule, NgIf],
   templateUrl: './registrar-viagem.component.html',
 })
 export class RegistrarViagemComponent implements OnInit {
@@ -25,7 +25,6 @@ export class RegistrarViagemComponent implements OnInit {
 
   momento: 'saida' | 'chegada' = 'saida';
   quando = agora();
-  km: number | null = null;
   salvando = false;
   erro = '';
   formatarPlaca = formatarPlaca;
@@ -43,7 +42,7 @@ export class RegistrarViagemComponent implements OnInit {
   }
 
   valido(): boolean {
-    return !!this.quando && !this.saidaAntesDoDia() && (this.km === null || inteiroPositivo(this.km, true)) && !this.salvando;
+    return !!this.quando && !this.saidaAntesDoDia() && !this.salvando;
   }
 
   registrar(): void {
@@ -52,7 +51,7 @@ export class RegistrarViagemComponent implements OnInit {
     }
     this.salvando = true;
     this.erro = '';
-    this.viagemService.registrar(this.viagem().id, this.momento, this.quando, this.km).subscribe({
+    this.viagemService.registrar(this.viagem().id, this.momento, this.quando).subscribe({
       next: (viagem) => this.registrada.emit(viagem),
       error: (e: HttpErrorResponse) => {
         this.erro = textoErro(e);

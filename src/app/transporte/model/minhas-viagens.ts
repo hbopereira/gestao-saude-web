@@ -14,7 +14,16 @@ export interface ViagemMotorista {
   saidaEm: string | null;
   chegouDestinoEm: string | null;
   retornoEm: string | null;
+  // Hodômetro
+  kmSaida: number | null;
+  kmRetorno: number | null;
   pessoas: { nome: string; localPartida: string; destino: string; acompanhante: boolean }[];
+}
+
+// O km inicial também vai na volta, que é quando ele pode corrigir
+export interface KmViagem {
+  kmSaida: number | null;
+  kmRetorno: number | null;
 }
 
 // Onde o celular estava, há quantos segundos. precisao em metros e velocidade em km/h

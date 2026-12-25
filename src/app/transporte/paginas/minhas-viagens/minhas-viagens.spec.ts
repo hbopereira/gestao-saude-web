@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 import { AuthService } from '../../../seguranca/auth.service';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { hoje } from '../../../util/validacoes';
+import { KmViagem } from '../../model/minhas-viagens';
 import { MinhasViagensComponent } from './minhas-viagens.component';
 
 const CHAVE = 'gestao-saude.registros-motorista';
@@ -16,7 +17,7 @@ describe('MinhasViagensComponent', () => {
   let fixture: ComponentFixture<MinhasViagensComponent>;
   const viagem = (id: number, dados: object = {}) => ({
     id, destino: 'Destino ' + id, saidaPrevista: hoje() + 'T05:00:00', retornoPrevisto: hoje() + 'T13:00:00', status: 'AGENDADA',
-    veiculo: 'Ducato', placa: 'TST1A05', passageiros: 2, observacao: null, saidaEm: null, chegouDestinoEm: null, retornoEm: null,
+    veiculo: 'Ducato', placa: 'TST1A05', passageiros: 2, observacao: null, saidaEm: null, chegouDestinoEm: null, retornoEm: null, kmSaida: null, kmRetorno: null,
     pessoas: [{ nome: 'Paciente Teste', localPartida: 'Rua de Teste, 10', destino: 'HU', acompanhante: true }], ...dados,
   });
   const responder = (...viagens: object[]) => http.expectOne((r) => r.url === '/api/minhas-viagens')
@@ -27,6 +28,10 @@ describe('MinhasViagensComponent', () => {
     return fixture.nativeElement as HTMLElement;
   };
   const botao = (texto: string) => [...tela().querySelectorAll('button')].find((b) => b.textContent!.trim() === texto)!;
+  const digitar = (km: Partial<KmViagem>) => {
+    tela();
+    Object.assign(fixture.componentInstance.km, km);
+  };
   const abrir = () => {
     fixture = TestBed.createComponent(MinhasViagensComponent);
     fixture.detectChanges();
@@ -68,20 +73,40 @@ describe('MinhasViagensComponent', () => {
     http.expectNone('/api/minhas-viagens/1/saida');
 
     botao('Registrar saída').click();
+    digitar({ kmSaida: 1000 });
     botao('Sim, confirmar').click();
     // Já aparece antes da resposta
     expect(botao('Cheguei ao destino')).toBeTruthy();
     const envio = http.expectOne('/api/minhas-viagens/1/saida');
-    expect(envio.request.body).toEqual({ haSegundos: 0 });
+    expect(envio.request.body).toEqual({ haSegundos: 0, kmSaida: 1000, kmRetorno: null });
     envio.flush(viagem(1, { status: 'EM_ANDAMENTO', saidaEm: hoje() + 'T05:04:00' }));
     expect(tela().textContent).toContain('05:04');
     expect(localStorage.getItem(CHAVE)).toBe('[]');
+  });
+
+  it('só registra a volta com o km final e deixa corrigir o inicial', () => {
+    abrir();
+    responder(viagem(1, { status: 'EM_ANDAMENTO', saidaEm: hoje() + 'T05:04:00', chegouDestinoEm: hoje() + 'T08:42:00', kmSaida: 100000 }));
+    botao('Voltei').click();
+    expect(fixture.componentInstance.km.kmSaida).toBe(100000);
+    expect(botao('Sim, confirmar').disabled).toBe(true);
+    digitar({ kmRetorno: 1250 });
+    expect(tela().textContent).toContain('O km final é menor que o inicial');
+    expect(botao('Sim, confirmar').disabled).toBe(true);
+    digitar({ kmSaida: 1000 });
+    expect(tela().textContent).toContain('250 km rodados');
+    botao('Sim, confirmar').click();
+    const envio = http.expectOne('/api/minhas-viagens/1/volta');
+    expect(envio.request.body).toEqual({ haSegundos: 0, kmSaida: 1000, kmRetorno: 1250 });
+    envio.flush(viagem(1, { status: 'CONCLUIDA', saidaEm: hoje() + 'T05:04:00', retornoEm: hoje() + 'T13:00:00', kmSaida: 1000, kmRetorno: 1250 }));
+    expect(tela().textContent).toContain('Viagem concluída');
   });
 
   it('sem internet guarda os toques e envia depois, na ordem e com o tempo que passou', () => {
     abrir();
     responder(viagem(1));
     botao('Registrar saída').click();
+    digitar({ kmSaida: 1000 });
     botao('Sim, confirmar').click();
     http.expectOne('/api/minhas-viagens/1/saida').error(new ProgressEvent('error'));
     expect(tela().textContent).toContain('Ainda não foi enviado');
@@ -108,6 +133,7 @@ describe('MinhasViagensComponent', () => {
     abrir();
     responder(viagem(1));
     botao('Registrar saída').click();
+    digitar({ kmSaida: 1000 });
     botao('Sim, confirmar').click();
     http.expectOne('/api/minhas-viagens/1/saida').flush({ detail: 'A CNH venceu' }, { status: 400, statusText: 'Bad Request' });
     responder(viagem(1));
@@ -144,6 +170,7 @@ describe('MinhasViagensComponent', () => {
 
     botao('Registrar saída').click();
     expect(tela().textContent).toContain('só até você registrar a volta');
+    digitar({ kmSaida: 1000 });
     botao('Sim, confirmar').click();
     // Espera a saída ser gravada, senão a API descartaria
     http.expectNone(POSICOES);
@@ -178,6 +205,7 @@ describe('MinhasViagensComponent', () => {
     botao('Sim, confirmar').click();
     http.expectOne('/api/minhas-viagens/1/destino').flush({ ...emAndamento(), chegouDestinoEm: hoje() + 'T08:00:00' });
     botao('Voltei').click();
+    digitar({ kmSaida: 1000, kmRetorno: 1250 });
     botao('Sim, confirmar').click();
     http.expectOne('/api/minhas-viagens/1/volta').flush({ ...emAndamento(), status: 'CONCLUIDA', retornoEm: hoje() + 'T12:00:00' });
     const chamadas = vi.mocked(navigator.geolocation.getCurrentPosition).mock.calls.length;

@@ -71,8 +71,8 @@ export class ViagemService {
     return this.http.put<Viagem>(`${this.url}/${id}`, viagem);
   }
 
-  registrar(id: number, momento: 'saida' | 'chegada', quando: string, km: number | null): Observable<Viagem> {
-    return this.http.post<Viagem>(`${this.url}/${id}/${momento}`, { quando, km });
+  registrar(id: number, momento: 'saida' | 'chegada', quando: string): Observable<Viagem> {
+    return this.http.post<Viagem>(`${this.url}/${id}/${momento}`, { quando });
   }
 
   // Sem a chegada ao destino ou a volta, ela é desfeita

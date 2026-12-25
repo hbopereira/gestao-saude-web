@@ -136,7 +136,8 @@ describe('AgendaTransporteComponent', () => {
     expect(tela().querySelector('.modal-title')!.textContent).toBe('Registrar chegada');
     botao('Registrar').click();
     const envio = http.expectOne('/api/viagens/20/chegada');
-    expect(envio.request.body.km).toBeNull();
+    // O km é do motorista
+    expect(Object.keys(envio.request.body)).toEqual(['quando']);
     envio.flush(antiga(20, { status: 'CONCLUIDA' }));
     expect(tela().querySelector('.modal')).toBeNull();
     expect(linhas()).toHaveLength(1);
