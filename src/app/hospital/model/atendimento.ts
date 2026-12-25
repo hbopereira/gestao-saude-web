@@ -74,7 +74,13 @@ export interface Sinais {
   glicemia: number | null;
 }
 
-export interface Classificacao extends Sinais {
+// Só da ficha do pronto-atendimento. acidenteTrabalho nulo: não foi perguntado
+export interface DadosTriagem {
+  peso: number | null;
+  acidenteTrabalho: boolean | null;
+}
+
+export interface Classificacao extends Sinais, DadosTriagem {
   queixa: string;
   risco: Risco | null;
   alergias: string | null;
@@ -91,7 +97,42 @@ export interface Consulta {
   alta: Alta;
 }
 
-export interface FichaAtendimento extends Sinais {
+// O que sai preenchido na ficha de papel
+export interface FichaImpressa extends Sinais, DadosTriagem {
+  senha: string;
+  chegadaEm: string;
+  nome: string;
+  cns: string | null;
+  dataNascimento: string;
+  nomeMae: string | null;
+  endereco: string | null;
+  telefone: string | null;
+  municipio: string | null;
+  uf: string | null;
+  queixa: string;
+  alergias: string | null;
+  risco: Risco;
+  classificadoPor: string | null;
+}
+
+export interface Medico {
+  id: number;
+  nome: string;
+  registroConselho: string | null;
+}
+
+// O que a enfermagem copia da ficha que o médico preencheu à mão
+export interface AtendidoPapel {
+  medicoId: number | null;
+  atendidoEm: string;
+  avaliacao: string | null;
+  diagnostico: string;
+  cid: string | null;
+  conduta: Conduta | null;
+  transferencia: Transferencia | null;
+}
+
+export interface FichaAtendimento extends Sinais, DadosTriagem {
   id: number;
   senha: string;
   status: StatusAtendimento;

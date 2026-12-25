@@ -1,11 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ItemFila } from '../../model/atendimento';
 import { ClassificacaoComponent } from './classificacao/classificacao.component';
+import { AtendidoPapelComponent } from './components/atendido-papel/atendido-papel.component';
 import { ConsultaComponent } from './consulta/consulta.component';
 import { RecepcaoComponent } from './recepcao/recepcao.component';
 import { TvComponent } from './tv/tv.component';
@@ -91,6 +93,68 @@ describe('Pronto-atendimento', () => {
     expect(tela.campos['saturacao']).toBeTruthy();
     // O que foi digitado continua na tela
     expect(tela.dados!.saturacao).toBe(120);
+    fixture.destroy();
+  });
+
+  it('salva e abre a ficha de papel para imprimir', () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const fixture = TestBed.createComponent(ClassificacaoComponent);
+    fixture.detectChanges();
+    responderFila([item({})]);
+    const tela = fixture.componentInstance;
+    tela.abrir(item({}));
+    http.expectOne('/api/pronto-atendimento/1/ficha').flush({ ...FICHA, peso: null, acidenteTrabalho: null });
+    tela.dados!.peso = 62.5;
+    tela.salvar(true);
+    const envio = http.expectOne('/api/pronto-atendimento/1/classificacao');
+    expect(envio.request.body.peso).toBe(62.5);
+    envio.flush(null);
+    fixture.detectChanges();
+    http.expectOne('/api/pronto-atendimento/1/ficha-impressa').flush({
+      ...FICHA, nome: 'Maria da Silva', cns: null, dataNascimento: '1959-01-01', nomeMae: 'Ana', endereco: null, telefone: null,
+      municipio: null, uf: null, alergias: 'dipirona', peso: 62.5, acidenteTrabalho: false, classificadoPor: 'Enfermeira',
+    });
+    fixture.detectChanges();
+    TestBed.tick();
+    const texto = fixture.nativeElement.querySelector('.ficha').textContent as string;
+    expect(texto).toContain('62,5 kg');
+    expect(texto).toContain('X2. Muito urgente');
+    expect(texto).toContain('XNão');
+    // Maior de idade não leva o nome da mãe; o que não foi medido fica para preencher à mão
+    expect(texto).not.toContain('Ana');
+    expect(texto).toContain('____ irpm');
+    expect(print).toHaveBeenCalled();
+    print.mockRestore();
+    fixture.destroy();
+  });
+
+  it('atendido no papel só registra completo e volta para a fila', () => {
+    const fixture = TestBed.createComponent(ClassificacaoComponent);
+    fixture.detectChanges();
+    responderFila([item({})]);
+    fixture.componentInstance.noPapel = item({});
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const tela = fixture.debugElement.query(By.directive(AtendidoPapelComponent)).componentInstance as AtendidoPapelComponent;
+    tela.medicoId = 5;
+    tela.dia = '2026-12-20';
+    tela.diagnostico = ' Gripe ';
+    tela.conduta = 'ALTA';
+    expect(tela.valido()).toBe(false);
+    tela.hora = '10:30';
+    expect(tela.valido()).toBe(true);
+    tela.conduta = 'TRANSFERENCIA';
+    expect(tela.valido()).toBe(false);
+    tela.conduta = 'ALTA';
+    tela.salvar();
+    const envio = http.expectOne('/api/pronto-atendimento/1/papel');
+    expect(envio.request.body).toEqual({
+      medicoId: 5, atendidoEm: '2026-12-20T10:30', avaliacao: null, diagnostico: 'Gripe', cid: null, conduta: 'ALTA', transferencia: null,
+    });
+    envio.flush(null);
+    fixture.detectChanges();
+    responderFila([]);
+    expect(fixture.componentInstance.noPapel).toBeNull();
     fixture.destroy();
   });
 

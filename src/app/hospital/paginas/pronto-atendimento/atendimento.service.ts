@@ -5,7 +5,8 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
 import {
-  Classificacao, Consulta, EventoHistorico, FichaAtendimento, ItemFila, ResumoAtendimentos, SituacaoAmbulancia, StatusAtendimento,
+  AtendidoPapel, Classificacao, Consulta, EventoHistorico, FichaAtendimento, FichaImpressa, ItemFila, Medico, ResumoAtendimentos,
+  SituacaoAmbulancia, StatusAtendimento,
 } from '../../model/atendimento';
 import { ItemSaida, ReceitaImpressa } from '../../model/alta';
 import { Medicamento } from '../../model/medicacao';
@@ -53,6 +54,19 @@ export class AtendimentoService {
 
   classificar(id: number, dados: Classificacao): Observable<void> {
     return this.http.post<void>(`${this.url}/${id}/classificacao`, dados);
+  }
+
+  fichaImpressa(id: number): Observable<FichaImpressa> {
+    return this.http.get<FichaImpressa>(`${this.url}/${id}/ficha-impressa`);
+  }
+
+  medicos(busca: string, pagina: number): Observable<Pagina<Medico>> {
+    const params = new HttpParams().set('page', pagina).set('size', 20).set('busca', busca.trim());
+    return this.http.get<Pagina<Medico>>(`${this.url}/medicos`, { params });
+  }
+
+  registrarPapel(id: number, dados: AtendidoPapel): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/papel`, dados);
   }
 
   // Nulo quando o médico não está com ninguém

@@ -1,0 +1,128 @@
+/* Medidas da folha A4 deitada, já sem as margens da impressão. Só bordas: o navegador não imprime fundos */
+.rolagem {
+  overflow-x: auto;
+}
+
+.ficha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6mm;
+  width: 277mm;
+  height: 182mm;
+  font-size: 9pt;
+  line-height: 1.25;
+  color: #000;
+  background: #fff;
+}
+
+.lado {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid #000;
+}
+
+.linha {
+  display: flex;
+}
+
+.linha + .linha {
+  border-top: 1px solid #000;
+}
+
+.campo {
+  min-height: 8.6mm;
+  padding: 0.5mm 1.5mm;
+  overflow-wrap: anywhere;
+}
+
+.campo + .campo {
+  border-left: 1px solid #000;
+}
+
+.campo small {
+  display: block;
+  font-size: 6.5pt;
+}
+
+.cresce {
+  flex: 1 1 0;
+}
+
+.medio {
+  width: 40mm;
+}
+
+.sus {
+  display: flex;
+  align-items: center;
+  font-size: 16pt;
+  font-weight: 700;
+}
+
+.sinal {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+/* Fica com o que sobrar da folha */
+.espaco {
+  flex: 1 1 auto;
+}
+
+.escrever {
+  display: flex;
+  flex-direction: column;
+}
+
+.pauta {
+  flex: 1 1 5.5mm;
+  min-height: 4mm;
+  border-bottom: 1px solid #999;
+}
+
+.pauta:last-child {
+  border-bottom: 0;
+}
+
+.opcao {
+  display: inline-block;
+  margin-right: 2.5mm;
+  white-space: nowrap;
+}
+
+.caixa {
+  display: inline-block;
+  width: 3.4mm;
+  height: 3.4mm;
+  margin-right: 1mm;
+  border: 1px solid #000;
+  font-size: 8pt;
+  font-weight: 700;
+  line-height: 3mm;
+  text-align: center;
+  vertical-align: text-bottom;
+}
+
+.alta .campo {
+  min-height: 10mm;
+}
+
+.assinar .campo {
+  min-height: 17mm;
+}
+
+.instrucoes {
+  font-size: 7pt;
+}
+
+@media print {
+  .rolagem {
+    overflow: visible;
+  }
+
+  .ficha {
+    font-size: 9pt;
+    break-inside: avoid;
+  }
+}

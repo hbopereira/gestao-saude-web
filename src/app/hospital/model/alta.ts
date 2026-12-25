@@ -49,6 +49,8 @@ export interface ItemSaida {
   destino: string | null;
   encerradoEm: string;
   comReceita: boolean;
+  // Só quando o médico atendeu no papel
+  digitadoPor: string | null;
   chegouEm: string | null;
 }
 

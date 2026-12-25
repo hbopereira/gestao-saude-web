@@ -1,0 +1,59 @@
+<div class="card mb-4">
+  <div class="card-body">
+
+    <h6 class="card-title mb-1">Atendido no papel: {{ item().senha }} · {{ item().pacienteNome }}</h6>
+    <p class="text-muted small">Chegou {{ horaOuDia(item().chegadaEm) }}, {{ item().queixa }}. Copie da ficha o que o médico escreveu.</p>
+
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <label class="form-label" for="medico">Médico que atendeu</label>
+        <app-busca-select inputId="medico" [(ngModel)]="medicoId" [buscar]="buscarMedicos" [rotulo]="rotuloMedico"
+          placeholder="Escolha o médico"></app-busca-select>
+        <div class="form-text">Se não aparecer, peça ao administrador para cadastrar</div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label" for="diaAtendido">Dia</label>
+        <input id="diaAtendido" type="date" class="form-control" [max]="hoje" [(ngModel)]="dia">
+      </div>
+      <div class="col-6 col-lg-3">
+        <label class="form-label" for="horaAtendido">Hora do atendimento</label>
+        <input id="horaAtendido" [appErroCampo]="campos['atendidoEm']" type="time" class="form-control" [(ngModel)]="hora">
+      </div>
+      <div class="col-md-9">
+        <label class="form-label" for="diagnosticoPapel">Diagnóstico</label>
+        <input id="diagnosticoPapel" [appErroCampo]="campos['diagnostico']" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="diagnostico">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="cidPapel">CID <span class="opcional">(opcional)</span></label>
+        <input id="cidPapel" [appErroCampo]="campos['cid']" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off" placeholder="J06.9" [(ngModel)]="cid">
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="avaliacaoPapel">O que mais está na ficha: exames, medicamentos <span class="opcional">(opcional)</span></label>
+        <textarea id="avaliacaoPapel" [appErroCampo]="campos['avaliacao']" class="form-control" rows="3" maxlength="4000" [(ngModel)]="avaliacao"></textarea>
+      </div>
+    </div>
+
+    <fieldset class="mt-3">
+      <legend class="form-label fs-6">Encaminhamento</legend>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn" *ngFor="let e of encaminhamentos" [class.btn-primary]="conduta === e.valor"
+          [class.btn-outline-secondary]="conduta !== e.valor" [attr.aria-pressed]="conduta === e.valor" (click)="conduta = e.valor">
+          <i class="bi" [class]="e.icone" aria-hidden="true"></i>
+          {{ e.descricao }}
+        </button>
+      </div>
+      <div class="form-text" *ngIf="ajuda">{{ ajuda }}</div>
+    </fieldset>
+
+    <app-transferencia *ngIf="conduta === 'TRANSFERENCIA'" [dados]="transferencia"></app-transferencia>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button type="button" class="btn btn-success" (click)="salvar()" [disabled]="!valido() || salvando">
+        <i class="bi bi-check-circle" aria-hidden="true"></i>
+        Registrar atendimento
+      </button>
+      <button type="button" class="btn btn-outline-secondary" (click)="fechada.emit()" [disabled]="salvando">Voltar</button>
+    </div>
+
+  </div>
+</div>

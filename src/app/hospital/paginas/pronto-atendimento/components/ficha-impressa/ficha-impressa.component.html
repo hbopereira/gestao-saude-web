@@ -1,0 +1,140 @@
+<div class="d-flex flex-wrap gap-2 mb-3 nao-imprimir">
+  <button type="button" class="btn btn-outline-secondary" (click)="fechada.emit()">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    Voltar
+  </button>
+  <button type="button" class="btn btn-primary" (click)="imprimir()" [disabled]="!dados">
+    <i class="bi bi-printer" aria-hidden="true"></i>
+    Imprimir ou salvar em PDF
+  </button>
+</div>
+
+<p class="text-muted" *ngIf="!dados">Carregando a ficha...</p>
+
+<div class="rolagem" *ngIf="dados as d">
+  <section class="folha ficha">
+
+    <!-- Preenchido pelo sistema -->
+    <div class="lado">
+      <div class="linha titulo">
+        <div class="campo sus">SUS</div>
+        <div class="campo cresce text-center">
+          <strong>Pronto Atendimento Godoy Moreira</strong>
+          <div>Atendimento médico ambulatorial de urgência/emergência</div>
+        </div>
+        <div class="campo"><small>Senha</small><strong>{{ d.senha }}</strong></div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Entidade prestadora do atendimento</small>{{ entidade.nome }}</div>
+        <div class="campo"><small>CNPJ</small>{{ entidade.cnpj }}</div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Endereço</small>{{ entidade.endereco }}</div>
+        <div class="campo"><small>Município</small>{{ entidade.municipio }}/{{ entidade.uf }}</div>
+        <div class="campo"><small>CEP</small>{{ entidade.cep }}</div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Nome do paciente</small><strong>{{ d.nome }}</strong></div>
+        <div class="campo medio"><small>Cartão SUS</small>{{ formatarCns(d.cns) }}</div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Profissão</small></div>
+        <div class="campo"><small>Idade</small>{{ idade(d.dataNascimento) }}</div>
+        <div class="campo"><small>Data de nascimento</small>{{ d.dataNascimento | date:'dd/MM/yyyy' }}</div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Endereço, telefone e referência</small>{{ d.endereco }}{{ d.endereco && d.telefone ? ', ' : '' }}{{ formatarTelefone(d.telefone) }}</div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Município</small>{{ d.municipio }}</div>
+        <div class="campo"><small>Estado</small>{{ d.uf }}</div>
+        <div class="campo medio"><small>CEP</small></div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Responsável, quando menor</small>{{ responsavel }}</div>
+      </div>
+      <div class="linha">
+        <div class="campo"><small>Data</small>{{ d.chegadaEm | date:'dd/MM/yyyy' }}</div>
+        <div class="campo"><small>Hora</small>{{ d.chegadaEm | date:'HH:mm' }}</div>
+        <div class="campo cresce"><small>Acidente de trabalho</small>
+          <span class="opcao"><span class="caixa">{{ d.acidenteTrabalho === true ? 'X' : '' }}</span>Sim</span>
+          <span class="opcao"><span class="caixa">{{ d.acidenteTrabalho === false ? 'X' : '' }}</span>Não</span>
+        </div>
+      </div>
+      <div class="linha sinais">
+        <div class="campo sinal"><small>PA</small>{{ d.pressaoSistolica ?? '___' }}/{{ d.pressaoDiastolica ?? '___' }}</div>
+        <div class="campo sinal"><small>T</small>{{ (d.temperatura === null ? null : d.temperatura.toLocaleString('pt-BR')) ?? '____' }} °C</div>
+        <div class="campo sinal"><small>FC</small>{{ d.batimentos ?? '____' }} bpm</div>
+        <div class="campo sinal"><small>FR</small>{{ d.respiracao ?? '____' }} irpm</div>
+        <div class="campo sinal"><small>ST</small>{{ d.saturacao ?? '____' }} %</div>
+        <div class="campo sinal"><small>HGT</small>{{ d.glicemia ?? '____' }} </div>
+        <div class="campo sinal"><small>Peso</small>{{ (d.peso === null ? null : d.peso.toLocaleString('pt-BR')) ?? '____' }} kg</div>
+      </div>
+      <div class="linha espaco">
+        <div class="campo cresce escrever"><small>Motivo do atendimento e exame clínico</small>
+          <div>{{ d.queixa }}</div>
+          <div class="pauta" *ngFor="let l of linhas(6)"></div>
+        </div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Caráter do atendimento</small>
+          <span class="opcao" *ngFor="let c of carater; let i = index"><span class="caixa">{{ c.risco === d.risco ? 'X' : '' }}</span>{{ i + 1 }}. {{ c.descricao }}</span>
+        </div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Alérgico a algum medicamento</small>
+          <span class="opcao"><span class="caixa">{{ alergico === true ? 'X' : '' }}</span>Sim</span>
+          <span class="opcao"><span class="caixa">{{ alergico === false ? 'X' : '' }}</span>Não</span>
+          <strong>{{ d.alergias }}</strong>
+        </div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce"><small>Classificado por</small>{{ d.classificadoPor }}</div>
+      </div>
+    </div>
+
+    <!-- Para o médico preencher à mão -->
+    <div class="lado">
+      <div class="linha">
+        <div class="campo cresce escrever"><small>Diagnóstico</small><div class="pauta"></div></div>
+        <div class="campo medio"><small>CID</small></div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce escrever"><small>Procedimentos</small><div class="pauta" *ngFor="let l of linhas(2)"></div></div>
+        <div class="campo medio escrever"><small>Código</small><div class="pauta" *ngFor="let l of linhas(2)"></div></div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce escrever"><small>Exames complementares</small><div class="pauta" *ngFor="let l of linhas(3)"></div></div>
+      </div>
+      <div class="linha espaco">
+        <div class="campo cresce escrever"><small>Medicamentos</small><div class="pauta" *ngFor="let l of linhas(5)"></div></div>
+      </div>
+      <div class="linha">
+        <div class="campo"><small>Hora do atendimento</small>____:____</div>
+        <div class="campo cresce"><small>Encaminhamento</small>
+          <span class="opcao" *ngFor="let e of encaminhamentos; let i = index"><span class="caixa"></span>{{ i + 1 }}. {{ e }}</span>
+        </div>
+      </div>
+      <div class="linha alta">
+        <div class="campo cresce"><small>Hospital para onde foi encaminhado</small></div>
+      </div>
+      <div class="linha assinar">
+        <div class="campo cresce"><small>Assinatura do médico ou odontólogo</small></div>
+        <div class="campo cresce"><small>Carimbo ou CRM ou CRO</small></div>
+      </div>
+      <div class="linha assinar">
+        <div class="campo cresce"><small>Assinatura do paciente ou acompanhante</small></div>
+        <div class="campo cresce"><small>Caso não saiba assinar, aplicar o polegar direito</small></div>
+      </div>
+      <div class="linha">
+        <div class="campo cresce instrucoes">
+          <strong>Instruções</strong>
+          <div>Preencha legivelmente todos os campos sob pena de não ser considerado o atendimento.</div>
+          <div>Assinale com "X" as quadrículas precedidas de números marcando a alternativa.</div>
+          <div>São responsáveis pela informação o médico ou odontólogo assistente e os diretores da entidade conveniada ou contratada. A declaração falsa ou fraude sujeita os infratores às sanções dos artigos 171 e/ou 299 do Código Penal.</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</div>

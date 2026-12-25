@@ -11,11 +11,13 @@ import { RISCOS } from '../../../constantes/hospital';
 import { Classificacao, FichaAtendimento, ItemFila, Risco, StatusAtendimento } from '../../../model/atendimento';
 import { idade } from '../../../util/tempo';
 import { AtendimentoService } from '../atendimento.service';
+import { AtendidoPapelComponent } from '../components/atendido-papel/atendido-papel.component';
+import { FichaImpressaComponent } from '../components/ficha-impressa/ficha-impressa.component';
 import { FilaComponent } from '../components/fila/fila.component';
 
 @Component({
   selector: 'app-classificacao',
-  imports: [ErroCampoDirective, FilaComponent, FormsModule, NgFor, NgIf],
+  imports: [AtendidoPapelComponent, ErroCampoDirective, FichaImpressaComponent, FilaComponent, FormsModule, NgFor, NgIf],
   templateUrl: './classificacao.component.html',
 })
 export class ClassificacaoComponent {
@@ -33,6 +35,10 @@ export class ClassificacaoComponent {
   dados: Classificacao | null = null;
   campos: CamposComErro = {};
   salvando = false;
+  // Atendimento com a ficha de papel aberta para imprimir
+  imprimindo: number | null = null;
+  // Paciente que o médico atendeu no papel
+  noPapel: ItemFila | null = null;
 
   chamar(item: ItemFila): void {
     this.toast.limpar();
@@ -55,6 +61,7 @@ export class ClassificacaoComponent {
           queixa: f.queixa, risco: f.risco, alergias: f.paciente.alergias, pressaoSistolica: f.pressaoSistolica,
           pressaoDiastolica: f.pressaoDiastolica, batimentos: f.batimentos, respiracao: f.respiracao,
           temperatura: f.temperatura, saturacao: f.saturacao, glicemia: f.glicemia,
+          peso: f.peso, acidenteTrabalho: f.acidenteTrabalho,
         };
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
@@ -70,7 +77,7 @@ export class ClassificacaoComponent {
     return !!this.dados?.risco && preenchido(this.dados.queixa);
   }
 
-  salvar(): void {
+  salvar(imprimir = false): void {
     if (!this.valido() || this.salvando) {
       return;
     }
@@ -81,6 +88,7 @@ export class ClassificacaoComponent {
       next: () => {
         this.toast.sucesso(`Senha ${this.ficha!.senha} na fila do médico.`);
         this.salvando = false;
+        this.imprimindo = imprimir ? this.ficha!.id : null;
         this.fechar();
       },
       error: (e: HttpErrorResponse) => {
