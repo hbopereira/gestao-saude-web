@@ -8,19 +8,19 @@
 
     <div class="row g-3">
 
-      <div class="col-md-6 col-xl-4">
+      <div class="col-md-12 col-xl-5">
         <label class="form-label" for="nome">Nome</label>
         <input id="nome" [appErroCampo]="campos['nome']" type="text" class="form-control" [(ngModel)]="novoUsuario.nome" maxlength="150">
       </div>
 
-      <div class="col-md-6 col-xl-2">
+      <div class="col-md-6 col-xl-3">
         <label class="form-label" for="login">Usuário (login)</label>
         <input id="login" [appErroCampo]="campos['login']" type="text" class="form-control" [(ngModel)]="novoUsuario.login" maxlength="50"
           autocomplete="off" placeholder="maria.souza" [class.is-invalid]="novoUsuario.login && !loginValido()">
         <div class="invalid-feedback">Sem espaços ou acentos</div>
       </div>
 
-      <div class="col-md-6 col-xl-3">
+      <div class="col-md-6 col-xl-4">
         <label class="form-label" for="senha">
           {{ editandoId !== null ? 'Nova senha provisória (opcional)' : 'Senha provisória' }}
         </label>
@@ -30,13 +30,27 @@
         <div class="form-text" *ngIf="editandoId !== null">Em branco mantém a senha atual</div>
       </div>
 
-      <div class="col-md-6 col-xl-3">
-        <span class="form-label d-block">Perfis</span>
-        <div class="form-check form-check-inline mt-2" *ngFor="let perfil of perfisDisponiveis">
-          <input class="form-check-input" type="checkbox" [id]="'perfil-' + perfil.valor"
-            [checked]="temPerfil(perfil.valor)" (change)="alternarPerfil(perfil.valor, $any($event.target).checked)">
-          <label class="form-check-label" [for]="'perfil-' + perfil.valor">{{ perfil.descricao }}</label>
+      <div class="col-12" role="group" aria-labelledby="tituloPerfis">
+        <span class="form-label d-block" id="tituloPerfis">Perfis <span class="opcional">(marque um ou mais)</span></span>
+        <div class="perfis">
+          <div *ngFor="let grupo of gruposPerfis" role="group" [attr.aria-label]="grupo.titulo">
+            <div class="titulo-grupo">{{ grupo.titulo }}</div>
+            <div class="d-flex flex-wrap gap-2">
+              <label class="perfil" *ngFor="let perfil of grupo.perfis" [class.marcado]="temPerfil(perfil.valor)">
+                <input class="form-check-input" type="checkbox" [id]="'perfil-' + perfil.valor"
+                  [checked]="temPerfil(perfil.valor)" (change)="alternarPerfil(perfil.valor, $any($event.target).checked)">
+                {{ perfil.descricao }}
+              </label>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <div class="col-md-6 col-xl-4" *ngIf="temPerfil('MOTORISTA')">
+        <label class="form-label" for="motorista">Motorista que vai usar este login</label>
+        <app-busca-select inputId="motorista" [(ngModel)]="novoUsuario.motoristaId" [conhecido]="motoristaConhecido"
+          [buscar]="buscarMotoristas" [rotulo]="rotuloMotorista" placeholder="Escolha o motorista"></app-busca-select>
+        <div class="form-text">Ele só vê as próprias viagens, pelo celular</div>
       </div>
 
       <div class="col-md-6 col-xl-3" *ngIf="temPerfil('MEDICO')">

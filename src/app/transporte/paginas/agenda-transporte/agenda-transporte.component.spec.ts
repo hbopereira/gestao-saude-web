@@ -48,7 +48,7 @@ describe('AgendaTransporteComponent', () => {
   });
 
   afterEach(() => {
-    http.match((r) => r.url === '/api/pedidos-ambulancia').filter((r) => !r.cancelled).forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
+    http.match((r) => ['/api/pedidos-ambulancia', '/api/avisos-viagem'].includes(r.url)).filter((r) => !r.cancelled).forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
     http.match((r) => r.url === '/api/viagens' && r.params.has('emAberto')).filter((r) => !r.cancelled).forEach((r) => r.flush(pagina([])));
     http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));
     http.verify();

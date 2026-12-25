@@ -19,6 +19,8 @@ export interface Usuario {
   // Cartão SUS e ocupação do profissional, para o faturamento
   cns?: string | null;
   cbo?: string | null;
+  // Só do perfil MOTORISTA
+  motoristaId?: number | null;
   ativo?: boolean;
   trocarSenha?: boolean;
 }

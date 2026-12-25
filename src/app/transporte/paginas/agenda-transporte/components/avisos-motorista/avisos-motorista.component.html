@@ -1,0 +1,17 @@
+<div class="alert alert-danger py-2" role="alert" *ngIf="erro">Avisos dos motoristas: {{ erro }}</div>
+
+<div role="status">
+  <div class="alert alert-success d-flex flex-wrap align-items-center gap-2 py-2 mb-2" *ngFor="let a of avisos; trackBy: identificar">
+    <span class="me-auto">
+      <i class="bi me-1" [class.bi-geo-alt-fill]="a.momento === 'DESTINO'" [class.bi-house-check-fill]="a.momento === 'VOLTA'" aria-hidden="true"></i>
+      <strong>{{ a.motorista }}</strong>
+      {{ a.momento === 'DESTINO' ? 'chegou ao destino' : 'voltou da viagem para' }} {{ a.destino }}, {{ a.quando | date:formato(a.quando) }}.
+      {{ a.veiculo }} {{ formatarPlaca(a.placa) }}.
+    </span>
+    <button type="button" class="btn btn-sm btn-success" [disabled]="salvando.has(a.id)" (click)="ciente(a)"
+      [attr.aria-label]="'Ciente do aviso de ' + a.motorista">Ciente</button>
+  </div>
+</div>
+
+<app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="avisos" (mudarPagina)="irParaPagina($event)"></app-paginacao>

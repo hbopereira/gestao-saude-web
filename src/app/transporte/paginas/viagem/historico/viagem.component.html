@@ -75,6 +75,7 @@
           <span class="badge" *ngIf="!saidaAtrasada(v)" [class]="status(v.status)?.classe">{{ status(v.status)?.descricao ?? v.status }}</span>
           <span class="badge text-bg-danger" *ngIf="atraso(v) as a">{{ a }}</span>
           <div class="small" *ngIf="v.saidaEm">Saiu {{ v.saidaEm | date:'dd/MM HH:mm' }}</div>
+          <div class="small" *ngIf="v.chegouDestinoEm">Chegou {{ v.chegouDestinoEm | date:'dd/MM HH:mm' }}</div>
           <div class="small" *ngIf="v.retornoEm">Voltou {{ v.retornoEm | date:'dd/MM HH:mm' }}</div>
           <div class="small" *ngIf="kmRodados(v) !== null">{{ kmRodados(v) | number }} km rodados</div>
           <div class="small" *ngIf="v.motivoCancelamento">{{ v.motivoCancelamento }}</div>

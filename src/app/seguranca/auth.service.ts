@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, retry, shareReplay, tap, throwError, timer } from 'rxjs';
 
 import { API_URL } from '../constantes/api';
-import { ADMIN } from '../constantes/perfis';
+import { ADMIN, MOTORISTA } from '../constantes/perfis';
 import { UsuarioLogado } from '../model/usuario';
 
 interface TokenResposta {
@@ -60,6 +60,11 @@ export class AuthService {
 
   get ehAdmin(): boolean {
     return this.temPerfil([ADMIN]);
+  }
+
+  // Usa só a tela do celular, sem menu, e fica conectado o dia todo
+  get soMotorista(): boolean {
+    return this.usuario?.perfis.length === 1 && this.temPerfil([MOTORISTA]);
   }
 
   // encerrarOutra: a pessoa já foi avisada de que está conectada em outro lugar e quer continuar

@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 
-import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, FATURAMENTO, MEDICO, POSTO, TRANSPORTE } from '../../constantes/perfis';
+import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, FATURAMENTO, MEDICO, MOTORISTA, POSTO, TRANSPORTE } from '../../constantes/perfis';
 import { AuthService } from '../../seguranca/auth.service';
 
 interface ItemMenu {
@@ -137,6 +137,7 @@ export class MenuComponent {
       titulo: 'Transporte Sanitário',
       icone: 'bi-truck-front',
       itens: [
+        { titulo: 'Minhas viagens', icone: 'bi-phone', rota: '/minhas-viagens', perfis: [MOTORISTA] },
         { titulo: 'Agenda dos veículos', icone: 'bi-calendar-week', rota: '/transporte/agenda', perfis: DO_TRANSPORTE },
         { titulo: 'Mapa ao vivo', icone: 'bi-geo-alt', rota: '/transporte/mapa', perfis: DO_TRANSPORTE },
         { titulo: 'Veículos', icone: 'bi-car-front', rota: '/transporte/veiculos', perfis: DO_TRANSPORTE },

@@ -27,6 +27,8 @@
   <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="carregar()">Tentar de novo</button>
 </div>
 
+<app-avisos-motorista></app-avisos-motorista>
+
 <app-pedidos-hospital (agendar)="agendando = { veiculo: null, viagem: null, pedido: $event }" (cancelarViagem)="cancelarPorId($event)"></app-pedidos-hospital>
 
 <!-- ATRASADAS: uma linha, e as outras só se pedir -->
@@ -91,7 +93,7 @@
 
         <tbody>
 
-          <tr *ngFor="let l of carregandoViagens || erro ? [] : linhas">
+          <tr *ngFor="let l of carregandoViagens || erro ? [] : linhas; trackBy: porVeiculo">
             <td>
               <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="me-auto">
@@ -109,7 +111,7 @@
                 {{ o.chegadaAtrasada ? 'Aguardando chegada' : o.saidaAtrasada ? 'Aguardando saída' : 'Livre após ' + (o.livreApos | date:formatoHora(o.livreApos)) }}
                 <button type="button" class="btn btn-link btn-sm p-0 align-baseline" *ngIf="l.deOutroDia as v" (click)="mostrarNaAgenda(v)">ver viagem de {{ diaNaAgenda(v) | date:'dd/MM' }}</button>
               </div>
-              <div class="mt-3" *ngFor="let v of l.viagens">
+              <div class="mt-3" *ngFor="let v of l.viagens; trackBy: porId">
                 <ng-container *ngIf="saiEm(v, dia); else volta">
                   <strong class="text-nowrap">{{ v.saidaPrevista | date:'HH:mm' }}{{ v.retornoPrevisto.startsWith(dia) ? ' às ' + (v.retornoPrevisto | date:'HH:mm') : '' }}</strong>
                   {{ v.retornoPrevisto.startsWith(dia) ? '' : '(volta ' + (v.retornoPrevisto | date:"dd/MM 'às' HH:mm") + ')' }}
@@ -147,7 +149,7 @@
                     </div>
                   </ng-container>
                   <ng-container *ngIf="v.status !== 'AGENDADA'">
-                    <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO' && v.pedidoHospital && !v.chegouDestinoEm"
+                    <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO' && !v.chegouDestinoEm"
                       (click)="chegando = v" [attr.aria-label]="'Registrar que chegou ao destino, ' + v.destino">Chegou ao destino</button>
                     <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO'" (click)="registrando = v"
                       [attr.aria-label]="'Registrar chegada de ' + v.destino">Registrar chegada</button>
@@ -158,6 +160,8 @@
                     </a>
                     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="abrirLista(v)"
                       [attr.aria-label]="'Lista do motorista da viagem para ' + v.destino">Lista do motorista</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="corrigindo = v"
+                      [attr.aria-label]="'Corrigir horários da viagem para ' + v.destino">Corrigir horários</button>
                   </ng-container>
                 </div>
                 <div class="small text-muted mt-1" *ngIf="v.status === 'AGENDADA' && !chegouODia(v)">Saída liberada em {{ v.saidaPrevista | date:'dd/MM/yyyy' }}</div>
@@ -195,6 +199,9 @@
 
 <app-registrar-viagem *ngIf="chegando as v" [viagem]="v" [noDestino]="true" (registrada)="chegouAoDestino($event)"
   (fechada)="chegando = null"></app-registrar-viagem>
+
+<app-corrigir-horarios *ngIf="corrigindo as v" [viagem]="v" (corrigida)="horariosCorrigidos($event)"
+  (fechada)="corrigindo = null"></app-corrigir-horarios>
 
 <app-estorno *ngIf="cancelando as v" titulo="Cancelar viagem"
   [descricao]="v.destino + '. O veículo e o motorista ficam livres neste horário.'" rotuloMotivo="Motivo"

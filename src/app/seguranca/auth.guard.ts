@@ -15,6 +15,9 @@ export const authGuard: CanActivateFn = (rota: ActivatedRouteSnapshot, estado: R
   if (auth.usuario!.trocarSenha && !estado.url.startsWith('/trocar-senha')) {
     return router.createUrlTree(['/trocar-senha']);
   }
+  if (auth.soMotorista && estado.url.startsWith('/inicio')) {
+    return router.createUrlTree(['/minhas-viagens']);
+  }
   const perfis: string[] | undefined = rota.data['perfis'];
   if (perfis && !auth.temPerfil(perfis)) {
     return router.createUrlTree(['/']);

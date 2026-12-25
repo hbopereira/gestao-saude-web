@@ -1,0 +1,43 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloCorrecao">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" (ngSubmit)="salvar()">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloCorrecao">Corrigir horários</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-danger" role="alert" *ngIf="erro">{{ erro }}</div>
+        <p>{{ viagem().destino }}, {{ viagem().veiculo.modelo }} {{ formatarPlaca(viagem().veiculo.placa) }}, com {{ viagem().motorista.nome }}</p>
+
+        <div class="mb-3">
+          <label class="form-label" for="corrigirSaida">Saiu em</label>
+          <input #campoSaida id="corrigirSaida" name="corrigirSaida" type="datetime-local" class="form-control" [(ngModel)]="saida">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="corrigirDestino">Chegou ao destino em <span class="opcional">(opcional)</span></label>
+          <div class="input-group">
+            <input id="corrigirDestino" name="corrigirDestino" type="datetime-local" class="form-control" [(ngModel)]="destino">
+            <button type="button" class="btn btn-outline-secondary" [disabled]="!destino" (click)="destino = ''" aria-label="Desfazer a chegada ao destino">Desfazer</button>
+          </div>
+        </div>
+        <div *ngIf="concluida">
+          <label class="form-label" for="corrigirVolta">Voltou em</label>
+          <div class="input-group">
+            <input id="corrigirVolta" name="corrigirVolta" type="datetime-local" class="form-control" [(ngModel)]="volta">
+            <button type="button" class="btn btn-outline-secondary" [disabled]="!volta" (click)="volta = ''" aria-label="Desfazer a volta">Desfazer</button>
+          </div>
+          <div class="form-text" role="status">{{ volta ? '' : 'Sem a volta, a viagem fica em andamento de novo.' }}</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!saida || salvando">{{ salvando ? 'Aguarde...' : 'Salvar' }}</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

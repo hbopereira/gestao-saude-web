@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
 import { moduloDaRota, Modulo } from './constantes/modulos';
 import { AuthService } from './seguranca/auth.service';
 import { InatividadeService } from './seguranca/inatividade.service';
+import { CabecalhoMotoristaComponent } from './templates/cabecalho-motorista/cabecalho-motorista.component';
 import { MenuComponent } from './templates/menu/menu.component';
 import { RodapeComponent } from './templates/rodape/rodape.component';
 import { ToastComponent } from './templates/toast/toast.component';
@@ -13,7 +14,7 @@ import { ToastService } from './templates/toast/toast.service';
 
 @Component({
   selector: 'app-root',
-  imports: [MenuComponent, NgIf, RodapeComponent, RouterOutlet, ToastComponent],
+  imports: [CabecalhoMotoristaComponent, MenuComponent, NgIf, RodapeComponent, RouterOutlet, ToastComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
@@ -24,11 +25,11 @@ export class AppComponent {
 
   constructor() {
     const toast = inject(ToastService);
-    // O controle de inatividade só roda com alguém logado
+    // O controle de inatividade só roda com alguém logado. O motorista passa horas na estrada: vale só o limite de 12 horas
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
       // A mensagem é da tela que ficou para trás
       toast.limpar();
-      if (this.auth.logado && !this.telaCheia) {
+      if (this.auth.logado && !this.auth.soMotorista && !this.telaCheia) {
         this.inatividade.iniciar();
       } else {
         this.inatividade.parar();

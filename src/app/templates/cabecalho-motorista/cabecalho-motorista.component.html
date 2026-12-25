@@ -1,0 +1,14 @@
+<header class="d-flex align-items-center gap-2 px-3 py-2">
+  <a class="me-auto text-truncate" routerLink="/minhas-viagens">
+    <span class="d-block fw-semibold"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Gestão Saúde</span>
+    <span class="d-block small text-truncate">{{ auth.usuario?.nome }}</span>
+  </a>
+  <a class="btn btn-outline-light btn-sm" routerLink="/trocar-senha">
+    <i class="bi bi-key" aria-hidden="true"></i>
+    Senha
+  </a>
+  <button type="button" class="btn btn-outline-light btn-sm" (click)="auth.sair()">
+    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+    Sair
+  </button>
+</header>

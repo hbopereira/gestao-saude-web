@@ -1,8 +1,10 @@
 <router-outlet *ngIf="telaCheia; else comum"></router-outlet>
 
 <ng-template #comum>
+<app-cabecalho-motorista *ngIf="auth.soMotorista"></app-cabecalho-motorista>
+
 <div class="d-md-flex" *ngIf="auth.logado; else semMenu">
-  <app-menu></app-menu>
+  <app-menu *ngIf="!auth.soMotorista"></app-menu>
 
   <!-- Coluna do conteúdo: o rodapé fica sempre no fim da tela -->
   <div class="conteudo flex-grow-1 d-flex flex-column">

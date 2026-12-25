@@ -34,7 +34,7 @@ describe('Transporte', () => {
   }
 
   afterEach(() => {
-    http.match((r) => r.url === '/api/pedidos-ambulancia').filter((r) => !r.cancelled).forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
+    http.match((r) => ['/api/pedidos-ambulancia', '/api/avisos-viagem'].includes(r.url)).filter((r) => !r.cancelled).forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
     // Atrasadas e nomes da agenda, conferidos no teste dela
     http.match((r) => r.url === '/api/viagens' && r.params.has('emAberto')).filter((r) => !r.cancelled).forEach((r) => r.flush(pagina([])));
     http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));
@@ -156,12 +156,19 @@ describe('Transporte', () => {
       };
       expect(linha()).toContain('Agendada');
       expect(linha()).toContain('Livre após 12:00');
-      // Sem recarregar nem consultar a API de novo
+      // Vale mesmo sem resposta da API
       vi.advanceTimersByTime(90_000);
       expect(linha()).toContain('Saída atrasada');
       expect(linha()).toContain('Aguardando saída');
       expect(linha()).not.toContain('Agendada');
       expect(fixture.nativeElement.querySelector('.evento').className).toContain('text-bg-danger');
+      // O motorista registrou a saída pelo celular: a agenda muda sozinha
+      const abertas = (daLista: boolean) => http.match((r) => r.url === '/api/viagens' && r.params.has('emAberto') === daLista).filter((r) => !r.cancelled);
+      const saiu = { ...VIAGEM, status: 'EM_ANDAMENTO', saidaPrevista: '2026-05-10T07:00:00', retornoPrevisto: '2026-05-10T12:00:00', saidaEm: '2026-05-10T07:01:00' };
+      abertas(false).forEach((r) => r.flush(pagina([saiu])));
+      abertas(true).forEach((r) => r.flush(pagina([saiu])));
+      expect(linha()).toContain('Em viagem');
+      expect(linha()).not.toContain('Saída atrasada');
       fixture.destroy();
     } finally {
       vi.useRealTimers();

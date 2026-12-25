@@ -35,4 +35,12 @@ describe('authGuard', () => {
     expect(router.serializeUrl(verificar('/farmacia/saidas') as UrlTree)).toBe('/trocar-senha');
     expect(verificar('/trocar-senha')).toBe(true);
   });
+
+  it('leva quem é só motorista direto para as viagens dele', () => {
+    auth.usuario = { id: 1, nome: 'João', login: 'joao', perfis: ['MOTORISTA'], trocarSenha: false };
+    expect(router.serializeUrl(verificar('/inicio') as UrlTree)).toBe('/minhas-viagens');
+    expect(verificar('/minhas-viagens', ['MOTORISTA'])).toBe(true);
+    auth.usuario = { ...auth.usuario, perfis: ['MOTORISTA', 'TRANSPORTE'] };
+    expect(verificar('/inicio')).toBe(true);
+  });
 });

@@ -1,9 +1,9 @@
-import { Component, ElementRef, HostListener, OnInit, inject, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnInit, inject, viewChild } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Observable, Subscription, map, tap } from 'rxjs';
+import { Observable, Subscription, forkJoin, map, tap } from 'rxjs';
 
 import { STATUS_VIAGEM } from '../../constantes/transporte';
 import { Relatorio } from '../../../model/relatorio';
@@ -19,10 +19,12 @@ import { acompanharHora } from '../../../util/relogio';
 import { VeiculoService } from '../veiculo/veiculo.service';
 import { AdicionarPessoaComponent } from '../viagem/components/adicionar-pessoa/adicionar-pessoa.component';
 import { AgendarViagemComponent } from '../viagem/components/agendar-viagem/agendar-viagem.component';
+import { CorrigirHorariosComponent } from '../viagem/components/corrigir-horarios/corrigir-horarios.component';
 import { Ocupacao, atraso, diaNaAgenda, resumirOcupacao, saidaAtrasada } from '../viagem/util/ocupacao';
 import { RegistrarViagemComponent } from '../viagem/components/registrar-viagem/registrar-viagem.component';
 import { listaMotorista, totalPessoas } from '../viagem/util/lista-motorista';
 import { ViagemService } from '../viagem/viagem.service';
+import { AvisosMotoristaComponent } from './components/avisos-motorista/avisos-motorista.component';
 import { PedidosHospitalComponent } from './components/pedidos-hospital/pedidos-hospital.component';
 import { textoErro } from '../../../util/erros';
 
@@ -32,7 +34,7 @@ type Passageiro = { nome: string; acompanhante: boolean };
 // e as ações de cada viagem, em janelas sobre a própria agenda
 @Component({
   selector: 'app-agenda-transporte',
-  imports: [AdicionarPessoaComponent, AgendarViagemComponent, BuscaSelectComponent, CalendarioComponent, DatePipe, EstornoComponent,
+  imports: [AdicionarPessoaComponent, AgendarViagemComponent, AvisosMotoristaComponent, BuscaSelectComponent, CalendarioComponent, CorrigirHorariosComponent, DatePipe, EstornoComponent,
     FolhaRelatorioComponent, FormsModule, NgFor, NgIf, PaginacaoComponent, PedidosHospitalComponent, RegistrarViagemComponent, RouterLink],
   templateUrl: './agenda-transporte.component.html',
 })
@@ -42,6 +44,7 @@ export class AgendaTransporteComponent implements OnInit {
   private rota = inject(ActivatedRoute);
   private toast = inject(ToastService);
   private pedidos = viewChild(PedidosHospitalComponent);
+  private avisos = viewChild(AvisosMotoristaComponent);
   private painelDia = viewChild<ElementRef<HTMLElement>>('painelDia');
 
   formatarPlaca = formatarPlaca;
@@ -82,9 +85,10 @@ export class AgendaTransporteComponent implements OnInit {
   // Janelas
   agendando: { veiculo: Veiculo | null; viagem: Viagem | null; pedido?: PedidoAmbulancia } | null = null;
   registrando: Viagem | null = null;
-  // Ambulância do hospital chegando ao destino
+  // Chegando ao destino
   chegando: Viagem | null = null;
   adicionando: Viagem | null = null;
+  corrigindo: Viagem | null = null;
   cancelando: Viagem | null = null;
   salvandoCancelamento = false;
   erroCancelamento = '';
@@ -97,13 +101,18 @@ export class AgendaTransporteComponent implements OnInit {
   private consultaViagens?: Subscription;
   private consultaVeiculos?: Subscription;
   private consultaAbertas?: Subscription;
+  private atualizacao?: Subscription;
 
   get carregando(): boolean {
     return this.carregandoViagens || this.carregandoVeiculos;
   }
 
   constructor() {
-    acompanharHora(() => this.montar());
+    acompanharHora(() => {
+      this.montar();
+      this.atualizar();
+    });
+    inject(DestroyRef).onDestroy(() => this.atualizacao?.unsubscribe());
   }
 
   ngOnInit(): void {
@@ -135,12 +144,41 @@ export class AgendaTransporteComponent implements OnInit {
     this.irParaPagina(this.pagina);
   }
 
+  // Traz o que o motorista ou outra pessoa registrou, sem piscar a tela. Se falhar, tenta na próxima vez
+  private atualizar(): void {
+    if (document.hidden || this.carregando || this.erro) {
+      return;
+    }
+    this.atualizacao?.unsubscribe();
+    this.atualizacao = forkJoin([this.buscarViagens(), this.buscarAbertas()]).subscribe({
+      next: ([viagens, abertas]) => {
+        // Mudou o total de pessoas: os nomes também mudaram
+        const antes = new Map(this.viagens.map((v) => [v.id, v.passageiros]));
+        viagens.filter((v) => antes.has(v.id) && antes.get(v.id) !== v.passageiros).forEach((v) => this.passageiros.delete(v.id));
+        this.viagens = viagens;
+        this.abertas = abertas;
+        this.montar();
+      },
+      error: () => undefined,
+    });
+  }
+
+  private buscarAbertas(): Observable<Viagem[]> {
+    return this.viagemService.listar(0, 100, { inicio: '', fim: hoje(), emAberto: true, veiculoId: null }).pipe(map((r) => r.content));
+  }
+
+  private buscarViagens(): Observable<Viagem[]> {
+    const semanas = semanasDoMes(this.dia);
+    return this.viagemService.listarPeriodo(semanas[0][0], semanas[semanas.length - 1][6]).pipe(
+      map((viagens) => viagens.filter((v) => v.status !== 'CANCELADA')));
+  }
+
   // As de outros dias não aparecem no dia escolhido, e ficariam esquecidas
   private carregarAbertas(): void {
     this.consultaAbertas?.unsubscribe();
-    this.consultaAbertas = this.viagemService.listar(0, 100, { inicio: '', fim: hoje(), emAberto: true, veiculoId: null }).subscribe({
-      next: (r) => {
-        this.abertas = r.content;
+    this.consultaAbertas = this.buscarAbertas().subscribe({
+      next: (abertas) => {
+        this.abertas = abertas;
         this.montarAtrasadas();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
@@ -153,14 +191,14 @@ export class AgendaTransporteComponent implements OnInit {
 
   private carregarViagens(): void {
     this.consultaViagens?.unsubscribe();
+    this.atualizacao?.unsubscribe();
     this.carregandoViagens = true;
     this.viagens = [];
     this.passageiros.clear();
     this.montar();
-    const semanas = semanasDoMes(this.dia);
-    this.consultaViagens = this.viagemService.listarPeriodo(semanas[0][0], semanas[semanas.length - 1][6]).subscribe({
+    this.consultaViagens = this.buscarViagens().subscribe({
       next: (viagens) => {
-        this.viagens = viagens.filter((v) => v.status !== 'CANCELADA');
+        this.viagens = viagens;
         this.carregandoViagens = false;
         this.montar();
       },
@@ -298,6 +336,8 @@ export class AgendaTransporteComponent implements OnInit {
 
   // Aplica a mudança ao que já foi carregado, sem consultar o mês de novo
   private trocar(viagem: Viagem): void {
+    // A consulta em andamento traria a viagem como estava antes
+    this.atualizacao?.unsubscribe();
     // Agendar ou cancelar pode resolver ou reabrir um pedido do hospital
     this.pedidos()?.carregar();
     const outras = (lista: Viagem[]) => lista.filter((v) => v.id !== viagem.id);
@@ -332,7 +372,22 @@ export class AgendaTransporteComponent implements OnInit {
   chegouAoDestino(viagem: Viagem): void {
     this.chegando = null;
     this.trocar(viagem);
-    this.toast.sucesso(`Chegada em ${viagem.destino} registrada. O hospital já vê o horário.`);
+    this.toast.sucesso(`Chegada em ${viagem.destino} registrada.${viagem.pedidoHospital ? ' O hospital já vê o horário.' : ''}`);
+  }
+
+  horariosCorrigidos(viagem: Viagem): void {
+    this.corrigindo = null;
+    this.trocar(viagem);
+    this.avisos()?.carregar();
+    this.toast.sucesso(`Horários da viagem para ${viagem.destino} corrigidos.`);
+  }
+
+  porId(_: number, v: Viagem): number {
+    return v.id;
+  }
+
+  porVeiculo(_: number, l: { veiculo: Veiculo }): number {
+    return l.veiculo.id!;
   }
 
   // O hospital desistiu do pedido, mas a viagem é de outro dia ou de outra página

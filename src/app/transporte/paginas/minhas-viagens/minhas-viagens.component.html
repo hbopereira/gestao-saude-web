@@ -1,0 +1,72 @@
+<div class="tela">
+  <h4 class="mb-3">Minhas viagens</h4>
+
+  <div class="alert alert-warning py-2" role="status" *ngIf="naoEnviado">
+    <i class="bi bi-wifi-off" aria-hidden="true"></i>
+    Ainda não foi enviado. O horário está guardado e vai sozinho quando a internet voltar. Deixe esta tela aberta.
+  </div>
+
+  <div class="alert alert-danger py-2" role="alert" *ngIf="erro">
+    {{ erro }}
+    <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <div class="card mb-3" *ngFor="let v of viagens">
+    <button type="button" class="cabecalho" (click)="alternar(v)" [attr.aria-expanded]="abertaId === v.id">
+      <span class="flex-grow-1">
+        <span class="d-block small text-muted">
+          {{ ehHoje(v.saidaPrevista) ? 'Hoje' : (v.saidaPrevista | date:'EEEE, dd/MM') }}, saída às {{ v.saidaPrevista | date:'HH:mm' }}
+        </span>
+        <span class="d-block destino">{{ v.destino }}</span>
+        <span class="d-block small text-muted">
+          {{ v.veiculo }}, {{ formatarPlaca(v.placa) }}. Volta {{ ehHoje(v.retornoPrevisto) ? '' : (v.retornoPrevisto | date:'dd/MM') }} às {{ v.retornoPrevisto | date:'HH:mm' }}
+        </span>
+      </span>
+      <i class="bi" [class.bi-chevron-up]="abertaId === v.id" [class.bi-chevron-down]="abertaId !== v.id" aria-hidden="true"></i>
+    </button>
+
+    <div class="card-body pt-0" *ngIf="abertaId === v.id">
+      <ol class="etapas">
+        <li [class.feita]="v.saidaEm">Saída<span *ngIf="v.saidaEm">{{ v.saidaEm | date:'HH:mm' }}</span></li>
+        <li [class.feita]="v.chegouDestinoEm">Destino<span *ngIf="v.chegouDestinoEm">{{ v.chegouDestinoEm | date:'HH:mm' }}</span></li>
+        <li [class.feita]="v.retornoEm">Volta<span *ngIf="v.retornoEm">{{ v.retornoEm | date:'HH:mm' }}</span></li>
+      </ol>
+
+      <div id="situacaoViagem" tabindex="-1">
+        <ng-container *ngIf="etapaSeguinte(v) as etapa; else terminada">
+          <ng-container *ngIf="confirmando?.viagem?.id === v.id; else botao">
+            <p class="mb-2">{{ etapas[etapa].pergunta }}, às {{ hora(confirmando!.em) }}?</p>
+            <button type="button" id="confirmarEtapa" class="btn btn-success grande" (click)="confirmar()">Sim, confirmar</button>
+            <button type="button" class="btn btn-outline-secondary w-100 mt-2 py-2" (click)="desistir()">Ainda não</button>
+          </ng-container>
+          <ng-template #botao>
+            <button type="button" id="botaoEtapa" class="btn btn-success grande" [disabled]="impedimento(v)" (click)="pedirConfirmacao(v, etapa)">
+              <i class="bi" [class]="etapas[etapa].icone" aria-hidden="true"></i>
+              {{ etapas[etapa].botao }}
+            </button>
+            <div class="small text-muted text-center mt-1" *ngIf="impedimento(v) as motivo">{{ motivo }}</div>
+          </ng-template>
+        </ng-container>
+        <ng-template #terminada>
+          <div class="concluida"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Viagem concluída</div>
+        </ng-template>
+      </div>
+
+      <h6 class="mt-4 mb-1">Quem vai ({{ v.passageiros }} {{ v.passageiros === 1 ? 'pessoa' : 'pessoas' }})</h6>
+      <div class="pessoa" *ngFor="let p of v.pessoas">
+        <strong>{{ p.nome }}</strong>{{ p.acompanhante ? ', com acompanhante' : '' }}
+        <div class="text-muted"><i class="bi bi-house" aria-hidden="true"></i> <span class="visually-hidden">Buscar em:</span> {{ p.localPartida }}</div>
+        <div class="text-muted"><i class="bi bi-geo-alt" aria-hidden="true"></i> <span class="visually-hidden">Levar para:</span> {{ p.destino }}</div>
+      </div>
+      <div class="text-muted" *ngIf="!v.pessoas.length">Os nomes não foram informados.</div>
+      <div class="mt-3" *ngIf="v.observacao"><strong>Observação:</strong> {{ v.observacao }}</div>
+    </div>
+  </div>
+
+  <div class="card" *ngIf="!viagens.length && !erro">
+    <div class="card-body text-center text-muted">{{ carregou ? 'Você não tem viagem marcada.' : 'Carregando...' }}</div>
+  </div>
+
+  <app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+    descricao="viagens" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+</div>

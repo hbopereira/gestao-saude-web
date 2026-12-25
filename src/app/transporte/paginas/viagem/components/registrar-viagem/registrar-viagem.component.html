@@ -22,7 +22,7 @@
             <input id="km" name="km" type="number" class="form-control" [(ngModel)]="km" min="0" step="1">
           </div>
         </div>
-        <div class="form-text" *ngIf="momento === 'destino'">O hospital é avisado. A viagem continua até registrar a chegada de volta.</div>
+        <div class="form-text" *ngIf="momento === 'destino'">{{ viagem().pedidoHospital ? 'O hospital é avisado. ' : '' }}A viagem continua até registrar a chegada de volta.</div>
         <div class="form-text" *ngIf="viagem().kmSaida !== null && momento !== 'destino'">Saiu com {{ viagem().kmSaida | number }} km</div>
       </div>
 

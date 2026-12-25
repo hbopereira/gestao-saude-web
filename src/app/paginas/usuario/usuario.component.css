@@ -1,3 +1,42 @@
 .acoes {
   white-space: nowrap;
 }
+
+/* Um grupo por módulo, lado a lado, que quebram de linha quando não cabem */
+.perfis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+}
+
+.titulo-grupo {
+  margin-bottom: 0.3rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+}
+
+.perfil {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 2rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+.perfil .form-check-input {
+  margin: 0;
+}
+
+.perfil:hover {
+  border-color: #7fb0e2;
+}
+
+.perfil.marcado {
+  border-color: #1763b6;
+  background: #e9f2fc;
+  color: #14549b;
+  font-weight: 500;
+}

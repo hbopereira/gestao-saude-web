@@ -3,13 +3,16 @@ import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { PERFIS } from '../../constantes/perfis';
+import { GRUPOS_PERFIS, MOTORISTA, PERFIS } from '../../constantes/perfis';
 import { Usuario } from '../../model/usuario';
 import { AuthService } from '../../seguranca/auth.service';
+import { BuscaSelectComponent } from '../../templates/busca-select/busca-select.component';
 import { MascaraDirective } from '../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../templates/toast/toast.service';
+import { Motorista } from '../../transporte/model/transporte';
+import { MotoristaService } from '../../transporte/paginas/motorista/motorista.service';
 import { cnsValido, formatarCns, preenchido } from '../../util/validacoes';
 import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
 import { UsuarioService } from './usuario.service';
@@ -18,16 +21,18 @@ import { CamposComErro, camposComErro, textoErro } from '../../util/erros';
 
 @Component({
   selector: 'app-usuario',
-  imports: [ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [BuscaSelectComponent, ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './usuario.component.html',
   styleUrl: './usuario.component.css',
 })
 export class UsuarioComponent implements OnInit {
   private usuarioService = inject(UsuarioService);
+  private motoristaService = inject(MotoristaService);
   auth = inject(AuthService);
   private toast = inject(ToastService);
 
   perfisDisponiveis = PERFIS;
+  gruposPerfis = GRUPOS_PERFIS;
 
   usuarios: Usuario[] = [];
   novoUsuario: Usuario = this.usuarioVazio();
@@ -41,6 +46,11 @@ export class UsuarioComponent implements OnInit {
   carregando = false;
   salvando = false;
   campos: CamposComErro = {};
+
+  buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listar(pagina, 20, texto, true);
+  rotuloMotorista = (m: Motorista) => m.nome;
+  // Para o campo mostrar o nome ao editar
+  motoristaConhecido: Motorista | null = null;
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -86,6 +96,9 @@ export class UsuarioComponent implements OnInit {
   alternarPerfil(perfil: string, marcado: boolean): void {
     const outros = this.novoUsuario.perfis.filter((p) => p !== perfil);
     this.novoUsuario.perfis = marcado ? [...outros, perfil] : outros;
+    if (perfil === MOTORISTA) {
+      this.novoUsuario.motoristaId = null;
+    }
   }
 
   loginValido(): boolean {
@@ -107,7 +120,7 @@ export class UsuarioComponent implements OnInit {
 
   formValido(): boolean {
     return preenchido(this.novoUsuario.nome) && this.loginValido() && this.novoUsuario.perfis.length > 0
-      && this.senhaValida() && !this.cnsComErro();
+      && this.senhaValida() && !this.cnsComErro() && (!this.temPerfil(MOTORISTA) || !!this.novoUsuario.motoristaId);
   }
 
   salvarUsuario(): void {
@@ -145,7 +158,25 @@ export class UsuarioComponent implements OnInit {
     this.editandoId = usuario.id!;
     this.campos = {};
     this.novoUsuario = { ...usuario, perfis: [...usuario.perfis], senha: '', cns: formatarCns(usuario.cns), cbo: (usuario.cbo ?? '').replace(/^(\d{4})(\d{2})$/, '$1-$2') };
+    this.carregarMotorista(usuario);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  private carregarMotorista(usuario: Usuario): void {
+    if (!usuario.motoristaId) {
+      return;
+    }
+    // Sem o nome o campo ficaria vazio: só preenche junto com ele
+    this.novoUsuario.motoristaId = null;
+    this.motoristaService.buscarPorId(usuario.motoristaId).subscribe({
+      next: (motorista) => {
+        if (this.editandoId === usuario.id && this.temPerfil(MOTORISTA) && !this.novoUsuario.motoristaId) {
+          this.motoristaConhecido = motorista;
+          this.novoUsuario.motoristaId = motorista.id;
+        }
+      },
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
   }
 
   novoUsuarioForm(): void {

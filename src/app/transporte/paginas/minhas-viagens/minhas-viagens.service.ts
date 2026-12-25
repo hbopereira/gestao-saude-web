@@ -1,0 +1,22 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { API_URL } from '../../../constantes/api';
+import { Pagina } from '../../../model/pagina';
+import { Etapa, ViagemMotorista } from '../../model/minhas-viagens';
+
+@Injectable({ providedIn: 'root' })
+export class MinhasViagensService {
+  private http = inject(HttpClient);
+  private url = `${API_URL}/minhas-viagens`;
+
+  // A que está fazendo, as próximas e, por último, as terminadas hoje
+  listar(pagina: number, tamanho: number): Observable<Pagina<ViagemMotorista>> {
+    return this.http.get<Pagina<ViagemMotorista>>(this.url, { params: { page: pagina, size: tamanho } });
+  }
+
+  registrar(id: number, etapa: Etapa, haSegundos: number): Observable<ViagemMotorista> {
+    return this.http.post<ViagemMotorista>(`${this.url}/${id}/${etapa}`, { haSegundos });
+  }
+}

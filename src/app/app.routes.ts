@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { ADMIN, DO_HOSPITAL, FARMACIA, FATURAMENTO, POSTO, TRANSPORTE } from './constantes/perfis';
+import { ADMIN, DO_HOSPITAL, FARMACIA, FATURAMENTO, MOTORISTA, POSTO, TRANSPORTE } from './constantes/perfis';
 import { LoginComponent } from './paginas/login/login.component';
 import { authGuard } from './seguranca/auth.guard';
 
@@ -55,6 +55,15 @@ export const routes: Routes = [
         path: 'transporte',
         loadChildren: () => import('./transporte/transporte.routes').then((m) => m.TRANSPORTE_ROUTES),
         data: DO_TRANSPORTE,
+      },
+
+      // Celular do motorista: fora do módulo, que é da coordenação
+      {
+        path: 'minhas-viagens',
+        loadComponent: () =>
+          import('./transporte/paginas/minhas-viagens/minhas-viagens.component').then((m) => m.MinhasViagensComponent),
+        title: 'Minhas viagens',
+        data: { perfis: [MOTORISTA] },
       },
 
       // Administração
