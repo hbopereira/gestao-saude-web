@@ -1,4 +1,4 @@
-import { Etapa, KmViagem, ViagemMotorista } from '../../../model/minhas-viagens';
+import { Etapa, KmViagem, NovoAbastecimento, ViagemMotorista } from '../../../model/minhas-viagens';
 
 export function etapaSeguinte(v: ViagemMotorista): Etapa | null {
   if (v.status === 'AGENDADA') {
@@ -13,6 +13,10 @@ export function etapaSeguinte(v: ViagemMotorista): Etapa | null {
 // Data e hora do celular, no formato em que a API devolve
 export function horaDoToque(em: number): string {
   return new Date(em).toLocaleString('sv-SE').replace(' ', 'T');
+}
+
+export function comAbastecimento(v: ViagemMotorista, dados: NovoAbastecimento, em: number): ViagemMotorista {
+  return { ...v, abastecimentos: [...v.abastecimentos, { ...dados, quando: horaDoToque(em) }] };
 }
 
 // Mostra o registro na hora, antes da resposta da API

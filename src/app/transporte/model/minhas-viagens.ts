@@ -17,6 +17,8 @@ export interface ViagemMotorista {
   // Hodômetro
   kmSaida: number | null;
   kmRetorno: number | null;
+  ocorrencia: string | null;
+  abastecimentos: AbastecimentoMotorista[];
   pessoas: { nome: string; localPartida: string; destino: string; acompanhante: boolean }[];
 }
 
@@ -24,6 +26,19 @@ export interface ViagemMotorista {
 export interface KmViagem {
   kmSaida: number | null;
   kmRetorno: number | null;
+  // Só na volta
+  ocorrencia?: string | null;
+}
+
+export interface NovoAbastecimento {
+  km: number;
+  litros: number;
+  // Total pago
+  valor: number;
+}
+
+export interface AbastecimentoMotorista extends NovoAbastecimento {
+  quando: string;
 }
 
 // Onde o celular estava, há quantos segundos. precisao em metros e velocidade em km/h

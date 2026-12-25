@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { textoErro } from '../../../../../util/erros';
-import { formatarPlaca } from '../../../../../util/validacoes';
+import { formatarPlaca, inteiroPositivo } from '../../../../../util/validacoes';
 import { Viagem } from '../../../../model/transporte';
 import { ViagemService } from '../../viagem.service';
 
@@ -25,6 +25,9 @@ export class CorrigirHorariosComponent implements OnInit {
   saida = '';
   destino = '';
   volta = '';
+  kmSaida: number | null = null;
+  kmRetorno: number | null = null;
+  ocorrencia = '';
   salvando = false;
   erro = '';
   formatarPlaca = formatarPlaca;
@@ -38,19 +41,31 @@ export class CorrigirHorariosComponent implements OnInit {
     this.saida = minuto(this.viagem().saidaEm);
     this.destino = minuto(this.viagem().chegouDestinoEm);
     this.volta = minuto(this.viagem().retornoEm);
+    this.kmSaida = this.viagem().kmSaida;
+    this.kmRetorno = this.viagem().kmRetorno;
+    this.ocorrencia = this.viagem().ocorrencia ?? '';
   }
 
   get concluida(): boolean {
     return this.viagem().status === 'CONCLUIDA';
   }
 
+  kmInvalido(): boolean {
+    const { kmSaida, kmRetorno } = this;
+    return [kmSaida, kmRetorno].some((km) => km !== null && !inteiroPositivo(km, true))
+      || (!!this.volta && kmSaida !== null && kmRetorno !== null && kmRetorno < kmSaida);
+  }
+
   salvar(): void {
-    if (!this.saida || this.salvando) {
+    if (!this.saida || this.kmInvalido() || this.salvando) {
       return;
     }
     this.salvando = true;
     this.erro = '';
-    this.viagemService.corrigirHorarios(this.viagem().id, this.saida, this.destino || null, this.volta || null).subscribe({
+    this.viagemService.corrigir(this.viagem().id, {
+      saidaEm: this.saida, chegouDestinoEm: this.destino || null, retornoEm: this.volta || null,
+      kmSaida: this.kmSaida, kmRetorno: this.volta ? this.kmRetorno : null, ocorrencia: this.ocorrencia.trim(),
+    }).subscribe({
       next: (viagem) => this.corrigida.emit(viagem),
       error: (e: HttpErrorResponse) => {
         this.erro = textoErro(e);

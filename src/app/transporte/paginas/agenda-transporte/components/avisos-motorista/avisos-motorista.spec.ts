@@ -40,6 +40,7 @@ describe('Avisos do motorista na agenda', () => {
     fixture.componentRef.setInput('viagem', {
       id: 1, destino: 'Londrina', status: 'CONCLUIDA', veiculo: { modelo: 'Ducato', placa: 'TST1A05' }, motorista: { nome: 'João' },
       saidaEm: '2026-12-25T05:04:12', chegouDestinoEm: '2026-12-25T08:42:10', retornoEm: '2026-12-25T08:43:00',
+      kmSaida: 1000, kmRetorno: 1250, ocorrencia: null,
     } as Viagem);
     fixture.detectChanges();
     const tela = fixture.nativeElement as HTMLElement;
@@ -49,7 +50,7 @@ describe('Avisos do motorista na agenda', () => {
     expect(tela.textContent).toContain('a viagem fica em andamento de novo');
     fixture.componentInstance.salvar();
     const envio = http.expectOne({ method: 'PUT', url: '/api/viagens/1/horarios' });
-    expect(envio.request.body).toEqual({ saidaEm: '2026-12-25T05:04', chegouDestinoEm: '2026-12-25T08:42', retornoEm: null });
+    expect(envio.request.body).toEqual({ saidaEm: '2026-12-25T05:04', chegouDestinoEm: '2026-12-25T08:42', retornoEm: null, kmSaida: 1000, kmRetorno: null, ocorrencia: '' });
     envio.flush({});
   });
 });

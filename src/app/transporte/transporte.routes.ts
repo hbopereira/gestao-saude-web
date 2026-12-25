@@ -19,6 +19,11 @@ export const TRANSPORTE_ROUTES: Routes = [
     title: 'Histórico de viagens',
   },
   {
+    path: 'diario-bordo',
+    loadComponent: () => import('./paginas/diario-bordo/diario-bordo.component').then((m) => m.DiarioBordoComponent),
+    title: 'Diário de bordo',
+  },
+  {
     path: 'veiculos',
     loadComponent: () => import('./paginas/veiculo/veiculo.component').then((m) => m.VeiculoComponent),
     title: 'Veículos',

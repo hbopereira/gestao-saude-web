@@ -9,11 +9,12 @@ import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.compo
 import { ToastService } from '../../../templates/toast/toast.service';
 import { textoErro } from '../../../util/erros';
 import { formatarPlaca, hoje, inteiroPositivo } from '../../../util/validacoes';
-import { Etapa, KmViagem, ViagemMotorista } from '../../model/minhas-viagens';
+import { Etapa, KmViagem, NovoAbastecimento, ViagemMotorista } from '../../model/minhas-viagens';
+import { AbastecerComponent } from './components/abastecer/abastecer.component';
 import { LocalizacaoService } from './localizacao.service';
 import { MinhasViagensService } from './minhas-viagens.service';
 import { RegistrosService } from './registros.service';
-import { aplicar, etapaSeguinte, horaDoToque } from './util/etapas';
+import { aplicar, comAbastecimento, etapaSeguinte, horaDoToque } from './util/etapas';
 
 const ENVIAR_A_CADA = 15_000;
 const ATUALIZAR_A_CADA = 60_000;
@@ -29,7 +30,7 @@ const ETAPAS: Record<Etapa, { botao: string; icone: string; pergunta: string }> 
 // Tela do motorista no celular: um botão por vez, que muda conforme a viagem anda
 @Component({
   selector: 'app-minhas-viagens',
-  imports: [DatePipe, DecimalPipe, FormsModule, NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault, PaginacaoComponent],
+  imports: [AbastecerComponent, DatePipe, DecimalPipe, FormsModule, NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault, PaginacaoComponent],
   templateUrl: './minhas-viagens.component.html',
   styleUrl: './minhas-viagens.component.css',
 })
@@ -50,6 +51,9 @@ export class MinhasViagensComponent implements OnInit {
   // O toque espera o Sim; a hora que vale é a do primeiro toque
   confirmando: { viagem: ViagemMotorista; etapa: Etapa; em: number } | null = null;
   km: KmViagem = { kmSaida: null, kmRetorno: null };
+  ocorrencia = '';
+  // Viagem com o formulário de abastecimento aberto
+  abastecendoId: number | null = null;
 
   pagina = 0;
   tamanho = 10;
@@ -107,7 +111,7 @@ export class MinhasViagensComponent implements OnInit {
   atualizar(): void {
     if (!document.hidden) {
       this.enviar();
-      if (!this.confirmando) {
+      if (!this.confirmando && !this.abastecendoId) {
         this.carregar();
       }
     }
@@ -140,11 +144,13 @@ export class MinhasViagensComponent implements OnInit {
   irParaPagina(pagina: number): void {
     this.pagina = pagina;
     this.confirmando = null;
+    this.abastecendoId = null;
     this.carregar();
   }
 
   alternar(v: ViagemMotorista): void {
     this.confirmando = null;
+    this.abastecendoId = null;
     this.abertaId = this.abertaId === v.id ? null : v.id;
   }
 
@@ -162,6 +168,8 @@ export class MinhasViagensComponent implements OnInit {
 
   pedirConfirmacao(viagem: ViagemMotorista, etapa: Etapa): void {
     this.toast.limpar();
+    this.abastecendoId = null;
+    this.ocorrencia = '';
     this.confirmando = { viagem, etapa, em: Date.now() };
     this.km = { kmSaida: viagem.kmSaida, kmRetorno: null };
     this.focar(etapa === 'saida' || (etapa === 'volta' && viagem.kmSaida === null) ? 'kmSaida' : etapa === 'volta' ? 'kmRetorno' : 'confirmarEtapa');
@@ -191,12 +199,33 @@ export class MinhasViagensComponent implements OnInit {
       return;
     }
     const { viagem, etapa, em } = this.confirmando!;
-    const km = etapa === 'destino' ? null : this.km;
+    const km = etapa === 'destino' ? null : etapa === 'volta' ? { ...this.km, ocorrencia: this.ocorrencia.trim() || null } : this.km;
     this.confirmando = null;
     // Antes de trocar: a localização só vai depois que a saída for gravada
     this.registros.registrar(viagem.id, etapa, em, km);
     this.trocar(aplicar(viagem, etapa, em, km));
     this.focar('situacaoViagem');
+  }
+
+  abrirAbastecimento(viagem: ViagemMotorista): void {
+    this.toast.limpar();
+    this.confirmando = null;
+    this.abastecendoId = viagem.id;
+  }
+
+  abasteceu(viagem: ViagemMotorista, dados: NovoAbastecimento): void {
+    const em = Date.now();
+    this.abastecendoId = null;
+    this.registros.abastecer(viagem.id, dados, em);
+    // Se a resposta já chegou, a lista está atualizada
+    if (this.registros.pendentes().some((r) => r.em === em)) {
+      this.trocar(comAbastecimento(viagem, dados, em));
+    }
+    this.toast.sucesso('Abastecimento registrado.');
+  }
+
+  porId(_: number, item: { id: number }): number {
+    return item.id;
   }
 
   hora(em: number): string {
@@ -227,7 +256,12 @@ export class MinhasViagensComponent implements OnInit {
   // O que ainda não foi enviado já aparece na tela
   private comPendentes(viagem: ViagemMotorista): ViagemMotorista {
     return this.registros.pendentes().filter((r) => r.viagemId === viagem.id)
-      .reduce((v, r) => (etapaSeguinte(v) === r.etapa ? aplicar(v, r.etapa, r.em, r.km) : v), viagem);
+      .reduce((v, r) => {
+        if (r.etapa === 'abastecimento') {
+          return comAbastecimento(v, r.abastecimento!, r.em);
+        }
+        return etapaSeguinte(v) === r.etapa ? aplicar(v, r.etapa, r.em, r.km) : v;
+      }, viagem);
   }
 
   private focar(id: string): void {

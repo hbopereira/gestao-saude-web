@@ -4,17 +4,18 @@ import { Observable, Subject } from 'rxjs';
 
 import { AuthService } from '../../../seguranca/auth.service';
 import { textoErro } from '../../../util/erros';
-import { Etapa, KmViagem, ViagemMotorista } from '../../model/minhas-viagens';
+import { Etapa, KmViagem, NovoAbastecimento, ViagemMotorista } from '../../model/minhas-viagens';
 import { MinhasViagensService } from './minhas-viagens.service';
 
 export interface Registro {
   usuarioId: number;
   viagemId: number;
-  etapa: Etapa;
+  etapa: Etapa | 'abastecimento';
   // Momento do toque, em milissegundos
   em: number;
   // Nulo na chegada ao destino
   km: KmViagem | null;
+  abastecimento?: NovoAbastecimento & { chave: string };
 }
 
 const CHAVE = 'gestao-saude.registros-motorista';
@@ -51,6 +52,14 @@ export class RegistrosService {
     this.enviar();
   }
 
+  abastecer(viagemId: number, dados: NovoAbastecimento, em: number): void {
+    const chave = `${em.toString(36)}-${Math.random().toString(36).substring(2)}`;
+    this.gravar([...this.todos(), {
+      usuarioId: this.auth.usuario!.id, viagemId, etapa: 'abastecimento', em, km: null, abastecimento: { ...dados, chave },
+    }]);
+    this.enviar();
+  }
+
   // Um por vez e na ordem dos toques. Sem internet ou com a API ocupada, tenta de novo depois
   enviar(): void {
     const registro = this.pendentes()[0];
@@ -59,7 +68,7 @@ export class RegistrosService {
     }
     this.enviando = true;
     const haSegundos = Math.max(0, Math.round((Date.now() - registro.em) / 1000));
-    this.service.registrar(registro.viagemId, registro.etapa, haSegundos, registro.km).subscribe({
+    this.envio(registro, haSegundos).subscribe({
       next: (viagem) => {
         this.enviando = false;
         this.falhou = false;
@@ -74,16 +83,25 @@ export class RegistrosService {
           this.falhou = true;
           return;
         }
-        // Os toques seguintes da mesma viagem dependiam deste
-        this.gravar(this.todos().filter((r) => r.usuarioId !== registro.usuarioId || r.viagemId !== registro.viagemId));
+        // Os toques seguintes da mesma viagem dependiam deste; do abastecimento, nenhum depende
+        this.gravar(this.todos().filter((r) => registro.etapa === 'abastecimento' ? !this.igual(r, registro)
+          : r.usuarioId !== registro.usuarioId || r.viagemId !== registro.viagemId));
         this.recusado$.next(textoErro(e));
         this.enviar();
       },
     });
   }
 
+  private envio(registro: Registro, haSegundos: number): Observable<ViagemMotorista> {
+    if (registro.etapa === 'abastecimento') {
+      const { chave, ...dados } = registro.abastecimento!;
+      return this.service.abastecer(registro.viagemId, haSegundos, dados, chave);
+    }
+    return this.service.registrar(registro.viagemId, registro.etapa, haSegundos, registro.km);
+  }
+
   private igual(a: Registro, b: Registro): boolean {
-    return a.usuarioId === b.usuarioId && a.viagemId === b.viagemId && a.etapa === b.etapa;
+    return a.usuarioId === b.usuarioId && a.viagemId === b.viagemId && a.etapa === b.etapa && a.em === b.em;
   }
 
   private todos(): Registro[] {

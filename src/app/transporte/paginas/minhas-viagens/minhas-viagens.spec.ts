@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
@@ -8,6 +9,7 @@ import { AuthService } from '../../../seguranca/auth.service';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { hoje } from '../../../util/validacoes';
 import { KmViagem } from '../../model/minhas-viagens';
+import { AbastecerComponent } from './components/abastecer/abastecer.component';
 import { MinhasViagensComponent } from './minhas-viagens.component';
 
 const CHAVE = 'gestao-saude.registros-motorista';
@@ -17,7 +19,7 @@ describe('MinhasViagensComponent', () => {
   let fixture: ComponentFixture<MinhasViagensComponent>;
   const viagem = (id: number, dados: object = {}) => ({
     id, destino: 'Destino ' + id, saidaPrevista: hoje() + 'T05:00:00', retornoPrevisto: hoje() + 'T13:00:00', status: 'AGENDADA',
-    veiculo: 'Ducato', placa: 'TST1A05', passageiros: 2, observacao: null, saidaEm: null, chegouDestinoEm: null, retornoEm: null, kmSaida: null, kmRetorno: null,
+    veiculo: 'Ducato', placa: 'TST1A05', passageiros: 2, observacao: null, saidaEm: null, chegouDestinoEm: null, retornoEm: null, kmSaida: null, kmRetorno: null, ocorrencia: null, abastecimentos: [],
     pessoas: [{ nome: 'Paciente Teste', localPartida: 'Rua de Teste, 10', destino: 'HU', acompanhante: true }], ...dados,
   });
   const responder = (...viagens: object[]) => http.expectOne((r) => r.url === '/api/minhas-viagens')
@@ -95,11 +97,41 @@ describe('MinhasViagensComponent', () => {
     expect(botao('Sim, confirmar').disabled).toBe(true);
     digitar({ kmSaida: 1000 });
     expect(tela().textContent).toContain('250 km rodados');
+    fixture.componentInstance.ocorrencia = ' Pneu furado ';
     botao('Sim, confirmar').click();
     const envio = http.expectOne('/api/minhas-viagens/1/volta');
-    expect(envio.request.body).toEqual({ haSegundos: 0, kmSaida: 1000, kmRetorno: 1250 });
+    expect(envio.request.body).toEqual({ haSegundos: 0, kmSaida: 1000, kmRetorno: 1250, ocorrencia: 'Pneu furado' });
     envio.flush(viagem(1, { status: 'CONCLUIDA', saidaEm: hoje() + 'T05:04:00', retornoEm: hoje() + 'T13:00:00', kmSaida: 1000, kmRetorno: 1250 }));
     expect(tela().textContent).toContain('Viagem concluída');
+  });
+
+  it('registra o abastecimento e, sem internet, repete com a mesma chave', () => {
+    abrir();
+    responder(viagem(1));
+    expect(botao('Registrar abastecimento')).toBeUndefined();
+    fixture.destroy();
+    abrir();
+    responder(emAndamento());
+    botao('Registrar abastecimento').click();
+    tela();
+    const form = fixture.debugElement.query(By.directive(AbastecerComponent)).componentInstance as AbastecerComponent;
+    form.registrar();
+    Object.assign(form.dados, { km: 1100, litros: 40.555, valor: 243 });
+    form.registrar();
+    const envio = http.expectOne('/api/minhas-viagens/1/abastecimento');
+    expect(envio.request.body).toMatchObject({ haSegundos: 0, km: 1100, litros: 40.56, valor: 243 });
+    envio.error(new ProgressEvent('error'));
+    expect(tela().textContent).toContain('Ainda não foi enviado');
+    expect(tela().querySelectorAll('.bi-fuel-pump')).toHaveLength(2);
+    window.dispatchEvent(new Event('online'));
+    const outra = http.expectOne('/api/minhas-viagens/1/abastecimento');
+    expect(outra.request.body.chave).toBe(envio.request.body.chave);
+    // Recusado: só ele sai da fila
+    http.match((r) => r.url === '/api/minhas-viagens');
+    outra.flush({ detail: 'Não pode' }, { status: 400, statusText: 'x' });
+    responder(emAndamento());
+    expect(localStorage.getItem(CHAVE)).toBe('[]');
+    expect(tela().querySelectorAll('.bi-fuel-pump')).toHaveLength(1);
   });
 
   it('sem internet guarda os toques e envia depois, na ordem e com o tempo que passou', () => {

@@ -1,0 +1,153 @@
+<div class="nao-imprimir">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="mb-0">Diário de bordo</h4>
+    <app-escolha-mes [mes]="mes" (mesChange)="mudarMes($event)"></app-escolha-mes>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6 col-xl-4">
+      <label class="form-label" for="veiculoDiario">Veículo</label>
+      <app-busca-select inputId="veiculoDiario" [(ngModel)]="veiculoId" (ngModelChange)="carregar()"
+        [buscar]="buscarVeiculos" [rotulo]="rotuloVeiculo" placeholder="Escolha o veículo"></app-busca-select>
+    </div>
+    <div class="col-md-6 col-xl-4">
+      <label class="form-label" for="motoristaDiario">Motorista <span class="opcional">(opcional)</span></label>
+      <app-busca-select inputId="motoristaDiario" [(ngModel)]="motoristaId" (ngModelChange)="carregar()"
+        [buscar]="buscarMotoristas" [rotulo]="rotuloMotorista" placeholder="Todos"></app-busca-select>
+    </div>
+    <div class="col-xl-4 d-flex flex-wrap align-items-end gap-2" *ngIf="diario">
+      <button type="button" class="btn btn-primary" (click)="imprimir()">
+        <i class="bi bi-printer" aria-hidden="true"></i>
+        Imprimir ou salvar em PDF
+      </button>
+      <button type="button" class="btn btn-outline-primary" (click)="abastecendo = true">
+        <i class="bi bi-fuel-pump" aria-hidden="true"></i>
+        Abastecimento
+      </button>
+    </div>
+  </div>
+
+  <div class="alert alert-danger" role="alert" *ngIf="erro">{{ erro }}</div>
+  <div class="alert alert-warning py-2" role="status" *ngIf="diario?.totais?.viagensSemKm as semKm">
+    {{ semKm === 1 ? '1 viagem está sem km' : semKm + ' viagens estão sem km' }} e não entra no total. Use Corrigir para completar.
+  </div>
+  <p class="text-muted" *ngIf="!diario && !erro">{{ carregando ? 'Carregando...' : 'Escolha o veículo para ver o diário do mês.' }}</p>
+</div>
+
+<section class="bg-white border rounded p-3 folha" *ngIf="diario as d">
+  <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
+    <img src="brasao-godoy-moreira.png" alt="" height="64">
+    <div>
+      <div class="small">Prefeitura Municipal de Godoy Moreira - Secretaria Municipal de Saúde</div>
+      <h5 class="mb-0">Diário de bordo, {{ nomeDoMes(mes) }}</h5>
+      <div>{{ d.modelo }}, placa {{ formatarPlaca(d.placa) }}</div>
+      <div *ngIf="soDe as nome">Só as viagens e os abastecimentos de {{ nome }}</div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle mb-3">
+      <thead class="table-light">
+        <tr>
+          <th>Data</th>
+          <th>Motorista</th>
+          <th>Destino</th>
+          <th>Saída</th>
+          <th>Chegada</th>
+          <th>Volta</th>
+          <th class="text-end">Km inicial</th>
+          <th class="text-end">Km final</th>
+          <th class="text-end">Rodados</th>
+          <th class="text-end">Pessoas</th>
+          <th class="nao-imprimir"><span class="visually-hidden">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let v of d.viagens; trackBy: porId">
+          <tr class="aviso" *ngIf="v.kmSemRegistro as km">
+            <td colspan="10">
+              <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+              {{ km > 0 ? (km | number) + ' km sem viagem registrada antes desta saída' : 'O km inicial desta viagem é menor que o final da anterior. Confira os dois' }}
+            </td>
+            <td class="nao-imprimir"></td>
+          </tr>
+          <tr>
+            <td>{{ v.saidaEm | date:'dd/MM' }}</td>
+            <td>{{ v.motorista }}</td>
+            <td>
+              {{ v.destino }}
+              <div class="small" *ngIf="v.ocorrencia"><strong>Ocorrência:</strong> {{ v.ocorrencia }}</div>
+              <div class="small text-muted" *ngIf="v.corrigidaPor">Corrigida por {{ v.corrigidaPor }} em {{ v.corrigidaEm | date:'dd/MM/yyyy' }}</div>
+            </td>
+            <td>{{ v.saidaEm | date:'HH:mm' }}</td>
+            <td class="text-nowrap"><ng-container *ngIf="v.chegouDestinoEm as c">{{ c | date:formatoHora(c, v.saidaEm) }}</ng-container></td>
+            <td class="text-nowrap"><ng-container *ngIf="v.retornoEm as r; else emViagem">{{ r | date:formatoHora(r, v.saidaEm) }}</ng-container><ng-template #emViagem>Em viagem</ng-template></td>
+            <td class="text-end">{{ v.kmSaida | number }}</td>
+            <td class="text-end">{{ v.kmRetorno | number }}</td>
+            <td class="text-end">{{ rodados(v) === null ? (v.retornoEm ? 'Sem km' : '') : (rodados(v) | number) }}</td>
+            <td class="text-end">{{ v.pessoas }}</td>
+            <td class="nao-imprimir text-center">
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="corrigir(v)" [attr.aria-label]="'Corrigir a viagem para ' + v.destino">Corrigir</button>
+            </td>
+          </tr>
+        </ng-container>
+        <tr *ngIf="!d.viagens.length"><td colspan="11" class="text-center">Nenhuma viagem neste mês</td></tr>
+        <tr class="fw-semibold table-light" *ngIf="d.viagens.length">
+          <td colspan="8">Total: {{ d.totais.viagens }} {{ d.totais.viagens === 1 ? 'viagem' : 'viagens' }}{{ d.totais.kmSemRegistro ? ', mais ' + (d.totais.kmSemRegistro | number) + ' km sem viagem registrada' : '' }}</td>
+          <td class="text-end">{{ d.totais.km | number }}</td>
+          <td class="text-end">{{ d.totais.pessoas }}</td>
+          <td class="nao-imprimir"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h6>Abastecimentos</h6>
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle mb-2">
+      <thead class="table-light">
+        <tr>
+          <th>Data e hora</th>
+          <th>Motorista</th>
+          <th class="text-end">Km</th>
+          <th class="text-end">Litros</th>
+          <th class="text-end">Valor</th>
+          <th class="nao-imprimir"><span class="visually-hidden">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let a of d.abastecimentos; trackBy: porId">
+          <td>{{ a.quando | date:'dd/MM HH:mm' }}</td>
+          <td>{{ a.motorista }}</td>
+          <td class="text-end">{{ a.km | number }}</td>
+          <td class="text-end">{{ a.litros | number:'1.2-2' }}</td>
+          <td class="text-end text-nowrap">R$ {{ a.valor | number:'1.2-2' }}</td>
+          <td class="nao-imprimir text-center">
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="pedirCancelamento(a)"
+              [attr.aria-label]="'Cancelar o abastecimento de ' + (a.quando | date:'dd/MM HH:mm')">Cancelar</button>
+          </td>
+        </tr>
+        <tr *ngIf="!d.abastecimentos.length"><td colspan="6" class="text-center">Nenhum abastecimento neste mês</td></tr>
+        <tr class="fw-semibold table-light" *ngIf="d.abastecimentos.length">
+          <td colspan="3">Total{{ d.totais.kmPorLitro === null ? '' : ', média aproximada de ' + (d.totais.kmPorLitro | number:'1.1-1') + ' km por litro' }}</td>
+          <td class="text-end">{{ d.totais.litros | number:'1.2-2' }}</td>
+          <td class="text-end text-nowrap">R$ {{ d.totais.valor | number:'1.2-2' }}</td>
+          <td class="nao-imprimir"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="small text-muted">Gerado em {{ geradoEm | date:'dd/MM/yyyy HH:mm' }} por {{ auth.usuario?.nome }}</div>
+
+  <div class="assinaturas">
+    <div>Motorista</div>
+    <div>Responsável pelo transporte</div>
+  </div>
+</section>
+
+<app-corrigir-horarios *ngIf="corrigindo as v" [viagem]="v" (corrigida)="corrigida($event)" (fechada)="corrigindo = null"></app-corrigir-horarios>
+<app-registrar-abastecimento *ngIf="abastecendo && veiculoId" [veiculoId]="veiculoId" (registrado)="abastecido()" (fechado)="abastecendo = false"></app-registrar-abastecimento>
+<app-estorno *ngIf="cancelando as a" titulo="Cancelar abastecimento" acao="Cancelar abastecimento" rotuloMotivo="Motivo do cancelamento"
+  [descricao]="(a.quando | date:'dd/MM HH:mm') + ', ' + (a.litros | number:'1.2-2') + ' litros. Ele sai do diário e do total.'"
+  [salvando]="salvando" [erro]="erroCancelamento" (confirmar)="cancelar($event)" (cancelar)="cancelando = null"></app-estorno>

@@ -143,6 +143,7 @@ export class MenuComponent {
         { titulo: 'Veículos', icone: 'bi-car-front', rota: '/transporte/veiculos', perfis: DO_TRANSPORTE },
         { titulo: 'Motoristas', icone: 'bi-person-badge', rota: '/transporte/motoristas', perfis: DO_TRANSPORTE },
         { titulo: 'Histórico de viagens', icone: 'bi-clock-history', rota: '/transporte/viagens', perfis: DO_TRANSPORTE },
+        { titulo: 'Diário de bordo', icone: 'bi-journal-text', rota: '/transporte/diario-bordo', perfis: DO_TRANSPORTE },
       ],
     },
     {

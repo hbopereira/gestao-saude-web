@@ -4,7 +4,7 @@ import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { FiltroViagem, NovaViagem, PacienteCadastro, PassageiroViagem, PessoaViagem, Viagem } from '../../model/transporte';
+import { CorrecaoViagem, FiltroViagem, NovaViagem, PacienteCadastro, PassageiroViagem, PessoaViagem, Viagem } from '../../model/transporte';
 
 @Injectable({ providedIn: 'root' })
 export class ViagemService {
@@ -75,9 +75,8 @@ export class ViagemService {
     return this.http.post<Viagem>(`${this.url}/${id}/${momento}`, { quando });
   }
 
-  // Sem a chegada ao destino ou a volta, ela é desfeita
-  corrigirHorarios(id: number, saidaEm: string, chegouDestinoEm: string | null, retornoEm: string | null): Observable<Viagem> {
-    return this.http.put<Viagem>(`${this.url}/${id}/horarios`, { saidaEm, chegouDestinoEm, retornoEm });
+  corrigir(id: number, dados: CorrecaoViagem): Observable<Viagem> {
+    return this.http.put<Viagem>(`${this.url}/${id}/horarios`, dados);
   }
 
   cancelar(id: number, motivo: string): Observable<Viagem> {

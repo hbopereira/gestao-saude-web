@@ -36,8 +36,19 @@ export interface Viagem {
   chegouDestinoEm: string | null;
   retornoEm: string | null;
   kmRetorno: number | null;
+  ocorrencia: string | null;
   motivoCancelamento: string | null;
   usuario: { id: number; nome: string };
+}
+
+// Sem a chegada ao destino ou a volta, ela é desfeita. Km nulo fica como está
+export interface CorrecaoViagem {
+  saidaEm: string;
+  chegouDestinoEm: string | null;
+  retornoEm: string | null;
+  kmSaida: number | null;
+  kmRetorno: number | null;
+  ocorrencia: string;
 }
 
 export interface PessoaViagem {

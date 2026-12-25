@@ -11,7 +11,7 @@
     <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="carregar()">Tentar de novo</button>
   </div>
 
-  <div class="card mb-3" *ngFor="let v of viagens">
+  <div class="card mb-3" *ngFor="let v of viagens; trackBy: porId">
     <button type="button" class="cabecalho" (click)="alternar(v)" [attr.aria-expanded]="abertaId === v.id">
       <span class="flex-grow-1">
         <span class="d-block small text-muted">
@@ -50,6 +50,11 @@
               </div>
               <p class="text-danger" role="alert" *ngIf="erroKm() as erro">{{ erro }}</p>
               <p *ngIf="!erroKm() && km.kmSaida !== null && km.kmRetorno !== null">{{ km.kmRetorno - km.kmSaida | number }} km rodados</p>
+              <div class="mb-3" *ngIf="etapa === 'volta'">
+                <label class="form-label" for="ocorrencia">Aconteceu algo na viagem? <span class="opcional">(opcional)</span></label>
+                <textarea id="ocorrencia" name="ocorrencia" class="form-control" rows="2" maxlength="500"
+                  placeholder="Ex.: pneu furado, defeito, multa" [(ngModel)]="ocorrencia"></textarea>
+              </div>
             </ng-container>
             <p class="small text-muted mb-2" *ngIf="etapa === 'saida'">
               O celular vai pedir para usar a localização: toque em Permitir. Ela vai para o mapa do transporte só até você registrar a volta.
@@ -88,6 +93,21 @@
           <ng-container *ngSwitchDefault>Procurando sua localização...</ng-container>
         </ng-container>
       </div>
+
+      <ng-container *ngIf="v.saidaEm && confirmando?.viagem?.id !== v.id">
+        <app-abastecer *ngIf="abastecendoId === v.id; else botaoAbastecer" (registrado)="abasteceu(v, $event)" (fechado)="abastecendoId = null"></app-abastecer>
+        <ng-template #botaoAbastecer>
+          <button type="button" class="btn btn-outline-primary w-100 mt-3 py-2" (click)="abrirAbastecimento(v)">
+            <i class="bi bi-fuel-pump" aria-hidden="true"></i>
+            Registrar abastecimento
+          </button>
+        </ng-template>
+      </ng-container>
+      <div class="small mt-2" *ngFor="let a of v.abastecimentos">
+        <i class="bi bi-fuel-pump" aria-hidden="true"></i>
+        Abasteceu às {{ a.quando | date:'HH:mm' }}: {{ a.litros | number:'1.0-2' }} L, R$ {{ a.valor | number:'1.2-2' }}, km {{ a.km | number }}
+      </div>
+      <div class="mt-2" *ngIf="v.ocorrencia"><strong>Ocorrência:</strong> {{ v.ocorrencia }}</div>
 
       <h6 class="mt-4 mb-1">Quem vai ({{ v.passageiros }} {{ v.passageiros === 1 ? 'pessoa' : 'pessoas' }})</h6>
       <div class="pessoa" *ngFor="let p of v.pessoas">

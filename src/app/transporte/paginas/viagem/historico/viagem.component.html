@@ -79,6 +79,7 @@
           <div class="small" *ngIf="v.retornoEm">Voltou {{ v.retornoEm | date:'dd/MM HH:mm' }}</div>
           <div class="small" *ngIf="kmRodados(v) !== null">{{ kmRodados(v) | number }} km rodados</div>
           <div class="small text-muted" *ngIf="v.kmSaida !== null">Km {{ v.kmSaida | number }}<span *ngIf="v.kmRetorno !== null"> a {{ v.kmRetorno | number }}</span></div>
+          <div class="small" *ngIf="v.ocorrencia">Ocorrência: {{ v.ocorrencia }}</div>
           <div class="small" *ngIf="v.motivoCancelamento">{{ v.motivoCancelamento }}</div>
         </td>
         <td>

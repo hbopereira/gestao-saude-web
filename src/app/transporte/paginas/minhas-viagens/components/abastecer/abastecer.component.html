@@ -1,0 +1,23 @@
+<form class="border rounded p-3 mt-3" (ngSubmit)="registrar()">
+  <h6>Abastecimento</h6>
+  <div class="mb-3">
+    <label class="form-label" for="kmAbastecimento">Km do painel</label>
+    <input id="kmAbastecimento" name="kmAbastecimento" type="number" inputmode="numeric" class="form-control form-control-lg" min="0" step="1"
+      autocomplete="off" [(ngModel)]="dados.km">
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-6">
+      <label class="form-label" for="litros">Litros</label>
+      <input id="litros" name="litros" type="number" inputmode="decimal" class="form-control form-control-lg" min="0.01" step="0.01"
+        autocomplete="off" [(ngModel)]="dados.litros">
+    </div>
+    <div class="col-6">
+      <label class="form-label" for="valorPago">Total pago (R$)</label>
+      <input id="valorPago" name="valorPago" type="number" inputmode="decimal" class="form-control form-control-lg" min="0.01" step="0.01"
+        autocomplete="off" [(ngModel)]="dados.valor">
+    </div>
+  </div>
+  <p class="small text-muted" *ngIf="ler(dados) as a">R$ {{ a.valor / a.litros | number:'1.2-2' }} por litro</p>
+  <button type="submit" class="btn btn-success grande w-100 py-2" [disabled]="!ler(dados)">Registrar</button>
+  <button type="button" class="btn btn-outline-secondary w-100 mt-2 py-2" (click)="fechado.emit()">Cancelar</button>
+</form>

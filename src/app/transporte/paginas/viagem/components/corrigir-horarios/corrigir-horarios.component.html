@@ -3,7 +3,7 @@
     <form class="modal-content" (ngSubmit)="salvar()">
 
       <div class="modal-header">
-        <h5 class="modal-title" id="tituloCorrecao">Corrigir horários</h5>
+        <h5 class="modal-title" id="tituloCorrecao">Corrigir viagem</h5>
         <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
       </div>
 
@@ -30,11 +30,28 @@
           </div>
           <div class="form-text" role="status">{{ volta ? '' : 'Sem a volta, a viagem fica em andamento de novo.' }}</div>
         </div>
+
+        <div class="row g-3 mt-0">
+          <div class="col-6">
+            <label class="form-label" for="corrigirKmSaida">Km inicial</label>
+            <input id="corrigirKmSaida" name="corrigirKmSaida" type="number" class="form-control" min="0" step="1" [class.is-invalid]="kmInvalido()" [(ngModel)]="kmSaida">
+          </div>
+          <div class="col-6" *ngIf="volta">
+            <label class="form-label" for="corrigirKmRetorno">Km final</label>
+            <input id="corrigirKmRetorno" name="corrigirKmRetorno" type="number" class="form-control" min="0" step="1" [class.is-invalid]="kmInvalido()" [(ngModel)]="kmRetorno">
+          </div>
+        </div>
+        <div class="text-danger small mt-1" role="alert" *ngIf="kmInvalido()">Use só números inteiros, e o km final não pode ser menor que o inicial.</div>
+        <div class="mt-3">
+          <label class="form-label" for="corrigirOcorrencia">Ocorrência <span class="opcional">(opcional)</span></label>
+          <textarea id="corrigirOcorrencia" name="corrigirOcorrencia" class="form-control" rows="2" maxlength="500" [(ngModel)]="ocorrencia"></textarea>
+        </div>
+        <div class="form-text">Seu nome fica registrado na correção.</div>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
-        <button type="submit" class="btn btn-primary" [disabled]="!saida || salvando">{{ salvando ? 'Aguarde...' : 'Salvar' }}</button>
+        <button type="submit" class="btn btn-primary" [disabled]="!saida || kmInvalido() || salvando">{{ salvando ? 'Aguarde...' : 'Salvar' }}</button>
       </div>
 
     </form>

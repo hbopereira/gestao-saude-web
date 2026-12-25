@@ -1,0 +1,25 @@
+.aviso td {
+  background: var(--bs-warning-bg-subtle);
+  color: var(--bs-warning-text-emphasis);
+  font-size: 0.875em;
+}
+
+.assinaturas {
+  display: none;
+}
+
+@media print {
+  .assinaturas {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 18mm;
+    break-inside: avoid;
+  }
+
+  .assinaturas div {
+    width: 90mm;
+    padding-top: 2mm;
+    border-top: 1px solid #000;
+    text-align: center;
+  }
+}

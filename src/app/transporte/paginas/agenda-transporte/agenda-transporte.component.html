@@ -159,7 +159,7 @@
                     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="abrirLista(v)"
                       [attr.aria-label]="'Lista do motorista da viagem para ' + v.destino">Lista do motorista</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="corrigindo = v"
-                      [attr.aria-label]="'Corrigir horários da viagem para ' + v.destino">Corrigir horários</button>
+                      [attr.aria-label]="'Corrigir a viagem para ' + v.destino">Corrigir viagem</button>
                   </ng-container>
                 </div>
                 <div class="small text-muted mt-1" *ngIf="v.status === 'AGENDADA' && !chegouODia(v)">Saída liberada em {{ v.saidaPrevista | date:'dd/MM/yyyy' }}</div>

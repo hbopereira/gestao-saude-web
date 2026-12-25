@@ -371,7 +371,7 @@ export class AgendaTransporteComponent implements OnInit {
     this.corrigindo = null;
     this.trocar(viagem);
     this.avisos()?.carregar();
-    this.toast.sucesso(`Horários da viagem para ${viagem.destino} corrigidos.`);
+    this.toast.sucesso(`Viagem para ${viagem.destino} corrigida.`);
   }
 
   porId(_: number, v: Viagem): number {
