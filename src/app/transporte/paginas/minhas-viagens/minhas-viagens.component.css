@@ -82,3 +82,20 @@
 .pessoa:last-of-type {
   border-bottom: 0;
 }
+
+.localizacao {
+  margin-top: 0.75rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+}
+
+.localizacao .bi {
+  color: var(--bs-success);
+}
+
+.localizacao.problema {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-warning-bg-subtle);
+  color: var(--bs-warning-text-emphasis);
+}

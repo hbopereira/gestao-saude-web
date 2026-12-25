@@ -21,9 +21,3 @@ export interface PontoCaminho {
   longitude: number;
   registradaEm: string;
 }
-
-export interface CelularMotorista {
-  codigo: string;
-  // Segundos desde o último envio; nulo se o celular nunca enviou
-  semContatoHa: number | null;
-}

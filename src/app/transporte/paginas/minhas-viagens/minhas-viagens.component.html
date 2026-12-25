@@ -36,6 +36,9 @@
         <ng-container *ngIf="etapaSeguinte(v) as etapa; else terminada">
           <ng-container *ngIf="confirmando?.viagem?.id === v.id; else botao">
             <p class="mb-2">{{ etapas[etapa].pergunta }}, às {{ hora(confirmando!.em) }}?</p>
+            <p class="small text-muted mb-2" *ngIf="etapa === 'saida'">
+              O celular vai pedir para usar a localização: toque em Permitir. Ela vai para o mapa do transporte só até você registrar a volta.
+            </p>
             <button type="button" id="confirmarEtapa" class="btn btn-success grande" (click)="confirmar()">Sim, confirmar</button>
             <button type="button" class="btn btn-outline-secondary w-100 mt-2 py-2" (click)="desistir()">Ainda não</button>
           </ng-container>
@@ -50,6 +53,24 @@
         <ng-template #terminada>
           <div class="concluida"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Viagem concluída</div>
         </ng-template>
+      </div>
+
+      <div class="localizacao" role="status" *ngIf="v.id === emViagem?.id" [class.problema]="localizacao.situacao === 'bloqueada' || localizacao.situacao === 'sem-gps'">
+        <ng-container [ngSwitch]="localizacao.situacao">
+          <ng-container *ngSwitchCase="'ligada'">
+            <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+            {{ localizacao.falhou ? 'Sem internet: a localização está guardada e vai depois.' : 'Localização ligada.' }}
+            Deixe esta tela aberta e o celular no carregador.
+          </ng-container>
+          <ng-container *ngSwitchCase="'bloqueada'">
+            <strong>A localização está bloqueada.</strong> Toque no ícone ao lado do endereço do site, abra Permissões, permita a Localização e
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="localizacao.retomar()">tente de novo</button>.
+          </ng-container>
+          <ng-container *ngSwitchCase="'sem-gps'">
+            <strong>Não achei sua localização.</strong> Veja se o GPS do celular está ligado. Vou tentar de novo sozinho.
+          </ng-container>
+          <ng-container *ngSwitchDefault>Procurando sua localização...</ng-container>
+        </ng-container>
       </div>
 
       <h6 class="mt-4 mb-1">Quem vai ({{ v.passageiros }} {{ v.passageiros === 1 ? 'pessoa' : 'pessoas' }})</h6>

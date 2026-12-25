@@ -1,7 +1,7 @@
 import { VeiculoNoMapa } from '../../../model/rastreamento';
 
-// O celular envia a cada 30 segundos andando e a cada 5 minutos parado
-const SEM_SINAL_APOS = 10 * 60;
+// O celular envia a cada 30 segundos, com a tela Minhas viagens aberta
+const SEM_SINAL_APOS = 3 * 60;
 
 export function semSinal(v: VeiculoNoMapa): boolean {
   return !!v.posicao && v.posicao.semSinalHa > SEM_SINAL_APOS;

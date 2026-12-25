@@ -5,7 +5,6 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { vi } from 'vitest';
 
 import { VeiculoNoMapa } from '../../model/rastreamento';
-import { CelularMotoristaComponent } from '../motorista/components/celular-motorista/celular-motorista.component';
 import { MapaAoVivoComponent } from './mapa-ao-vivo.component';
 import { haQuanto, situacao } from './util/situacao';
 
@@ -43,7 +42,7 @@ describe('Mapa ao vivo', () => {
   it('descreve a situação e há quanto tempo foi o sinal', () => {
     const descricao = (dados: Partial<VeiculoNoMapa>) => situacao(veiculo(1, dados)).descricao;
     expect(descricao({ posicao: null })).toBe('Esperando o celular');
-    expect(descricao({ posicao: { ...posicao, semSinalHa: 601 }, chegouDestinoEm: 'x' })).toBe('Sem sinal');
+    expect(descricao({ posicao: { ...posicao, semSinalHa: 181 }, chegouDestinoEm: 'x' })).toBe('Sem sinal');
     expect(descricao({ pedidoHospital: true })).toBe('Indo para o destino');
     expect(descricao({ pedidoHospital: true, chegouDestinoEm: 'x' })).toBe('Chegou ao destino');
     expect(descricao({})).toBe('Em viagem');
@@ -98,26 +97,5 @@ describe('Mapa ao vivo', () => {
     http.expectOne('/api/rastreamento/viagens').flush([]);
     expect(tela(fixture).textContent).not.toContain('Fora do ar.');
     expect(tela(fixture).textContent).toContain('Nenhum veículo em viagem agora');
-  });
-
-  it('mostra o QR code do motorista e avisa quando o celular conecta', () => {
-    configurar();
-    const fixture = TestBed.createComponent(CelularMotoristaComponent);
-    fixture.componentRef.setInput('motorista', { id: 7, nome: 'João' });
-    fixture.detectChanges();
-    vi.advanceTimersByTime(0);
-    http.expectOne('/api/rastreamento/motoristas/7').flush({ codigo: 'abc', semContatoHa: null });
-    expect(tela(fixture).querySelector('img')!.src).toContain('data:image/gif');
-    expect(tela(fixture).textContent).toContain('Esperando o celular');
-    vi.advanceTimersByTime(5_000);
-    http.expectOne('/api/rastreamento/motoristas/7').flush({ codigo: 'abc', semContatoHa: 3 });
-    expect(tela(fixture).textContent).toContain('Celular configurado');
-
-    // Trocar pede confirmação
-    (tela(fixture).querySelector('.btn-outline-danger') as HTMLElement).click();
-    (tela(fixture).querySelector('.btn-danger') as HTMLElement).click();
-    http.expectOne({ method: 'POST', url: '/api/rastreamento/motoristas/7/codigo' }).flush({ codigo: 'novo', semContatoHa: null });
-    expect(tela(fixture).textContent).toContain('novo');
-    expect(tela(fixture).textContent).toContain('Esperando o celular');
   });
 });

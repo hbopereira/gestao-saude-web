@@ -1,5 +1,5 @@
 import { Component, DestroyRef, HostListener, Injector, OnInit, afterNextRender, inject } from '@angular/core';
-import { DatePipe, NgFor, NgIf } from '@angular/common';
+import { DatePipe, NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, interval } from 'rxjs';
@@ -9,6 +9,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { textoErro } from '../../../util/erros';
 import { formatarPlaca, hoje } from '../../../util/validacoes';
 import { Etapa, ViagemMotorista } from '../../model/minhas-viagens';
+import { LocalizacaoService } from './localizacao.service';
 import { MinhasViagensService } from './minhas-viagens.service';
 import { RegistrosService } from './registros.service';
 import { aplicar, etapaSeguinte, horaDoToque } from './util/etapas';
@@ -25,13 +26,14 @@ const ETAPAS: Record<Etapa, { botao: string; icone: string; pergunta: string }> 
 // Tela do motorista no celular: um botão por vez, que muda conforme a viagem anda
 @Component({
   selector: 'app-minhas-viagens',
-  imports: [DatePipe, NgFor, NgIf, PaginacaoComponent],
+  imports: [DatePipe, NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault, PaginacaoComponent],
   templateUrl: './minhas-viagens.component.html',
   styleUrl: './minhas-viagens.component.css',
 })
 export class MinhasViagensComponent implements OnInit {
   private service = inject(MinhasViagensService);
   private registros = inject(RegistrosService);
+  localizacao = inject(LocalizacaoService);
   private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
@@ -55,7 +57,7 @@ export class MinhasViagensComponent implements OnInit {
   private consulta?: Subscription;
 
   constructor() {
-    interval(ENVIAR_A_CADA).pipe(takeUntilDestroyed()).subscribe(() => this.registros.enviar());
+    interval(ENVIAR_A_CADA).pipe(takeUntilDestroyed()).subscribe(() => this.enviar());
     interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed()).subscribe(() => this.atualizar());
     this.registros.confirmada.pipe(takeUntilDestroyed()).subscribe((viagem) => {
       // Uma consulta em andamento traria a viagem como estava antes
@@ -63,16 +65,20 @@ export class MinhasViagensComponent implements OnInit {
         this.carregar();
       }
       this.trocar(this.comPendentes(viagem));
+      this.localizacao.enviar();
     });
     this.registros.recusado.pipe(takeUntilDestroyed()).subscribe((motivo) => {
       this.toast.erro(motivo);
       this.carregar();
     });
-    this.destroyRef.onDestroy(() => this.consulta?.unsubscribe());
+    this.destroyRef.onDestroy(() => {
+      this.consulta?.unsubscribe();
+      this.localizacao.acompanhar(null);
+    });
   }
 
   ngOnInit(): void {
-    this.registros.enviar();
+    this.enviar();
     this.carregar();
   }
 
@@ -84,12 +90,19 @@ export class MinhasViagensComponent implements OnInit {
     return this.viagens.find((v) => v.status === 'EM_ANDAMENTO');
   }
 
-  // Voltou para o aplicativo ou a internet voltou
+  // Voltou para esta tela: marca o lugar na hora, sem esperar o próximo intervalo
   @HostListener('document:visibilitychange')
+  voltou(): void {
+    if (!document.hidden) {
+      this.localizacao.retomar();
+    }
+    this.atualizar();
+  }
+
   @HostListener('window:online')
   atualizar(): void {
     if (!document.hidden) {
-      this.registros.enviar();
+      this.enviar();
       if (!this.confirmando) {
         this.carregar();
       }
@@ -102,6 +115,7 @@ export class MinhasViagensComponent implements OnInit {
     this.consulta = this.service.listar(this.pagina, this.tamanho).subscribe({
       next: (r) => {
         this.viagens = r.content.map((v) => this.comPendentes(v));
+        this.acompanhar();
         this.totalPaginas = r.page.totalPages;
         this.totalRegistros = r.page.totalElements;
         this.carregando = false;
@@ -156,8 +170,9 @@ export class MinhasViagensComponent implements OnInit {
   confirmar(): void {
     const { viagem, etapa, em } = this.confirmando!;
     this.confirmando = null;
-    this.trocar(aplicar(viagem, etapa, em));
+    // Antes de trocar: a localização só vai depois que a saída for gravada
     this.registros.registrar(viagem.id, etapa, em);
+    this.trocar(aplicar(viagem, etapa, em));
     this.focar('situacaoViagem');
   }
 
@@ -171,6 +186,19 @@ export class MinhasViagensComponent implements OnInit {
 
   private trocar(viagem: ViagemMotorista): void {
     this.viagens = this.viagens.map((v) => (v.id === viagem.id ? viagem : v));
+    this.acompanhar();
+  }
+
+  // A viagem em andamento é sempre a primeira da lista; nas outras páginas ela não aparece, mas continua
+  private acompanhar(): void {
+    if (this.pagina === 0) {
+      this.localizacao.acompanhar(this.emViagem?.id ?? null);
+    }
+  }
+
+  private enviar(): void {
+    this.registros.enviar();
+    this.localizacao.enviar();
   }
 
   // O que ainda não foi enviado já aparece na tela

@@ -112,10 +112,6 @@
           <button class="btn btn-outline-primary btn-sm me-1" (click)="editar(motorista)" [attr.aria-label]="'Editar ' + motorista.nome" title="Editar">
             <i class="bi bi-pencil"></i>
           </button>
-          <button class="btn btn-outline-primary btn-sm me-1" *ngIf="motorista.ativo" (click)="configurando = motorista"
-            [attr.aria-label]="'Configurar o celular de ' + motorista.nome" title="Celular para o mapa">
-            <i class="bi bi-phone"></i>
-          </button>
           <button class="btn btn-sm" [class.btn-outline-danger]="motorista.ativo" [class.btn-outline-success]="!motorista.ativo" (click)="mudarSituacao(motorista)"
             [attr.aria-label]="(motorista.ativo ? 'Inativar ' : 'Reativar ') + motorista.nome" [title]="motorista.ativo ? 'Inativar' : 'Reativar'">
             <i class="bi" [class.bi-slash-circle]="motorista.ativo" [class.bi-arrow-counterclockwise]="!motorista.ativo"></i>
@@ -134,5 +130,3 @@
 
 <app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
   descricao="motoristas" (mudarPagina)="irParaPagina($event)"></app-paginacao>
-
-<app-celular-motorista *ngIf="configurando as m" [motorista]="m" (fechada)="configurando = null"></app-celular-motorista>

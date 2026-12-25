@@ -12,13 +12,12 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { ToastService } from '../../../templates/toast/toast.service';
 import { cpfValido, formatarCpf, formatarTelefone, hoje, preenchido } from '../../../util/validacoes';
 import { MotoristaService } from './motorista.service';
-import { CelularMotoristaComponent } from './components/celular-motorista/celular-motorista.component';
 import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
 import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-motorista',
-  imports: [CelularMotoristaComponent, DatePipe, ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [DatePipe, ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './motorista.component.html',
 })
 export class MotoristaComponent implements OnInit {
@@ -33,8 +32,6 @@ export class MotoristaComponent implements OnInit {
   motoristas: Motorista[] = [];
   novo: Motorista = this.motoristaVazio();
   editandoId: number | null = null;
-  // Motorista com a janela do celular aberta
-  configurando: Motorista | null = null;
 
   pagina = 0;
   tamanho = 20;

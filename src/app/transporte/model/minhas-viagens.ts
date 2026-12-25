@@ -17,6 +17,15 @@ export interface ViagemMotorista {
   pessoas: { nome: string; localPartida: string; destino: string; acompanhante: boolean }[];
 }
 
+// Onde o celular estava, há quantos segundos. precisao em metros e velocidade em km/h
+export interface PosicaoCelular {
+  latitude: number;
+  longitude: number;
+  precisao: number;
+  velocidade: number | null;
+  haSegundos: number;
+}
+
 // O que o motorista registrou e o transporte ainda não viu
 export interface AvisoViagem {
   id: number;

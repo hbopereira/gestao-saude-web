@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { Etapa, ViagemMotorista } from '../../model/minhas-viagens';
+import { Etapa, PosicaoCelular, ViagemMotorista } from '../../model/minhas-viagens';
 
 @Injectable({ providedIn: 'root' })
 export class MinhasViagensService {
@@ -18,5 +18,9 @@ export class MinhasViagensService {
 
   registrar(id: number, etapa: Etapa, haSegundos: number): Observable<ViagemMotorista> {
     return this.http.post<ViagemMotorista>(`${this.url}/${id}/${etapa}`, { haSegundos });
+  }
+
+  enviarPosicoes(id: number, posicoes: PosicaoCelular[]): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/posicoes`, { posicoes });
   }
 }

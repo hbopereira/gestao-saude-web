@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 
 import { AuthService } from '../../../seguranca/auth.service';
 import { ToastService } from '../../../templates/toast/toast.service';
@@ -31,15 +32,29 @@ describe('MinhasViagensComponent', () => {
     fixture.detectChanges();
   };
 
+  // O celular responde na hora; cada teste escolhe o quê
+  let celular: (achou: PositionCallback, falhou: PositionErrorCallback) => void;
+  const lugar = (latitude: number, speed: number | null = 20) => (achou: PositionCallback) =>
+    achou({ coords: { latitude, longitude: -51.9, accuracy: 8, speed } } as GeolocationPosition);
+  const POSICOES = '/api/minhas-viagens/1/posicoes';
+  const emAndamento = () => viagem(1, { status: 'EM_ANDAMENTO', saidaEm: hoje() + 'T05:04:00' });
+
   beforeEach(() => {
     localStorage.clear();
+    celular = () => {};
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true, value: { getCurrentPosition: vi.fn((a: PositionCallback, f: PositionErrorCallback) => celular(a, f)) },
+    });
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(AuthService).usuario = { id: 7, nome: 'João', login: 'joao', perfis: ['MOTORISTA'], trocarSenha: false };
   });
 
   afterEach(() => {
+    fixture.destroy();
+    vi.useRealTimers();
     http.verify();
+    Reflect.deleteProperty(navigator, 'geolocation');
     localStorage.clear();
   });
 
@@ -118,5 +133,69 @@ describe('MinhasViagensComponent', () => {
     expect(tela().textContent).toContain('Termine antes a viagem em andamento');
     cabecalhos()[2].click();
     expect(tela().textContent).toContain('A saída é liberada em 02/01/2999');
+  });
+
+  it('envia a localização durante a viagem e para na volta', () => {
+    vi.useFakeTimers();
+    celular = lugar(-24.1);
+    abrir();
+    responder(viagem(1));
+    expect(navigator.geolocation.getCurrentPosition).not.toHaveBeenCalled();
+
+    botao('Registrar saída').click();
+    expect(tela().textContent).toContain('só até você registrar a volta');
+    botao('Sim, confirmar').click();
+    // Espera a saída ser gravada, senão a API descartaria
+    http.expectNone(POSICOES);
+    http.expectOne('/api/minhas-viagens/1/saida').flush(emAndamento());
+    const envio = http.expectOne(POSICOES);
+    expect(envio.request.body).toEqual({ posicoes: [{ latitude: -24.1, longitude: -51.9, precisao: 8, velocidade: 72, haSegundos: 0 }] });
+    envio.flush(null);
+    expect(tela().textContent).toContain('Localização ligada');
+
+    // Sem internet guarda e depois envia tudo junto
+    vi.advanceTimersByTime(30_000);
+    http.expectOne(POSICOES).error(new ProgressEvent('error'));
+    expect(tela().textContent).toContain('a localização está guardada');
+    celular = lugar(-24.2, null);
+    vi.advanceTimersByTime(30_000);
+    http.match((r) => r.url === '/api/minhas-viagens').forEach((r) => r.cancelled || r.flush({ content: [emAndamento()], page: { size: 10, number: 0, totalElements: 1, totalPages: 1 } }));
+    let pedidos = http.match(POSICOES);
+    while (pedidos.length) {
+      pedidos.forEach((p) => p.error(new ProgressEvent('error')));
+      pedidos = http.match(POSICOES);
+    }
+    window.dispatchEvent(new Event('online'));
+    responder(emAndamento());
+    const atrasadas = http.expectOne(POSICOES);
+    expect(atrasadas.request.body.posicoes.map((p: { latitude: number }) => p.latitude)).toEqual([-24.1, -24.2]);
+    expect(atrasadas.request.body.posicoes[0].haSegundos).toBe(30);
+    expect(atrasadas.request.body.posicoes[1].velocidade).toBeNull();
+    atrasadas.flush(null);
+    expect(localStorage.getItem('gestao-saude.posicoes-motorista')).toBe('[]');
+
+    botao('Cheguei ao destino').click();
+    botao('Sim, confirmar').click();
+    http.expectOne('/api/minhas-viagens/1/destino').flush({ ...emAndamento(), chegouDestinoEm: hoje() + 'T08:00:00' });
+    botao('Voltei').click();
+    botao('Sim, confirmar').click();
+    http.expectOne('/api/minhas-viagens/1/volta').flush({ ...emAndamento(), status: 'CONCLUIDA', retornoEm: hoje() + 'T12:00:00' });
+    const chamadas = vi.mocked(navigator.geolocation.getCurrentPosition).mock.calls.length;
+    vi.advanceTimersByTime(45_000);
+    expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledTimes(chamadas);
+    http.match(() => true);
+  });
+
+  it('explica quando a localização está bloqueada e tenta de novo', () => {
+    celular = (_, falhou) => falhou({ code: 1 } as GeolocationPositionError);
+    abrir();
+    responder(emAndamento());
+    expect(tela().textContent).toContain('A localização está bloqueada');
+    celular = lugar(-24.1);
+    botao('tente de novo').click();
+    http.expectOne(POSICOES).flush({ detail: 'Não está mais com você' }, { status: 404, statusText: 'Not Found' });
+    expect(tela().textContent).toContain('Localização ligada');
+    // Recusada de vez: não fica repetindo
+    expect(localStorage.getItem('gestao-saude.posicoes-motorista')).toBe('[]');
   });
 });

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { CelularMotorista, PontoCaminho, VeiculoNoMapa } from '../../model/rastreamento';
+import { PontoCaminho, VeiculoNoMapa } from '../../model/rastreamento';
 
 @Injectable({ providedIn: 'root' })
 export class RastreamentoService {
@@ -17,13 +17,5 @@ export class RastreamentoService {
   // Só os pontos que chegaram depois do id informado
   caminho(viagemId: number, aposId: number): Observable<PontoCaminho[]> {
     return this.http.get<PontoCaminho[]>(`${this.url}/viagens/${viagemId}/caminho`, { params: { aposId } });
-  }
-
-  celular(motoristaId: number): Observable<CelularMotorista> {
-    return this.http.get<CelularMotorista>(`${this.url}/motoristas/${motoristaId}`);
-  }
-
-  trocarCodigo(motoristaId: number): Observable<CelularMotorista> {
-    return this.http.post<CelularMotorista>(`${this.url}/motoristas/${motoristaId}/codigo`, null);
   }
 }

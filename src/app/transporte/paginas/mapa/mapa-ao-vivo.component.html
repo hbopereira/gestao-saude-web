@@ -49,10 +49,10 @@
       <div class="card-body">
         <h6 class="card-title mb-3">{{ v.modelo }} {{ formatarPlaca(v.placa) }}</h6>
         <div class="alert alert-warning py-2" *ngIf="semSinal(v)">
-          Sem sinal {{ haQuanto(v.posicao!.semSinalHa) }}. O mapa mostra o último lugar conhecido.
+          Sem sinal {{ haQuanto(v.posicao!.semSinalHa) }}. O mapa mostra o último lugar conhecido. O motorista pode estar sem internet ou com a tela Minhas viagens fechada.
         </div>
         <div class="alert alert-info py-2" *ngIf="!v.posicao">
-          O celular ainda não enviou a posição desta viagem. Confira a configuração dele em <a class="alert-link" routerLink="/transporte/motoristas">Motoristas</a>.
+          O celular ainda não enviou a localização. O motorista precisa entrar com o login dele, deixar a tela <strong>Minhas viagens</strong> aberta e permitir a localização.
         </div>
         <div class="row g-3">
           <div class="col-6 col-md-4"><div class="small text-muted">Motorista</div>{{ v.motorista }}<div class="small text-muted">{{ formatarTelefone(v.telefone) }}</div></div>
