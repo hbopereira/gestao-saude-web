@@ -151,6 +151,11 @@
                       (click)="chegando = v" [attr.aria-label]="'Registrar que chegou ao destino, ' + v.destino">Chegou ao destino</button>
                     <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO'" (click)="registrando = v"
                       [attr.aria-label]="'Registrar chegada de ' + v.destino">Registrar chegada</button>
+                    <a class="btn btn-sm btn-outline-secondary" *ngIf="v.status === 'EM_ANDAMENTO'" routerLink="/transporte/mapa" [queryParams]="{ viagem: v.id }"
+                      [attr.aria-label]="'Ver no mapa a viagem para ' + v.destino">
+                      <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                      Ver no mapa
+                    </a>
                     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="abrirLista(v)"
                       [attr.aria-label]="'Lista do motorista da viagem para ' + v.destino">Lista do motorista</button>
                   </ng-container>

@@ -1,0 +1,74 @@
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h4 class="mb-0 me-auto">Mapa ao vivo</h4>
+  <span class="small text-muted" *ngIf="atualizadoEm">Atualizado às {{ atualizadoEm | date:'HH:mm:ss' }}</span>
+</div>
+
+<div class="alert alert-danger" role="alert" *ngIf="erro">
+  {{ erro }} <ng-container *ngIf="atualizadoEm">O mapa mostra as posições das {{ atualizadoEm | date:'HH:mm' }}.</ng-container>
+</div>
+<div class="alert alert-info" role="status" *ngIf="terminada">Esta viagem já terminou e saiu do mapa.</div>
+
+<div class="row g-4">
+
+  <!-- VEÍCULOS EM VIAGEM -->
+  <div class="col-lg-4">
+    <div class="list-group" *ngIf="veiculos.length">
+      <button type="button" class="list-group-item list-group-item-action" *ngFor="let v of veiculos" [class.bg-primary-subtle]="v.viagemId === escolhidoId"
+        [attr.aria-pressed]="v.viagemId === escolhidoId" (click)="escolher(v.viagemId)">
+        <span class="d-flex flex-wrap align-items-center gap-2">
+          <strong class="me-auto">{{ v.modelo }}</strong>
+          <span class="badge" [class]="situacao(v).classe">{{ situacao(v).descricao }}</span>
+        </span>
+        <span class="d-block small">{{ v.destino }}</span>
+        <span class="d-block small text-muted">
+          {{ formatarPlaca(v.placa) }}, {{ v.motorista }}
+          <ng-container *ngIf="v.posicao as p"><br>Último sinal {{ haQuanto(p.semSinalHa) }}</ng-container>
+        </span>
+      </button>
+    </div>
+    <div class="card" *ngIf="!veiculos.length">
+      <div class="card-body text-center text-muted">
+        <ng-container *ngIf="atualizadoEm; else buscando">
+          <i class="bi bi-geo-alt fs-2" aria-hidden="true"></i>
+          <p class="mb-1">Nenhum veículo em viagem agora.</p>
+          <p class="small mb-0">Ele aparece aqui quando a saída é registrada na <a routerLink="/transporte/agenda">agenda</a>.</p>
+        </ng-container>
+        <ng-template #buscando>{{ erro ? 'Não foi possível carregar' : 'Carregando...' }}</ng-template>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAPA -->
+  <div class="col-lg-8">
+    <div class="card">
+      <app-mapa [marcadores]="marcadores" [escolhido]="escolhidoId" [caminho]="caminho" (escolher)="escolher($event)"></app-mapa>
+    </div>
+
+    <!-- VIAGEM ESCOLHIDA -->
+    <div class="card mt-3" *ngIf="escolhido as v">
+      <div class="card-body">
+        <h6 class="card-title mb-3">{{ v.modelo }} {{ formatarPlaca(v.placa) }}</h6>
+        <div class="alert alert-warning py-2" *ngIf="semSinal(v)">
+          Sem sinal {{ haQuanto(v.posicao!.semSinalHa) }}. O mapa mostra o último lugar conhecido.
+        </div>
+        <div class="alert alert-info py-2" *ngIf="!v.posicao">
+          O celular ainda não enviou a posição desta viagem. Confira a configuração dele em <a class="alert-link" routerLink="/transporte/motoristas">Motoristas</a>.
+        </div>
+        <div class="row g-3">
+          <div class="col-6 col-md-4"><div class="small text-muted">Motorista</div>{{ v.motorista }}<div class="small text-muted">{{ formatarTelefone(v.telefone) }}</div></div>
+          <div class="col-6 col-md-4"><div class="small text-muted">Destino</div>{{ v.destino }}</div>
+          <div class="col-6 col-md-4"><div class="small text-muted">Passageiros</div>{{ v.passageiros }}</div>
+          <div class="col-6 col-md-4"><div class="small text-muted">Saída</div>{{ v.saidaEm | date:formatoHora(v.saidaEm) }}</div>
+          <div class="col-6 col-md-4"><div class="small text-muted">Retorno previsto</div>{{ v.retornoPrevisto | date:formatoHora(v.retornoPrevisto) }}</div>
+          <div class="col-6 col-md-4" *ngIf="v.chegouDestinoEm as c"><div class="small text-muted">Chegou ao destino</div>{{ c | date:formatoHora(c) }}</div>
+          <div class="col-6 col-md-4" *ngIf="v.posicao?.velocidade !== null && v.posicao && !semSinal(v)"><div class="small text-muted">Velocidade</div>{{ v.posicao.velocidade }} km/h</div>
+        </div>
+        <div class="form-check mt-3">
+          <input id="caminho" type="checkbox" class="form-check-input" [(ngModel)]="mostrarCaminho" (ngModelChange)="montarCaminho()">
+          <label class="form-check-label" for="caminho">Mostrar por onde o veículo passou</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

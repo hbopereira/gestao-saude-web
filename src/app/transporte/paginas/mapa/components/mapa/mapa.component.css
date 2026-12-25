@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  /* Os botões do mapa não passam por cima do menu nem das janelas */
+  isolation: isolate;
+}
+
+.mapa {
+  height: 26rem;
+  border-radius: 0.75rem;
+}
+
+@media (min-width: 992px) {
+  .mapa {
+    height: 34rem;
+  }
+}
+
+/* O marcador é criado pelo Leaflet, fora do template */
+:host ::ng-deep .marcador {
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  background-color: #1763b6;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  font-size: 1.1rem;
+}
+
+:host ::ng-deep .marcador-sem-sinal {
+  background-color: #8a5a00;
+}
+
+:host ::ng-deep .marcador-escolhido {
+  box-shadow: 0 0 0 4px rgba(23, 99, 182, 0.4), 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+
+:host ::ng-deep .marcador:focus-visible {
+  outline: 3px solid #12305a;
+  outline-offset: 2px;
+}

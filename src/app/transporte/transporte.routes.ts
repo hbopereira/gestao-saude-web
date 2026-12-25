@@ -9,6 +9,11 @@ export const TRANSPORTE_ROUTES: Routes = [
     title: 'Agenda dos veículos',
   },
   {
+    path: 'mapa',
+    loadComponent: () => import('./paginas/mapa/mapa-ao-vivo.component').then((m) => m.MapaAoVivoComponent),
+    title: 'Mapa ao vivo',
+  },
+  {
     path: 'viagens',
     loadComponent: () => import('./paginas/viagem/historico/viagem.component').then((m) => m.ViagemComponent),
     title: 'Histórico de viagens',

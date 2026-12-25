@@ -1,0 +1,71 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloCelular">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloCelular">
+          <i class="bi bi-phone" aria-hidden="true"></i>
+          Celular de {{ motorista().nome }}
+        </h5>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-danger" role="alert" *ngIf="erro">{{ erro }}</div>
+        <div class="alert alert-warning" *ngIf="semAcessoExterno">
+          O celular não consegue enviar para este endereço. Abra esta janela pelo endereço publicado do sistema, que começa com https.
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-7">
+            <ol class="ps-3 mb-0">
+              <li class="mb-2">Instale o aplicativo gratuito <strong>Traccar Client</strong>, da loja do celular.</li>
+              <li class="mb-2">Abra o aplicativo, entre nas configurações e toque no ícone de <strong>QR code</strong>.</li>
+              <li class="mb-2">Aponte a câmera para o código ao lado.</li>
+              <li class="mb-2">Volte e ligue o <strong>Rastreamento contínuo</strong>.</li>
+              <li class="mb-2">Quando o celular pedir, permita a localização <strong>o tempo todo</strong> e desative a economia de bateria para o aplicativo.</li>
+            </ol>
+            <p class="small text-muted mt-3 mb-0">
+              O aplicativo pode ficar sempre ligado. O sistema só guarda o lugar entre a saída e a chegada da viagem. Avise o motorista antes de instalar.
+            </p>
+          </div>
+          <div class="col-md-5 text-center">
+            <img *ngIf="imagem; else carregando" class="img-fluid border rounded" [src]="imagem" alt="QR code com a configuração do aplicativo">
+            <ng-template #carregando><span class="text-muted">Carregando...</span></ng-template>
+            <div class="mt-2" role="status" *ngIf="celular as c">
+              <span class="badge text-bg-secondary" *ngIf="c.semContatoHa === null">Esperando o celular</span>
+              <ng-container *ngIf="c.semContatoHa !== null">
+                <span class="badge text-bg-success">Celular configurado</span>
+                <div class="small text-muted mt-1">Último envio {{ haQuanto(c.semContatoHa) }}</div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <details class="mt-3" *ngIf="celular as c">
+          <summary class="small">Configurar sem a câmera</summary>
+          <div class="small mt-2 text-break">
+            <div><strong>URL do servidor:</strong> {{ servidor }}</div>
+            <div><strong>Identificador do dispositivo:</strong> {{ c.codigo }}</div>
+            <div><strong>Precisão:</strong> Alta. <strong>Distância:</strong> 0. <strong>Intervalo:</strong> 30</div>
+          </div>
+        </details>
+
+        <div class="alert alert-warning mt-3 mb-0" *ngIf="confirmandoTroca">
+          O celular configurado com o código atual para de enviar. Use se o aparelho foi perdido ou trocado.
+          <div class="d-flex gap-2 mt-2">
+            <button type="button" class="btn btn-sm btn-danger" [disabled]="trocando" (click)="trocar()">{{ trocando ? 'Aguarde...' : 'Trocar código' }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="trocando" (click)="confirmandoTroca = false">Manter</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-danger me-auto" *ngIf="celular && !confirmandoTroca" (click)="confirmandoTroca = true">Trocar código</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="fechar()">Fechar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>
