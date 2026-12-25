@@ -43,7 +43,7 @@
         {{ editandoId !== null ? 'Atualizar' : 'Adicionar' }}
       </button>
 
-      <button *ngIf="editandoId !== null" class="btn btn-success" (click)="novaUnidadeForm()">
+      <button *ngIf="editandoId !== null" class="btn btn-outline-secondary" (click)="novaUnidadeForm()">
         <i class="bi bi-arrow-clockwise"></i>
         Novo
       </button>
@@ -95,17 +95,17 @@
 
         <td class="text-center acoes" *ngIf="auth.ehAdmin">
 
-          <button class="btn btn-warning btn-sm me-1" (click)="editarUnidade(unidade)"
+          <button class="btn btn-outline-primary btn-sm me-1" (click)="editarUnidade(unidade)"
             [attr.aria-label]="'Editar ' + unidade.nome" title="Editar">
             <i class="bi bi-pencil"></i>
           </button>
 
-          <button *ngIf="unidade.ativo" class="btn btn-danger btn-sm" (click)="inativarUnidade(unidade)"
+          <button *ngIf="unidade.ativo" class="btn btn-outline-danger btn-sm" (click)="inativarUnidade(unidade)"
             [attr.aria-label]="'Inativar ' + unidade.nome" title="Inativar">
             <i class="bi bi-slash-circle"></i>
           </button>
 
-          <button *ngIf="!unidade.ativo" class="btn btn-success btn-sm" (click)="reativarUnidade(unidade)"
+          <button *ngIf="!unidade.ativo" class="btn btn-outline-success btn-sm" (click)="reativarUnidade(unidade)"
             [attr.aria-label]="'Reativar ' + unidade.nome" title="Reativar">
             <i class="bi bi-arrow-counterclockwise"></i>
           </button>

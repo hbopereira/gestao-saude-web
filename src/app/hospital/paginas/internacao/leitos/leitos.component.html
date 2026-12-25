@@ -16,7 +16,7 @@
         <span class="d-block small">Pedido por {{ e.medico }} às {{ horaOuDia(e.pedidaEm) }}</span>
       </span>
       <span class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-dark btn-sm" [routerLink]="['/hospital/internacao', e.id]" [attr.aria-label]="'Abrir a ficha de ' + e.pacienteNome">Abrir ficha</a>
+        <a class="btn btn-outline-primary btn-sm" [routerLink]="['/hospital/internacao', e.id]" [attr.aria-label]="'Abrir a ficha de ' + e.pacienteNome">Abrir ficha</a>
         <button class="btn btn-primary btn-sm" *ngIf="cuidaDosLeitos" (click)="escolhendo = e"
           [attr.aria-label]="'Escolher leito para ' + e.pacienteNome">Escolher leito</button>
       </span>

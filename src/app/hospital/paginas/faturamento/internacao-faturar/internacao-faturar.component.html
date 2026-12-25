@@ -21,11 +21,11 @@
   <!-- AVISOS -->
   <div class="alert alert-warning py-2 d-flex flex-wrap justify-content-between align-items-center gap-2" *ngIf="!f.paciente.completo">
     <span>O cadastro do paciente está incompleto para o SUS.</span>
-    <button class="btn btn-sm btn-outline-dark" (click)="corrigindo = { tipo: 'PACIENTE', id: f.paciente.id, nome: f.paciente.nome }">Completar paciente</button>
+    <button class="btn btn-sm btn-outline-primary" (click)="corrigindo = { tipo: 'PACIENTE', id: f.paciente.id, nome: f.paciente.nome }">Completar paciente</button>
   </div>
   <div class="alert alert-warning py-2 d-flex flex-wrap justify-content-between align-items-center gap-2" *ngIf="!f.medico.completo">
     <span>Falta o Cartão SUS ou a ocupação de {{ f.medico.nome }}.</span>
-    <button class="btn btn-sm btn-outline-dark" (click)="corrigindo = { tipo: 'PROFISSIONAL', id: f.medico.id, nome: f.medico.nome }">Completar médico</button>
+    <button class="btn btn-sm btn-outline-primary" (click)="corrigindo = { tipo: 'PROFISSIONAL', id: f.medico.id, nome: f.medico.nome }">Completar médico</button>
   </div>
   <div class="alert alert-info py-2" *ngIf="f.situacao !== 'ENVIADA' && faltando(f).length">Ainda falta: {{ faltando(f).join(', ') }}.</div>
 

@@ -187,7 +187,7 @@
         </td>
         <td>
           <div class="d-flex flex-wrap gap-1">
-            <a class="btn btn-sm btn-success" *ngIf="esperando(p)" routerLink="/farmacia/notas-fiscais"
+            <a class="btn btn-sm btn-primary" *ngIf="esperando(p)" routerLink="/farmacia/notas-fiscais"
               [queryParams]="{ pedido: p.id }" [attr.aria-label]="'Lançar nota do pedido ' + p.id">Lançar nota</a>
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="imprimirPedido(p)"
               [attr.aria-label]="'Imprimir pedido ' + p.id">Imprimir</button>

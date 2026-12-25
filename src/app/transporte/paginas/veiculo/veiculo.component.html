@@ -42,7 +42,7 @@
         <i class="bi" [class.bi-plus-circle]="editandoId === null" [class.bi-check-circle]="editandoId !== null"></i>
         {{ editandoId !== null ? 'Atualizar' : 'Adicionar' }}
       </button>
-      <button *ngIf="editandoId !== null" class="btn btn-success" (click)="novoForm()">
+      <button *ngIf="editandoId !== null" class="btn btn-outline-secondary" (click)="novoForm()">
         <i class="bi bi-arrow-clockwise"></i>
         Novo
       </button>
@@ -90,10 +90,10 @@
           </span>
         </td>
         <td class="text-center text-nowrap">
-          <button class="btn btn-warning btn-sm me-1" (click)="editar(veiculo)" [attr.aria-label]="'Editar ' + veiculo.placa" title="Editar">
+          <button class="btn btn-outline-primary btn-sm me-1" (click)="editar(veiculo)" [attr.aria-label]="'Editar ' + veiculo.placa" title="Editar">
             <i class="bi bi-pencil"></i>
           </button>
-          <button class="btn btn-sm" [class.btn-danger]="veiculo.ativo" [class.btn-success]="!veiculo.ativo" (click)="mudarSituacao(veiculo)"
+          <button class="btn btn-sm" [class.btn-outline-danger]="veiculo.ativo" [class.btn-outline-success]="!veiculo.ativo" (click)="mudarSituacao(veiculo)"
             [attr.aria-label]="(veiculo.ativo ? 'Inativar ' : 'Reativar ') + veiculo.placa" [title]="veiculo.ativo ? 'Inativar' : 'Reativar'">
             <i class="bi" [class.bi-slash-circle]="veiculo.ativo" [class.bi-arrow-counterclockwise]="!veiculo.ativo"></i>
           </button>

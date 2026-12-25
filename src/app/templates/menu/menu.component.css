@@ -1,3 +1,9 @@
+.menu,
+.faixa {
+  color: #fff;
+  background: linear-gradient(170deg, var(--marinho) 0%, var(--marinho-escuro) 100%);
+}
+
 .menu {
   width: 100%;
 }
@@ -35,7 +41,7 @@
 }
 
 .faixa:hover {
-  background-color: #343a40 !important;
+  background: #1c437a;
 }
 
 .faixa:focus-visible {
@@ -47,11 +53,22 @@
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #adb5bd;
+  color: #a9c0dd;
 }
 
 .nav-link {
-  padding: 0.4rem 1rem 0.4rem 1.5rem;
+  margin: 1px 0.5rem;
+  padding: 0.4rem 0.75rem 0.4rem 1rem;
+  border-radius: 0.5rem;
+  color: #cfdded;
+}
+
+.usuario {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.rotulo-usuario {
+  color: #a9c0dd;
 }
 
 .nav-link:hover {
@@ -61,7 +78,8 @@
 
 .nav-link.ativo {
   color: #fff !important;
-  background-color: var(--bs-primary);
+  background-color: #2173cc;
+  font-weight: 500;
 }
 
 .bi {
@@ -71,7 +89,7 @@
 .botao-modulo {
   border: 0;
   background: none;
-  color: #adb5bd;
+  color: #a9c0dd;
 }
 
 .botao-modulo:hover {
@@ -87,7 +105,7 @@
   padding: 0.4rem 1rem 0.4rem 1.5rem;
   border: 0;
   background: none;
-  color: #dee2e6;
+  color: #dbe6f3;
 }
 
 .botao-grupo:hover {
@@ -96,7 +114,7 @@
 }
 
 .itens-grupo .nav-link {
-  padding-left: 2.75rem;
+  padding-left: 2.25rem;
 }
 
 .seta {
@@ -110,5 +128,5 @@
 }
 
 .nav-inicio {
-  padding-left: 1rem;
+  padding-left: 0.5rem;
 }

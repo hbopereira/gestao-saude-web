@@ -206,7 +206,7 @@
         </td>
         <td class="text-center">
           <div class="d-flex gap-1 justify-content-center" *ngIf="r.status === 'PENDENTE'">
-            <button type="button" class="btn btn-sm btn-success" (click)="abrirAtendimento(r)" [disabled]="salvando">Atender</button>
+            <button type="button" class="btn btn-sm btn-primary" (click)="abrirAtendimento(r)" [disabled]="salvando">Atender</button>
             <button type="button" class="btn btn-sm btn-outline-danger" (click)="abrirCancelamento(r)"
               [disabled]="salvando">Cancelar</button>
           </div>

@@ -38,7 +38,7 @@
       {{ v.veiculo.modelo }} {{ formatarPlaca(v.veiculo.placa) }}, {{ v.destino }}, {{ (v.status === 'AGENDADA' ? v.saidaPrevista : v.retornoPrevisto) | date:'dd/MM HH:mm' }}
     </span>
     <button type="button" class="btn btn-link btn-sm p-0 alert-link" (click)="mostrarNaAgenda(v)" [attr.aria-label]="'Ver na agenda a viagem para ' + v.destino">Ver na agenda</button>
-    <button type="button" class="btn btn-sm btn-outline-dark" (click)="registrando = v"
+    <button type="button" class="btn btn-sm btn-success" (click)="registrando = v"
       [attr.aria-label]="(v.status === 'AGENDADA' ? 'Registrar saída para ' : 'Registrar chegada de ') + v.destino">{{ v.status === 'AGENDADA' ? 'Registrar saída' : 'Registrar chegada' }}</button>
   </div>
   <button type="button" class="btn btn-link btn-sm p-0 mt-1 alert-link" *ngIf="atrasadas.length > 1" [attr.aria-expanded]="verAtrasadas"
@@ -68,7 +68,7 @@
 
       <div class="d-flex flex-wrap align-items-center gap-2 mb-3" #painelDia>
         <h5 class="mb-0">{{ dia | date:"EEEE, d 'de' MMMM" }}</h5>
-        <button type="button" class="btn btn-outline-primary btn-sm ms-auto" (click)="imprimirAgenda()" [disabled]="!totalViagens()">
+        <button type="button" class="btn btn-outline-secondary btn-sm ms-auto" (click)="imprimirAgenda()" [disabled]="!totalViagens()">
           <i class="bi bi-printer"></i>
           Imprimir este dia
         </button>
@@ -131,7 +131,7 @@
                   <ng-container *ngIf="v.status === 'AGENDADA'">
                     <button type="button" class="btn btn-sm btn-success" [disabled]="!chegouODia(v)" (click)="registrando = v"
                       [attr.aria-label]="'Registrar saída para ' + v.destino">Registrar saída</button>
-                    <button type="button" class="btn btn-sm btn-outline-success" (click)="adicionando = v"
+                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="adicionando = v"
                       [attr.aria-label]="'Adicionar pessoa à viagem para ' + v.destino">
                       <i class="bi bi-person-plus" aria-hidden="true"></i>
                       Pessoa
@@ -149,7 +149,7 @@
                   <ng-container *ngIf="v.status !== 'AGENDADA'">
                     <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO' && v.pedidoHospital && !v.chegouDestinoEm"
                       (click)="chegando = v" [attr.aria-label]="'Registrar que chegou ao destino, ' + v.destino">Chegou ao destino</button>
-                    <button type="button" class="btn btn-sm btn-primary" *ngIf="v.status === 'EM_ANDAMENTO'" (click)="registrando = v"
+                    <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO'" (click)="registrando = v"
                       [attr.aria-label]="'Registrar chegada de ' + v.destino">Registrar chegada</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="abrirLista(v)"
                       [attr.aria-label]="'Lista do motorista da viagem para ' + v.destino">Lista do motorista</button>

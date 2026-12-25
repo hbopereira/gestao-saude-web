@@ -24,7 +24,7 @@
     </div>
     <div class="d-flex gap-2 mt-3">
       <button class="btn btn-primary" (click)="salvar()" [disabled]="!valido() || salvando">{{ novo.id ? 'Atualizar' : 'Adicionar' }}</button>
-      <button *ngIf="novo.id" class="btn btn-success" (click)="limpar()">Novo</button>
+      <button *ngIf="novo.id" class="btn btn-outline-secondary" (click)="limpar()">Novo</button>
     </div>
   </div>
 </div>
@@ -47,8 +47,8 @@
         <td>{{ descricao(p.registro) }}</td>
         <td><span class="badge" [class]="p.ativo ? 'text-bg-success' : 'text-bg-secondary'">{{ p.ativo ? 'Ativo' : 'Inativo' }}</span></td>
         <td class="text-center">
-          <button class="btn btn-warning btn-sm me-1" (click)="editar(p)" [attr.aria-label]="'Editar ' + p.nome" title="Editar"><i class="bi bi-pencil"></i></button>
-          <button class="btn btn-sm" [class]="p.ativo ? 'btn-danger' : 'btn-success'" (click)="mudarSituacao(p)" [disabled]="salvando"
+          <button class="btn btn-outline-primary btn-sm me-1" (click)="editar(p)" [attr.aria-label]="'Editar ' + p.nome" title="Editar"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm" [class]="p.ativo ? 'btn-outline-danger' : 'btn-outline-success'" (click)="mudarSituacao(p)" [disabled]="salvando"
             [attr.aria-label]="(p.ativo ? 'Inativar ' : 'Reativar ') + p.nome" [title]="p.ativo ? 'Inativar' : 'Reativar'">
             <i class="bi" [class]="p.ativo ? 'bi-slash-circle' : 'bi-arrow-counterclockwise'"></i>
           </button>

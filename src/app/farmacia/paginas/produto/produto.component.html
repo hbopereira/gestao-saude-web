@@ -100,7 +100,7 @@
         {{ editandoId !== null ? 'Atualizar' : 'Adicionar' }}
       </button>
 
-      <button *ngIf="editandoId !== null" class="btn btn-success" (click)="novoProdutoForm()">
+      <button *ngIf="editandoId !== null" class="btn btn-outline-secondary" (click)="novoProdutoForm()">
         <i class="bi bi-arrow-clockwise"></i>
         Novo
       </button>
@@ -157,17 +157,17 @@
 
         <td class="text-center acoes" *ngIf="auth.ehAdmin">
 
-          <button class="btn btn-warning btn-sm me-1" (click)="editarProduto(produto)"
+          <button class="btn btn-outline-primary btn-sm me-1" (click)="editarProduto(produto)"
             [attr.aria-label]="'Editar ' + produto.nome" title="Editar">
             <i class="bi bi-pencil"></i>
           </button>
 
-          <button *ngIf="produto.ativo" class="btn btn-danger btn-sm" (click)="inativarProduto(produto)"
+          <button *ngIf="produto.ativo" class="btn btn-outline-danger btn-sm" (click)="inativarProduto(produto)"
             [attr.aria-label]="'Inativar ' + produto.nome" title="Inativar">
             <i class="bi bi-slash-circle"></i>
           </button>
 
-          <button *ngIf="!produto.ativo" class="btn btn-success btn-sm" (click)="reativarProduto(produto)"
+          <button *ngIf="!produto.ativo" class="btn btn-outline-success btn-sm" (click)="reativarProduto(produto)"
             [attr.aria-label]="'Reativar ' + produto.nome" title="Reativar">
             <i class="bi bi-arrow-counterclockwise"></i>
           </button>

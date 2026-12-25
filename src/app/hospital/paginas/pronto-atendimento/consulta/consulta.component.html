@@ -80,7 +80,7 @@
     <fieldset class="mt-4">
       <legend class="form-label fs-6">Próximo passo</legend>
       <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="btn" *ngFor="let op of condutas" [class.btn-dark]="c.conduta === op.valor"
+        <button type="button" class="btn" *ngFor="let op of condutas" [class.btn-primary]="c.conduta === op.valor"
           [class.btn-outline-secondary]="c.conduta !== op.valor" [attr.aria-pressed]="c.conduta === op.valor" (click)="c.conduta = op.valor">
           <i class="bi" [class]="op.icone" aria-hidden="true"></i>
           {{ op.descricao }}

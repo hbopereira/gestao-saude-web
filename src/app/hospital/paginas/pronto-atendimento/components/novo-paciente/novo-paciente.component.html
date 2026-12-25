@@ -36,7 +36,7 @@
     <app-dados-sus class="d-block mt-2" [dados]="dadosSus" [campos]="campos"></app-dados-sus>
   </details>
   <div class="d-flex gap-2 mt-2">
-    <button type="button" class="btn btn-success" (click)="salvar()" [disabled]="!valido() || salvando">Cadastrar e usar</button>
+    <button type="button" class="btn btn-primary" (click)="salvar()" [disabled]="!valido() || salvando">Cadastrar e usar</button>
     <button type="button" class="btn btn-outline-secondary" (click)="cancelar.emit()" [disabled]="salvando">Voltar</button>
   </div>
 </div>

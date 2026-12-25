@@ -1,6 +1,6 @@
-<div class="d-flex flex-wrap justify-content-between align-items-baseline mb-3 gap-2">
-  <h4 class="mb-0">Olá, {{ auth.usuario?.nome }}</h4>
-  <span class="text-muted small">{{ hoje | date:"EEEE, dd/MM/yyyy" }}</span>
+<div class="boas-vindas mb-4">
+  <h1 class="h4 mb-1">{{ saudacao }}, {{ auth.usuario?.nome }}</h1>
+  <span class="data">{{ hoje | date:"EEEE, d 'de' MMMM 'de' y" }}</span>
 </div>
 
 <!-- Cada módulo mostra os próprios indicadores -->

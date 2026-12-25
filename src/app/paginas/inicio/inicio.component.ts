@@ -14,11 +14,13 @@ import { PainelTransporteComponent } from '../../transporte/paginas/painel-trans
   selector: 'app-inicio',
   imports: [DatePipe, FaturamentoComponent, NgIf, PainelFarmaciaComponent, PainelHospitalComponent, PainelTransporteComponent, RetornoComponent],
   templateUrl: './inicio.component.html',
+  styleUrl: './inicio.component.css',
 })
 export class InicioComponent {
   auth = inject(AuthService);
 
   hoje = new Date();
+  saudacao = this.hoje.getHours() < 12 ? 'Bom dia' : this.hoje.getHours() < 18 ? 'Boa tarde' : 'Boa noite';
 
   get veFarmacia(): boolean {
     return this.auth.temPerfil([ADMIN, FARMACIA]);

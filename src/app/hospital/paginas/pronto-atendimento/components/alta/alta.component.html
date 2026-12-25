@@ -61,7 +61,7 @@
   <fieldset class="mt-4">
     <legend class="h6">Precisa voltar?</legend>
     <div class="d-flex flex-wrap gap-2">
-      <button type="button" class="btn" *ngFor="let op of opcoes" [class.btn-dark]="dados().volta === op.valor"
+      <button type="button" class="btn" *ngFor="let op of opcoes" [class.btn-primary]="dados().volta === op.valor"
         [class.btn-outline-secondary]="dados().volta !== op.valor" [attr.aria-pressed]="dados().volta === op.valor"
         (click)="escolherVolta(op.valor)">{{ op.descricao }}</button>
     </div>

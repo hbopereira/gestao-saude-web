@@ -4,6 +4,7 @@
 }
 
 .indicador .valor {
+  color: var(--marinho);
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 1.1;
@@ -43,8 +44,13 @@ a.indicador {
   color: inherit;
 }
 
+a.indicador {
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
 a.indicador:hover {
-  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+  border-color: #a9cbee;
+  box-shadow: 0 6px 20px rgba(18, 48, 90, 0.12);
 }
 
 .titulo-secao {

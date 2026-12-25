@@ -1,0 +1,250 @@
+/*
+  Tema do sistema: as cores vêm do login (azul-marinho, azul e verde).
+
+  Regra dos botões, igual em todas as telas:
+  - btn-primary            ação principal da tela (salvar, registrar, adicionar) e a opção escolhida
+  - btn-outline-primary    ação sobre um item (abrir, editar, corrigir)
+  - btn-success            conclui ou libera uma etapa (receber, registrar saída); com outline quando é um item da lista
+  - btn-outline-danger     cancela, remove, inativa
+  - btn-danger             só para confirmar, na janela, algo que cancela ou apaga
+  - btn-outline-secondary  voltar, imprimir, limpar, navegar
+  Não usar btn-warning, btn-dark, btn-secondary nem btn-info.
+*/
+:root,
+[data-bs-theme='light'] {
+  --marinho: #12305a;
+  --marinho-escuro: #0c2242;
+
+  --bs-primary: #1763b6;
+  --bs-primary-rgb: 23, 99, 182;
+  --bs-success: #08804f;
+  --bs-success-rgb: 8, 128, 79;
+  --bs-danger: #c0303a;
+  --bs-danger-rgb: 192, 48, 58;
+  --bs-link-color: #1763b6;
+  --bs-link-color-rgb: 23, 99, 182;
+  --bs-link-hover-color: #114d8f;
+  --bs-link-hover-color-rgb: 17, 77, 143;
+
+  --bs-body-color: #26344a;
+  --bs-body-color-rgb: 38, 52, 74;
+  --bs-secondary-color: #5b6b82;
+  --bs-border-color: #dbe3ed;
+  --bs-border-color-translucent: #dbe3ed;
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-sm: 0.4rem;
+}
+
+body {
+  background-color: #f2f6fb;
+}
+
+.text-muted {
+  color: var(--bs-secondary-color) !important;
+}
+
+/* BOTÕES */
+.btn {
+  --bs-btn-font-weight: 500;
+}
+
+.btn-primary {
+  --bs-btn-bg: #1763b6;
+  --bs-btn-border-color: #1763b6;
+  --bs-btn-hover-bg: #114d8f;
+  --bs-btn-hover-border-color: #114d8f;
+  --bs-btn-active-bg: #0e4178;
+  --bs-btn-active-border-color: #0e4178;
+  --bs-btn-disabled-bg: #1763b6;
+  --bs-btn-disabled-border-color: #1763b6;
+  --bs-btn-focus-shadow-rgb: 23, 99, 182;
+}
+
+.btn-success {
+  --bs-btn-bg: #08804f;
+  --bs-btn-border-color: #08804f;
+  --bs-btn-hover-bg: #066b42;
+  --bs-btn-hover-border-color: #066b42;
+  --bs-btn-active-bg: #055a37;
+  --bs-btn-active-border-color: #055a37;
+  --bs-btn-disabled-bg: #08804f;
+  --bs-btn-disabled-border-color: #08804f;
+  --bs-btn-focus-shadow-rgb: 8, 128, 79;
+}
+
+.btn-danger {
+  --bs-btn-bg: #c0303a;
+  --bs-btn-border-color: #c0303a;
+  --bs-btn-hover-bg: #a0252e;
+  --bs-btn-hover-border-color: #a0252e;
+  --bs-btn-active-bg: #871d25;
+  --bs-btn-active-border-color: #871d25;
+  --bs-btn-disabled-bg: #c0303a;
+  --bs-btn-disabled-border-color: #c0303a;
+  --bs-btn-focus-shadow-rgb: 192, 48, 58;
+}
+
+/* Contorno: fundo claro da mesma cor, que preenche ao passar o mouse */
+.btn-outline-primary {
+  --bs-btn-color: #14549b;
+  --bs-btn-bg: #e9f2fc;
+  --bs-btn-border-color: #bcd6f0;
+  --bs-btn-hover-bg: #1763b6;
+  --bs-btn-hover-border-color: #1763b6;
+  --bs-btn-active-bg: #114d8f;
+  --bs-btn-active-border-color: #114d8f;
+  --bs-btn-disabled-color: #14549b;
+  --bs-btn-disabled-bg: #e9f2fc;
+  --bs-btn-disabled-border-color: #bcd6f0;
+  --bs-btn-focus-shadow-rgb: 23, 99, 182;
+}
+
+.btn-outline-success {
+  --bs-btn-color: #076a42;
+  --bs-btn-bg: #e6f5ee;
+  --bs-btn-border-color: #b2dcc9;
+  --bs-btn-hover-bg: #08804f;
+  --bs-btn-hover-border-color: #08804f;
+  --bs-btn-active-bg: #066b42;
+  --bs-btn-active-border-color: #066b42;
+  --bs-btn-disabled-color: #076a42;
+  --bs-btn-disabled-bg: #e6f5ee;
+  --bs-btn-disabled-border-color: #b2dcc9;
+  --bs-btn-focus-shadow-rgb: 8, 128, 79;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: #a92832;
+  --bs-btn-bg: #fdeeef;
+  --bs-btn-border-color: #f1c6ca;
+  --bs-btn-hover-bg: #c0303a;
+  --bs-btn-hover-border-color: #c0303a;
+  --bs-btn-active-bg: #a0252e;
+  --bs-btn-active-border-color: #a0252e;
+  --bs-btn-disabled-color: #a92832;
+  --bs-btn-disabled-bg: #fdeeef;
+  --bs-btn-disabled-border-color: #f1c6ca;
+  --bs-btn-focus-shadow-rgb: 192, 48, 58;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: #44546b;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #c9d4e1;
+  --bs-btn-hover-color: #12305a;
+  --bs-btn-hover-bg: #edf2f8;
+  --bs-btn-hover-border-color: #a9b9cc;
+  --bs-btn-active-color: #12305a;
+  --bs-btn-active-bg: #dfe8f2;
+  --bs-btn-active-border-color: #a9b9cc;
+  --bs-btn-disabled-color: #5b6b82;
+  --bs-btn-disabled-bg: #fff;
+  --bs-btn-disabled-border-color: #c9d4e1;
+  --bs-btn-focus-shadow-rgb: 91, 107, 130;
+}
+
+/* Cor do risco visível também quando a opção está escolhida */
+.btn-primary .bi-circle-fill::before {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* CAMPOS */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: #7fb0e2;
+  box-shadow: 0 0 0 0.2rem rgba(23, 99, 182, 0.2);
+}
+
+.form-check-input:checked {
+  background-color: #1763b6;
+  border-color: #1763b6;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+/* TABELAS */
+.table {
+  --bs-table-striped-bg: #f8fafd;
+}
+
+.table-light {
+  --bs-table-color: #12305a;
+  --bs-table-bg: #eaf1f9;
+  --bs-table-border-color: #d3dfec;
+}
+
+@media screen {
+  main h4,
+  main .card-title,
+  main h5,
+  .modal-title {
+    color: var(--marinho);
+  }
+
+  main h4 {
+    font-weight: 700;
+  }
+
+  /* Marca ao lado do título da tela, nas cores do sistema */
+  main h4::before {
+    content: '';
+    display: inline-block;
+    width: 0.3rem;
+    height: 1.1em;
+    margin-right: 0.6rem;
+    border-radius: 1rem;
+    background: linear-gradient(#1763b6, #08a064);
+    vertical-align: -0.2em;
+  }
+
+  .folha h4::before {
+    content: none;
+  }
+
+  main .card-title {
+    font-weight: 600;
+  }
+
+  .card {
+    --bs-card-border-color: #e1e9f2;
+    --bs-card-border-radius: 0.85rem;
+    --bs-card-inner-border-radius: 0.8rem;
+    box-shadow: 0 1px 2px rgba(18, 48, 90, 0.04), 0 4px 14px rgba(18, 48, 90, 0.05);
+  }
+
+  .modal-content {
+    --bs-modal-border-radius: 1rem;
+    border: 0;
+    box-shadow: 0 18px 50px rgba(12, 34, 66, 0.3);
+  }
+
+  .toast {
+    box-shadow: 0 8px 24px rgba(12, 34, 66, 0.22);
+  }
+
+  /* Só as linhas entre os registros; o calendário continua com a grade */
+  .table-bordered:not(.calendario) > :not(caption) > * > * {
+    border-width: 0 0 1px;
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .table-responsive {
+    margin-bottom: 0.75rem;
+    border: 1px solid #dbe3ed;
+    border-radius: 0.75rem;
+    background-color: #fff;
+  }
+
+  .table-responsive > .table {
+    margin-bottom: 0;
+  }
+
+  .table-responsive > .table > tbody:last-child > tr:last-child > * {
+    border-bottom-width: 0;
+  }
+}

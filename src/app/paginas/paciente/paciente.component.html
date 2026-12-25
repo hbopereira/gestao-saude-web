@@ -68,7 +68,7 @@
         {{ editandoId !== null ? 'Atualizar' : 'Adicionar' }}
       </button>
 
-      <button *ngIf="editandoId !== null" class="btn btn-success" (click)="novoPacienteForm()">
+      <button *ngIf="editandoId !== null" class="btn btn-outline-secondary" (click)="novoPacienteForm()">
         <i class="bi bi-arrow-clockwise"></i>
         Novo
       </button>
@@ -125,17 +125,17 @@
 
         <td class="text-center acoes">
 
-          <button class="btn btn-warning btn-sm me-1" (click)="editarPaciente(paciente)"
+          <button class="btn btn-outline-primary btn-sm me-1" (click)="editarPaciente(paciente)"
             [attr.aria-label]="'Editar ' + paciente.nome" title="Editar">
             <i class="bi bi-pencil"></i>
           </button>
 
-          <button *ngIf="auth.ehAdmin && paciente.ativo" class="btn btn-danger btn-sm" (click)="inativarPaciente(paciente)"
+          <button *ngIf="auth.ehAdmin && paciente.ativo" class="btn btn-outline-danger btn-sm" (click)="inativarPaciente(paciente)"
             [attr.aria-label]="'Inativar ' + paciente.nome" title="Inativar">
             <i class="bi bi-slash-circle"></i>
           </button>
 
-          <button *ngIf="auth.ehAdmin && !paciente.ativo" class="btn btn-success btn-sm" (click)="reativarPaciente(paciente)"
+          <button *ngIf="auth.ehAdmin && !paciente.ativo" class="btn btn-outline-success btn-sm" (click)="reativarPaciente(paciente)"
             [attr.aria-label]="'Reativar ' + paciente.nome" title="Reativar">
             <i class="bi bi-arrow-counterclockwise"></i>
           </button>

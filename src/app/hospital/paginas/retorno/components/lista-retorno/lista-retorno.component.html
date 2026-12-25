@@ -4,9 +4,9 @@
 </div>
 
 <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Quais pacientes mostrar">
-  <button type="button" class="btn" [class.btn-secondary]="!concluidos" [class.btn-outline-secondary]="concluidos"
+  <button type="button" class="btn" [class.btn-primary]="!concluidos" [class.btn-outline-secondary]="concluidos"
     [attr.aria-pressed]="!concluidos" (click)="mostrar(false)">Para acompanhar</button>
-  <button type="button" class="btn" [class.btn-secondary]="concluidos" [class.btn-outline-secondary]="!concluidos"
+  <button type="button" class="btn" [class.btn-primary]="concluidos" [class.btn-outline-secondary]="!concluidos"
     [attr.aria-pressed]="concluidos" (click)="mostrar(true)">Já registrados</button>
 </div>
 

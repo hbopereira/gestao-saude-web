@@ -6,7 +6,7 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-      <button type="button" class="btn" *ngFor="let op of saidas" [class.btn-dark]="saida.conduta === op.valor"
+      <button type="button" class="btn" *ngFor="let op of saidas" [class.btn-primary]="saida.conduta === op.valor"
         [class.btn-outline-secondary]="saida.conduta !== op.valor" [attr.aria-pressed]="saida.conduta === op.valor" (click)="saida.conduta = op.valor">
         <i class="bi" [class]="op.icone" aria-hidden="true"></i>
         {{ op.descricao }}

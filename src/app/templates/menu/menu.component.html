@@ -1,10 +1,10 @@
 <!-- Menu escondido (só no computador): a faixa inteira é clicável e traz o menu de volta -->
-<button type="button" id="mostrarMenu" class="faixa bg-dark text-white d-none d-md-flex" *ngIf="escondido"
+<button type="button" id="mostrarMenu" class="faixa d-none d-md-flex" *ngIf="escondido"
   (click)="esconder(false)" title="Mostrar o menu" aria-label="Mostrar o menu" aria-expanded="false">
   <i class="bi bi-list fs-4"></i>
 </button>
 
-<nav class="menu bg-dark text-white" [class.d-md-none]="escondido" aria-label="Menu principal">
+<nav class="menu" [class.d-md-none]="escondido" aria-label="Menu principal">
 
   <div class="d-flex align-items-center justify-content-between px-3 py-3">
     <span class="fs-5 fw-semibold">
@@ -29,7 +29,7 @@
 
     <ul class="nav flex-column mb-1">
       <li class="nav-item">
-        <a class="nav-link nav-inicio text-white-50" routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page"
+        <a class="nav-link nav-inicio" routerLink="/inicio" routerLinkActive="ativo" ariaCurrentWhenActive="page"
           (click)="menuAberto = false">
           <i class="bi bi-house"></i>
           Início
@@ -69,8 +69,8 @@
     </ng-container>
 
     <!-- USUÁRIO LOGADO -->
-    <div class="usuario border-top border-secondary mt-3 pt-3 px-3">
-      <div class="small text-white-50">Conectado como</div>
+    <div class="usuario border-top mt-3 pt-3 px-3">
+      <div class="small rotulo-usuario">Conectado como</div>
       <div class="fw-semibold text-truncate" [title]="auth.usuario?.nome">{{ auth.usuario?.nome }}</div>
       <div class="d-flex gap-2 mt-2">
         <a class="btn btn-outline-light btn-sm" routerLink="/trocar-senha" (click)="menuAberto = false">
@@ -93,7 +93,7 @@
   <ul class="nav flex-column" *ngIf="itens">
     <ng-container *ngFor="let item of itens">
       <li class="nav-item" *ngIf="podeVer(item)">
-        <a class="nav-link text-white-50" [routerLink]="item.rota" routerLinkActive="ativo"
+        <a class="nav-link" [routerLink]="item.rota" routerLinkActive="ativo"
           ariaCurrentWhenActive="page" (click)="menuAberto = false">
           <i class="bi" [class]="item.icone"></i>
           {{ item.titulo }}

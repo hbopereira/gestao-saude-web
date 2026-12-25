@@ -32,7 +32,7 @@
 }
 
 .calendario td:hover {
-  background: #f1f5fb;
+  background: #f3f8fd;
 }
 
 .calendario td.outro-mes {
@@ -44,8 +44,8 @@
 }
 
 .calendario td.escolhido {
-  background: #e7f0ff;
-  box-shadow: inset 0 0 0 2px #0d6efd;
+  background: #e9f2fc;
+  box-shadow: inset 0 0 0 2px var(--bs-primary);
 }
 
 .numero {
@@ -59,7 +59,7 @@
 }
 
 .numero.hoje {
-  background: #0d6efd;
+  background: var(--bs-primary);
   color: #fff;
 }
 

@@ -29,7 +29,7 @@
             <td class="text-center">
               <div class="d-flex flex-wrap gap-1 justify-content-center">
                 <button class="btn btn-outline-primary btn-sm" (click)="editar(l)" [attr.aria-label]="'Editar ' + l.nome">Editar</button>
-                <button class="btn btn-outline-secondary btn-sm" (click)="mudarSituacao(l)" [disabled]="salvando"
+                <button class="btn btn-sm" [class]="l.ativo ? 'btn-outline-danger' : 'btn-outline-success'" (click)="mudarSituacao(l)" [disabled]="salvando"
                   [attr.aria-label]="(l.ativo ? 'Inativar ' : 'Ativar ') + l.nome">{{ l.ativo ? 'Inativar' : 'Ativar' }}</button>
               </div>
             </td>

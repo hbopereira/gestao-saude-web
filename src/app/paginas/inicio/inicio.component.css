@@ -1,0 +1,45 @@
+/* Faixa de boas-vindas, com as cores e a cruz do login */
+.boas-vindas {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem 7rem 1.25rem 1.5rem;
+  border-radius: 1rem;
+  color: #fff;
+  background: linear-gradient(115deg, var(--marinho) 0%, #1763b6 100%);
+}
+
+.boas-vindas h1 {
+  font-weight: 700;
+}
+
+.data {
+  display: inline-block;
+  color: #d5e5f6;
+}
+
+.data::first-letter {
+  text-transform: uppercase;
+}
+
+.boas-vindas::before,
+.boas-vindas::after {
+  content: '';
+  position: absolute;
+  background-color: #fff;
+  opacity: 0.12;
+  clip-path: polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%);
+}
+
+.boas-vindas::before {
+  top: -14px;
+  right: 18px;
+  width: 88px;
+  height: 88px;
+}
+
+.boas-vindas::after {
+  right: 104px;
+  bottom: -12px;
+  width: 42px;
+  height: 42px;
+}

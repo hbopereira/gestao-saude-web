@@ -19,7 +19,7 @@
       <button class="btn btn-outline-primary" (click)="medindo = true"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Medir sinais</button>
       <button class="btn btn-outline-secondary" *ngIf="ehEnfermagem" (click)="trocandoLeito = true">{{ f.leito ? 'Trocar de leito' : 'Escolher leito' }}</button>
       <button class="btn btn-outline-danger" *ngIf="ehMedico && f.status === 'AGUARDANDO_LEITO'" (click)="cancelarPedido()" [disabled]="salvando">Cancelar pedido</button>
-      <button class="btn btn-outline-dark" *ngIf="ehMedico && !saindo" (click)="saindo = true">Dar alta ou transferir</button>
+      <button class="btn btn-outline-primary" *ngIf="ehMedico && !saindo" (click)="saindo = true">Dar alta ou transferir</button>
     </div>
   </div>
 
@@ -31,7 +31,7 @@
   </div>
   <div class="alert alert-info py-2 d-flex flex-wrap justify-content-between align-items-center gap-2" *ngIf="aberta() && f.pedidoAmbulanciaId">
     <span><i class="bi bi-truck-front" aria-hidden="true"></i> Transferência pedida para {{ f.transferenciaDestino }}. O leito fica livre quando a ambulância sair.</span>
-    <button class="btn btn-outline-dark btn-sm" *ngIf="ehMedico" (click)="cancelarTransferencia()" [disabled]="salvando">Cancelar transferência</button>
+    <button class="btn btn-outline-danger btn-sm" *ngIf="ehMedico" (click)="cancelarTransferencia()" [disabled]="salvando">Cancelar transferência</button>
   </div>
 
   <app-saida-internacao class="d-block mb-4" *ngIf="saindo" [ficha]="f" (registrada)="saidaRegistrada($event)" (fechada)="saindo = false"></app-saida-internacao>

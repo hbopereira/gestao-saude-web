@@ -72,7 +72,7 @@
         {{ editandoId !== null ? 'Atualizar' : 'Adicionar' }}
       </button>
 
-      <button *ngIf="editandoId !== null" class="btn btn-success" (click)="novoUsuarioForm()">
+      <button *ngIf="editandoId !== null" class="btn btn-outline-secondary" (click)="novoUsuarioForm()">
         <i class="bi bi-arrow-clockwise"></i>
         Novo
       </button>
@@ -123,18 +123,18 @@
 
         <td class="text-center acoes">
 
-          <button class="btn btn-warning btn-sm me-1" (click)="editarUsuario(usuario)"
+          <button class="btn btn-outline-primary btn-sm me-1" (click)="editarUsuario(usuario)"
             [attr.aria-label]="'Editar ' + usuario.nome" title="Editar">
             <i class="bi bi-pencil"></i>
           </button>
 
           <!-- O próprio admin não se inativa por aqui -->
-          <button *ngIf="usuario.ativo && usuario.id !== auth.usuario?.id" class="btn btn-danger btn-sm"
+          <button *ngIf="usuario.ativo && usuario.id !== auth.usuario?.id" class="btn btn-outline-danger btn-sm"
             (click)="inativarUsuario(usuario)" [attr.aria-label]="'Inativar ' + usuario.nome" title="Inativar">
             <i class="bi bi-slash-circle"></i>
           </button>
 
-          <button *ngIf="!usuario.ativo" class="btn btn-success btn-sm" (click)="reativarUsuario(usuario)"
+          <button *ngIf="!usuario.ativo" class="btn btn-outline-success btn-sm" (click)="reativarUsuario(usuario)"
             [attr.aria-label]="'Reativar ' + usuario.nome" title="Reativar">
             <i class="bi bi-arrow-counterclockwise"></i>
           </button>

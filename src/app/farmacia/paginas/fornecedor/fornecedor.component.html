@@ -50,7 +50,7 @@
         {{ editandoId !== null ? 'Atualizar' : 'Adicionar' }}
       </button>
 
-      <button *ngIf="editandoId !== null" class="btn btn-success" (click)="novoFornecedorForm()">
+      <button *ngIf="editandoId !== null" class="btn btn-outline-secondary" (click)="novoFornecedorForm()">
         <i class="bi bi-arrow-clockwise"></i>
         Novo
       </button>
@@ -105,17 +105,17 @@
 
         <td class="text-center acoes" *ngIf="auth.ehAdmin">
 
-          <button class="btn btn-warning btn-sm me-1" (click)="editarFornecedor(fornecedor)"
+          <button class="btn btn-outline-primary btn-sm me-1" (click)="editarFornecedor(fornecedor)"
             [attr.aria-label]="'Editar ' + fornecedor.razaoSocial" title="Editar">
             <i class="bi bi-pencil"></i>
           </button>
 
-          <button *ngIf="fornecedor.ativo" class="btn btn-danger btn-sm" (click)="inativarFornecedor(fornecedor)"
+          <button *ngIf="fornecedor.ativo" class="btn btn-outline-danger btn-sm" (click)="inativarFornecedor(fornecedor)"
             [attr.aria-label]="'Inativar ' + fornecedor.razaoSocial" title="Inativar">
             <i class="bi bi-slash-circle"></i>
           </button>
 
-          <button *ngIf="!fornecedor.ativo" class="btn btn-success btn-sm" (click)="reativarFornecedor(fornecedor)"
+          <button *ngIf="!fornecedor.ativo" class="btn btn-outline-success btn-sm" (click)="reativarFornecedor(fornecedor)"
             [attr.aria-label]="'Reativar ' + fornecedor.razaoSocial" title="Reativar">
             <i class="bi bi-arrow-counterclockwise"></i>
           </button>
