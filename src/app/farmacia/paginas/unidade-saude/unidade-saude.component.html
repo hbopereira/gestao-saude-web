@@ -1,7 +1,7 @@
 <h4 class="mb-3">Unidades de saúde</h4>
 
-<!-- FORMULÁRIO (só o admin cadastra; a farmácia apenas consulta) -->
-<div class="card mb-4" *ngIf="auth.ehAdmin">
+<!-- FORMULÁRIO -->
+<div class="card mb-4">
   <div class="card-body">
 
     <h6 class="card-title mb-3">{{ editandoId !== null ? 'Editar unidade' : 'Nova unidade' }}</h6>
@@ -76,7 +76,7 @@
         <th>CNES</th>
         <th>Endereço</th>
         <th>Situação</th>
-        <th class="text-center" *ngIf="auth.ehAdmin">Ações</th>
+        <th class="text-center">Ações</th>
       </tr>
     </thead>
 
@@ -93,7 +93,7 @@
           </span>
         </td>
 
-        <td class="text-center acoes" *ngIf="auth.ehAdmin">
+        <td class="text-center acoes">
 
           <button class="btn btn-outline-primary btn-sm me-1" (click)="editarUnidade(unidade)"
             [attr.aria-label]="'Editar ' + unidade.nome" title="Editar">
@@ -114,7 +114,7 @@
       </tr>
 
       <tr *ngIf="unidades.length === 0">
-        <td [attr.colspan]="auth.ehAdmin ? 6 : 5" class="text-center">
+        <td colspan="6" class="text-center">
           {{ carregando ? 'Carregando...' : 'Nenhuma unidade cadastrada' }}
         </td>
       </tr>

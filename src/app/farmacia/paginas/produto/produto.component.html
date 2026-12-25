@@ -1,7 +1,7 @@
 <h4 class="mb-3">Produtos</h4>
 
-<!-- FORMULÁRIO (só o admin cadastra; a farmácia apenas consulta) -->
-<div class="card mb-4" *ngIf="auth.ehAdmin">
+<!-- FORMULÁRIO -->
+<div class="card mb-4">
   <div class="card-body">
 
     <h6 class="card-title mb-3">{{ editandoId !== null ? 'Editar produto' : 'Novo produto' }}</h6>
@@ -134,7 +134,7 @@
         <th>Forma</th>
         <th>Estoque mínimo</th>
         <th>Situação</th>
-        <th class="text-center" *ngIf="auth.ehAdmin">Ações</th>
+        <th class="text-center">Ações</th>
       </tr>
     </thead>
 
@@ -155,7 +155,7 @@
           </span>
         </td>
 
-        <td class="text-center acoes" *ngIf="auth.ehAdmin">
+        <td class="text-center acoes">
 
           <button class="btn btn-outline-primary btn-sm me-1" (click)="editarProduto(produto)"
             [attr.aria-label]="'Editar ' + produto.nome" title="Editar">
@@ -176,7 +176,7 @@
       </tr>
 
       <tr *ngIf="produtos.length === 0">
-        <td [attr.colspan]="auth.ehAdmin ? 7 : 6" class="text-center">
+        <td colspan="7" class="text-center">
           {{ carregando ? 'Carregando...' : 'Nenhum produto cadastrado' }}
         </td>
       </tr>

@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 
 import { TIPOS_UNIDADE } from '../../constantes/tipos-unidade';
 import { UnidadeSaude } from '../../model/unidade-saude';
-import { AuthService } from '../../../seguranca/auth.service';
 import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
@@ -22,7 +21,6 @@ import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
   styleUrl: './unidade-saude.component.css',
 })
 export class UnidadeSaudeComponent implements OnInit {
-  auth = inject(AuthService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 

@@ -85,9 +85,7 @@
             Preencher
           </button>
           <ng-template #noCadastro>
-            <a *ngIf="auth.ehAdmin; else soAdmin"
-              [routerLink]="p.cadastro === 'PRODUTO' ? '/farmacia/produtos' : '/farmacia/unidades-saude'">Abrir cadastro</a>
-            <ng-template #soAdmin>Peça ao administrador</ng-template>
+            <a [routerLink]="p.cadastro === 'PRODUTO' ? '/farmacia/produtos' : '/farmacia/unidades-saude'">Abrir cadastro</a>
           </ng-template>
         </td>
       </tr>

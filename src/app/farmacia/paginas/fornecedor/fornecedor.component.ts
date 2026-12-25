@@ -4,7 +4,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { Fornecedor } from '../../model/fornecedor';
-import { AuthService } from '../../../seguranca/auth.service';
 import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
@@ -21,7 +20,6 @@ import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
   styleUrl: './fornecedor.component.css',
 })
 export class FornecedorComponent implements OnInit {
-  auth = inject(AuthService);
   private fornecedorService = inject(FornecedorService);
   private toast = inject(ToastService);
 

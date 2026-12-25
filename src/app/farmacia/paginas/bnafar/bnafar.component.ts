@@ -6,7 +6,6 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { ConferenciaBnafar, DadosLote, PendenciaBnafar } from '../../model/bnafar';
-import { AuthService } from '../../../seguranca/auth.service';
 import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
@@ -22,7 +21,6 @@ import { textoErro } from '../../../util/erros';
   templateUrl: './bnafar.component.html',
 })
 export class BnafarComponent implements OnInit {
-  auth = inject(AuthService);
   private bnafarService = inject(BnafarService);
   private toast = inject(ToastService);
 

@@ -130,12 +130,12 @@
             <i class="bi bi-pencil"></i>
           </button>
 
-          <button *ngIf="auth.ehAdmin && paciente.ativo" class="btn btn-outline-danger btn-sm" (click)="inativarPaciente(paciente)"
+          <button *ngIf="mudaSituacao && paciente.ativo" class="btn btn-outline-danger btn-sm" (click)="inativarPaciente(paciente)"
             [attr.aria-label]="'Inativar ' + paciente.nome" title="Inativar">
             <i class="bi bi-slash-circle"></i>
           </button>
 
-          <button *ngIf="auth.ehAdmin && !paciente.ativo" class="btn btn-outline-success btn-sm" (click)="reativarPaciente(paciente)"
+          <button *ngIf="mudaSituacao && !paciente.ativo" class="btn btn-outline-success btn-sm" (click)="reativarPaciente(paciente)"
             [attr.aria-label]="'Reativar ' + paciente.nome" title="Reativar">
             <i class="bi bi-arrow-counterclockwise"></i>
           </button>

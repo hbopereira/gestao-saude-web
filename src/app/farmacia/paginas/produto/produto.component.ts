@@ -8,7 +8,6 @@ import { LISTAS_CONTROLE, PRAZOS_RECEITA } from '../../constantes/controlados';
 import { FORMAS_FARMACEUTICAS } from '../../constantes/formas-farmaceuticas';
 import { Produto } from '../../model/produto';
 import { ProdutoService } from './produto.service';
-import { AuthService } from '../../../seguranca/auth.service';
 import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
@@ -23,7 +22,6 @@ import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
   styleUrl: './produto.component.css',
 })
 export class ProdutoComponent implements OnInit {
-  auth = inject(AuthService);
   private produtoService = inject(ProdutoService);
   private toast = inject(ToastService);
 

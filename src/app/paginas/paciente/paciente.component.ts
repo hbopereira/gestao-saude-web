@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { Paciente } from '../../model/paciente';
+import { ADMIN, FARMACIA } from '../../constantes/perfis';
 import { AuthService } from '../../seguranca/auth.service';
 import { MascaraDirective } from '../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
@@ -22,7 +23,8 @@ import { CamposComErro, camposComErro, textoErro } from '../../util/erros';
   styleUrl: './paciente.component.css',
 })
 export class PacienteComponent implements OnInit {
-  auth = inject(AuthService);
+  // Inativar e reativar; o hospital só edita os dados
+  mudaSituacao = inject(AuthService).temPerfil([ADMIN, FARMACIA]);
   private pacienteService = inject(PacienteService);
   private toast = inject(ToastService);
 
