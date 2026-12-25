@@ -85,8 +85,6 @@ export class AgendaTransporteComponent implements OnInit {
   // Janelas
   agendando: { veiculo: Veiculo | null; viagem: Viagem | null; pedido?: PedidoAmbulancia } | null = null;
   registrando: Viagem | null = null;
-  // Chegando ao destino
-  chegando: Viagem | null = null;
   adicionando: Viagem | null = null;
   corrigindo: Viagem | null = null;
   cancelando: Viagem | null = null;
@@ -367,12 +365,6 @@ export class AgendaTransporteComponent implements OnInit {
     const volta = diaNaAgenda(viagem);
     const mudouDeDia = this.saiEm(viagem, volta) ? '' : ` A viagem agora aparece no dia da volta, ${volta.substring(8)}/${volta.substring(5, 7)}.`;
     this.toast.sucesso(viagem.status === 'EM_ANDAMENTO' ? `Saída para ${viagem.destino} registrada.${mudouDeDia}` : `Chegada de ${viagem.destino} registrada.`);
-  }
-
-  chegouAoDestino(viagem: Viagem): void {
-    this.chegando = null;
-    this.trocar(viagem);
-    this.toast.sucesso(`Chegada em ${viagem.destino} registrada.${viagem.pedidoHospital ? ' O hospital já vê o horário.' : ''}`);
   }
 
   horariosCorrigidos(viagem: Viagem): void {

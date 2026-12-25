@@ -3,7 +3,7 @@
     <form class="modal-content" (ngSubmit)="registrar()">
 
       <div class="modal-header">
-        <h5 class="modal-title" id="tituloRegistro">{{ momento === 'saida' ? 'Registrar saída' : momento === 'destino' ? 'Chegou ao destino' : 'Registrar chegada' }}</h5>
+        <h5 class="modal-title" id="tituloRegistro">{{ momento === 'saida' ? 'Registrar saída' : 'Registrar chegada' }}</h5>
         <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
       </div>
 
@@ -17,13 +17,12 @@
               [class.is-invalid]="saidaAntesDoDia()">
             <div class="invalid-feedback">A saída está marcada para {{ viagem().saidaPrevista | date:'dd/MM/yyyy' }}</div>
           </div>
-          <div class="col-sm-5" *ngIf="momento !== 'destino'">
+          <div class="col-sm-5">
             <label class="form-label" for="km">Km do painel <span class="opcional">(opcional)</span></label>
             <input id="km" name="km" type="number" class="form-control" [(ngModel)]="km" min="0" step="1">
           </div>
         </div>
-        <div class="form-text" *ngIf="momento === 'destino'">{{ viagem().pedidoHospital ? 'O hospital é avisado. ' : '' }}A viagem continua até registrar a chegada de volta.</div>
-        <div class="form-text" *ngIf="viagem().kmSaida !== null && momento !== 'destino'">Saiu com {{ viagem().kmSaida | number }} km</div>
+        <div class="form-text" *ngIf="viagem().kmSaida !== null">Saiu com {{ viagem().kmSaida | number }} km</div>
       </div>
 
       <div class="modal-footer">

@@ -75,10 +75,6 @@ export class ViagemService {
     return this.http.post<Viagem>(`${this.url}/${id}/${momento}`, { quando, km });
   }
 
-  chegarAoDestino(id: number, quando: string): Observable<Viagem> {
-    return this.http.post<Viagem>(`${this.url}/${id}/chegada-destino`, { quando });
-  }
-
   // Sem a chegada ao destino ou a volta, ela é desfeita
   corrigirHorarios(id: number, saidaEm: string, chegouDestinoEm: string | null, retornoEm: string | null): Observable<Viagem> {
     return this.http.put<Viagem>(`${this.url}/${id}/horarios`, { saidaEm, chegouDestinoEm, retornoEm });

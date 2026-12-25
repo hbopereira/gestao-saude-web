@@ -149,8 +149,6 @@
                     </div>
                   </ng-container>
                   <ng-container *ngIf="v.status !== 'AGENDADA'">
-                    <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO' && !v.chegouDestinoEm"
-                      (click)="chegando = v" [attr.aria-label]="'Registrar que chegou ao destino, ' + v.destino">Chegou ao destino</button>
                     <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO'" (click)="registrando = v"
                       [attr.aria-label]="'Registrar chegada de ' + v.destino">Registrar chegada</button>
                     <a class="btn btn-sm btn-outline-secondary" *ngIf="v.status === 'EM_ANDAMENTO'" routerLink="/transporte/mapa" [queryParams]="{ viagem: v.id }"
@@ -196,9 +194,6 @@
 
 <app-registrar-viagem *ngIf="registrando as v" [viagem]="v" (registrada)="viagemRegistrada($event)"
   (fechada)="registrando = null"></app-registrar-viagem>
-
-<app-registrar-viagem *ngIf="chegando as v" [viagem]="v" [noDestino]="true" (registrada)="chegouAoDestino($event)"
-  (fechada)="chegando = null"></app-registrar-viagem>
 
 <app-corrigir-horarios *ngIf="corrigindo as v" [viagem]="v" (corrigida)="horariosCorrigidos($event)"
   (fechada)="corrigindo = null"></app-corrigir-horarios>
