@@ -54,7 +54,7 @@
 
     <div class="nao-imprimir">
       <ng-container *ngIf="podePassar()">
-        <label class="form-label" for="recado">Recado para quem entra (opcional)</label>
+        <label class="form-label" for="recado">Recado para quem entra <span class="opcional">(opcional)</span></label>
         <textarea id="recado" class="form-control mb-3" rows="2" maxlength="1000" [(ngModel)]="recado"></textarea>
       </ng-container>
       <div class="d-flex flex-wrap gap-2">

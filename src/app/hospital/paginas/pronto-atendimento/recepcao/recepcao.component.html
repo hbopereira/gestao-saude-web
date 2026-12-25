@@ -41,18 +41,23 @@
 <!-- TOTAIS -->
 <div class="row g-3 mb-3" *ngIf="resumo as r">
   <div class="col-6 col-lg"><div class="card"><div class="card-body py-2">
+    <i class="bi bi-heart-pulse icone-numero" aria-hidden="true"></i>
     <div class="small text-muted">Esperando classificação</div><div class="fs-4 fw-semibold">{{ r.aguardandoClassificacao }}</div>
   </div></div></div>
   <div class="col-6 col-lg"><div class="card"><div class="card-body py-2">
+    <i class="bi bi-hourglass-split icone-numero" aria-hidden="true"></i>
     <div class="small text-muted">Esperando médico</div><div class="fs-4 fw-semibold">{{ r.aguardandoMedico }}</div>
   </div></div></div>
   <div class="col-6 col-lg"><div class="card"><div class="card-body py-2">
+    <i class="bi bi-clipboard2-pulse icone-numero" aria-hidden="true"></i>
     <div class="small text-muted">Em atendimento</div><div class="fs-4 fw-semibold">{{ r.emAtendimento }}</div>
   </div></div></div>
   <div class="col-6 col-lg"><div class="card"><div class="card-body py-2">
+    <i class="bi bi-eye icone-numero" aria-hidden="true"></i>
     <div class="small text-muted">Em observação</div><div class="fs-4 fw-semibold">{{ r.emObservacao }}</div>
   </div></div></div>
   <div class="col-6 col-lg"><div class="card"><div class="card-body py-2">
+    <i class="bi bi-truck-front icone-numero" aria-hidden="true"></i>
     <div class="small text-muted">Esperando ambulância</div><div class="fs-4 fw-semibold">{{ r.aguardandoAmbulancia }}</div>
   </div></div></div>
 </div>

@@ -22,11 +22,11 @@
       <div class="invalid-feedback">Número do cartão inválido</div>
     </div>
     <div class="col-md-4">
-      <label class="form-label" for="pacienteTelefone">Telefone (opcional)</label>
+      <label class="form-label" for="pacienteTelefone">Telefone <span class="opcional">(opcional)</span></label>
       <input id="pacienteTelefone" appMascara="telefone" type="tel" class="form-control" [(ngModel)]="telefone" maxlength="20" autocomplete="off">
     </div>
     <div class="col-12">
-      <label class="form-label" for="pacienteMae">Nome da mãe (opcional)</label>
+      <label class="form-label" for="pacienteMae">Nome da mãe <span class="opcional">(opcional)</span></label>
       <input id="pacienteMae" type="text" class="form-control" [(ngModel)]="nomeMae" maxlength="150" autocomplete="off">
     </div>
   </div>

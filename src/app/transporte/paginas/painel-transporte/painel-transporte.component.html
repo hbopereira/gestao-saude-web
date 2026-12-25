@@ -1,4 +1,4 @@
-<section class="mb-4" aria-labelledby="secaoTransporte">
+<section class="mb-4" aria-labelledby="secaoTransporte" data-modulo="transporte">
 
   <h5 id="secaoTransporte" class="titulo-secao mb-3">
     <i class="bi bi-truck-front"></i>
@@ -17,6 +17,7 @@
       <div class="col-6 col-lg-4 col-xxl-2">
         <a class="card indicador" routerLink="/transporte/agenda">
           <div class="card-body">
+            <i class="bi bi-calendar-week icone-numero" aria-hidden="true"></i>
             <div class="text-muted small">Viagens hoje</div>
             <div class="valor">{{ t.indicadores.viagensHoje | number }}</div>
           </div>
@@ -25,6 +26,7 @@
       <div class="col-6 col-lg-4 col-xxl-2">
         <a class="card indicador" routerLink="/transporte/viagens" [queryParams]="{ abertas: true }">
           <div class="card-body">
+            <i class="bi bi-geo-alt icone-numero" aria-hidden="true"></i>
             <div class="text-muted small">Em viagem agora</div>
             <div class="valor">{{ t.indicadores.emAndamento | number }}</div>
           </div>
@@ -33,6 +35,7 @@
       <div class="col-6 col-lg-4 col-xxl-2">
         <div class="card indicador">
           <div class="card-body">
+            <i class="bi bi-people icone-numero" aria-hidden="true"></i>
             <div class="text-muted small">Passageiros no mês</div>
             <div class="valor">{{ t.indicadores.passageirosNoMes | number }}</div>
           </div>
@@ -41,6 +44,7 @@
       <div class="col-6 col-lg-4 col-xxl-2">
         <div class="card indicador">
           <div class="card-body">
+            <i class="bi bi-speedometer2 icone-numero" aria-hidden="true"></i>
             <div class="text-muted small">Km rodados no mês</div>
             <div class="valor">{{ t.indicadores.kmNoMes | number }}</div>
           </div>
@@ -49,6 +53,7 @@
       <div class="col-6 col-lg-4 col-xxl-2">
         <a class="card indicador" routerLink="/transporte/veiculos">
           <div class="card-body">
+            <i class="bi bi-car-front icone-numero" aria-hidden="true"></i>
             <div class="text-muted small">Veículos ativos</div>
             <div class="valor">{{ t.indicadores.veiculosAtivos | number }}</div>
           </div>
@@ -57,6 +62,7 @@
       <div class="col-6 col-lg-4 col-xxl-2">
         <a class="card indicador" routerLink="/transporte/motoristas">
           <div class="card-body">
+            <i class="bi bi-person-badge icone-numero" aria-hidden="true"></i>
             <div class="text-muted small">Motoristas ativos</div>
             <div class="valor">{{ t.indicadores.motoristasAtivos | number }}</div>
           </div>

@@ -27,6 +27,7 @@
 
   app-menu,
   app-rodape,
+  .icone-numero,
   .nao-imprimir {
     display: none !important;
   }

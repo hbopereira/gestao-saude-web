@@ -35,7 +35,7 @@
     <app-itens-lote [unidadeId]="r.fornecedora.id!" [(itens)]="lotes"></app-itens-lote>
 
     <div class="mt-3">
-      <label class="form-label" for="observacaoEnvio">Observação do envio (opcional)</label>
+      <label class="form-label" for="observacaoEnvio">Observação do envio <span class="opcional">(opcional)</span></label>
       <input id="observacaoEnvio" type="text" class="form-control" [(ngModel)]="observacaoEnvio" maxlength="255">
     </div>
 
@@ -128,7 +128,7 @@
       </div>
 
       <div class="mt-3">
-        <label class="form-label" for="observacao">Observação (opcional)</label>
+        <label class="form-label" for="observacao">Observação <span class="opcional">(opcional)</span></label>
         <input id="observacao" type="text" class="form-control" [(ngModel)]="observacao" maxlength="255">
       </div>
 

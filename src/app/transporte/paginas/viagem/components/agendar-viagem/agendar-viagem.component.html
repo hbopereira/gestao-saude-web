@@ -126,7 +126,7 @@
         <div class="mt-3">
           <button type="button" class="btn btn-link btn-sm p-0" *ngIf="!comObservacao" (click)="comObservacao = true">Incluir observação</button>
           <ng-container *ngIf="comObservacao">
-            <label class="form-label" for="observacao">Observação (opcional)</label>
+            <label class="form-label" for="observacao">Observação <span class="opcional">(opcional)</span></label>
             <input id="observacao" type="text" class="form-control" [(ngModel)]="nova.observacao" maxlength="255">
           </ng-container>
         </div>

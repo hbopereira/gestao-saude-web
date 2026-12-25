@@ -45,14 +45,14 @@
       </div>
 
       <div class="col-md-5 col-xl-3">
-        <label class="form-label" for="valorUnitario">Valor unitário, R$ (opcional)</label>
+        <label class="form-label" for="valorUnitario">Valor unitário, R$ <span class="opcional">(opcional)</span></label>
         <input id="valorUnitario" type="number" class="form-control" [(ngModel)]="novaEntrada.valorUnitario"
           min="0.0001" step="0.0001">
         <div class="form-text">De cada comprimido, frasco...</div>
       </div>
 
       <div class="col-md-7 col-xl-3">
-        <label class="form-label" for="cnpjFabricante">CNPJ do fabricante (opcional)</label>
+        <label class="form-label" for="cnpjFabricante">CNPJ do fabricante <span class="opcional">(opcional)</span></label>
         <input id="cnpjFabricante" appMascara="cnpj" type="text" class="form-control" [(ngModel)]="novaEntrada.cnpjFabricante"
           maxlength="18" [class.is-invalid]="cnpjComErro()">
         <div class="invalid-feedback">CNPJ inválido</div>

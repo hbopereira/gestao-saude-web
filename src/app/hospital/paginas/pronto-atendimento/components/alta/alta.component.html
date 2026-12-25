@@ -40,7 +40,7 @@
         [(ngModel)]="comoUsar" (keydown.enter)="adicionar()">
     </div>
     <div class="col-6 col-lg-3">
-      <label class="form-label" for="diasReceita">Dias (opcional)</label>
+      <label class="form-label" for="diasReceita">Dias <span class="opcional">(opcional)</span></label>
       <input id="diasReceita" type="number" class="form-control" min="1" max="365" step="1" [(ngModel)]="dias" (keydown.enter)="adicionar()">
     </div>
     <div class="col-6 col-lg-3">

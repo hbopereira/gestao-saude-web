@@ -24,13 +24,13 @@
           <input id="diagnosticoSaida" [appErroCampo]="campos['diagnostico']" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="saida.diagnostico">
         </div>
         <div class="col-md-3">
-          <label class="form-label" for="cidSaida">CID (opcional)</label>
+          <label class="form-label" for="cidSaida">CID <span class="opcional">(opcional)</span></label>
           <input id="cidSaida" [appErroCampo]="campos['cid']" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off" [(ngModel)]="saida.cid">
         </div>
       </div>
 
       <ng-container *ngIf="saida.conduta === 'ALTA'">
-        <label class="form-label" for="orientacoesSaida">Orientações ao paciente (opcional)</label>
+        <label class="form-label" for="orientacoesSaida">Orientações ao paciente <span class="opcional">(opcional)</span></label>
         <textarea id="orientacoesSaida" [appErroCampo]="campos['orientacoes']" class="form-control" rows="3" maxlength="4000" [(ngModel)]="saida.orientacoes"></textarea>
         <app-alta [dados]="saida.alta" [alergias]="ficha().alergias"></app-alta>
       </ng-container>

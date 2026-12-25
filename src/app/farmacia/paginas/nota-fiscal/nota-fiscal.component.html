@@ -92,7 +92,7 @@
       </div>
 
       <div class="col-md-4">
-        <label class="form-label" for="cnpjFabricante">CNPJ do fabricante (opcional)</label>
+        <label class="form-label" for="cnpjFabricante">CNPJ do fabricante <span class="opcional">(opcional)</span></label>
         <input id="cnpjFabricante" appMascara="cnpj" type="text" class="form-control" [(ngModel)]="item.cnpjFabricante" maxlength="18"
           [class.is-invalid]="cnpjComErro()">
         <div class="invalid-feedback">CNPJ inválido</div>
@@ -152,7 +152,7 @@
     </div>
 
     <div class="mt-3">
-      <label class="form-label" for="observacao">Observação (opcional)</label>
+      <label class="form-label" for="observacao">Observação <span class="opcional">(opcional)</span></label>
       <input id="observacao" type="text" class="form-control" [(ngModel)]="nota.observacao" maxlength="255">
     </div>
 

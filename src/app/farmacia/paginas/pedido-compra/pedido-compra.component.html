@@ -40,7 +40,7 @@
       </div>
 
       <div class="col-md-3">
-        <label class="form-label" for="previsao">Entrega prevista (opcional)</label>
+        <label class="form-label" for="previsao">Entrega prevista <span class="opcional">(opcional)</span></label>
         <input id="previsao" type="date" class="form-control" [(ngModel)]="novo.previsaoEntrega" [min]="hoje">
       </div>
 
@@ -108,7 +108,7 @@
     </div>
 
     <div class="mt-3">
-      <label class="form-label" for="observacao">Observação (opcional)</label>
+      <label class="form-label" for="observacao">Observação <span class="opcional">(opcional)</span></label>
       <input id="observacao" type="text" class="form-control" [(ngModel)]="novo.observacao" maxlength="255"
         placeholder="Ex.: número do empenho ou da licitação">
     </div>

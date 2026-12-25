@@ -6,7 +6,11 @@
 
   <!-- Coluna do conteúdo: o rodapé fica sempre no fim da tela -->
   <div class="conteudo flex-grow-1 d-flex flex-column">
-    <main class="flex-grow-1 p-3 p-md-4">
+    <main class="flex-grow-1 p-3 p-md-4" [attr.data-modulo]="modulo?.chave">
+      <div class="trilha nao-imprimir" *ngIf="modulo as m">
+        <i class="bi" [class]="m.icone" aria-hidden="true"></i>
+        {{ m.titulo }}
+      </div>
       <router-outlet></router-outlet>
     </main>
     <app-rodape></app-rodape>

@@ -22,19 +22,19 @@
       </div>
 
       <div class="col-md-6 col-xl-4">
-        <label class="form-label" for="nomeFantasia">Nome fantasia (opcional)</label>
+        <label class="form-label" for="nomeFantasia">Nome fantasia <span class="opcional">(opcional)</span></label>
         <input id="nomeFantasia" [appErroCampo]="campos['nomeFantasia']" type="text" class="form-control" [(ngModel)]="novoFornecedor.nomeFantasia"
           maxlength="150">
       </div>
 
       <div class="col-md-6 col-xl-3">
-        <label class="form-label" for="telefone">Telefone (opcional)</label>
+        <label class="form-label" for="telefone">Telefone <span class="opcional">(opcional)</span></label>
         <input id="telefone" [appErroCampo]="campos['telefone']" appMascara="telefone" type="tel" class="form-control" [(ngModel)]="novoFornecedor.telefone" maxlength="20"
           placeholder="(43) 3333-0000">
       </div>
 
       <div class="col-md-6 col-xl-4">
-        <label class="form-label" for="email">E-mail (opcional)</label>
+        <label class="form-label" for="email">E-mail <span class="opcional">(opcional)</span></label>
         <input id="email" [appErroCampo]="campos['email']" type="email" class="form-control" [(ngModel)]="novoFornecedor.email" maxlength="150"
           placeholder="contato@empresa.com.br" [class.is-invalid]="emailComErro()">
         <div class="invalid-feedback">E-mail inválido</div>

@@ -3,6 +3,7 @@ import { NgIf } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { moduloDaRota, Modulo } from './constantes/modulos';
 import { AuthService } from './seguranca/auth.service';
 import { InatividadeService } from './seguranca/inatividade.service';
 import { MenuComponent } from './templates/menu/menu.component';
@@ -38,6 +39,11 @@ export class AppComponent {
   // A TV não tem menu nem rodapé, mesmo se aberta por quem está com login
   get telaCheia(): boolean {
     return this.router.url.startsWith('/tv/');
+  }
+
+  // Aparece acima do título da tela e dá a cor dela
+  get modulo(): Modulo | null {
+    return moduloDaRota(this.router.url);
   }
 
   sair(): void {

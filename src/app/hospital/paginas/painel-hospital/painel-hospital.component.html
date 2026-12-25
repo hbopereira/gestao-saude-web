@@ -1,4 +1,4 @@
-<section class="mb-4" aria-labelledby="secaoHospital">
+<section class="mb-4" aria-labelledby="secaoHospital" data-modulo="hospital">
 
   <h5 id="secaoHospital" class="titulo-secao mb-3">
     <i class="bi bi-hospital"></i>
@@ -14,6 +14,7 @@
     <div class="col-6 col-lg">
       <a class="card indicador" routerLink="/hospital/recepcao">
         <div class="card-body">
+          <i class="bi bi-heart-pulse icone-numero" aria-hidden="true"></i>
           <div class="text-muted small">Esperando classificação</div>
           <div class="valor">{{ r.aguardandoClassificacao }}</div>
         </div>
@@ -22,6 +23,7 @@
     <div class="col-6 col-lg">
       <a class="card indicador" routerLink="/hospital/recepcao">
         <div class="card-body">
+          <i class="bi bi-hourglass-split icone-numero" aria-hidden="true"></i>
           <div class="text-muted small">Esperando médico</div>
           <div class="valor">{{ r.aguardandoMedico }}</div>
         </div>
@@ -30,6 +32,7 @@
     <div class="col-6 col-lg">
       <div class="card indicador">
         <div class="card-body">
+          <i class="bi bi-clipboard2-pulse icone-numero" aria-hidden="true"></i>
           <div class="text-muted small">Em atendimento</div>
           <div class="valor">{{ r.emAtendimento }}</div>
         </div>
@@ -38,6 +41,7 @@
     <div class="col-6 col-lg">
       <div class="card indicador">
         <div class="card-body">
+          <i class="bi bi-eye icone-numero" aria-hidden="true"></i>
           <div class="text-muted small">Em observação</div>
           <div class="valor">{{ r.emObservacao }}</div>
         </div>
@@ -46,6 +50,7 @@
     <div class="col-6 col-lg">
       <div class="card indicador">
         <div class="card-body">
+          <i class="bi bi-truck-front icone-numero" aria-hidden="true"></i>
           <div class="text-muted small">Esperando ambulância</div>
           <div class="valor">{{ r.aguardandoAmbulancia }}</div>
         </div>
@@ -54,6 +59,7 @@
     <div class="col-6 col-lg">
       <div class="card indicador">
         <div class="card-body">
+          <i class="bi bi-check2-circle icone-numero" aria-hidden="true"></i>
           <div class="text-muted small">Encerrados hoje</div>
           <div class="valor">{{ r.encerradosHoje }}</div>
         </div>

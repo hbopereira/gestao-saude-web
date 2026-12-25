@@ -19,7 +19,7 @@
       </div>
 
       <div class="col-md-6 col-xl-4">
-        <label class="form-label" for="nomeMae">Nome da mãe (opcional)</label>
+        <label class="form-label" for="nomeMae">Nome da mãe <span class="opcional">(opcional)</span></label>
         <input id="nomeMae" [appErroCampo]="campos['nomeMae']" class="form-control" [(ngModel)]="novoPaciente.nomeMae" type="text" maxlength="150" autocomplete="off">
       </div>
 
@@ -39,18 +39,18 @@
       </div>
 
       <div class="col-md-4 col-xl-2">
-        <label class="form-label" for="telefone">Telefone (opcional)</label>
+        <label class="form-label" for="telefone">Telefone <span class="opcional">(opcional)</span></label>
         <input id="telefone" [appErroCampo]="campos['telefone']" appMascara="telefone" class="form-control" [(ngModel)]="novoPaciente.telefone" type="tel" maxlength="20"
           placeholder="(43) 90000-0000" autocomplete="off">
       </div>
 
       <div class="col-md-8 col-xl-4">
-        <label class="form-label" for="endereco">Endereço (opcional)</label>
+        <label class="form-label" for="endereco">Endereço <span class="opcional">(opcional)</span></label>
         <input id="endereco" [appErroCampo]="campos['endereco']" class="form-control" [(ngModel)]="novoPaciente.endereco" type="text" maxlength="255" autocomplete="off">
       </div>
 
       <div class="col-12">
-        <label class="form-label" for="alergias">Alergias (opcional)</label>
+        <label class="form-label" for="alergias">Alergias <span class="opcional">(opcional)</span></label>
         <input id="alergias" [appErroCampo]="campos['alergias']" class="form-control" [(ngModel)]="novoPaciente.alergias" type="text" maxlength="255" autocomplete="off">
       </div>
 

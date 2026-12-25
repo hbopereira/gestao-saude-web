@@ -22,7 +22,7 @@
       </div>
 
       <div class="col-md-4 col-xl-2">
-        <label class="form-label" for="cnes">CNES (opcional)</label>
+        <label class="form-label" for="cnes">CNES <span class="opcional">(opcional)</span></label>
         <input id="cnes" [appErroCampo]="campos['cnes']" appMascara="cnes" type="text" class="form-control" [(ngModel)]="novaUnidade.cnes" maxlength="7" placeholder="1234567" [class.is-invalid]="!cnesValido()">
         <div class="invalid-feedback">O CNES tem 7 dígitos</div>
       </div>

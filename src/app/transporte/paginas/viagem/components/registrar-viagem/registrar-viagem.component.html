@@ -18,7 +18,7 @@
             <div class="invalid-feedback">A saída está marcada para {{ viagem().saidaPrevista | date:'dd/MM/yyyy' }}</div>
           </div>
           <div class="col-sm-5" *ngIf="momento !== 'destino'">
-            <label class="form-label" for="km">Km do painel (opcional)</label>
+            <label class="form-label" for="km">Km do painel <span class="opcional">(opcional)</span></label>
             <input id="km" name="km" type="number" class="form-control" [(ngModel)]="km" min="0" step="1">
           </div>
         </div>

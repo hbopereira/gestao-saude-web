@@ -16,7 +16,7 @@
               [appErroCampo]="campos[s.campo]" [(ngModel)]="dados[s.campo]">
           </div>
         </div>
-        <label class="form-label mt-3" for="anotacao">Anotação (opcional)</label>
+        <label class="form-label mt-3" for="anotacao">Anotação <span class="opcional">(opcional)</span></label>
         <textarea id="anotacao" class="form-control" rows="2" maxlength="500" [appErroCampo]="campos['anotacao']" [(ngModel)]="dados.anotacao"></textarea>
         <div class="form-text">Preencha só o que mediu.</div>
       </div>

@@ -58,12 +58,12 @@
             <input id="diagnostico" [appErroCampo]="campos['diagnostico']" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="c.diagnostico">
           </div>
           <div class="col-md-3">
-            <label class="form-label" for="cid">CID (opcional)</label>
+            <label class="form-label" for="cid">CID <span class="opcional">(opcional)</span></label>
             <input id="cid" [appErroCampo]="campos['cid']" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off" placeholder="J06.9" [(ngModel)]="c.cid">
           </div>
         </div>
 
-        <label class="form-label" for="orientacoes">Orientações ao paciente (opcional)</label>
+        <label class="form-label" for="orientacoes">Orientações ao paciente <span class="opcional">(opcional)</span></label>
         <textarea id="orientacoes" [appErroCampo]="campos['orientacoes']" class="form-control" rows="4" maxlength="4000" [(ngModel)]="c.orientacoes"></textarea>
       </div>
 

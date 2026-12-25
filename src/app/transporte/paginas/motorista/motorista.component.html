@@ -21,7 +21,7 @@
       </div>
 
       <div class="col-md-6 col-xl-3">
-        <label class="form-label" for="telefone">Telefone (opcional)</label>
+        <label class="form-label" for="telefone">Telefone <span class="opcional">(opcional)</span></label>
         <input id="telefone" [appErroCampo]="campos['telefone']" appMascara="telefone" type="tel" class="form-control" [(ngModel)]="novo.telefone" maxlength="20" placeholder="(43) 90000-0000"
           autocomplete="off">
       </div>

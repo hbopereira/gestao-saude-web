@@ -10,16 +10,20 @@
   <!-- NÚMEROS -->
   <div class="row g-2 mb-4">
     <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
-      <div class="small text-muted">Atendimentos</div><div class="fs-4">{{ r.atendimentos }}</div>
+      <i class="bi bi-clipboard2-pulse icone-numero" aria-hidden="true"></i>
+      <div class="small text-muted">Atendimentos</div><div class="fs-4 fw-semibold">{{ r.atendimentos }}</div>
     </div></div></div>
     <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
-      <div class="small text-muted">Prontos para enviar</div><div class="fs-4">{{ r.prontos }}</div>
+      <i class="bi bi-check2-circle icone-numero" aria-hidden="true"></i>
+      <div class="small text-muted">Prontos para enviar</div><div class="fs-4 fw-semibold">{{ r.prontos }}</div>
     </div></div></div>
     <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
-      <div class="small text-muted">Com dado faltando</div><div class="fs-4">{{ r.atendimentos - r.prontos }}</div>
+      <i class="bi bi-exclamation-circle icone-numero" aria-hidden="true"></i>
+      <div class="small text-muted">Com dado faltando</div><div class="fs-4 fw-semibold">{{ r.atendimentos - r.prontos }}</div>
     </div></div></div>
     <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-2">
-      <div class="small text-muted">Internações com alta</div><div class="fs-4">{{ r.internacoesComAlta }}</div>
+      <i class="bi bi-house-check icone-numero" aria-hidden="true"></i>
+      <div class="small text-muted">Internações com alta</div><div class="fs-4 fw-semibold">{{ r.internacoesComAlta }}</div>
     </div></div></div>
   </div>
 

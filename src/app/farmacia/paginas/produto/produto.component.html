@@ -75,7 +75,7 @@
     <div class="row g-3 mt-0" *ngIf="novoProduto.tipo">
 
       <div class="col-md-6 col-xl-3">
-        <label class="form-label" for="codigoCatmat">Código CATMAT (opcional)</label>
+        <label class="form-label" for="codigoCatmat">Código CATMAT <span class="opcional">(opcional)</span></label>
         <input id="codigoCatmat" [appErroCampo]="campos['codigoCatmat']" appMascara="catmat" type="text" class="form-control" [(ngModel)]="novoProduto.codigoCatmat"
           maxlength="14" placeholder="BR0000000U0000" [class.is-invalid]="!catmatValido()">
         <div class="invalid-feedback">Use BR e 7 números, com ou sem U e 4 números</div>
@@ -83,7 +83,7 @@
       </div>
 
       <div class="col-md-6 col-xl-3">
-        <label class="form-label" for="componenteBnafar">Componente (opcional)</label>
+        <label class="form-label" for="componenteBnafar">Componente <span class="opcional">(opcional)</span></label>
         <select id="componenteBnafar" [appErroCampo]="campos['componenteBnafar']" class="form-select" [(ngModel)]="novoProduto.componenteBnafar">
           <option value="">Não informado</option>
           <option *ngFor="let c of componentes" [value]="c.valor">{{ c.descricao }}</option>
