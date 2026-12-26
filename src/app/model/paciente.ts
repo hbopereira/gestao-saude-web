@@ -14,6 +14,8 @@ export interface DadosSus {
 // Informe CPF ou CNS (cartão do SUS); os dois também pode
 export interface Paciente extends DadosSus {
   id?: number;
+  // Devolvida à API ao salvar, para não apagar a alteração de outra pessoa
+  versao?: number;
   nome: string;
   cpf: string | null;
   cns: string | null;

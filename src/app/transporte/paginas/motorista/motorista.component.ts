@@ -13,7 +13,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { cpfValido, formatarCpf, formatarTelefone, hoje, preenchido } from '../../../util/validacoes';
 import { MotoristaService } from './motorista.service';
 import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
-import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
+import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-motorista',
@@ -154,5 +154,8 @@ export class MotoristaComponent implements OnInit {
 
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
+    if (alteradoPorOutro(e)) {
+      this.carregar();
+    }
   }
 }

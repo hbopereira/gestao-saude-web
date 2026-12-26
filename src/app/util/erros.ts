@@ -10,6 +10,11 @@ export function textoErro(e: HttpErrorResponse, semResposta = SEM_RESPOSTA): str
   return e.error?.detail ?? semResposta;
 }
 
+// O cadastro mudou depois que a lista foi carregada: a tela precisa buscar os dados atuais
+export function alteradoPorOutro(e: HttpErrorResponse): boolean {
+  return e.error?.codigo === 'ALTERADO';
+}
+
 export function camposComErro(e: HttpErrorResponse): CamposComErro {
   return e.error?.campos ?? {};
 }

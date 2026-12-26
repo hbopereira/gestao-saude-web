@@ -18,6 +18,8 @@ export interface ItemLeito {
 // Cadastro, nas configurações
 export interface Leito {
   id?: number;
+  // Devolvida à API ao salvar, para não apagar a alteração de outra pessoa
+  versao?: number;
   setor: string;
   nome: string;
   limpeza?: boolean;

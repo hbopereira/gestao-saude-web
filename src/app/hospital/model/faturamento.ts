@@ -6,6 +6,8 @@ export type Registro = 'BPA_CONSOLIDADO' | 'BPA_INDIVIDUALIZADO' | 'AIH';
 
 export interface Procedimento {
   id?: number;
+  // Devolvida à API ao salvar, para não apagar a alteração de outra pessoa
+  versao?: number;
   codigo: string;
   nome: string;
   registro: Registro;

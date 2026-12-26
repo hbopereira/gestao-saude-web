@@ -7,7 +7,7 @@ import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-cam
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../../../templates/toast/toast.service';
-import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
+import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
 import { Leito } from '../../../../model/internacao';
 import { ListaPaginada } from '../../../../util/lista-paginada';
@@ -65,6 +65,9 @@ export class CadastroLeitosComponent implements OnInit {
       },
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));
+        if (alteradoPorOutro(e)) {
+          this.leitos.carregar();
+        }
         this.campos = camposComErro(e);
         this.salvando = false;
       },

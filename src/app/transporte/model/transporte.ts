@@ -1,5 +1,7 @@
 export interface Veiculo {
   id?: number;
+  // Devolvida à API ao salvar, para não apagar a alteração de outra pessoa
+  versao?: number;
   placa: string;
   modelo: string;
   tipo: string;
@@ -10,6 +12,8 @@ export interface Veiculo {
 
 export interface Motorista {
   id?: number;
+  // Devolvida à API ao salvar, para não apagar a alteração de outra pessoa
+  versao?: number;
   nome: string;
   cpf: string;
   telefone: string | null;

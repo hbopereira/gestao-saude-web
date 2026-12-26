@@ -17,7 +17,7 @@ import { cnsValido, formatarCns, preenchido } from '../../util/validacoes';
 import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
 import { UsuarioService } from './usuario.service';
 import { ErroCampoDirective } from '../../templates/erro-campo/erro-campo.directive';
-import { CamposComErro, camposComErro, textoErro } from '../../util/erros';
+import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../util/erros';
 
 @Component({
   selector: 'app-usuario',
@@ -217,5 +217,8 @@ export class UsuarioComponent implements OnInit {
 
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
+    if (alteradoPorOutro(e)) {
+      this.carregar();
+    }
   }
 }

@@ -12,7 +12,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { preenchido } from '../../../util/validacoes';
 import { UnidadeSaudeService } from './unidade-saude.service';
 import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
-import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
+import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-unidade-saude',
@@ -162,5 +162,8 @@ export class UnidadeSaudeComponent implements OnInit {
 
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
+    if (alteradoPorOutro(e)) {
+      this.carregar();
+    }
   }
 }

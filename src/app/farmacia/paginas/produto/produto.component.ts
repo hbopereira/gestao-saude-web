@@ -13,7 +13,7 @@ import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.compo
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
-import { CamposComErro, camposComErro, textoErro } from '../../../util/erros';
+import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-produto',
@@ -216,5 +216,8 @@ export class ProdutoComponent implements OnInit {
 
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
+    if (alteradoPorOutro(e)) {
+      this.carregar();
+    }
   }
 }

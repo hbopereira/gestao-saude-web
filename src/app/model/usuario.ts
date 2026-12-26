@@ -10,6 +10,8 @@ export interface UsuarioLogado {
 // Cadastro de usuários (tela do admin)
 export interface Usuario {
   id?: number;
+  // Devolvida à API ao salvar, para não apagar a alteração de outra pessoa
+  versao?: number;
   nome: string;
   login: string;
   senha?: string | null;

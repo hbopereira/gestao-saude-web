@@ -22,7 +22,7 @@ export class ConfiguracaoInternacaoService {
   }
 
   salvarLeito(leito: Leito): Observable<Leito> {
-    const dados = { setor: leito.setor.trim(), nome: leito.nome.trim(), ativo: leito.ativo ?? true };
+    const dados = { setor: leito.setor.trim(), nome: leito.nome.trim(), ativo: leito.ativo ?? true, versao: leito.versao };
     return leito.id ? this.http.put<Leito>(`${API_URL}/leitos/${leito.id}`, dados) : this.http.post<Leito>(`${API_URL}/leitos`, dados);
   }
 

@@ -14,7 +14,7 @@ import { cnsValido, cpfValido, formatarCns, formatarCpf, formatarTelefone, hoje,
 import { DadosSusComponent } from './components/dados-sus/dados-sus.component';
 import { PacienteService } from './paciente.service';
 import { ErroCampoDirective } from '../../templates/erro-campo/erro-campo.directive';
-import { CamposComErro, camposComErro, textoErro } from '../../util/erros';
+import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../util/erros';
 
 @Component({
   selector: 'app-paciente',
@@ -191,5 +191,8 @@ export class PacienteComponent implements OnInit {
 
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
+    if (alteradoPorOutro(e)) {
+      this.carregar();
+    }
   }
 }

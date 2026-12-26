@@ -78,4 +78,17 @@ describe('FornecedorComponent', () => {
     http.expectOne((r) => r.method === 'POST').flush({});
     http.expectOne((r) => r.method === 'GET').flush(LISTA_VAZIA);
   });
+
+  it('deve devolver a versão e buscar os dados atuais quando outra pessoa alterou', () => {
+    component.editarFornecedor({ id: 1, versao: 3, razaoSocial: 'Distribuidora', nomeFantasia: null, cnpj: '11222333000181', telefone: null, email: null });
+    component.salvarFornecedor();
+    const requisicao = http.expectOne({ method: 'PUT', url: '/api/fornecedores/1' });
+    expect(requisicao.request.body.versao).toBe(3);
+    requisicao.flush({ detail: 'Outra pessoa alterou este cadastro', codigo: 'ALTERADO' }, { status: 409, statusText: 'Conflict' });
+
+    http.expectOne((r) => r.method === 'GET').flush(LISTA_VAZIA);
+    // O que foi digitado continua na tela
+    expect(component.editandoId).toBe(1);
+    expect(component.novoFornecedor.razaoSocial).toBe('Distribuidora');
+  });
 });
