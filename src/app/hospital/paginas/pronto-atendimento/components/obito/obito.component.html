@@ -1,0 +1,17 @@
+<div class="border rounded p-3 mt-3">
+  <div class="alert alert-warning py-2">
+    Confira o nome: <strong>{{ paciente() }}</strong>. Medicações e exames pendentes serão cancelados.
+  </div>
+  <div class="row g-3">
+    <div class="col-sm-6">
+      <label class="form-label" for="obitoEm">Data e hora do óbito</label>
+      <input id="obitoEm" type="datetime-local" class="form-control" [max]="agora" [appErroCampo]="campos()['obitoEm']" [(ngModel)]="dados().em">
+    </div>
+    <div class="col-sm-6">
+      <label class="form-label" for="declaracaoObito">Nº da declaração de óbito <span class="opcional">(pode informar depois)</span></label>
+      <input id="declaracaoObito" type="text" class="form-control" maxlength="20" autocomplete="off" [appErroCampo]="campos()['declaracaoObito']"
+        [(ngModel)]="dados().declaracao">
+    </div>
+  </div>
+  <div class="form-text">A Declaração de Óbito oficial continua sendo feita no formulário próprio. Aqui fica só o número.</div>
+</div>

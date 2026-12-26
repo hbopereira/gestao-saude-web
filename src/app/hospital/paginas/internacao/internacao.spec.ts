@@ -115,6 +115,7 @@ describe('Internação', () => {
     responder('/api/internacoes/5/evolucoes', pagina([]));
     http.match((r) => r.url === '/api/medicacoes').forEach((r) => r.flush(pagina([])));
     http.match((r) => r.url === '/api/pronto-atendimento/1/historico').forEach((r) => r.flush(pagina([])));
+    http.match((r) => ['/api/exames', '/api/documentos'].includes(r.url)).forEach((r) => r.flush(pagina([])));
     fixture.detectChanges();
     return fixture;
   };
@@ -177,9 +178,11 @@ describe('Internação', () => {
     c.saida.conduta = 'OBITO';
     expect(c.falta()).toContain('diagnóstico');
     c.saida.diagnostico = 'Pneumonia';
+    expect(c.falta()).toContain('hora do óbito');
+    c.saida.obito.em = '2026-12-24T08:00';
     c.confirmar();
     const envio = http.expectOne('/api/internacoes/5/saida');
-    expect(envio.request.body).toMatchObject({ conduta: 'OBITO', avaliacao: 'Melhorou', receita: null, retorno: null, transferencia: null, medicacoes: null });
+    expect(envio.request.body).toMatchObject({ conduta: 'OBITO', obitoEm: '2026-12-24T08:00', declaracaoObito: null, avaliacao: 'Melhorou', receita: null, retorno: null, transferencia: null, medicacoes: null });
     envio.flush(null);
   });
 

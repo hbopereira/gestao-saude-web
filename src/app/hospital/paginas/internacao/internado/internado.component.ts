@@ -13,14 +13,19 @@ import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';
 import { hoje, preenchido } from '../../../../util/validacoes';
 import { Dia, FichaInternacao, Prescricao } from '../../../model/internacao';
+import { TipoFolha } from '../../../model/impresso';
 import { diaInternacao, textoPrescricao } from '../../../util/internacao';
 import { ListaPaginada } from '../../../util/lista-paginada';
 import { horaOuDia, idade } from '../../../util/tempo';
+import { DocumentoImpressoComponent } from '../../documento/components/documento-impresso/documento-impresso.component';
+import { DocumentosAtendimentoComponent } from '../../documento/components/documentos-atendimento/documentos-atendimento.component';
+import { ExamesAtendimentoComponent } from '../../exame/components/exames-atendimento/exames-atendimento.component';
 import { ListaMedicacaoComponent } from '../../medicacao/components/lista-medicacao/lista-medicacao.component';
 import { FiltroMedicacao } from '../../medicacao/medicacao.service';
 import { HistoricoComponent } from '../../pronto-atendimento/components/historico/historico.component';
 import { ReceitaImpressaComponent } from '../../pronto-atendimento/components/receita-impressa/receita-impressa.component';
 import { EscolherLeitoComponent } from '../components/escolher-leito/escolher-leito.component';
+import { FolhaInternacaoComponent } from '../components/folha-internacao/folha-internacao.component';
 import { MedirSinaisComponent } from '../components/medir-sinais/medir-sinais.component';
 import { PrescricaoDiaComponent } from '../components/prescricao-dia/prescricao-dia.component';
 import { RegistrosComponent } from '../components/registros/registros.component';
@@ -30,8 +35,9 @@ import { InternacaoService } from '../internacao.service';
 // A ficha do internado: o médico registra o dia e prescreve; a enfermagem mede e troca de leito
 @Component({
   selector: 'app-internado',
-  imports: [DatePipe, EscolherLeitoComponent, EstornoComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent, MedirSinaisComponent, NgFor,
-    NgIf, PaginacaoComponent, PrescricaoDiaComponent, ReceitaImpressaComponent, RegistrosComponent, RouterLink, SaidaInternacaoComponent],
+  imports: [DatePipe, DocumentoImpressoComponent, DocumentosAtendimentoComponent, EscolherLeitoComponent, EstornoComponent, ExamesAtendimentoComponent,
+    FolhaInternacaoComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent, MedirSinaisComponent, NgFor, NgIf, PaginacaoComponent,
+    PrescricaoDiaComponent, ReceitaImpressaComponent, RegistrosComponent, RouterLink, SaidaInternacaoComponent],
   templateUrl: './internado.component.html',
 })
 export class InternadoComponent implements OnInit {
@@ -63,7 +69,11 @@ export class InternadoComponent implements OnInit {
   medindo = false;
   trocandoLeito = false;
   saindo = false;
+  // O que está na tela para imprimir: a receita, uma folha da pasta ou um documento do paciente
   imprimindo = false;
+  folha: TipoFolha | null = null;
+  documento: number | null = null;
+  examePendente = false;
 
   idade = idade;
   horaOuDia = horaOuDia;

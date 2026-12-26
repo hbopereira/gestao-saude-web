@@ -11,6 +11,7 @@ const TAMANHO = 5;
 const TIPOS: Record<EventoHistorico['tipo'], { texto: string; icone: string }> = {
   ATENDIMENTO: { texto: 'Pronto-atendimento', icone: 'bi-clipboard2-pulse' },
   MEDICACAO: { texto: 'Aplicado no hospital', icone: 'bi-bandaid' },
+  EXAME: { texto: 'Exame no hospital', icone: 'bi-droplet' },
   DISPENSACAO: { texto: 'Retirou na farmácia', icone: 'bi-capsule' },
   VIAGEM: { texto: 'Viagem pelo transporte', icone: 'bi-truck-front' },
 };

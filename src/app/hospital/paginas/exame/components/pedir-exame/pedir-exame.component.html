@@ -1,0 +1,53 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloPedirExame">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloPedirExame">Pedir exame</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="fw-semibold">{{ paciente() }}</p>
+
+        <label class="form-label" for="buscaExame">Exame</label>
+        <div class="input-group mb-2">
+          <input #campo id="buscaExame" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="Digite o nome"
+            [(ngModel)]="texto" (ngModelChange)="digitou()" (keydown.enter)="adicionarTexto()">
+          <button type="button" class="btn btn-outline-primary" [disabled]="!texto.trim()" (click)="adicionarTexto()">Adicionar</button>
+        </div>
+        <div class="d-flex flex-wrap gap-1 mb-2" *ngIf="sugestoes.length">
+          <button type="button" class="btn btn-sm" *ngFor="let s of sugestoes" [class.btn-primary]="escolhido(s)" [class.btn-outline-secondary]="!escolhido(s)"
+            [attr.aria-pressed]="escolhido(s)" (click)="alternar(s)">{{ s }}</button>
+          <button type="button" class="btn btn-link btn-sm" *ngIf="temMais" (click)="maisSugestoes()">Ver mais</button>
+        </div>
+        <div class="form-text mb-3">Escolha um ou mais. O que não está na lista pode ser digitado.</div>
+
+        <ng-container *ngIf="escolhidos.length">
+          <div class="form-label">Vão ser pedidos</div>
+          <ul class="list-group mb-3">
+            <li class="list-group-item d-flex justify-content-between align-items-center py-1" *ngFor="let e of escolhidos">
+              {{ e }}
+              <button type="button" class="btn-close" [attr.aria-label]="'Tirar ' + e" (click)="alternar(e)"></button>
+            </li>
+          </ul>
+        </ng-container>
+
+        <label class="form-label" for="motivoExame">Motivo <span class="opcional">(opcional)</span></label>
+        <input id="motivoExame" type="text" class="form-control mb-3" maxlength="255" autocomplete="off" placeholder="Suspeita de pneumonia" [(ngModel)]="motivo">
+        <div class="form-check">
+          <input id="urgente" type="checkbox" class="form-check-input" [(ngModel)]="urgente">
+          <label class="form-check-label" for="urgente">Urgente</label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!valido()" (click)="salvar()">{{ salvando ? 'Aguarde...' : 'Pedir' }}</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

@@ -107,6 +107,10 @@ export class AtendimentoService {
     return this.http.get<ReceitaImpressa>(`${this.url}/consulta/${id}/receita`);
   }
 
+  informarDeclaracaoObito(id: number, numero: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/consulta/${id}/declaracao-obito`, { numero });
+  }
+
   concluir(id: number, consulta: Consulta): Observable<void> {
     return this.http.put<void>(`${this.url}/consulta/${id}`, corpoConsulta(consulta));
   }

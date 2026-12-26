@@ -1,5 +1,5 @@
-import { Component, DestroyRef, OnInit, inject, input, output } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { Component, DestroyRef, OnInit, TemplateRef, inject, input } from '@angular/core';
+import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, interval } from 'rxjs';
@@ -13,19 +13,18 @@ import { AtendimentoService } from '../../atendimento.service';
 
 const ATUALIZAR_A_CADA = 60_000;
 
-// Quem teve alta ou foi transferido desde ontem, com a chegada da ambulância ao destino
+// Quem teve alta ou foi transferido desde ontem, com a chegada da ambulância ao destino.
+// Cada tela passa os próprios botões em [acoes]
 @Component({
   selector: 'app-saidas',
-  imports: [NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [NgFor, NgIf, NgTemplateOutlet, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './saidas.component.html',
 })
 export class SaidasComponent implements OnInit {
   private atendimentoService = inject(AtendimentoService);
   private destroyRef = inject(DestroyRef);
 
-  // Só o médico imprime a receita de novo
-  comReceita = input(false);
-  imprimir = output<number>();
+  acoes = input<TemplateRef<{ $implicit: ItemSaida }>>();
 
   itens: ItemSaida[] = [];
   pagina = 0;

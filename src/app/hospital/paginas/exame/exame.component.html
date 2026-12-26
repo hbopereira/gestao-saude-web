@@ -1,0 +1,18 @@
+<h4 class="mb-3">Exames</h4>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <button type="button" class="nav-link" [class.active]="aba === 'fazer'" [attr.aria-current]="aba === 'fazer' ? 'true' : null" (click)="aba = 'fazer'">
+      Para fazer{{ total === null ? '' : ' (' + total + ')' }}
+    </button>
+  </li>
+  <li class="nav-item">
+    <button type="button" class="nav-link" [class.active]="aba === 'prontos'" [attr.aria-current]="aba === 'prontos' ? 'true' : null" (click)="aba = 'prontos'">
+      Prontos desde ontem
+    </button>
+  </li>
+</ul>
+
+<!-- A primeira lista fica montada na outra aba: é ela que conta quantos faltam -->
+<app-lista-exames [hidden]="aba !== 'fazer'" [filtro]="pendentes" vazio="Nenhum exame para fazer" (atualizada)="total = $event.total"></app-lista-exames>
+<app-lista-exames *ngIf="aba === 'prontos'" [filtro]="prontos" vazio="Nenhum exame pronto desde ontem" (mudou)="voltou()"></app-lista-exames>

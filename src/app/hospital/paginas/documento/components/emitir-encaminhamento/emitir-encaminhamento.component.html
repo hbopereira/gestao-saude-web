@@ -1,0 +1,30 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloEncaminhamento">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloEncaminhamento">Encaminhamento</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="fw-semibold">{{ paciente() }}</p>
+        <label class="form-label" for="especialidade">Para qual especialidade ou serviço</label>
+        <input id="especialidade" type="text" class="form-control mb-3" maxlength="100" autocomplete="off" placeholder="Cardiologia"
+          [appErroCampo]="campos['especialidade']" [(ngModel)]="especialidade">
+        <label class="form-label" for="motivoEncaminhamento">Motivo</label>
+        <textarea id="motivoEncaminhamento" class="form-control mb-3" rows="4" maxlength="1000" [appErroCampo]="campos['motivo']" [(ngModel)]="motivo"></textarea>
+        <label class="form-label" for="observacaoEncaminhamento">Observação <span class="opcional">(opcional)</span></label>
+        <textarea id="observacaoEncaminhamento" class="form-control" rows="2" maxlength="1000" [(ngModel)]="observacao"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!valido()" (click)="salvar()">{{ salvando ? 'Aguarde...' : 'Salvar e imprimir' }}</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

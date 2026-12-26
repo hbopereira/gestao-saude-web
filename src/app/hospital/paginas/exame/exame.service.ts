@@ -1,0 +1,71 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { API_URL } from '../../../constantes/api';
+import { Pagina } from '../../../model/pagina';
+import { Exame, PedidoExame, StatusExame, TipoExame } from '../../model/exame';
+
+export interface FiltroExame {
+  atendimentoId?: number;
+  status?: StatusExame[];
+  desde?: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ExameService {
+  private http = inject(HttpClient);
+  private url = `${API_URL}/exames`;
+  private tiposUrl = `${API_URL}/tipos-exame`;
+
+  // Os que faltam vêm primeiro, com os urgentes na frente
+  listar(pagina: number, tamanho: number, filtro: FiltroExame): Observable<Pagina<Exame>> {
+    let params = new HttpParams().set('page', pagina).set('size', tamanho);
+    if (filtro.atendimentoId) {
+      params = params.set('atendimentoId', filtro.atendimentoId);
+    }
+    if (filtro.status) {
+      params = params.set('status', filtro.status.join(','));
+    }
+    if (filtro.desde) {
+      params = params.set('desde', filtro.desde);
+    }
+    return this.http.get<Pagina<Exame>>(this.url, { params });
+  }
+
+  pedir(pedido: PedidoExame): Observable<void> {
+    return this.http.post<void>(this.url, pedido);
+  }
+
+  marcarFeito(id: number): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/feito`, {});
+  }
+
+  informarResultado(id: number, resultado: string, prontoEm: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/resultado`, { resultado, prontoEm });
+  }
+
+  cancelar(id: number, motivo: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/cancelamento`, { motivo });
+  }
+
+  anularResultado(id: number, motivo: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/anulacao`, { motivo });
+  }
+
+  // Para escolher no pedido
+  buscarTipos(busca: string, pagina: number): Observable<Pagina<{ id: number; nome: string }>> {
+    const params = new HttpParams().set('page', pagina).set('size', 10).set('sort', 'nome,asc').set('ativo', true).set('busca', busca.trim());
+    return this.http.get<Pagina<{ id: number; nome: string }>>(`${this.tiposUrl}/resumos`, { params });
+  }
+
+  tipos(pagina: number, tamanho: number): Observable<Pagina<TipoExame>> {
+    const params = new HttpParams().set('page', pagina).set('size', tamanho).append('sort', 'ativo,desc').append('sort', 'nome,asc');
+    return this.http.get<Pagina<TipoExame>>(this.tiposUrl, { params });
+  }
+
+  salvarTipo(tipo: TipoExame): Observable<TipoExame> {
+    const dados = { nome: tipo.nome.trim(), ativo: tipo.ativo ?? true, versao: tipo.versao };
+    return tipo.id ? this.http.put<TipoExame>(`${this.tiposUrl}/${tipo.id}`, dados) : this.http.post<TipoExame>(this.tiposUrl, dados);
+  }
+}

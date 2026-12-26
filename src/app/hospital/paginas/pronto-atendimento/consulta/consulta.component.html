@@ -1,6 +1,9 @@
 <app-receita-impressa *ngIf="imprimindo as id; else atendimento" [atendimentoId]="id" (fechada)="imprimindo = null"></app-receita-impressa>
 
 <ng-template #atendimento>
+<app-documento-impresso *ngIf="documento as id" [documentoId]="id" (fechada)="documento = null"></app-documento-impresso>
+<!-- Escondido, e não desmontado: o que o médico está digitando não se perde ao imprimir -->
+<div [hidden]="documento">
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
   <h4 class="mb-0">Atendimento médico</h4>
   <div class="d-flex flex-wrap align-items-end gap-2">
@@ -77,6 +80,10 @@
       <app-lista-medicacao [filtro]="filtro" [comPaciente]="false" [acoes]="acoesMedicacao" vazio="Nada prescrito"></app-lista-medicacao>
     </div>
 
+    <app-exames-atendimento class="d-block mt-4" [atendimentoId]="ficha.id" [paciente]="ficha.paciente.nome" (pendentes)="examePendente = $event"></app-exames-atendimento>
+    <app-documentos-atendimento class="d-block mt-4" [atendimentoId]="ficha.id" [paciente]="ficha.paciente.nome" [chegadaEm]="ficha.chegadaEm" [cid]="c.cid"
+      (imprimir)="documento = $event"></app-documentos-atendimento>
+
     <fieldset class="mt-4">
       <legend class="form-label fs-6">Próximo passo</legend>
       <div class="d-flex flex-wrap gap-2">
@@ -91,6 +98,11 @@
 
     <app-prescricao *ngIf="c.conduta === 'MEDICACAO'" [itens]="c.medicacoes" [alergias]="ficha.paciente.alergias"></app-prescricao>
     <app-transferencia *ngIf="c.conduta === 'TRANSFERENCIA'" [dados]="c.transferencia" [situacao]="ambulancia"></app-transferencia>
+
+    <app-obito *ngIf="c.conduta === 'OBITO'" [dados]="c.obito" [paciente]="ficha.paciente.nome" [campos]="campos"></app-obito>
+    <div class="alert alert-warning py-2 mt-3" *ngIf="examePendente && (c.conduta === 'ALTA' || c.conduta === 'TRANSFERENCIA')">
+      Há exame sem resultado. O que ainda não foi feito será cancelado; o resto fica na tela Exames até sair o resultado.
+    </div>
 
     <app-alta *ngIf="c.conduta === 'ALTA'" [dados]="c.alta" [alergias]="ficha.paciente.alergias"></app-alta>
 
@@ -115,6 +127,17 @@
 
 <!-- FILAS -->
 <ng-container *ngIf="!ficha && !carregando">
+  <div class="card mb-4" *ngIf="documentosDe as s">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">{{ s.senha }} · {{ s.pacienteNome }}</h5>
+        <button type="button" class="btn-close" aria-label="Fechar documentos" (click)="documentosDe = null"></button>
+      </div>
+      <app-documentos-atendimento [atendimentoId]="s.id" [paciente]="s.pacienteNome" [chegadaEm]="s.chegadaEm" [saidaEm]="s.encerradoEm"
+        (imprimir)="documento = $event"></app-documentos-atendimento>
+    </div>
+  </div>
+
   <h6>Esperando médico</h6>
   <app-fila [status]="esperando" [acoes]="acoes" vazio="Ninguém esperando o médico"></app-fila>
   <h6 class="mt-4">Em atendimento com outro médico</h6>
@@ -122,8 +145,9 @@
   <h6 class="mt-4">Em observação ou esperando ambulância</h6>
   <app-fila [status]="observando" [acoes]="acoes" vazio="Ninguém em observação"></app-fila>
   <h6 class="mt-4">Altas e transferências desde ontem</h6>
-  <app-saidas [comReceita]="true" (imprimir)="imprimindo = $event"></app-saidas>
+  <app-saidas [acoes]="acoesSaida"></app-saidas>
 </ng-container>
+</div>
 </ng-template>
 
 <ng-template #acoes let-item>
@@ -132,6 +156,22 @@
     {{ item.status === 'AGUARDANDO_MEDICO' ? 'Atender' : 'Reavaliar' }}
   </button>
 </ng-template>
+
+<ng-template #acoesSaida let-s>
+  <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="s.semDeclaracaoObito" (click)="declarando = s"
+    [attr.aria-label]="'Informar o número da declaração de óbito de ' + s.pacienteNome">Informar declaração</button>
+  <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="s.comReceita" (click)="imprimindo = s.id"
+    [attr.aria-label]="'Imprimir a receita de ' + s.pacienteNome">
+    <i class="bi bi-printer" aria-hidden="true"></i>
+    Receita
+  </button>
+  <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="!s.digitadoPor" (click)="abrirDocumentos(s)"
+    [attr.aria-label]="'Documentos de ' + s.pacienteNome">Documentos</button>
+  <a class="btn btn-outline-secondary btn-sm" *ngIf="s.internacaoId" [routerLink]="['/hospital/internacao', s.internacaoId]"
+    [attr.aria-label]="'Abrir a internação de ' + s.pacienteNome">Internação</a>
+</ng-template>
+
+<app-declaracao-obito *ngIf="declarando as s" [item]="s" (salva)="declaracaoSalva()" (fechada)="declarando = null"></app-declaracao-obito>
 
 <ng-template #acaoAssumir let-item>
   <button class="btn btn-outline-primary btn-sm" (click)="abrirAssumir(item)" [disabled]="salvando"

@@ -1,0 +1,39 @@
+<div class="card">
+  <div class="card-body">
+    <h6 class="card-title">Exames</h6>
+    <p class="text-muted small">A lista que aparece para o médico ao pedir um exame. Ele também pode digitar um que não esteja aqui.</p>
+    <div class="row g-3 align-items-end mb-3">
+      <div class="col-md-8">
+        <label class="form-label" for="nomeExame">Nome do exame</label>
+        <input id="nomeExame" [appErroCampo]="campos['nome']" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="Hemograma"
+          [(ngModel)]="tipo.nome" (keydown.enter)="salvar()">
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-primary" (click)="salvar()" [disabled]="!valido()">{{ tipo.id ? 'Atualizar' : 'Adicionar' }}</button>
+        <button class="btn btn-outline-secondary" *ngIf="tipo.id" (click)="editar({ nome: '' })">Voltar</button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table appTabelaCartoes class="table table-bordered align-middle">
+        <thead class="table-light"><tr><th>Exame</th><th>Situação</th><th class="text-center">Ações</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let t of tipos.itens">
+            <td>{{ t.nome }}</td>
+            <td><span class="badge" [class]="t.ativo ? 'text-bg-success' : 'text-bg-secondary'">{{ t.ativo ? 'Ativo' : 'Inativo' }}</span></td>
+            <td class="text-center">
+              <div class="d-flex flex-wrap gap-1 justify-content-center">
+                <button class="btn btn-outline-primary btn-sm" (click)="editar(t)" [attr.aria-label]="'Editar ' + t.nome">Editar</button>
+                <button class="btn btn-sm" [class]="t.ativo ? 'btn-outline-danger' : 'btn-outline-success'" (click)="mudarSituacao(t)" [disabled]="salvando"
+                  [attr.aria-label]="(t.ativo ? 'Inativar ' : 'Ativar ') + t.nome">{{ t.ativo ? 'Inativar' : 'Ativar' }}</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!tipos.itens.length"><td colspan="3" class="text-center">{{ tipos.carregando ? 'Carregando...' : tipos.erro || 'Nenhum exame na lista' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <app-paginacao [pagina]="tipos.pagina" [totalPaginas]="tipos.totalPaginas" [totalRegistros]="tipos.totalRegistros" descricao="exames"
+      (mudarPagina)="tipos.ir($event)"></app-paginacao>
+  </div>
+</div>

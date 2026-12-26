@@ -8,6 +8,7 @@ import { Consulta } from '../../model/atendimento';
 import {
   Dia, Evolucao, FichaInternacao, ItemEspera, ItemLeito, Medicao, NovaPrescricao, Plantao, Prescricao, ResumoPlantao, SinaisMedidos, Tarefa,
 } from '../../model/internacao';
+import { FolhaEvolucao, FolhaPrescricao, FolhaResumo } from '../../model/impresso';
 import { corpoConsulta } from '../../util/conduta';
 
 @Injectable({ providedIn: 'root' })
@@ -98,6 +99,20 @@ export class InternacaoService {
 
   cancelarTransferencia(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}/transferencia`);
+  }
+
+  // As folhas para imprimir
+  folhaPrescricao(id: number): Observable<FolhaPrescricao> {
+    return this.http.get<FolhaPrescricao>(`${this.url}/${id}/impressos/prescricao`);
+  }
+
+  folhaEvolucao(id: number, inicio: string, fim: string): Observable<FolhaEvolucao> {
+    const params = new HttpParams().set('inicio', inicio).set('fim', fim);
+    return this.http.get<FolhaEvolucao>(`${this.url}/${id}/impressos/evolucao`, { params });
+  }
+
+  folhaResumo(id: number): Observable<FolhaResumo> {
+    return this.http.get<FolhaResumo>(`${this.url}/${id}/impressos/resumo`);
   }
 
   plantaoAtual(): Observable<ResumoPlantao> {

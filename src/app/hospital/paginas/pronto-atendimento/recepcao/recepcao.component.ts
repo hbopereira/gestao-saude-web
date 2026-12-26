@@ -10,8 +10,11 @@ import { EstornoComponent } from '../../../../templates/estorno/estorno.componen
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';
 import { formatarCns, formatarCpf, preenchido } from '../../../../util/validacoes';
+import { ItemSaida } from '../../../model/alta';
 import { ItemFila, ResumoAtendimentos, StatusAtendimento } from '../../../model/atendimento';
 import { ConfiguracaoHospitalService } from '../../configuracao-hospital/configuracao-hospital.service';
+import { DocumentoImpressoComponent } from '../../documento/components/documento-impresso/documento-impresso.component';
+import { EmitirComparecimentoComponent } from '../../documento/components/emitir-comparecimento/emitir-comparecimento.component';
 import { ListaRetornoComponent } from '../../retorno/components/lista-retorno/lista-retorno.component';
 import { AtendimentoService } from '../atendimento.service';
 import { FilaComponent } from '../components/fila/fila.component';
@@ -20,8 +23,8 @@ import { NovoPacienteComponent } from '../components/novo-paciente/novo-paciente
 
 @Component({
   selector: 'app-recepcao',
-  imports: [BuscaSelectComponent, EstornoComponent, FilaComponent, FormsModule, ListaRetornoComponent, NgFor, NgIf, NovoPacienteComponent,
-    SaidasComponent],
+  imports: [BuscaSelectComponent, DocumentoImpressoComponent, EmitirComparecimentoComponent, EstornoComponent, FilaComponent, FormsModule,
+    ListaRetornoComponent, NgFor, NgIf, NovoPacienteComponent, SaidasComponent],
   templateUrl: './recepcao.component.html',
 })
 export class RecepcaoComponent implements OnInit {
@@ -49,6 +52,10 @@ export class RecepcaoComponent implements OnInit {
   cadastrando = false;
   queixa = '';
   salvando = false;
+
+  // Declaração de comparecimento: de quem é, e a que está na tela para imprimir
+  declarando: { id: number; pacienteNome: string; chegadaEm: string; encerradoEm: string | null } | null = null;
+  documento: number | null = null;
 
   desistindo: ItemFila | null = null;
   salvandoDesistencia = false;
@@ -100,6 +107,18 @@ export class RecepcaoComponent implements OnInit {
         this.salvando = false;
       },
     });
+  }
+
+  abrirComparecimento(item: ItemFila | ItemSaida): void {
+    this.toast.limpar();
+    this.declarando = {
+      id: item.id, pacienteNome: item.pacienteNome, chegadaEm: item.chegadaEm, encerradoEm: 'encerradoEm' in item ? item.encerradoEm : null,
+    };
+  }
+
+  comparecimentoEmitido(id: number): void {
+    this.declarando = null;
+    this.documento = id;
   }
 
   podeDesistir(item: ItemFila): boolean {

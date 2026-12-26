@@ -1,0 +1,66 @@
+<div class="alert alert-danger" role="alert" *ngIf="erro">
+  {{ erro }} A lista pode estar desatualizada.
+</div>
+
+<div class="table-responsive">
+  <table appTabelaCartoes class="table table-bordered align-middle">
+
+    <thead class="table-light">
+      <tr>
+        <th *ngIf="comPaciente()">Paciente</th>
+        <th>Exame</th>
+        <th>Situação</th>
+        <th class="text-center">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let e of itens; trackBy: porId">
+        <td *ngIf="comPaciente()">
+          <span class="fw-semibold">{{ e.senha }}</span> · {{ e.pacienteNome }}
+          <div class="small text-muted fw-normal" *ngIf="e.leito">{{ e.setor }}, {{ e.leito }}</div>
+        </td>
+        <td>
+          <span class="fw-semibold">{{ e.nome }}</span>
+          <span class="badge text-bg-danger ms-1" *ngIf="e.urgente && pendente(e)">Urgente</span>
+          <div class="small" *ngIf="e.motivo">{{ e.motivo }}</div>
+          <div class="small text-muted fw-normal">Pedido {{ horaOuDia(e.pedidoEm) }}, {{ e.pedidoPor }}</div>
+        </td>
+        <td>
+          <span class="badge" [class]="status[e.status].classe">{{ status[e.status].descricao }}</span>
+          <div *ngIf="e.resultado" [class.text-decoration-line-through]="e.status === 'ANULADO'" style="white-space: pre-line">{{ e.resultado }}</div>
+          <div class="small text-muted fw-normal" *ngIf="e.prontoEm">{{ horaOuDia(e.prontoEm) }}, {{ e.resultadoPor }}</div>
+          <div class="small text-muted fw-normal" *ngIf="e.status === 'FEITO' && e.feitoEm">Feito {{ horaOuDia(e.feitoEm) }}</div>
+          <div class="small text-muted fw-normal" *ngIf="e.motivoEncerrado">Motivo: {{ e.motivoEncerrado }}</div>
+        </td>
+        <td class="text-center">
+          <div class="d-flex flex-wrap gap-1 justify-content-center">
+            <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="e.status === 'PEDIDO'" (click)="marcarFeito(e)" [disabled]="salvando"
+              [attr.aria-label]="'Marcar ' + e.nome + ' de ' + e.pacienteNome + ' como feito'">Feito</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="pendente(e)" (click)="informando = e"
+              [attr.aria-label]="'Informar o resultado de ' + e.nome + ' de ' + e.pacienteNome">Resultado</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="podeCancelar && pendente(e)" (click)="abrirEncerrar(e)"
+              [attr.aria-label]="'Cancelar ' + e.nome + ' de ' + e.pacienteNome">Cancelar</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="podeAnular(e)" (click)="abrirEncerrar(e)"
+              [attr.aria-label]="'Anular o resultado de ' + e.nome + ' de ' + e.pacienteNome">Anular</button>
+          </div>
+        </td>
+      </tr>
+
+      <tr *ngIf="itens.length === 0">
+        <td [attr.colspan]="comPaciente() ? 4 : 3" class="text-center">{{ carregando ? 'Carregando...' : vazio() }}</td>
+      </tr>
+    </tbody>
+
+  </table>
+</div>
+
+<app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="exames" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+
+<app-informar-resultado *ngIf="informando as e" [exame]="e" (salvo)="resultadoSalvo()" (fechada)="informando = null"></app-informar-resultado>
+
+<app-estorno *ngIf="encerrando as e" [titulo]="e.status === 'PRONTO' ? 'Anular resultado' : 'Cancelar exame'" rotuloMotivo="Motivo"
+  [acao]="e.status === 'PRONTO' ? 'Anular' : 'Cancelar exame'"
+  [descricao]="e.nome + ', ' + e.pacienteNome + (e.status === 'PRONTO' ? '. O exame volta a esperar o resultado certo.' : '. Sai da lista de exames para fazer.')"
+  [salvando]="salvando" [erro]="erroMotivo" (confirmar)="encerrar($event)" (cancelar)="encerrando = null"></app-estorno>

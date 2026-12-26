@@ -2,6 +2,7 @@ import { Component, OnInit, inject, viewChild } from '@angular/core';
 import { DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 
 import { EstornoComponent } from '../../../../templates/estorno/estorno.component';
@@ -10,17 +11,23 @@ import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';
 import { preenchido } from '../../../../util/validacoes';
 import { CONDUTAS, RISCOS } from '../../../constantes/hospital';
+import { ItemSaida } from '../../../model/alta';
 import { Consulta, FichaAtendimento, ItemFila, SituacaoAmbulancia, StatusAtendimento } from '../../../model/atendimento';
 import { Medicacao } from '../../../model/medicacao';
-import { altaValida, novaAlta, novaTransferencia, transferenciaValida } from '../../../util/conduta';
+import { altaValida, novaAlta, novaTransferencia, novoObito, transferenciaValida } from '../../../util/conduta';
 import { horaOuDia, idade } from '../../../util/tempo';
+import { DocumentoImpressoComponent } from '../../documento/components/documento-impresso/documento-impresso.component';
+import { DocumentosAtendimentoComponent } from '../../documento/components/documentos-atendimento/documentos-atendimento.component';
+import { ExamesAtendimentoComponent } from '../../exame/components/exames-atendimento/exames-atendimento.component';
 import { ListaMedicacaoComponent } from '../../medicacao/components/lista-medicacao/lista-medicacao.component';
 import { FiltroMedicacao, MedicacaoService } from '../../medicacao/medicacao.service';
 import { AtendimentoService } from '../atendimento.service';
 import { AltaComponent } from '../components/alta/alta.component';
 import { AssumirComponent } from '../components/assumir/assumir.component';
+import { DeclaracaoObitoComponent } from '../components/declaracao-obito/declaracao-obito.component';
 import { FilaComponent } from '../components/fila/fila.component';
 import { HistoricoComponent } from '../components/historico/historico.component';
+import { ObitoComponent } from '../components/obito/obito.component';
 import { PrescricaoComponent } from '../components/prescricao/prescricao.component';
 import { ReceitaImpressaComponent } from '../components/receita-impressa/receita-impressa.component';
 import { SaidasComponent } from '../components/saidas/saidas.component';
@@ -31,8 +38,9 @@ const CHAVE_LOCAL = 'gestao-saude.local-consulta';
 // Fila e atendimento do médico na mesma tela
 @Component({
   selector: 'app-consulta',
-  imports: [AltaComponent, AssumirComponent, DecimalPipe, ErroCampoDirective, EstornoComponent, FilaComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent,
-    NgFor, NgIf, PrescricaoComponent, ReceitaImpressaComponent, SaidasComponent, TransferenciaComponent],
+  imports: [AltaComponent, AssumirComponent, DecimalPipe, DeclaracaoObitoComponent, DocumentoImpressoComponent, DocumentosAtendimentoComponent, ErroCampoDirective,
+    EstornoComponent, ExamesAtendimentoComponent, FilaComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent, NgFor, NgIf, ObitoComponent,
+    PrescricaoComponent, ReceitaImpressaComponent, RouterLink, SaidasComponent, TransferenciaComponent],
   templateUrl: './consulta.component.html',
 })
 export class ConsultaComponent implements OnInit {
@@ -43,6 +51,7 @@ export class ConsultaComponent implements OnInit {
   private listaMedicacao = viewChild(ListaMedicacaoComponent);
   private prescricao = viewChild(PrescricaoComponent);
   private alta = viewChild(AltaComponent);
+  private saidas = viewChild(SaidasComponent);
 
   esperando: StatusAtendimento[] = ['AGUARDANDO_MEDICO'];
   atendendo: StatusAtendimento[] = ['EM_ATENDIMENTO'];
@@ -72,6 +81,12 @@ export class ConsultaComponent implements OnInit {
 
   // Atendimento da receita que está na tela para imprimir
   imprimindo: number | null = null;
+  // Atestado, comparecimento ou encaminhamento na tela para imprimir
+  documento: number | null = null;
+  // Quem já saiu e voltou para pedir um documento, ou espera a declaração de óbito
+  documentosDe: ItemSaida | null = null;
+  declarando: ItemSaida | null = null;
+  examePendente = false;
 
   ngOnInit(): void {
     // Recarregou a página no meio de um atendimento: volta para ele
@@ -126,6 +141,7 @@ export class ConsultaComponent implements OnInit {
     return !!c?.conduta && preenchido(c.avaliacao) && (!this.exigeDiagnostico() || preenchido(c.diagnostico))
       && (c.conduta !== 'MEDICACAO' || (c.medicacoes.length > 0 && !this.prescricao()?.emEdicao()))
       && (c.conduta !== 'TRANSFERENCIA' || transferenciaValida(c.transferencia))
+      && (c.conduta !== 'OBITO' || !!c.obito.em)
       && (c.conduta !== 'ALTA' || (altaValida(c.alta) && !this.alta()?.emEdicao()));
   }
 
@@ -143,12 +159,13 @@ export class ConsultaComponent implements OnInit {
   }
 
   exigeDiagnostico(): boolean {
-    return ['ALTA', 'TRANSFERENCIA', 'INTERNACAO'].includes(this.consulta?.conduta ?? '');
+    return ['ALTA', 'TRANSFERENCIA', 'INTERNACAO', 'OBITO'].includes(this.consulta?.conduta ?? '');
   }
 
   rotuloConcluir(): string {
     const c = this.consulta;
     return c?.conduta === 'MEDICACAO' ? 'Enviar para a enfermagem' : c?.conduta === 'INTERNACAO' ? 'Pedir internação'
+      : c?.conduta === 'OBITO' ? 'Registrar óbito'
       : c?.conduta === 'TRANSFERENCIA' && !c.transferencia.externa ? 'Pedir ambulância' : 'Concluir';
   }
 
@@ -159,11 +176,22 @@ export class ConsultaComponent implements OnInit {
       case 'MEDICACAO': return `Medicação da senha ${senha} enviada para a enfermagem.`;
       case 'ALTA': return `Alta da senha ${senha} registrada.${c.alta.receita.length ? ' A farmácia já recebeu a receita.' : ''}`;
       case 'INTERNACAO': return `Internação da senha ${senha} pedida. O paciente está na tela Leitos.`;
+      case 'OBITO': return `Óbito de ${this.ficha!.paciente.nome} registrado.`;
       case 'OBSERVACAO': return `Senha ${senha} em observação.`;
       case 'TRANSFERENCIA': return c.transferencia.externa ? `Atendimento da senha ${senha} encerrado.`
         : `Transferência da senha ${senha} pedida ao transporte.`;
       default: return `Atendimento da senha ${senha} encerrado.`;
     }
+  }
+
+  abrirDocumentos(saida: ItemSaida): void {
+    this.documentosDe = saida;
+    window.scrollTo({ top: 0 });
+  }
+
+  declaracaoSalva(): void {
+    this.declarando = null;
+    this.saidas()?.carregar();
   }
 
   abrirSuspensao(medicacao: Medicacao): void {
@@ -238,9 +266,11 @@ export class ConsultaComponent implements OnInit {
   private abrir(ficha: FichaAtendimento | null): void {
     this.ficha = ficha;
     this.campos = {};
+    this.documentosDe = null;
+    this.examePendente = false;
     this.consulta = ficha && {
       avaliacao: ficha.avaliacao ?? '', diagnostico: ficha.diagnostico, cid: ficha.cid, orientacoes: ficha.orientacoes, conduta: null,
-      medicacoes: [], transferencia: novaTransferencia(ficha.transferenciaDestino ?? ''), alta: novaAlta(),
+      medicacoes: [], transferencia: novaTransferencia(ficha.transferenciaDestino ?? ''), alta: novaAlta(), obito: novoObito(),
     };
     // Só quem já passou por um médico tem conduta anterior
     this.jaPrescrito = ficha?.conduta ? { atendimentoId: ficha.id } : null;

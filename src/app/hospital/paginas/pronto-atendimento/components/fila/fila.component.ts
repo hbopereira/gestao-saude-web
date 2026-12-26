@@ -91,6 +91,10 @@ export class FilaComponent implements OnInit {
     this.carregar();
   }
 
+  textoExames(item: ItemFila): string {
+    return item.exames === 1 ? (item.examesProntos ? 'Exame pronto' : 'Esperando exame') : `${item.examesProntos} de ${item.exames} exames prontos`;
+  }
+
   naEspera(item: ItemFila): boolean {
     return item.status === 'AGUARDANDO_CLASSIFICACAO' || item.status === 'AGUARDANDO_MEDICO';
   }

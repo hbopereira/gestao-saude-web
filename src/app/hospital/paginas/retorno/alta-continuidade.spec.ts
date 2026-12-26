@@ -40,6 +40,7 @@ describe('Alta com continuidade', () => {
     fixture.componentInstance.consulta!.conduta = 'ALTA';
     fixture.detectChanges();
     http.expectOne((r) => r.url === '/api/pronto-atendimento/1/historico').flush(pagina([]));
+    http.match((r) => ['/api/exames', '/api/documentos'].includes(r.url)).forEach((r) => r.flush(pagina([])));
     const alta: AltaComponent = fixture.debugElement.query(By.directive(AltaComponent)).componentInstance;
     return { fixture, tela: fixture.componentInstance, alta };
   };

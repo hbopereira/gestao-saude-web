@@ -121,6 +121,7 @@ export class MenuComponent {
         { titulo: 'Classificação de risco', icone: 'bi-heart-pulse', rota: '/hospital/classificacao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
         { titulo: 'Medicação', icone: 'bi-capsule', rota: '/hospital/medicacao', perfis: [ADMIN, ENFERMAGEM] },
+        { titulo: 'Exames', icone: 'bi-droplet', rota: '/hospital/exames', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Leitos', icone: 'bi-grid-3x3-gap', rota: '/hospital/leitos', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Internados', icone: 'bi-list-check', rota: '/hospital/enfermagem', perfis: [ADMIN, ENFERMAGEM] },
         { titulo: 'Passagem de plantão', icone: 'bi-arrow-left-right', rota: '/hospital/plantao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },

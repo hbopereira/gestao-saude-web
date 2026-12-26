@@ -8,6 +8,7 @@ export const CADASTROS = [
   { valor: 'Fornecedor', descricao: 'Fornecedor' },
   { valor: 'UnidadeSaude', descricao: 'Unidade de saúde' },
   { valor: 'Leito', descricao: 'Leito' },
+  { valor: 'TipoExame', descricao: 'Exame da lista' },
   { valor: 'Procedimento', descricao: 'Procedimento' },
   { valor: 'Veiculo', descricao: 'Veículo' },
   { valor: 'Motorista', descricao: 'Motorista' },

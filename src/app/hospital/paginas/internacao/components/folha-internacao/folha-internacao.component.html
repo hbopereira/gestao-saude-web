@@ -1,0 +1,129 @@
+<div class="d-flex flex-wrap align-items-end gap-2 mb-3 nao-imprimir">
+  <button type="button" class="btn btn-outline-secondary" (click)="fechada.emit()">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    Voltar
+  </button>
+  <ng-container *ngIf="tipo() === 'evolucao'">
+    <div>
+      <label class="form-label small mb-1" for="inicioFolha">De</label>
+      <input id="inicioFolha" type="date" class="form-control" [max]="hoje" [(ngModel)]="inicio">
+    </div>
+    <div>
+      <label class="form-label small mb-1" for="fimFolha">Até</label>
+      <input id="fimFolha" type="date" class="form-control" [max]="hoje" [(ngModel)]="fim">
+    </div>
+    <button type="button" class="btn btn-outline-primary" (click)="carregar()" [disabled]="!periodoValido() || carregando">Mostrar período</button>
+  </ng-container>
+  <button type="button" class="btn btn-primary" (click)="imprimir()" [disabled]="!cabecalho || carregando">
+    <i class="bi bi-printer" aria-hidden="true"></i>
+    Imprimir ou salvar em PDF
+  </button>
+</div>
+
+<p class="text-muted" *ngIf="carregando && !cabecalho">Carregando a folha...</p>
+
+<section class="bg-white border rounded p-3 folha folha-receita" *ngIf="cabecalho as c">
+  <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
+    <img src="brasao-godoy-moreira.png" alt="" height="64">
+    <div>
+      <div class="small">Prefeitura Municipal de Godoy Moreira - Secretaria Municipal de Saúde</div>
+      <h5 class="mb-0">{{ titulos[tipo()] }}</h5>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <div><strong>Paciente:</strong> {{ c.paciente }}, nascimento {{ c.nascimento | date:'dd/MM/yyyy' }}</div>
+    <div *ngIf="c.cns || c.nomeMae">
+      <span *ngIf="c.cns"><strong>Cartão do SUS:</strong> {{ formatarCns(c.cns) }}. </span><span *ngIf="c.nomeMae"><strong>Mãe:</strong> {{ c.nomeMae }}</span>
+    </div>
+    <div>
+      <span *ngIf="c.leito"><strong>Leito:</strong> {{ c.setor }}, {{ c.leito }}. </span>
+      <span *ngIf="c.internadaEm"><strong>Entrada:</strong> {{ c.internadaEm | date:'dd/MM/yyyy HH:mm' }}. </span>
+      <span *ngIf="c.encerradaEm"><strong>Saída:</strong> {{ c.encerradaEm | date:'dd/MM/yyyy HH:mm' }}</span>
+    </div>
+    <div><strong>Diagnóstico:</strong> {{ c.diagnostico }}<span *ngIf="c.cid"> (CID {{ c.cid }})</span></div>
+    <div><strong>Alergias:</strong> {{ c.alergias || 'não informadas' }}</div>
+  </div>
+
+  <!-- PRESCRIÇÃO -->
+  <ng-container *ngIf="prescricao as p">
+    <p><strong>Dieta e cuidados:</strong> {{ p.cuidados || 'nada escrito' }}. Sinais a cada {{ p.sinaisCadaHoras }} h.</p>
+    <table class="table table-bordered align-middle">
+      <thead class="table-light"><tr><th>Medicamento</th><th style="width: 8rem">Horário</th><th style="width: 9rem">Rubrica</th></tr></thead>
+      <tbody *ngFor="let m of p.medicamentos">
+        <tr *ngFor="let h of m.horarios; let primeiro = first">
+          <td *ngIf="primeiro" [attr.rowspan]="m.horarios.length">
+            <strong>{{ m.nome }}</strong>
+            <div>{{ m.dose }}, {{ descricaoVia(m.via).toLowerCase() }}, {{ intervalo(m) }}</div>
+          </td>
+          <td>{{ h | date:'dd/MM HH:mm' }}</td>
+          <td></td>
+        </tr>
+        <tr *ngIf="!m.horarios.length">
+          <td>
+            <strong>{{ m.nome }}</strong>
+            <div>{{ m.dose }}, {{ descricaoVia(m.via).toLowerCase() }}, {{ intervalo(m) }}</div>
+          </td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tbody>
+      <tbody *ngIf="!p.medicamentos.length"><tr><td colspan="3" class="text-center">Nenhum medicamento valendo</td></tr></tbody>
+    </table>
+    <div class="small">Impressa em {{ p.impressaEm | date:'dd/MM/yyyy HH:mm' }}. O que mudar depois está no sistema.</div>
+    <div class="assinatura" *ngFor="let a of p.assinaturas">
+      {{ a.nome }}
+      <div>{{ a.registro || 'CRM:' }}</div>
+    </div>
+  </ng-container>
+
+  <!-- EVOLUÇÃO -->
+  <ng-container *ngIf="evolucao as e">
+    <p><strong>Período:</strong> {{ e.inicio | date:'dd/MM/yyyy' }} a {{ e.fim | date:'dd/MM/yyyy' }}</p>
+    <table class="table table-bordered">
+      <thead class="table-light"><tr><th style="width: 7rem">Quando</th><th>Registro</th><th style="width: 12rem">Quem</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of e.registros">
+          <td>{{ r.quando | date:'dd/MM HH:mm' }}</td>
+          <td style="white-space: pre-line">{{ r.texto }}</td>
+          <td>{{ quem[r.tipo] }}<div class="small">{{ r.autor.nome }}<span *ngIf="r.autor.registro">, {{ r.autor.registro }}</span></div></td>
+        </tr>
+        <tr *ngIf="!e.registros.length"><td colspan="3" class="text-center">Nada registrado neste período</td></tr>
+      </tbody>
+    </table>
+    <div class="assinatura">Assinatura e carimbo</div>
+  </ng-container>
+
+  <!-- RESUMO DE ALTA -->
+  <ng-container *ngIf="resumo as r">
+    <p>
+      <strong>Como saiu:</strong> {{ saidas[r.conduta] || r.conduta }}<span *ngIf="r.conduta === 'TRANSFERENCIA' && r.destino"> para {{ r.destino }}</span>
+      <span *ngIf="r.obitoEm"> em {{ r.obitoEm | date:'dd/MM/yyyy HH:mm' }}. Declaração de óbito: {{ r.declaracaoObito || 'número ainda não informado' }}</span>
+    </p>
+    <strong>O que foi feito</strong>
+    <p style="white-space: pre-line">{{ r.resumo || 'Nada escrito' }}</p>
+    <ng-container *ngIf="r.exames.length">
+      <strong>Exames</strong>
+      <ul>
+        <li *ngFor="let x of r.exames" style="white-space: pre-line">{{ x.nome }}, {{ x.prontoEm | date:'dd/MM' }}: {{ x.resultado }}</li>
+      </ul>
+    </ng-container>
+    <ng-container *ngIf="r.receita.length">
+      <strong>Receita para casa</strong>
+      <ul>
+        <li *ngFor="let i of r.receita">{{ i.medicamento }}: {{ i.comoUsar }}{{ i.dias ? ', por ' + i.dias + (i.dias === 1 ? ' dia' : ' dias') : '' }}</li>
+      </ul>
+    </ng-container>
+    <ng-container *ngIf="r.orientacoes">
+      <strong>Orientações</strong>
+      <p style="white-space: pre-line">{{ r.orientacoes }}</p>
+    </ng-container>
+    <p *ngIf="r.retorno as v">
+      <strong>Retorno:</strong> {{ v.local === 'POSTO' ? v.posto : 'neste hospital' }}, até {{ v.ate | date:'dd/MM/yyyy' }}<span *ngIf="v.recado">. {{ v.recado }}</span>
+    </p>
+    <div class="assinatura">
+      {{ r.medico?.nome || 'Médico' }}
+      <div>{{ r.medico?.registro || 'CRM:' }}</div>
+    </div>
+  </ng-container>
+</section>

@@ -47,10 +47,15 @@ export interface ItemSaida {
   pacienteNome: string;
   conduta: Conduta;
   destino: string | null;
+  chegadaEm: string;
   encerradoEm: string;
   comReceita: boolean;
   // Só quando o médico atendeu no papel
   digitadoPor: string | null;
+  // Só de quem esteve internado
+  internacaoId: number | null;
+  // Óbito em que falta o número do documento oficial
+  semDeclaracaoObito: boolean;
   chegouEm: string | null;
 }
 

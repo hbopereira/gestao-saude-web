@@ -1,6 +1,9 @@
-<app-receita-impressa *ngIf="imprimindo && ficha; else tela" [atendimentoId]="ficha.atendimentoId" (fechada)="imprimindo = false"></app-receita-impressa>
+<app-receita-impressa *ngIf="imprimindo && ficha" [atendimentoId]="ficha.atendimentoId" (fechada)="imprimindo = false"></app-receita-impressa>
+<app-folha-internacao *ngIf="folha && ficha" [internacaoId]="ficha.id" [tipo]="folha" (fechada)="folha = null"></app-folha-internacao>
+<app-documento-impresso *ngIf="documento as id" [documentoId]="id" (fechada)="documento = null"></app-documento-impresso>
 
-<ng-template #tela>
+<!-- Escondida, e não desmontada: o que o médico está digitando não se perde ao imprimir -->
+<div [hidden]="imprimindo || folha || documento">
 <a class="btn btn-link px-0 mb-2" routerLink="/hospital/leitos"><i class="bi bi-arrow-left" aria-hidden="true"></i> Leitos</a>
 <p class="text-muted" *ngIf="carregando">Carregando...</p>
 
@@ -23,6 +26,13 @@
     </div>
   </div>
 
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3" *ngIf="aberta() || f.status === 'ENCERRADA'">
+    <span class="text-muted"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir:</span>
+    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="aberta()" (click)="folha = 'prescricao'">Prescrição do dia</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="folha = 'evolucao'">Evolução</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="!aberta()" (click)="folha = 'resumo'">Resumo de alta</button>
+  </div>
+
   <div class="alert alert-danger py-2" *ngIf="f.alergias"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Alergias: {{ f.alergias }}</div>
   <p class="small text-muted" *ngIf="!f.alergias">Alergias: não informadas.</p>
   <div class="alert alert-danger py-2" *ngIf="aberta() && f.alerta">Fora do limite na última medida: {{ f.alerta }}</div>
@@ -34,7 +44,7 @@
     <button class="btn btn-outline-danger btn-sm" *ngIf="ehMedico" (click)="cancelarTransferencia()" [disabled]="salvando">Cancelar transferência</button>
   </div>
 
-  <app-saida-internacao class="d-block mb-4" *ngIf="saindo" [ficha]="f" (registrada)="saidaRegistrada($event)" (fechada)="saindo = false"></app-saida-internacao>
+  <app-saida-internacao class="d-block mb-4" *ngIf="saindo" [ficha]="f" [examePendente]="examePendente" (registrada)="saidaRegistrada($event)" (fechada)="saindo = false"></app-saida-internacao>
 
   <!-- O DIA -->
   <div class="card mb-4" *ngIf="ehMedico && aberta() && dia as d">
@@ -88,6 +98,11 @@
   <!-- REGISTROS -->
   <app-registros class="d-block my-4" [internacaoId]="f.id" [aberta]="aberta()" (mudou)="carregar()"></app-registros>
 
+  <app-exames-atendimento class="d-block my-4" [atendimentoId]="f.atendimentoId" [paciente]="f.pacienteNome" [aberto]="aberta()"
+    (pendentes)="examePendente = $event"></app-exames-atendimento>
+  <app-documentos-atendimento class="d-block my-4" *ngIf="ehMedico" [atendimentoId]="f.atendimentoId" [paciente]="f.pacienteNome"
+    [chegadaEm]="f.pedidaEm" [cid]="f.cid" (imprimir)="documento = $event"></app-documentos-atendimento>
+
   <h6>Doses</h6>
   <app-lista-medicacao [filtro]="filtroDoses" [comPaciente]="false" vazio="Nenhuma dose ainda"></app-lista-medicacao>
 
@@ -98,7 +113,7 @@
   <app-escolher-leito *ngIf="trocandoLeito" [internacaoId]="f.id" [paciente]="f.pacienteNome" [troca]="!!f.leito" (escolhido)="leitoEscolhido($event)"
     (fechada)="trocandoLeito = false"></app-escolher-leito>
 </ng-container>
-</ng-template>
+</div>
 
 <app-estorno *ngIf="suspendendo as p" titulo="Suspender medicamento" acao="Suspender" rotuloMotivo="Motivo"
   [descricao]="'As próximas doses de ' + p.medicamento + ' saem da lista da enfermagem.'" [salvando]="salvando" [erro]="erroSuspensao"

@@ -35,6 +35,10 @@
         <app-alta [dados]="saida.alta" [alergias]="ficha().alergias"></app-alta>
       </ng-container>
       <app-transferencia *ngIf="saida.conduta === 'TRANSFERENCIA'" [dados]="saida.transferencia" [situacao]="ambulancia"></app-transferencia>
+      <app-obito *ngIf="saida.conduta === 'OBITO'" [dados]="saida.obito" [paciente]="ficha().pacienteNome" [campos]="campos"></app-obito>
+      <div class="alert alert-warning py-2 mt-3" *ngIf="examePendente() && saida.conduta !== 'OBITO'">
+        Há exame sem resultado. O que ainda não foi feito será cancelado; o resto fica na tela Exames até sair o resultado.
+      </div>
 
       <div class="d-flex flex-wrap gap-2 mt-3">
         <button class="btn btn-primary" *ngIf="saida.conduta === 'ALTA' && saida.alta.receita.length" (click)="confirmar(true)" [disabled]="!valido()">

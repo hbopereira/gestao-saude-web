@@ -35,6 +35,12 @@ export const HOSPITAL_ROUTES: Routes = [
     data: { perfis: [ADMIN, ENFERMAGEM] },
   },
   {
+    path: 'exames',
+    loadComponent: () => import('./paginas/exame/exame.component').then((m) => m.ExameComponent),
+    title: 'Exames',
+    data: { perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+  },
+  {
     path: 'leitos',
     loadComponent: () => import('./paginas/internacao/leitos/leitos.component').then((m) => m.LeitosComponent),
     title: 'Leitos',

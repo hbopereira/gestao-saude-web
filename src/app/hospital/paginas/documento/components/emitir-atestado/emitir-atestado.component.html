@@ -1,0 +1,44 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloAtestado">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloAtestado">Atestado médico</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="fw-semibold">{{ paciente() }}</p>
+        <div class="row g-3 mb-3">
+          <div class="col-5">
+            <label class="form-label" for="dias">Dias</label>
+            <input id="dias" type="number" class="form-control" min="1" max="365" step="1" [appErroCampo]="campos['dias']" [(ngModel)]="dias">
+          </div>
+          <div class="col-7">
+            <label class="form-label" for="inicioAtestado">A partir de</label>
+            <input id="inicioAtestado" type="date" class="form-control" [min]="menorData" [appErroCampo]="campos['inicio']" [(ngModel)]="inicio">
+          </div>
+        </div>
+        <label class="form-label" for="observacaoAtestado">Observação <span class="opcional">(opcional)</span></label>
+        <textarea id="observacaoAtestado" class="form-control mb-3" rows="2" maxlength="1000" [(ngModel)]="observacao"></textarea>
+        <div class="form-check">
+          <input id="autorizouCid" type="checkbox" class="form-check-input" [(ngModel)]="autorizouCid">
+          <label class="form-check-label" for="autorizouCid">O paciente autorizou mostrar o CID</label>
+        </div>
+        <div class="mt-2" *ngIf="autorizouCid">
+          <label class="form-label" for="cidAtestado">CID</label>
+          <input id="cidAtestado" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off" placeholder="J06.9"
+            [appErroCampo]="campos['cid']" [(ngModel)]="codigo">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!valido()" (click)="salvar()">{{ salvando ? 'Aguarde...' : 'Salvar e imprimir' }}</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

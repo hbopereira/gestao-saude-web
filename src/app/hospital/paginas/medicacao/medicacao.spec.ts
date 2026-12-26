@@ -41,6 +41,7 @@ describe('Medicação e transferência', () => {
     http.expectOne('/api/pronto-atendimento/consulta').flush(ficha);
     fixture.detectChanges();
     http.expectOne((r) => r.url === '/api/pronto-atendimento/1/historico').flush(pagina([]));
+    http.match((r) => ['/api/exames', '/api/documentos'].includes(r.url)).forEach((r) => r.flush(pagina([])));
     return fixture;
   };
 

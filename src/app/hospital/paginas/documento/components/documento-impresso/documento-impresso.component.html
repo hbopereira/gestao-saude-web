@@ -1,0 +1,56 @@
+<div class="d-flex flex-wrap gap-2 mb-3 nao-imprimir">
+  <button type="button" class="btn btn-outline-secondary" (click)="fechada.emit()">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    Voltar
+  </button>
+  <button type="button" class="btn btn-primary" (click)="imprimir()" [disabled]="!dados">
+    <i class="bi bi-printer" aria-hidden="true"></i>
+    Imprimir ou salvar em PDF
+  </button>
+</div>
+
+<p class="text-muted" *ngIf="!dados">Carregando o documento...</p>
+
+<ng-container *ngIf="dados as d">
+  <div class="alert alert-warning nao-imprimir" *ngIf="d.tipo !== 'COMPARECIMENTO' && !d.registroEmissor">
+    O CRM não está no cadastro do usuário. Escreva ou carimbe no papel, e peça ao administrador para cadastrar.
+  </div>
+
+  <section class="bg-white border rounded p-3 folha folha-receita">
+    <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-4">
+      <img src="brasao-godoy-moreira.png" alt="" height="64">
+      <div>
+        <div class="small">Prefeitura Municipal de Godoy Moreira - Secretaria Municipal de Saúde</div>
+        <h5 class="mb-0">{{ nomes(d.tipo).titulo }}</h5>
+      </div>
+    </div>
+
+    <p *ngIf="d.tipo === 'ATESTADO'">
+      Atesto que <strong>{{ d.paciente }}</strong><span *ngIf="d.cpf">, CPF {{ formatarCpf(d.cpf) }}</span>, foi atendido(a) neste hospital e deve
+      ficar afastado(a) das atividades por <strong>{{ d.dias }} {{ d.dias === 1 ? 'dia' : 'dias' }}</strong>, a partir de {{ d.inicio | date:'dd/MM/yyyy' }}.
+    </p>
+    <p *ngIf="d.cid">CID {{ d.cid }}, informado com a autorização do paciente.</p>
+
+    <p *ngIf="d.tipo === 'COMPARECIMENTO'">
+      Declaro que <strong>{{ d.paciente }}</strong><span *ngIf="d.cpf">, CPF {{ formatarCpf(d.cpf) }}</span>, esteve neste hospital de
+      <strong>{{ d.entrada | date:'dd/MM/yyyy HH:mm' }}</strong> até <strong>{{ d.saida | date:'dd/MM/yyyy HH:mm' }}</strong>.
+    </p>
+
+    <ng-container *ngIf="d.tipo === 'ENCAMINHAMENTO'">
+      <div><strong>Paciente:</strong> {{ d.paciente }}</div>
+      <div class="mb-3"><strong>Nascimento:</strong> {{ d.nascimento | date:'dd/MM/yyyy' }}</div>
+      <div class="mb-3"><strong>Encaminho para:</strong> {{ d.especialidade }}</div>
+      <strong>Motivo</strong>
+      <p style="white-space: pre-line">{{ d.motivo }}</p>
+    </ng-container>
+
+    <p style="white-space: pre-line" *ngIf="d.observacao">{{ d.observacao }}</p>
+
+    <div class="small mt-4">Godoy Moreira, {{ d.emitidoEm | date:"d 'de' MMMM 'de' y" }}.</div>
+
+    <div class="assinatura">
+      {{ d.emissor }}
+      <div>{{ d.registroEmissor || (d.tipo === 'COMPARECIMENTO' ? '' : 'CRM:') }}</div>
+    </div>
+  </section>
+</ng-container>

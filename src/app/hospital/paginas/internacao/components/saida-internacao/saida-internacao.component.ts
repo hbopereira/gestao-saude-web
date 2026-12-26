@@ -9,9 +9,10 @@ import { CamposComErro, camposComErro, textoErro } from '../../../../../util/err
 import { preenchido } from '../../../../../util/validacoes';
 import { Conduta, Consulta, SituacaoAmbulancia } from '../../../../model/atendimento';
 import { FichaInternacao } from '../../../../model/internacao';
-import { altaValida, novaAlta, novaTransferencia, transferenciaValida } from '../../../../util/conduta';
+import { altaValida, novaAlta, novaTransferencia, novoObito, transferenciaValida } from '../../../../util/conduta';
 import { AtendimentoService } from '../../../pronto-atendimento/atendimento.service';
 import { AltaComponent } from '../../../pronto-atendimento/components/alta/alta.component';
+import { ObitoComponent } from '../../../pronto-atendimento/components/obito/obito.component';
 import { TransferenciaComponent } from '../../../pronto-atendimento/components/transferencia/transferencia.component';
 import { InternacaoService } from '../../internacao.service';
 
@@ -19,13 +20,13 @@ const SAIDAS: { valor: Conduta; descricao: string; icone: string; ajuda: string 
   { valor: 'ALTA', descricao: 'Alta', icone: 'bi-house-check', ajuda: 'O paciente vai para casa, com receita e retorno se precisar' },
   { valor: 'TRANSFERENCIA', descricao: 'Transferir', icone: 'bi-truck-front', ajuda: 'O leito fica livre quando a ambulância sair' },
   { valor: 'EVASAO', descricao: 'Saiu sem alta', icone: 'bi-door-open', ajuda: 'O paciente foi embora sem a alta do médico' },
-  { valor: 'OBITO', descricao: 'Óbito', icone: 'bi-file-earmark-text', ajuda: 'Encerra a internação. A declaração de óbito é feita fora do sistema' },
+  { valor: 'OBITO', descricao: 'Óbito', icone: 'bi-file-earmark-text', ajuda: 'Encerra a internação' },
 ];
 
 // Como o paciente deixa o leito. Usa a mesma receita, retorno e ambulância do pronto-atendimento
 @Component({
   selector: 'app-saida-internacao',
-  imports: [AltaComponent, ErroCampoDirective, FormsModule, NgFor, NgIf, TransferenciaComponent],
+  imports: [AltaComponent, ErroCampoDirective, FormsModule, NgFor, NgIf, ObitoComponent, TransferenciaComponent],
   templateUrl: './saida-internacao.component.html',
 })
 export class SaidaInternacaoComponent implements OnInit {
@@ -34,6 +35,7 @@ export class SaidaInternacaoComponent implements OnInit {
   private toast = inject(ToastService);
 
   ficha = input.required<FichaInternacao>();
+  examePendente = input(false);
   // true = imprimir a receita
   registrada = output<boolean>();
   fechada = output<void>();
@@ -50,7 +52,7 @@ export class SaidaInternacaoComponent implements OnInit {
     const f = this.ficha();
     this.saida = {
       avaliacao: '', diagnostico: f.diagnostico, cid: f.cid, orientacoes: null, conduta: null, medicacoes: [],
-      transferencia: novaTransferencia(f.transferenciaDestino ?? ''), alta: novaAlta(),
+      transferencia: novaTransferencia(f.transferenciaDestino ?? ''), alta: novaAlta(), obito: novoObito(),
     };
     if (f.pedidoAmbulanciaId) {
       this.atendimentoService.ambulancia(f.atendimentoId).subscribe({
@@ -74,6 +76,7 @@ export class SaidaInternacaoComponent implements OnInit {
     const s = this.saida;
     return !s.conduta ? '' : !preenchido(s.avaliacao) ? 'Falta o resumo da internação.'
       : s.conduta !== 'EVASAO' && !preenchido(s.diagnostico) ? 'Falta o diagnóstico.'
+        : s.conduta === 'OBITO' && !s.obito.em ? 'Informe a data e a hora do óbito.'
         : s.conduta === 'TRANSFERENCIA' && !transferenciaValida(s.transferencia) ? 'Informe para onde e quando o paciente vai.'
           : s.conduta === 'ALTA' && this.alta()?.emEdicao() ? 'Falta adicionar à receita o medicamento que está nos campos.'
             : s.conduta === 'ALTA' && !altaValida(s.alta) ? 'Informe se o paciente precisa voltar, onde e até quando.' : '';
@@ -85,7 +88,8 @@ export class SaidaInternacaoComponent implements OnInit {
 
   rotulo(): string {
     const s = this.saida;
-    return s.conduta === 'ALTA' ? 'Só dar alta' : s.conduta === 'TRANSFERENCIA' && !s.transferencia.externa ? 'Pedir ambulância' : 'Registrar saída';
+    return s.conduta === 'ALTA' ? 'Só dar alta' : s.conduta === 'TRANSFERENCIA' && !s.transferencia.externa ? 'Pedir ambulância'
+      : s.conduta === 'OBITO' ? 'Registrar óbito' : 'Registrar saída';
   }
 
   confirmar(imprimir = false): void {

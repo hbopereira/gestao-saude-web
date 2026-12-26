@@ -22,6 +22,7 @@
           <div class="small text-muted fw-normal">
             Chegou {{ horaOuDia(item.chegadaEm) }}<span *ngIf="item.chamadoEm">, chamado {{ horaOuDia(item.chamadoEm) }}</span>
           </div>
+          <span class="badge" *ngIf="item.exames" [class]="item.exames === item.examesProntos ? 'text-bg-success' : 'text-bg-info'">{{ textoExames(item) }}</span>
         </td>
         <td class="text-nowrap">
           <ng-container *ngIf="risco(item) as r; else semRisco">

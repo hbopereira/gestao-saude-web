@@ -1,0 +1,10 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h6 class="mb-0">Exames deste atendimento</h6>
+  <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="ehMedico && aberto()" (click)="pedindo = true">
+    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+    Pedir exame
+  </button>
+</div>
+<app-lista-exames [filtro]="filtro" [comPaciente]="false" vazio="Nenhum exame pedido" (atualizada)="pendentes.emit($event.pendentes)"></app-lista-exames>
+
+<app-pedir-exame *ngIf="pedindo" [atendimentoId]="atendimentoId()" [paciente]="paciente()" (pedido)="pedido()" (fechada)="pedindo = false"></app-pedir-exame>

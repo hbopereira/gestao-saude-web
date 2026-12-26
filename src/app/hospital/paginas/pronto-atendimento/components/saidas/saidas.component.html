@@ -7,7 +7,7 @@
       <tr>
         <th>Paciente</th>
         <th>Situação</th>
-        <th *ngIf="comReceita()" class="text-center">Ações</th>
+        <th *ngIf="acoes()" class="text-center">Ações</th>
       </tr>
     </thead>
 
@@ -22,17 +22,15 @@
           <ng-template #alta>{{ s.conduta === 'EVASAO' ? 'Saiu sem alta' : s.conduta === 'OBITO' ? 'Óbito' : 'Alta' }} {{ horaOuDia(s.encerradoEm) }}</ng-template>
           <div class="small text-muted" *ngIf="s.digitadoPor">Atendido no papel, digitado por {{ s.digitadoPor }}</div>
         </td>
-        <td class="text-center" *ngIf="comReceita()">
-          <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="s.comReceita" (click)="imprimir.emit(s.id)"
-            [attr.aria-label]="'Imprimir a receita de ' + s.pacienteNome">
-            <i class="bi bi-printer" aria-hidden="true"></i>
-            Receita
-          </button>
+        <td class="text-center" *ngIf="acoes() as botoes">
+          <div class="d-flex flex-wrap gap-1 justify-content-center">
+            <ng-container *ngTemplateOutlet="botoes; context: { $implicit: s }"></ng-container>
+          </div>
         </td>
       </tr>
 
       <tr *ngIf="itens.length === 0">
-        <td [attr.colspan]="comReceita() ? 3 : 2" class="text-center">{{ carregando ? 'Carregando...' : 'Ninguém saiu desde ontem' }}</td>
+        <td [attr.colspan]="acoes() ? 3 : 2" class="text-center">{{ carregando ? 'Carregando...' : 'Ninguém saiu desde ontem' }}</td>
       </tr>
     </tbody>
 

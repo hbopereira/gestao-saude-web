@@ -16,7 +16,7 @@ const PRAZOS = [{ risco: 'VERMELHO', minutos: 0 }, { risco: 'LARANJA', minutos: 
 const ha = (minutos: number) => new Date(Date.now() - minutos * 60_000 - 5_000).toLocaleString('sv-SE').replace(' ', 'T');
 const item = (dados: Partial<ItemFila>): ItemFila => ({
   id: 1, senha: 'A001', pacienteId: 9, pacienteNome: 'Maria da Silva', status: 'AGUARDANDO_MEDICO', risco: 'LARANJA',
-  queixa: 'Dor no peito', chegadaEm: ha(14), medicoId: null, medicoNome: null, chamadoEm: null, ambulancia: null, ...dados,
+  queixa: 'Dor no peito', chegadaEm: ha(14), medicoId: null, medicoNome: null, chamadoEm: null, exames: 0, examesProntos: 0, ambulancia: null, ...dados,
 });
 const pagina = (content: object[]) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } });
 const FICHA = {
@@ -173,6 +173,7 @@ describe('Pronto-atendimento', () => {
     fixture.detectChanges();
     http.expectOne((r) => r.url === '/api/pronto-atendimento/1/historico').flush(pagina([
       { tipo: 'DISPENSACAO', data: '2026-12-01T10:00:00', titulo: 'Losartana 50 mg', detalhe: 'Para 30 dias' }]));
+    http.match((r) => ['/api/exames', '/api/documentos'].includes(r.url)).forEach((r) => r.flush(pagina([])));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Alergias: dipirona');
     expect(fixture.nativeElement.textContent).toContain('Losartana 50 mg');
@@ -212,6 +213,7 @@ describe('Pronto-atendimento', () => {
     envio.flush(FICHA);
     desenhar();
     http.match((r) => r.url.endsWith('/historico')).forEach((r) => r.flush(pagina([])));
+    http.match((r) => ['/api/exames', '/api/documentos'].includes(r.url)).forEach((r) => r.flush(pagina([])));
     expect(tela.querySelector('app-assumir')).toBeNull();
     expect(tela.textContent).toContain('Alergias: dipirona');
     fixture.destroy();

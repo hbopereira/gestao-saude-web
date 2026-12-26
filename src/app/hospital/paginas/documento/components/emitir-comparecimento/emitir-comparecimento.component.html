@@ -1,0 +1,34 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloComparecimento">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloComparecimento">Declaração de comparecimento</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="fw-semibold">{{ paciente() }}</p>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="entrada">Entrou</label>
+            <input id="entrada" type="datetime-local" class="form-control" [appErroCampo]="campos['entrada']" [(ngModel)]="entrada">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="saida">Saiu</label>
+            <input id="saida" type="datetime-local" class="form-control" [appErroCampo]="campos['saida']" [(ngModel)]="saida">
+          </div>
+        </div>
+        <div class="form-text">O papel mostra só o horário, sem o motivo do atendimento.</div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!valido()" (click)="salvar()">{{ salvando ? 'Aguarde...' : 'Salvar e imprimir' }}</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

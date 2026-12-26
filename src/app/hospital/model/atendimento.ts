@@ -13,7 +13,7 @@ export type StatusAtendimento =
   | 'FINALIZADO'
   | 'DESISTENCIA';
 
-// EVASAO e OBITO só na saída de quem está internado
+// EVASAO só na saída de quem está internado
 export type Conduta = 'ALTA' | 'MEDICACAO' | 'OBSERVACAO' | 'TRANSFERENCIA' | 'INTERNACAO' | 'EVASAO' | 'OBITO';
 
 export interface Necessidades {
@@ -52,6 +52,9 @@ export interface ItemFila {
   medicoId: number | null;
   medicoNome: string | null;
   chamadoEm: string | null;
+  // Sem os cancelados
+  exames: number;
+  examesProntos: number;
   // Só de quem espera a transferência
   ambulancia: SituacaoAmbulancia | null;
 }
@@ -87,6 +90,12 @@ export interface Classificacao extends Sinais, DadosTriagem {
   alergias: string | null;
 }
 
+// O número da declaração pode ficar para depois
+export interface Obito {
+  em: string;
+  declaracao: string;
+}
+
 export interface Consulta {
   avaliacao: string;
   diagnostico: string | null;
@@ -96,6 +105,7 @@ export interface Consulta {
   medicacoes: Prescricao[];
   transferencia: Transferencia;
   alta: Alta;
+  obito: Obito;
 }
 
 // O que sai preenchido na ficha de papel
@@ -155,7 +165,7 @@ export interface FichaAtendimento extends Sinais, DadosTriagem {
 }
 
 export interface EventoHistorico {
-  tipo: 'ATENDIMENTO' | 'MEDICACAO' | 'DISPENSACAO' | 'VIAGEM';
+  tipo: 'ATENDIMENTO' | 'MEDICACAO' | 'EXAME' | 'DISPENSACAO' | 'VIAGEM';
   data: string;
   titulo: string;
   detalhe: string | null;

@@ -1,0 +1,65 @@
+import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { NgIf } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+
+import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
+import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
+import { agora, preenchido } from '../../../../../util/validacoes';
+import { Exame } from '../../../../model/exame';
+import { ExameService } from '../../exame.service';
+
+// Janela para digitar o que veio do laboratório ou do aparelho
+@Component({
+  selector: 'app-informar-resultado',
+  imports: [ErroCampoDirective, FormsModule, NgIf],
+  templateUrl: './informar-resultado.component.html',
+})
+export class InformarResultadoComponent implements OnInit {
+  private exameService = inject(ExameService);
+  private injector = inject(Injector);
+
+  exame = input.required<Exame>();
+  salvo = output<void>();
+  fechada = output<void>();
+
+  resultado = '';
+  prontoEm = agora();
+  campos: CamposComErro = {};
+  salvando = false;
+  erro = '';
+
+  private campo = viewChild.required<ElementRef<HTMLTextAreaElement>>('campo');
+
+  ngOnInit(): void {
+    afterNextRender(() => this.campo().nativeElement.focus(), { injector: this.injector });
+  }
+
+  valido(): boolean {
+    return preenchido(this.resultado) && !!this.prontoEm && !this.salvando;
+  }
+
+  salvar(): void {
+    if (!this.valido()) {
+      return;
+    }
+    this.salvando = true;
+    this.erro = '';
+    this.campos = {};
+    this.exameService.informarResultado(this.exame().id, this.resultado.trim(), this.prontoEm).subscribe({
+      next: () => this.salvo.emit(),
+      error: (e: HttpErrorResponse) => {
+        this.erro = textoErro(e);
+        this.campos = camposComErro(e);
+        this.salvando = false;
+      },
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  fechar(): void {
+    if (!this.salvando) {
+      this.fechada.emit();
+    }
+  }
+}

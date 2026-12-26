@@ -1,0 +1,39 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h6 class="mb-0">Documentos</h6>
+  <div class="d-flex flex-wrap gap-1">
+    <button type="button" class="btn btn-outline-primary btn-sm" *ngFor="let t of tipos" (click)="emitindo = t">{{ nomes(t).descricao }}</button>
+  </div>
+</div>
+
+<div class="alert alert-danger py-2" role="alert" *ngIf="documentos.erro">{{ documentos.erro }}</div>
+<ul class="list-group">
+  <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" *ngFor="let d of documentos.itens">
+    <span>
+      <span [class.text-decoration-line-through]="d.anuladoEm">{{ nomes(d.tipo).descricao }}{{ detalhe(d) }}</span>
+      <span class="d-block small text-muted">
+        {{ horaOuDia(d.emitidoEm) }}, {{ d.emissor }}<span *ngIf="d.anuladoEm">. Anulado: {{ d.motivoAnulacao }}</span>
+      </span>
+    </span>
+    <span class="d-flex flex-wrap gap-1" *ngIf="!d.anuladoEm">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="imprimir.emit(d.id)" [attr.aria-label]="'Imprimir ' + nomes(d.tipo).descricao + ' de novo'">
+        <i class="bi bi-printer" aria-hidden="true"></i>
+        Imprimir
+      </button>
+      <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="podeAnular(d)" (click)="abrirAnulacao(d)" [attr.aria-label]="'Anular ' + nomes(d.tipo).descricao">Anular</button>
+    </span>
+  </li>
+  <li class="list-group-item text-muted" *ngIf="!documentos.itens.length">{{ documentos.carregando ? 'Carregando...' : 'Nenhum documento emitido' }}</li>
+</ul>
+<app-paginacao class="d-block mt-2" *ngIf="documentos.totalPaginas > 1" [pagina]="documentos.pagina" [totalPaginas]="documentos.totalPaginas"
+  [totalRegistros]="documentos.totalRegistros" descricao="documentos" (mudarPagina)="documentos.ir($event)"></app-paginacao>
+
+<app-emitir-atestado *ngIf="emitindo === 'ATESTADO'" [atendimentoId]="atendimentoId()" [paciente]="paciente()" [chegadaEm]="chegadaEm()" [cid]="cid()"
+  (emitido)="emitido($event)" (fechada)="emitindo = null"></app-emitir-atestado>
+<app-emitir-comparecimento *ngIf="emitindo === 'COMPARECIMENTO'" [atendimentoId]="atendimentoId()" [paciente]="paciente()" [chegadaEm]="chegadaEm()"
+  [saidaEm]="saidaEm()" (emitido)="emitido($event)" (fechada)="emitindo = null"></app-emitir-comparecimento>
+<app-emitir-encaminhamento *ngIf="emitindo === 'ENCAMINHAMENTO'" [atendimentoId]="atendimentoId()" [paciente]="paciente()"
+  (emitido)="emitido($event)" (fechada)="emitindo = null"></app-emitir-encaminhamento>
+
+<app-estorno *ngIf="anulando as d" titulo="Anular documento" acao="Anular" rotuloMotivo="Motivo"
+  [descricao]="nomes(d.tipo).titulo + ' de ' + paciente() + '. O papel já entregue deixa de valer; recolha com o paciente.'" [salvando]="salvando" [erro]="erro"
+  (confirmar)="anular($event)" (cancelar)="anulando = null"></app-estorno>
