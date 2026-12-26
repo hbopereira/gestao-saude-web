@@ -91,6 +91,20 @@
         <tr *ngIf="!e.registros.length"><td colspan="3" class="text-center">Nada registrado neste período</td></tr>
       </tbody>
     </table>
+    <ng-container *ngIf="e.liquidos.length">
+      <strong>Líquidos, em ml</strong>
+      <table class="table table-bordered">
+        <thead class="table-light"><tr><th>Período</th><th>Entrou</th><th>Saiu</th><th>Saldo</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let l of e.liquidos">
+            <td>{{ l.inicio | date:'dd/MM HH:mm' }} a {{ l.fim | date:'dd/MM HH:mm' }}</td>
+            <td>{{ l.entrou | number }}</td>
+            <td>{{ l.saiu | number }}</td>
+            <td>{{ l.saldo | number }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </ng-container>
     <div class="assinatura">Assinatura e carimbo</div>
   </ng-container>
 

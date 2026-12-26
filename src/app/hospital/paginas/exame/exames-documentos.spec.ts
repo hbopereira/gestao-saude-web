@@ -20,7 +20,7 @@ const pagina = (content: object[], totalPages = 1) => ({ content, page: { size: 
 const EXAME: Exame = {
   id: 7, atendimentoId: 1, senha: 'A001', pacienteNome: 'Maria da Silva', setor: 'Enfermaria', leito: 'Leito 2', nome: 'Hemograma', motivo: 'Febre',
   urgente: true, status: 'PEDIDO', pedidoEm: '2026-12-24T08:00:00', pedidoPor: 'Dra. Ana', feitoEm: null, prontoEm: null, resultado: null,
-  resultadoPorId: null, resultadoPor: null, motivoEncerrado: null,
+  resultadoPorId: null, resultadoPor: null, motivoEncerrado: null, anexos: 0,
 };
 const SAIDA: ItemSaida = {
   id: 1, senha: 'A001', pacienteNome: 'Maria da Silva', conduta: 'OBITO', destino: null, chegadaEm: '2026-12-24T08:00:00',
@@ -81,6 +81,7 @@ describe('Exames, documentos e óbito', () => {
     tela.querySelector<HTMLButtonElement>('[aria-label^="Informar o resultado"]')!.click();
     desenhar(fixture);
     const janela: InformarResultadoComponent = fixture.debugElement.query(By.directive(InformarResultadoComponent)).componentInstance;
+    responder('/api/exames/7/anexos', []);
     expect(janela.valido()).toBe(false);
     janela.resultado = ' Normal ';
     janela.prontoEm = '2026-12-24T09:00';
@@ -281,11 +282,13 @@ describe('Exames, documentos e óbito', () => {
   it('a evolução espera o período antes de imprimir', () => {
     const fixture = abrirFolha('evolucao');
     responder('/api/internacoes/5/impressos/evolucao', { cabecalho, inicio: '2026-12-24', fim: '2026-12-24',
-      registros: [{ tipo: 'EXAME', quando: '2026-12-24T09:00:00', autor: { nome: 'Enf. Rita', registro: null }, texto: 'Hemograma: Normal' }] });
+      registros: [{ tipo: 'EXAME', quando: '2026-12-24T09:00:00', autor: { nome: 'Enf. Rita', registro: null }, texto: 'Hemograma: Normal' }],
+      liquidos: [{ dia: '2026-12-24', inicio: '2026-12-24T07:00:00', fim: '2026-12-25T07:00:00', entrou: 700, saiu: 900, saldo: -200 }] });
     desenhar(fixture);
     TestBed.tick();
     expect(imprimir).not.toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('Hemograma: Normal');
+    expect(fixture.nativeElement.textContent).toContain('24/12 07:00 a 25/12 07:00');
     fixture.componentInstance.fim = '2020-01-01';
     expect(fixture.componentInstance.periodoValido()).toBe(false);
     fixture.destroy();

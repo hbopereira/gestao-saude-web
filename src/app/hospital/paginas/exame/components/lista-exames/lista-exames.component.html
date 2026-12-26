@@ -27,7 +27,7 @@
           <div class="small text-muted fw-normal">Pedido {{ horaOuDia(e.pedidoEm) }}, {{ e.pedidoPor }}</div>
         </td>
         <td>
-          <span class="badge" [class]="status[e.status].classe">{{ status[e.status].descricao }}</span>
+          <span class="badge" [class]="status(e.status).classe">{{ status(e.status).descricao }}</span>
           <div *ngIf="e.resultado" [class.text-decoration-line-through]="e.status === 'ANULADO'" style="white-space: pre-line">{{ e.resultado }}</div>
           <div class="small text-muted fw-normal" *ngIf="e.prontoEm">{{ horaOuDia(e.prontoEm) }}, {{ e.resultadoPor }}</div>
           <div class="small text-muted fw-normal" *ngIf="e.status === 'FEITO' && e.feitoEm">Feito {{ horaOuDia(e.feitoEm) }}</div>
@@ -39,6 +39,9 @@
               [attr.aria-label]="'Marcar ' + e.nome + ' de ' + e.pacienteNome + ' como feito'">Feito</button>
             <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="pendente(e)" (click)="informando = e"
               [attr.aria-label]="'Informar o resultado de ' + e.nome + ' de ' + e.pacienteNome">Resultado</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="e.anexos || e.status === 'PRONTO'" (click)="comArquivos = e"
+              [attr.aria-label]="'Arquivos de ' + e.nome + ' de ' + e.pacienteNome">
+              <i class="bi bi-paperclip" aria-hidden="true"></i> {{ e.anexos ? 'Arquivos (' + e.anexos + ')' : 'Anexar' }}</button>
             <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="podeCancelar && pendente(e)" (click)="abrirEncerrar(e)"
               [attr.aria-label]="'Cancelar ' + e.nome + ' de ' + e.pacienteNome">Cancelar</button>
             <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="podeAnular(e)" (click)="abrirEncerrar(e)"
@@ -58,7 +61,9 @@
 <app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
   descricao="exames" (mudarPagina)="irParaPagina($event)"></app-paginacao>
 
-<app-informar-resultado *ngIf="informando as e" [exame]="e" (salvo)="resultadoSalvo()" (fechada)="informando = null"></app-informar-resultado>
+<app-informar-resultado *ngIf="informando as e" [exame]="e" (salvo)="resultadoSalvo()" (anexoMudou)="carregar()"
+  (fechada)="informando = null"></app-informar-resultado>
+<app-arquivos-exame *ngIf="comArquivos as e" [exame]="e" (mudou)="carregar()" (fechada)="comArquivos = null"></app-arquivos-exame>
 
 <app-estorno *ngIf="encerrando as e" [titulo]="e.status === 'PRONTO' ? 'Anular resultado' : 'Cancelar exame'" rotuloMotivo="Motivo"
   [acao]="e.status === 'PRONTO' ? 'Anular' : 'Cancelar exame'"

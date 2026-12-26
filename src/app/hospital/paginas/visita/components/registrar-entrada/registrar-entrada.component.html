@@ -1,0 +1,49 @@
+<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloEntrada">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="tituloEntrada">Registrar entrada</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p>Para <span class="fw-semibold">{{ internado().pacienteNome }}</span>{{ internado().leito ? ', ' + internado().leito : '' }}</p>
+        <div class="alert alert-warning py-2" *ngIf="internado().aviso"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ internado().aviso }}</div>
+
+        <div class="d-flex flex-wrap gap-3 mb-3">
+          <div class="form-check">
+            <input #campo id="tipoVisita" type="radio" class="form-check-input" name="tipoVisita" value="VISITA" [(ngModel)]="tipo">
+            <label class="form-check-label" for="tipoVisita">Visita</label>
+          </div>
+          <div class="form-check">
+            <input id="tipoAcompanhante" type="radio" class="form-check-input" name="tipoVisita" value="ACOMPANHANTE" [(ngModel)]="tipo">
+            <label class="form-check-label" for="tipoAcompanhante">Acompanhante</label>
+          </div>
+        </div>
+        <div class="alert alert-warning py-2" *ngFor="let a of avisos()">{{ a }} Confirme com a enfermagem antes de liberar.</div>
+
+        <label class="form-label" for="nomeVisita">Nome</label>
+        <input id="nomeVisita" type="text" class="form-control mb-3" maxlength="150" autocomplete="off" [appErroCampo]="campos['nome']" [(ngModel)]="nome">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="documentoVisita">RG ou CPF</label>
+            <input id="documentoVisita" type="text" class="form-control" maxlength="20" autocomplete="off" [appErroCampo]="campos['documento']" [(ngModel)]="documento">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="parentesco">Parentesco <span class="opcional">(opcional)</span></label>
+            <input id="parentesco" type="text" class="form-control" maxlength="50" autocomplete="off" placeholder="Filha" [appErroCampo]="campos['parentesco']" [(ngModel)]="parentesco">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!valido()" (click)="salvar()">{{ salvando ? 'Aguarde...' : 'Registrar entrada' }}</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

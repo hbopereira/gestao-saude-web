@@ -1,0 +1,29 @@
+<div class="fw-semibold mb-1">Arquivos <span class="opcional">(PDF ou foto)</span></div>
+<ul class="list-group mb-2" *ngIf="anexos.length">
+  <li class="list-group-item" *ngFor="let a of anexos; trackBy: porId">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span class="text-break">
+        <span [class.text-decoration-line-through]="a.anuladoEm">{{ a.nome }}</span>
+        <span class="d-block small text-muted">{{ tamanho(a.tamanho) }}, {{ horaOuDia(a.enviadoEm) }}, {{ a.enviadoPor }}</span>
+        <span class="d-block small text-muted" *ngIf="a.anuladoEm">Anulado: {{ a.motivoAnulacao }}</span>
+      </span>
+      <span class="d-flex gap-1">
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="abrir(a)" [attr.aria-label]="'Abrir ' + a.nome">Abrir</button>
+        <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="podeAnular(a)" (click)="comecarAnulacao(a)"
+          [attr.aria-label]="'Anular ' + a.nome">Anular</button>
+      </span>
+    </div>
+    <div class="input-group input-group-sm mt-2" *ngIf="anulando === a">
+      <input type="text" class="form-control" maxlength="255" placeholder="Motivo" aria-label="Motivo para anular o arquivo" [(ngModel)]="motivo">
+      <button type="button" class="btn btn-danger" [disabled]="!motivo.trim() || ocupado" (click)="anular()">Anular arquivo</button>
+      <button type="button" class="btn btn-outline-secondary" [disabled]="ocupado" (click)="anulando = null">Voltar</button>
+    </div>
+  </li>
+</ul>
+<ng-container *ngIf="podeAnexar()">
+  <label class="visually-hidden" for="arquivoExame">Anexar PDF ou foto do resultado</label>
+  <input #campo id="arquivoExame" type="file" class="form-control" multiple [accept]="aceitos" [disabled]="ocupado" (change)="anexar(campo.files)">
+  <div class="form-text">{{ ocupado ? 'Aguarde...' : 'Até 5 arquivos de 5 MB. Confira se o nome no papel é o do paciente.' }}</div>
+</ng-container>
+<div class="small text-muted" *ngIf="!podeAnexar() && !anexos.length">Nenhum arquivo.</div>
+<div class="alert alert-danger py-2 mt-2 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>

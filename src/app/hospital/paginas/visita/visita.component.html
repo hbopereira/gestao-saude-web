@@ -1,0 +1,95 @@
+<h4 class="mb-3">Visitas e acompanhantes</h4>
+<p class="text-muted" *ngIf="regras?.inicio">Horário de visita: das {{ regras!.inicio!.substring(0, 5) }} às {{ regras!.fim!.substring(0, 5) }}.
+  Até {{ regras!.visitantes }} por paciente ao mesmo tempo.</p>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item" *ngFor="let a of abas">
+    <button type="button" class="nav-link" [class.active]="aba === a.valor" [attr.aria-current]="aba === a.valor ? 'true' : null" (click)="mudarAba(a.valor)">
+      {{ a.descricao }}{{ a.valor === 'presentes' && !presentes.carregando ? ' (' + presentes.totalRegistros + ')' : '' }}
+    </button>
+  </li>
+</ul>
+
+<!-- INTERNADOS -->
+<ng-container *ngIf="aba === 'internados'">
+  <div class="alert alert-danger" role="alert" *ngIf="internados.erro">{{ internados.erro }} A lista pode estar desatualizada.</div>
+  <div class="table-responsive">
+    <table appTabelaCartoes class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Paciente</th>
+          <th>Leito</th>
+          <th>Com o paciente agora</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let i of internados.itens; trackBy: porId">
+          <td>
+            <span class="fw-semibold">{{ i.pacienteNome }}</span>, {{ idade(i.nascimento) }}
+            <div class="small text-muted fw-normal" *ngIf="direitoAcompanhante(i.nascimento)">Tem direito a acompanhante</div>
+            <div class="alert alert-warning py-1 px-2 mb-0 mt-1 small fw-normal" *ngIf="i.aviso"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ i.aviso }}</div>
+          </td>
+          <td>{{ i.leito ? i.leito + ', ' + i.setor : 'Esperando leito' }}</td>
+          <td>{{ quemEsta(i) }}</td>
+          <td class="text-center">
+            <div class="d-flex flex-wrap gap-1 justify-content-center">
+              <button type="button" class="btn btn-outline-primary btn-sm" (click)="recebendo = i" [attr.aria-label]="'Registrar entrada para ' + i.pacienteNome">Registrar entrada</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="cuidaDoPaciente" (click)="avisando = i"
+                [attr.aria-label]="'Aviso para a recepção sobre ' + i.pacienteNome">Aviso</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="!internados.itens.length">
+          <td colspan="4" class="text-center">{{ internados.carregando ? 'Carregando...' : 'Ninguém internado' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <app-paginacao *ngIf="internados.totalPaginas > 1" [pagina]="internados.pagina" [totalPaginas]="internados.totalPaginas"
+    [totalRegistros]="internados.totalRegistros" descricao="internados" (mudarPagina)="internados.ir($event)"></app-paginacao>
+</ng-container>
+
+<!-- QUEM ESTÁ E QUEM SAIU -->
+<ng-container *ngIf="aba !== 'internados'">
+  <div class="alert alert-danger" role="alert" *ngIf="visitas.erro">{{ visitas.erro }} A lista pode estar desatualizada.</div>
+  <div class="table-responsive">
+    <table appTabelaCartoes class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Pessoa</th>
+          <th>Paciente</th>
+          <th>Horário</th>
+          <th class="text-center" *ngIf="aba === 'presentes'">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let v of visitas.itens; trackBy: porId">
+          <td>
+            <span class="fw-semibold">{{ v.nome }}</span>
+            <span class="badge ms-1" [class]="v.tipo === 'ACOMPANHANTE' ? 'text-bg-primary' : 'text-bg-secondary'">{{ v.tipo === 'ACOMPANHANTE' ? 'Acompanhante' : 'Visita' }}</span>
+            <div class="small text-muted fw-normal">Documento {{ v.documento }}{{ v.parentesco ? ', ' + v.parentesco : '' }}</div>
+          </td>
+          <td>
+            {{ v.pacienteNome }}
+            <div class="small text-muted fw-normal" *ngIf="v.leito">{{ v.leito }}, {{ v.setor }}</div>
+          </td>
+          <td>Entrou {{ horaOuDia(v.entradaEm) }}<div *ngIf="v.saidaEm">Saiu {{ horaOuDia(v.saidaEm) }}</div></td>
+          <td class="text-center" *ngIf="aba === 'presentes'">
+            <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="salvando" (click)="sair(v)" [attr.aria-label]="'Registrar a saída de ' + v.nome">Registrar saída</button>
+          </td>
+        </tr>
+        <tr *ngIf="!visitas.itens.length">
+          <td [attr.colspan]="aba === 'presentes' ? 4 : 3" class="text-center">
+            {{ visitas.carregando ? 'Carregando...' : aba === 'presentes' ? 'Ninguém com os pacientes agora' : 'Ninguém saiu desde ontem' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <app-paginacao *ngIf="visitas.totalPaginas > 1" [pagina]="visitas.pagina" [totalPaginas]="visitas.totalPaginas"
+    [totalRegistros]="visitas.totalRegistros" descricao="pessoas" (mudarPagina)="visitas.ir($event)"></app-paginacao>
+</ng-container>
+
+<app-registrar-entrada *ngIf="recebendo as i" [internado]="i" [regras]="regras" (registrada)="entrou($event)" (fechada)="recebendo = null"></app-registrar-entrada>
+<app-aviso-visitas *ngIf="avisando as i" [internado]="i" (salvo)="avisoSalvo()" (fechada)="avisando = null"></app-aviso-visitas>

@@ -14,11 +14,13 @@ import { CadastroExamesComponent } from './components/cadastro-exames/cadastro-e
 import { CadastroLeitosComponent } from './components/cadastro-leitos/cadastro-leitos.component';
 import { HorariosPlantaoComponent } from './components/horarios-plantao/horarios-plantao.component';
 import { LimitesSinaisComponent } from './components/limites-sinais/limites-sinais.component';
+import { RegrasVisitaComponent } from './components/regras-visita/regras-visita.component';
 import { ConfiguracaoHospitalService, UnidadeEstoque } from './configuracao-hospital.service';
 
 @Component({
   selector: 'app-configuracao-hospital',
-  imports: [BuscaSelectComponent, CadastroExamesComponent, CadastroLeitosComponent, FormsModule, HorariosPlantaoComponent, LimitesSinaisComponent, NgFor, NgIf],
+  imports: [BuscaSelectComponent, CadastroExamesComponent, CadastroLeitosComponent, FormsModule, HorariosPlantaoComponent, LimitesSinaisComponent, NgFor, NgIf,
+    RegrasVisitaComponent],
   templateUrl: './configuracao-hospital.component.html',
 })
 export class ConfiguracaoHospitalComponent implements OnInit {

@@ -1,0 +1,47 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h6 class="mb-0">Líquidos</h6>
+  <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="aberta()" (click)="registrando = true">
+    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+    Registrar líquido
+  </button>
+</div>
+<div class="alert alert-danger py-2" role="alert" *ngIf="erroBalanco || lista.erro">{{ erroBalanco || lista.erro }}</div>
+
+<ng-container *ngIf="balanco as b">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="Dia anterior" (click)="mudarDia(-1)"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+    <span class="fw-semibold">{{ b.dia | date:'dd/MM' }}</span>
+    <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="Próximo dia" [disabled]="b.dia >= hoje" (click)="mudarDia(1)"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+    <span class="small text-muted">das {{ b.inicio | date:'HH:mm' }} de {{ b.inicio | date:'dd/MM' }} às {{ b.fim | date:'HH:mm' }} de {{ b.fim | date:'dd/MM' }}</span>
+  </div>
+  <div class="d-flex flex-wrap gap-3 mb-2">
+    <span>Entrou <span class="fw-semibold">{{ b.entrou | number }} ml</span></span>
+    <span>Saiu <span class="fw-semibold">{{ b.saiu | number }} ml</span></span>
+    <span>Saldo <span class="fw-semibold">{{ b.saldo > 0 ? '+' : '' }}{{ b.saldo | number }} ml</span></span>
+  </div>
+</ng-container>
+
+<ul class="list-group mb-2">
+  <li class="list-group-item" *ngFor="let q of lista.itens; trackBy: porId">
+    <div class="d-flex justify-content-between gap-2">
+      <span [class.text-decoration-line-through]="q.anuladoEm">
+        <i class="bi" [class]="tipo(q.tipo).entrada ? 'bi-arrow-down-circle' : 'bi-arrow-up-circle'" aria-hidden="true"></i>
+        {{ tipo(q.tipo).entrada ? 'Entrou' : 'Saiu' }} <span class="fw-semibold">{{ q.quantidade | number }} ml</span>, {{ tipo(q.tipo).descricao.toLowerCase() }}
+      </span>
+      <button type="button" class="btn btn-link btn-sm p-0" *ngIf="aberta() && !q.anuladoEm && q.autorId === usuarioId" (click)="abrirAnulacao(q)"
+        [attr.aria-label]="'Anular ' + q.quantidade + ' ml de ' + tipo(q.tipo).descricao">Anular</button>
+    </div>
+    <div class="small" *ngIf="q.observacao">{{ q.observacao }}</div>
+    <div class="small text-muted">{{ q.medidoEm | date:'dd/MM HH:mm' }}, {{ q.autor }}</div>
+    <div class="small text-muted" *ngIf="q.anuladoEm">Anulado: {{ q.motivoAnulacao }}</div>
+  </li>
+  <li class="list-group-item text-muted" *ngIf="!lista.itens.length">{{ lista.carregando ? 'Carregando...' : 'Nada registrado neste dia' }}</li>
+</ul>
+<app-paginacao *ngIf="lista.totalPaginas > 1" [pagina]="lista.pagina" [totalPaginas]="lista.totalPaginas"
+  [totalRegistros]="lista.totalRegistros" (mudarPagina)="lista.ir($event)"></app-paginacao>
+
+<app-registrar-liquido *ngIf="registrando" [internacaoId]="internacaoId()" [paciente]="paciente()" (registrado)="registrado()"
+  (fechada)="registrando = false"></app-registrar-liquido>
+<app-estorno *ngIf="anulando as q" titulo="Anular registro" acao="Anular" rotuloMotivo="Motivo"
+  [descricao]="q.quantidade + ' ml de ' + tipo(q.tipo).descricao.toLowerCase() + ' deixam de contar no saldo.'"
+  [salvando]="salvando" [erro]="erro" (confirmar)="anular($event)" (cancelar)="anulando = null"></app-estorno>

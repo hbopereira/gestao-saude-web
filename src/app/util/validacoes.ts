@@ -105,3 +105,10 @@ export function ontem(): string {
   data.setDate(data.getDate() - 1);
   return data.toLocaleDateString('sv-SE');
 }
+
+// 2026-12-31 + 1 -> 2027-01-01. Ao meio-dia, para o horário de verão não mudar o dia
+export function somarDias(data: string, dias: number): string {
+  const d = new Date(`${data}T12:00:00`);
+  d.setDate(d.getDate() + dias);
+  return d.toLocaleDateString('sv-SE');
+}

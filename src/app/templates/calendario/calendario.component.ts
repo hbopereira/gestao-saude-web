@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 
-import { hoje } from '../../util/validacoes';
+import { hoje, somarDias } from '../../util/validacoes';
 
 // Dias no formato aaaa-mm-dd; o evento aparece em todos os dias de inicio a fim
 export interface EventoCalendario {
@@ -10,13 +10,6 @@ export interface EventoCalendario {
   fim: string;
   texto: string;
   classe: string;
-}
-
-// Meio-dia, para a mudança de horário não trocar o dia
-export function somarDias(dia: string, dias: number): string {
-  const data = new Date(`${dia}T12:00:00`);
-  data.setDate(data.getDate() + dias);
-  return data.toLocaleDateString('sv-SE');
 }
 
 export function primeiroDoMes(dia: string): string {

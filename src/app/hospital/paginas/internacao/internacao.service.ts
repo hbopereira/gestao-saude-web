@@ -9,6 +9,7 @@ import {
   Dia, Evolucao, FichaInternacao, ItemEspera, ItemLeito, Medicao, NovaPrescricao, Plantao, Prescricao, ResumoPlantao, SinaisMedidos, Tarefa,
 } from '../../model/internacao';
 import { FolhaEvolucao, FolhaPrescricao, FolhaResumo } from '../../model/impresso';
+import { BalancoDia, Liquido, NovoLiquido } from '../../model/liquido';
 import { corpoConsulta } from '../../util/conduta';
 
 @Injectable({ providedIn: 'root' })
@@ -49,6 +50,25 @@ export class InternacaoService {
       altaPrevista: dia.altaPrevista || null,
       prescricoes: dia.prescricoes.map(({ medicamento, ...p }) => p),
     });
+  }
+
+  // Sem dia, o de agora
+  balanco(id: number, dia?: string): Observable<BalancoDia> {
+    const params = dia ? new HttpParams().set('dia', dia) : undefined;
+    return this.http.get<BalancoDia>(`${this.url}/${id}/liquidos/balanco`, { params });
+  }
+
+  liquidos(id: number, dia: string, pagina: number, tamanho: number): Observable<Pagina<Liquido>> {
+    const params = new HttpParams().set('dia', dia).set('page', pagina).set('size', tamanho);
+    return this.http.get<Pagina<Liquido>>(`${this.url}/${id}/liquidos`, { params });
+  }
+
+  registrarLiquido(id: number, liquido: NovoLiquido): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/liquidos`, liquido);
+  }
+
+  anularLiquido(id: number, motivo: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/liquidos/${id}/anulacao`, { motivo });
   }
 
   evolucoes(id: number, pagina: number, tamanho: number): Observable<Pagina<Evolucao>> {

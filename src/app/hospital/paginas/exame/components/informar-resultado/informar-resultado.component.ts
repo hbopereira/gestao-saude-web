@@ -8,11 +8,12 @@ import { CamposComErro, camposComErro, textoErro } from '../../../../../util/err
 import { agora, preenchido } from '../../../../../util/validacoes';
 import { Exame } from '../../../../model/exame';
 import { ExameService } from '../../exame.service';
+import { AnexosExameComponent } from '../anexos-exame/anexos-exame.component';
 
 // Janela para digitar o que veio do laboratório ou do aparelho
 @Component({
   selector: 'app-informar-resultado',
-  imports: [ErroCampoDirective, FormsModule, NgIf],
+  imports: [AnexosExameComponent, ErroCampoDirective, FormsModule, NgIf],
   templateUrl: './informar-resultado.component.html',
 })
 export class InformarResultadoComponent implements OnInit {
@@ -21,9 +22,12 @@ export class InformarResultadoComponent implements OnInit {
 
   exame = input.required<Exame>();
   salvo = output<void>();
+  // Os arquivos são guardados na hora, mesmo que a pessoa não salve o resultado
+  anexoMudou = output<void>();
   fechada = output<void>();
 
   resultado = '';
+  anexos = 0;
   prontoEm = agora();
   campos: CamposComErro = {};
   salvando = false;
@@ -36,7 +40,7 @@ export class InformarResultadoComponent implements OnInit {
   }
 
   valido(): boolean {
-    return preenchido(this.resultado) && !!this.prontoEm && !this.salvando;
+    return (preenchido(this.resultado) || this.anexos > 0) && !!this.prontoEm && !this.salvando;
   }
 
   salvar(): void {

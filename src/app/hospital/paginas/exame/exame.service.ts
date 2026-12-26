@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { Exame, PedidoExame, StatusExame, TipoExame } from '../../model/exame';
+import { AnexoExame, Exame, PedidoExame, StatusExame, TipoExame } from '../../model/exame';
 
 export interface FiltroExame {
   atendimentoId?: number;
@@ -51,6 +51,25 @@ export class ExameService {
 
   anularResultado(id: number, motivo: string): Observable<void> {
     return this.http.post<void>(`${this.url}/${id}/anulacao`, { motivo });
+  }
+
+  anexos(exameId: number): Observable<AnexoExame[]> {
+    return this.http.get<AnexoExame[]>(`${this.url}/${exameId}/anexos`);
+  }
+
+  anexar(exameId: number, arquivo: File): Observable<void> {
+    const corpo = new FormData();
+    corpo.append('arquivo', arquivo, arquivo.name);
+    return this.http.post<void>(`${this.url}/${exameId}/anexos`, corpo);
+  }
+
+  // A API registra quem abriu
+  abrirAnexo(id: number): Observable<Blob> {
+    return this.http.get(`${this.url}/anexos/${id}`, { responseType: 'blob' });
+  }
+
+  anularAnexo(id: number, motivo: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/anexos/${id}/anulacao`, { motivo });
   }
 
   // Para escolher no pedido

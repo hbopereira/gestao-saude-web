@@ -9,11 +9,12 @@
 
       <div class="modal-body">
         <p><span class="fw-semibold">{{ exame().nome }}</span>, {{ exame().pacienteNome }}</p>
-        <label class="form-label" for="textoResultado">Resultado</label>
+        <label class="form-label" for="textoResultado">Resultado <span class="opcional" *ngIf="anexos">(opcional, já há arquivo)</span></label>
         <textarea #campo id="textoResultado" class="form-control mb-3" rows="6" maxlength="4000" [appErroCampo]="campos['resultado']" [(ngModel)]="resultado"></textarea>
+        <app-anexos-exame class="d-block mb-3" [exameId]="exame().id" (quantidade)="anexos = $event" (mudou)="anexoMudou.emit()"></app-anexos-exame>
         <label class="form-label" for="prontoEm">Ficou pronto em</label>
         <input id="prontoEm" type="datetime-local" class="form-control" [appErroCampo]="campos['prontoEm']" [(ngModel)]="prontoEm">
-        <div class="form-text">Confira o nome do paciente. Depois de salvo, o resultado só pode ser anulado, com motivo.</div>
+        <div class="form-text">Depois de salvo, o resultado só pode ser anulado, com motivo.</div>
       </div>
 
       <div class="modal-footer">

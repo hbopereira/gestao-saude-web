@@ -97,6 +97,7 @@
 
   <!-- REGISTROS -->
   <app-registros class="d-block my-4" [internacaoId]="f.id" [aberta]="aberta()" (mudou)="carregar()"></app-registros>
+  <app-liquidos class="d-block my-4" [internacaoId]="f.id" [paciente]="(f.leito ? f.leito + ', ' : '') + f.pacienteNome" [aberta]="aberta()"></app-liquidos>
 
   <app-exames-atendimento class="d-block my-4" [atendimentoId]="f.atendimentoId" [paciente]="f.pacienteNome" [aberto]="aberta()"
     (pendentes)="examePendente = $event"></app-exames-atendimento>

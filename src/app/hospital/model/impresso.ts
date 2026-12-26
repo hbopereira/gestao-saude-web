@@ -1,5 +1,6 @@
 import { ItemReceita, LocalRetorno } from './alta';
 import { Conduta } from './atendimento';
+import { BalancoDia } from './liquido';
 import { ViaMedicacao } from './medicacao';
 
 export type TipoFolha = 'prescricao' | 'evolucao' | 'resumo';
@@ -47,6 +48,8 @@ export interface FolhaEvolucao {
   inicio: string;
   fim: string;
   registros: { tipo: 'MEDICO' | 'ENFERMAGEM' | 'EXAME'; quando: string; autor: Assinatura; texto: string }[];
+  // Um por dia com registro
+  liquidos: BalancoDia[];
 }
 
 export interface FolhaResumo {

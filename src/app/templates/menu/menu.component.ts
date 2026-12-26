@@ -124,6 +124,7 @@ export class MenuComponent {
         { titulo: 'Exames', icone: 'bi-droplet', rota: '/hospital/exames', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Leitos', icone: 'bi-grid-3x3-gap', rota: '/hospital/leitos', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Internados', icone: 'bi-list-check', rota: '/hospital/enfermagem', perfis: [ADMIN, ENFERMAGEM] },
+        { titulo: 'Visitas', icone: 'bi-people', rota: '/hospital/visitas', perfis: DO_HOSPITAL },
         { titulo: 'Passagem de plantão', icone: 'bi-arrow-left-right', rota: '/hospital/plantao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: DO_HOSPITAL },
         { titulo: 'Para acompanhar', icone: 'bi-person-check', rota: '/hospital/acompanhamento', perfis: [ADMIN, POSTO] },

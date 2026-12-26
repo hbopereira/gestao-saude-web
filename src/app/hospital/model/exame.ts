@@ -21,6 +21,20 @@ export interface Exame {
   resultadoPor: string | null;
   // Do cancelamento ou da anulação
   motivoEncerrado: string | null;
+  // Quantos arquivos valem
+  anexos: number;
+}
+
+export interface AnexoExame {
+  id: number;
+  nome: string;
+  // Em bytes
+  tamanho: number;
+  enviadoEm: string;
+  enviadoPorId: number;
+  enviadoPor: string;
+  anuladoEm: string | null;
+  motivoAnulacao: string | null;
 }
 
 export interface PedidoExame {

@@ -115,6 +115,9 @@ describe('Internação', () => {
     responder('/api/internacoes/5/evolucoes', pagina([]));
     http.match((r) => r.url === '/api/medicacoes').forEach((r) => r.flush(pagina([])));
     http.match((r) => r.url === '/api/pronto-atendimento/1/historico').forEach((r) => r.flush(pagina([])));
+    http.match((r) => r.url === '/api/internacoes/5/liquidos/balanco').forEach((r) => r.flush(
+      { dia: '2026-12-24', inicio: '2026-12-24T07:00:00', fim: '2026-12-25T07:00:00', entrou: 0, saiu: 0, saldo: 0 }));
+    http.match((r) => r.url === '/api/internacoes/5/liquidos').forEach((r) => r.flush(pagina([])));
     http.match((r) => ['/api/exames', '/api/documentos'].includes(r.url)).forEach((r) => r.flush(pagina([])));
     fixture.detectChanges();
     return fixture;

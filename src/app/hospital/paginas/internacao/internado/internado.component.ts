@@ -26,6 +26,7 @@ import { HistoricoComponent } from '../../pronto-atendimento/components/historic
 import { ReceitaImpressaComponent } from '../../pronto-atendimento/components/receita-impressa/receita-impressa.component';
 import { EscolherLeitoComponent } from '../components/escolher-leito/escolher-leito.component';
 import { FolhaInternacaoComponent } from '../components/folha-internacao/folha-internacao.component';
+import { LiquidosComponent } from '../components/liquidos/liquidos.component';
 import { MedirSinaisComponent } from '../components/medir-sinais/medir-sinais.component';
 import { PrescricaoDiaComponent } from '../components/prescricao-dia/prescricao-dia.component';
 import { RegistrosComponent } from '../components/registros/registros.component';
@@ -36,7 +37,7 @@ import { InternacaoService } from '../internacao.service';
 @Component({
   selector: 'app-internado',
   imports: [DatePipe, DocumentoImpressoComponent, DocumentosAtendimentoComponent, EscolherLeitoComponent, EstornoComponent, ExamesAtendimentoComponent,
-    FolhaInternacaoComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent, MedirSinaisComponent, NgFor, NgIf, PaginacaoComponent,
+    FolhaInternacaoComponent, FormsModule, HistoricoComponent, LiquidosComponent, ListaMedicacaoComponent, MedirSinaisComponent, NgFor, NgIf, PaginacaoComponent,
     PrescricaoDiaComponent, ReceitaImpressaComponent, RegistrosComponent, RouterLink, SaidaInternacaoComponent],
   templateUrl: './internado.component.html',
 })

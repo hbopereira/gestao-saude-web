@@ -1,5 +1,5 @@
 import { Component, Injector, OnInit, afterNextRender, inject, input, output } from '@angular/core';
-import { DatePipe, NgFor, NgIf } from '@angular/common';
+import { DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -18,7 +18,7 @@ const SAIDAS: Record<string, string> = { ALTA: 'Alta', TRANSFERENCIA: 'Transfer√
 // As folhas da pasta do internado, com bras√£o e lugar para assinar
 @Component({
   selector: 'app-folha-internacao',
-  imports: [DatePipe, FormsModule, NgFor, NgIf],
+  imports: [DatePipe, DecimalPipe, FormsModule, NgFor, NgIf],
   templateUrl: './folha-internacao.component.html',
 })
 export class FolhaInternacaoComponent implements OnInit {

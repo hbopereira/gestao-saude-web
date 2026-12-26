@@ -1,0 +1,25 @@
+<div class="card">
+  <div class="card-body">
+    <h6 class="card-title">Visitas aos internados</h6>
+    <p class="text-muted small">A recepção recebe um aviso fora do horário ou acima do limite, mas ainda pode liberar. Sem horário, não há aviso de horário.</p>
+    <div class="d-flex flex-wrap align-items-end gap-2">
+      <div>
+        <label class="form-label" for="visitaInicio">Começa</label>
+        <input id="visitaInicio" type="time" class="form-control" [(ngModel)]="inicio">
+      </div>
+      <div>
+        <label class="form-label" for="visitaFim">Termina</label>
+        <input id="visitaFim" type="time" class="form-control" [(ngModel)]="fim">
+      </div>
+      <div style="max-width: 12rem">
+        <label class="form-label" for="visitantes">Visitas por paciente (1 a 20)</label>
+        <input id="visitantes" type="number" class="form-control" min="1" max="20" step="1" [(ngModel)]="visitantes">
+      </div>
+      <button class="btn btn-primary" (click)="salvar()" [disabled]="!valido()">
+        <i class="bi bi-check-circle" aria-hidden="true"></i>
+        Salvar visitas
+      </button>
+    </div>
+    <div class="small text-danger mt-1" *ngIf="!horarioValido()">Informe os dois horários, com o fim depois do começo, ou deixe os dois vazios.</div>
+  </div>
+</div>

@@ -12,9 +12,10 @@ import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { STATUS_EXAME } from '../../../../constantes/exame';
-import { Exame } from '../../../../model/exame';
+import { Exame, StatusExame } from '../../../../model/exame';
 import { horaOuDia } from '../../../../util/tempo';
 import { ExameService, FiltroExame } from '../../exame.service';
+import { ArquivosExameComponent } from '../arquivos-exame/arquivos-exame.component';
 import { InformarResultadoComponent } from '../informar-resultado/informar-resultado.component';
 
 const ATUALIZAR_A_CADA = 30_000;
@@ -22,7 +23,7 @@ const ATUALIZAR_A_CADA = 30_000;
 // Exames do hospital inteiro ou de um atendimento, com os botões que cada perfil pode usar
 @Component({
   selector: 'app-lista-exames',
-  imports: [EstornoComponent, InformarResultadoComponent, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [ArquivosExameComponent, EstornoComponent, InformarResultadoComponent, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './lista-exames.component.html',
 })
 export class ListaExamesComponent implements OnInit {
@@ -49,6 +50,7 @@ export class ListaExamesComponent implements OnInit {
   erro = '';
 
   informando: Exame | null = null;
+  comArquivos: Exame | null = null;
   encerrando: Exame | null = null;
   salvando = false;
   erroMotivo = '';
@@ -57,7 +59,7 @@ export class ListaExamesComponent implements OnInit {
   horaOuDia = horaOuDia;
   // A atualização automática não recria a linha: o botão em uso não perde o clique nem o foco
   porId = (_: number, item: { id: number }) => item.id;
-  status = STATUS_EXAME;
+  status = (valor: StatusExame) => STATUS_EXAME[valor];
 
   private busca?: Subscription;
 
