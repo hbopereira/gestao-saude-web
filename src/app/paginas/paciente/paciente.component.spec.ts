@@ -58,4 +58,28 @@ describe('PacienteComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('111.444.777-35');
   });
+
+  // A lista não traz endereço e alergias: gravar só com ela apagaria os dois
+  it('busca o cadastro completo antes de editar e de reativar', () => {
+    const linha = { id: 7, nome: 'Maria', nomeMae: null, dataNascimento: '1960-01-01', cpf: '11144477735', cns: null, telefone: null, ativo: false };
+    const completo = { ...linha, versao: 3, endereco: 'Rua A', alergias: 'Dipirona' };
+    component.editarPaciente(linha);
+    http.expectOne({ method: 'GET', url: '/api/pacientes/7' }).flush(completo);
+    expect([component.editandoId, component.novoPaciente.endereco, component.novoPaciente.alergias]).toEqual([7, 'Rua A', 'Dipirona']);
+
+    component.reativarPaciente(linha);
+    http.expectOne({ method: 'GET', url: '/api/pacientes/7' }).flush(completo);
+    const envio = http.expectOne({ method: 'PUT', url: '/api/pacientes/7' });
+    expect(envio.request.body).toEqual({ ...completo, ativo: true });
+    envio.flush({});
+    http.expectOne((r) => r.url === '/api/pacientes').flush(pagina([]));
+  });
+
+  it('desistir da edição ignora o cadastro que ainda estava vindo', () => {
+    component.editarPaciente({ id: 7, nome: 'Maria', nomeMae: null, dataNascimento: '1960-01-01', cpf: null, cns: null, telefone: null, ativo: true });
+    const pedido = http.expectOne('/api/pacientes/7');
+    component.novoPacienteForm();
+    expect(pedido.cancelled).toBe(true);
+    expect(component.editandoId).toBeNull();
+  });
 });

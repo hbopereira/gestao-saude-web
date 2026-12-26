@@ -45,7 +45,7 @@ describe('RequisicaoComponent', () => {
 
   it('deve montar o pedido sem repetir produto', () => {
     component.buscarProdutos('', 0).subscribe();
-    http.expectOne((r) => r.url === '/api/produtos').flush(pagina([GAZE]));
+    http.expectOne((r) => r.url === '/api/produtos/resumos').flush(pagina([GAZE]));
     component.solicitanteId = 3;
     component.fornecedoraId = 3;
     component.produtoId = 1;

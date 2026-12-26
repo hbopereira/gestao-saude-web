@@ -11,6 +11,22 @@ export interface DadosSus {
   municipioId?: number | null;
 }
 
+// O que as outras telas mostram do paciente
+export interface PacienteResumo {
+  id: number;
+  nome: string;
+  cpf: string | null;
+  cns: string | null;
+}
+
+// Linha da lista de pacientes. O resto do cadastro só vem ao abrir
+export interface ItemPaciente extends PacienteResumo {
+  nomeMae: string | null;
+  dataNascimento: string;
+  telefone: string | null;
+  ativo: boolean;
+}
+
 // Informe CPF ou CNS (cartão do SUS); os dois também pode
 export interface Paciente extends DadosSus {
   id?: number;

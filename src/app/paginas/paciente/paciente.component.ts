@@ -2,8 +2,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { Subscription, switchMap } from 'rxjs';
 
-import { Paciente } from '../../model/paciente';
+import { ItemPaciente, Paciente } from '../../model/paciente';
 import { ADMIN, FARMACIA } from '../../constantes/perfis';
 import { AuthService } from '../../seguranca/auth.service';
 import { MascaraDirective } from '../../templates/mascara/mascara.directive';
@@ -33,7 +34,8 @@ export class PacienteComponent implements OnInit {
   formatarCns = formatarCns;
   hoje = hoje();
 
-  pacientes: Paciente[] = [];
+  pacientes: ItemPaciente[] = [];
+  private abrindo?: Subscription;
   novoPaciente: Paciente = this.pacienteVazio();
   editandoId: number | null = null;
 
@@ -138,8 +140,17 @@ export class PacienteComponent implements OnInit {
     });
   }
 
-  editarPaciente(paciente: Paciente): void {
+  // A lista traz só o que a tabela mostra: o cadastro completo vem agora
+  editarPaciente(item: ItemPaciente): void {
     this.toast.limpar();
+    this.abrindo?.unsubscribe();
+    this.abrindo = this.pacienteService.buscarPorId(item.id).subscribe({
+      next: (paciente) => this.preencher(paciente),
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  private preencher(paciente: Paciente): void {
     this.editandoId = paciente.id!;
     this.campos = {};
     this.novoPaciente = {
@@ -155,14 +166,15 @@ export class PacienteComponent implements OnInit {
   }
 
   novoPacienteForm(): void {
+    this.abrindo?.unsubscribe();
     this.editandoId = null;
     this.campos = {};
     this.novoPaciente = this.pacienteVazio();
   }
 
-  inativarPaciente(paciente: Paciente): void {
+  inativarPaciente(paciente: ItemPaciente): void {
     this.toast.limpar();
-    this.pacienteService.inativar(paciente.id!).subscribe({
+    this.pacienteService.inativar(paciente.id).subscribe({
       next: () => {
         this.toast.sucesso(`${paciente.nome} inativado.`);
         this.carregar();
@@ -171,9 +183,11 @@ export class PacienteComponent implements OnInit {
     });
   }
 
-  reativarPaciente(paciente: Paciente): void {
+  reativarPaciente(paciente: ItemPaciente): void {
     this.toast.limpar();
-    this.pacienteService.atualizar(paciente.id!, { ...paciente, ativo: true }).subscribe({
+    this.pacienteService.buscarPorId(paciente.id).pipe(
+      switchMap((completo) => this.pacienteService.atualizar(paciente.id, { ...completo, ativo: true })),
+    ).subscribe({
       next: () => {
         this.toast.sucesso(`${paciente.nome} reativado.`);
         this.carregar();

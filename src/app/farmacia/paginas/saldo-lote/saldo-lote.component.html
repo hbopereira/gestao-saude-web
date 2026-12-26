@@ -47,7 +47,7 @@
 
       <tr *ngFor="let lote of lotes">
         <td>{{ nomeProduto(lote.produto) }}</td>
-        <td>{{ $any(lote.unidadeSaude).nome }}</td>
+        <td>{{ lote.unidadeSaude.nome }}</td>
         <td>{{ lote.numero }}</td>
         <td class="text-nowrap">{{ lote.validade | date:'dd/MM/yyyy' }}</td>
         <td class="text-end">{{ lote.quantidade }}</td>

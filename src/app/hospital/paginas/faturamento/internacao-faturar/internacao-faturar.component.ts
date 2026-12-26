@@ -13,7 +13,7 @@ import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';
 import { hoje } from '../../../../util/validacoes';
 import { carateres, motivosSaida, situacoesAih } from '../../../constantes/faturamento';
-import { FichaAih, Laudo, Procedimento, TipoPendencia } from '../../../model/faturamento';
+import { FichaAih, Laudo, ProcedimentoResumo, TipoPendencia } from '../../../model/faturamento';
 import { enviarAte, formatarProcedimento } from '../../../util/faturamento';
 import { idade } from '../../../util/tempo';
 import { CorrigirDadosComponent } from '../components/corrigir-dados/corrigir-dados.component';
@@ -52,7 +52,7 @@ export class InternacaoFaturarComponent implements OnInit {
   idade = idade;
   nomeDoMes = nomeDoMes;
   buscarProcedimentos = (texto: string, pagina: number) => this.faturamentoService.escolherProcedimento(true, texto, pagina);
-  rotuloProcedimento = (p: Procedimento) => `${formatarProcedimento(p.codigo)} ${p.nome}`;
+  rotuloProcedimento = (p: ProcedimentoResumo) => `${formatarProcedimento(p.codigo)} ${p.nome}`;
 
   ngOnInit(): void {
     this.faturamentoService.abrir(this.id).subscribe({

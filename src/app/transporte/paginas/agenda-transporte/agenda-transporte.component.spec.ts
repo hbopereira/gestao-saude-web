@@ -27,7 +27,7 @@ describe('AgendaTransporteComponent', () => {
     id, veiculo, motorista: { id: 1, nome: 'M', telefone: null }, destino: 'D' + id, passageiros: 1, observacao: null, status: 'AGENDADA',
     saidaPrevista: component.dia + 'T08:00:00', retornoPrevisto: component.dia + 'T09:00:00',
   });
-  const veiculos = () => http.expectOne((r) => r.url === '/api/veiculos');
+  const veiculos = () => http.expectOne((r) => r.url === '/api/veiculos/resumos');
   const viagens = () => http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto'));
   const abertas = () => http.expectOne((r) => r.url === '/api/viagens' && r.params.get('emAberto') === 'true');
   const botao = (texto: string) => [...tela().querySelectorAll('button')].find((b) => b.textContent!.trim() === texto)!;
@@ -115,7 +115,7 @@ describe('AgendaTransporteComponent', () => {
   it('com um veículo no filtro mostra só ele', () => {
     component.veiculoId = 2;
     component.filtrarVeiculo();
-    http.expectOne('/api/veiculos/2').flush(carro(2));
+    http.expectOne('/api/veiculos/resumos/2').flush(carro(2));
     expect(component.linhas.map((l) => l.veiculo.id)).toEqual([2]);
     expect(component.eventos.length).toBe(1);
   });

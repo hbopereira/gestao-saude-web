@@ -1,11 +1,12 @@
-import { Fornecedor } from './fornecedor';
+import { FornecedorResumo } from './fornecedor';
+import { Lote } from './lote';
 import { Movimentacao } from './movimentacao';
-import { UnidadeSaude } from './unidade-saude';
+import { UnidadeSaudeResumo } from './unidade-saude';
 
 export interface NotaFiscal extends Movimentacao {
   id: number;
-  fornecedor: Fornecedor;
-  unidadeSaude: UnidadeSaude;
+  fornecedor: FornecedorResumo;
+  unidadeSaude: UnidadeSaudeResumo;
   pedidoCompra: { id: number } | null;
   numero: string;
   serie: string;
@@ -32,4 +33,13 @@ export interface NovaNotaFiscal {
     valorUnitario: number;
     cnpjFabricante: string | null;
   }[];
+}
+
+// Cada item da nota é uma entrada de estoque
+export interface ItemLancado {
+  id: number;
+  lote: Lote;
+  quantidade: number;
+  valorUnitario: number;
+  estornadoEm: string | null;
 }

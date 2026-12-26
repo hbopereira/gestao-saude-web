@@ -3,8 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { EntradaEstoque } from '../../model/entrada-estoque';
-import { NotaFiscal, NovaNotaFiscal } from '../../model/nota-fiscal';
+import { ItemLancado, NotaFiscal, NovaNotaFiscal } from '../../model/nota-fiscal';
 import { Pagina } from '../../../model/pagina';
 
 @Injectable({ providedIn: 'root' })
@@ -24,8 +23,8 @@ export class NotaFiscalService {
   }
 
   // Só quando o usuário abre a nota, uma página por vez
-  itens(id: number, pagina: number, tamanho: number): Observable<Pagina<EntradaEstoque>> {
-    return this.http.get<Pagina<EntradaEstoque>>(`${this.url}/${id}/itens`, { params: { page: pagina, size: tamanho } });
+  itens(id: number, pagina: number, tamanho: number): Observable<Pagina<ItemLancado>> {
+    return this.http.get<Pagina<ItemLancado>>(`${this.url}/${id}/itens`, { params: { page: pagina, size: tamanho } });
   }
 
   registrar(nota: NovaNotaFiscal): Observable<NotaFiscal> {

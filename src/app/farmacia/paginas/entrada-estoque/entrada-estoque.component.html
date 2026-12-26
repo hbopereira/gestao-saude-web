@@ -96,13 +96,13 @@
         <td>{{ nomeProduto(entrada.lote.produto) }}</td>
         <td>{{ entrada.lote.numero }}</td>
         <td class="text-nowrap">{{ entrada.lote.validade | date:'dd/MM/yyyy' }}</td>
-        <td>{{ $any(entrada.lote.unidadeSaude).nome }}</td>
+        <td>{{ entrada.lote.unidadeSaude.nome }}</td>
         <td>
-          {{ $any(entrada.fornecedor).razaoSocial }}
+          {{ entrada.fornecedor.razaoSocial }}
           <div class="small text-muted" *ngIf="entrada.notaFiscal">Nota {{ entrada.notaFiscal.numero }}</div>
         </td>
         <td class="text-end" [class.text-decoration-line-through]="entrada.estornadoEm">{{ entrada.quantidade }}</td>
-        <td>{{ entrada.usuario?.nome }}</td>
+        <td>{{ entrada.usuario.nome }}</td>
         <td>
           <ng-container *ngIf="entrada.estornadoEm; else botaoEstorno">
             <span class="badge text-bg-secondary">Estornada</span>

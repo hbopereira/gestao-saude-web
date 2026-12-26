@@ -14,7 +14,10 @@ function dataDaqui(dias: number): string {
 }
 
 function lote(dias: number, quantidade = 10): Lote {
-  return { produto: { id: 1 }, unidadeSaude: { id: 1 }, numero: 'A1', validade: dataDaqui(dias), quantidade };
+  return {
+    id: 1, produto: { id: 1, nome: 'Gaze', concentracao: null, tipo: 'INSUMO', listaControle: null },
+    unidadeSaude: { id: 1, nome: 'UBS' }, numero: 'A1', validade: dataDaqui(dias), quantidade,
+  };
 }
 
 describe('SaldoLoteComponent', () => {

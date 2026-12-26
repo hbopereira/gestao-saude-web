@@ -9,3 +9,8 @@ export interface Fornecedor {
   email: string | null;
   ativo?: boolean;
 }
+
+export interface FornecedorResumo {
+  id: number;
+  razaoSocial: string;
+}

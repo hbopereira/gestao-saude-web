@@ -7,9 +7,9 @@ import {
   TIPOS_SAIDA, TIPOS_SAIDA_ACEITAM_VENCIDO, TIPOS_SAIDA_COM_MOTIVO, TIPOS_SAIDA_MANUAL,
 } from '../../constantes/tipos-saida';
 import { Lote } from '../../model/lote';
-import { Produto } from '../../model/produto';
-import { SaidaEstoque } from '../../model/saida-estoque';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { ProdutoResumo } from '../../model/produto';
+import { SaidaEstoque, NovaSaidaEstoque } from '../../model/saida-estoque';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
@@ -47,10 +47,10 @@ export class SaidaEstoqueComponent implements OnInit {
   private toast = inject(ToastService);
 
   // Campos de seleção: buscam no servidor, 20 por página, só cadastros ativos
-  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto, true);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto, true);
-  rotuloProduto = (p: Produto) => this.nomeProduto(p);
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
+  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto, true);
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
+  rotuloProduto = (p: ProdutoResumo) => this.nomeProduto(p);
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   tipos = TIPOS_SAIDA_MANUAL;
 
@@ -164,7 +164,7 @@ export class SaidaEstoqueComponent implements OnInit {
     this.toast.limpar();
 
     const s = this.novaSaida;
-    const saida: SaidaEstoque = {
+    const saida: NovaSaidaEstoque = {
       lote: { id: s.loteId! },
       tipo: s.tipo,
       quantidade: s.quantidade!,
@@ -223,9 +223,8 @@ export class SaidaEstoqueComponent implements OnInit {
     });
   }
 
-  nomeProduto(produto: Produto | { id: number }): string {
-    const p = produto as Produto;
-    return [p.nome, p.concentracao].filter(Boolean).join(' ');
+  nomeProduto(produto: ProdutoResumo): string {
+    return [produto.nome, produto.concentracao].filter(Boolean).join(' ');
   }
 
   private saidaVazia(): NovaSaida {

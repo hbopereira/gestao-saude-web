@@ -10,6 +10,21 @@ export interface Veiculo {
   ativo?: boolean;
 }
 
+// O que as outras telas mostram do veículo
+export interface VeiculoResumo {
+  id: number;
+  placa: string;
+  modelo: string;
+  tipo: string;
+  capacidade: number;
+  ativo: boolean;
+}
+
+export interface MotoristaResumo {
+  id: number;
+  nome: string;
+}
+
 export interface Motorista {
   id?: number;
   // Devolvida à API ao salvar, para não apagar a alteração de outra pessoa
@@ -25,8 +40,8 @@ export interface Motorista {
 
 export interface Viagem {
   id: number;
-  veiculo: Veiculo;
-  motorista: { id: number; nome: string; telefone: string | null };
+  veiculo: VeiculoResumo;
+  motorista: MotoristaResumo;
   destino: string;
   saidaPrevista: string;
   retornoPrevisto: string;
@@ -35,14 +50,11 @@ export interface Viagem {
   status: string;
   saidaEm: string | null;
   kmSaida: number | null;
-  // Atende a um pedido do hospital, que acompanha a chegada
-  pedidoHospital: boolean;
   chegouDestinoEm: string | null;
   retornoEm: string | null;
   kmRetorno: number | null;
   ocorrencia: string | null;
   motivoCancelamento: string | null;
-  usuario: { id: number; nome: string };
 }
 
 // Sem a chegada ao destino ou a volta, ela é desfeita. Km nulo fica como está

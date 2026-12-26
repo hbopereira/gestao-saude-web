@@ -14,3 +14,12 @@ export interface Produto {
   estoqueMinimo: number | null;
   ativo?: boolean;
 }
+
+// O que as outras telas mostram do produto
+export interface ProdutoResumo {
+  id: number;
+  nome: string;
+  concentracao: string | null;
+  tipo: 'MEDICAMENTO' | 'INSUMO';
+  listaControle: string | null;
+}

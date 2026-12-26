@@ -7,7 +7,7 @@ import { Observable, Subscription, forkJoin, map, tap } from 'rxjs';
 
 import { STATUS_VIAGEM } from '../../constantes/transporte';
 import { Relatorio } from '../../../model/relatorio';
-import { PedidoAmbulancia, Veiculo, Viagem } from '../../model/transporte';
+import { PedidoAmbulancia, VeiculoResumo, Viagem } from '../../model/transporte';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { CalendarioComponent, EventoCalendario, semanasDoMes } from '../../../templates/calendario/calendario.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
@@ -48,18 +48,18 @@ export class AgendaTransporteComponent implements OnInit {
   private painelDia = viewChild<ElementRef<HTMLElement>>('painelDia');
 
   formatarPlaca = formatarPlaca;
-  buscarVeiculos = (texto: string, pagina: number) => this.veiculoService.listar(pagina, 20, texto, true);
-  rotuloVeiculo = (v: Veiculo) => `${v.modelo} ${formatarPlaca(v.placa)}`;
+  buscarVeiculos = (texto: string, pagina: number) => this.veiculoService.listarResumos(pagina, 20, texto, true);
+  rotuloVeiculo = (v: VeiculoResumo) => `${v.modelo} ${formatarPlaca(v.placa)}`;
   legenda = [...STATUS_VIAGEM.filter((s) => s.valor !== 'CANCELADA'),
     { valor: 'ATRASADA', descricao: 'Atrasada', classe: 'text-bg-danger' }];
 
   dia = hoje();
   veiculoId: number | null = null;
   // Para o filtro mostrar o nome quando é escolhido pela tela ou ao voltar da impressão
-  veiculoConhecido: Veiculo | null = null;
+  veiculoConhecido: VeiculoResumo | null = null;
 
   // Carros ativos da página atual
-  private veiculos: Veiculo[] = [];
+  private veiculos: VeiculoResumo[] = [];
   pagina = 0;
   tamanho = 5;
   totalPaginas = 0;
@@ -69,7 +69,7 @@ export class AgendaTransporteComponent implements OnInit {
   // Todas as do dia escolhido, inclusive as de carros de outra página
   private viagensDoDia: Viagem[] = [];
   eventos: EventoCalendario[] = [];
-  linhas: { veiculo: Veiculo; viagens: Viagem[]; ocupacao: Ocupacao | null; deOutroDia: Viagem | null }[] = [];
+  linhas: { veiculo: VeiculoResumo; viagens: Viagem[]; ocupacao: Ocupacao | null; deOutroDia: Viagem | null }[] = [];
   // Abertas que já deviam ter saído ou voltado, de qualquer dia até hoje
   private abertas: Viagem[] = [];
   atrasadas: Viagem[] = [];
@@ -83,7 +83,7 @@ export class AgendaTransporteComponent implements OnInit {
   assinatura = '';
 
   // Janelas
-  agendando: { veiculo: Veiculo | null; viagem: Viagem | null; pedido?: PedidoAmbulancia } | null = null;
+  agendando: { veiculo: VeiculoResumo | null; viagem: Viagem | null; pedido?: PedidoAmbulancia } | null = null;
   registrando: Viagem | null = null;
   adicionando: Viagem | null = null;
   corrigindo: Viagem | null = null;
@@ -125,7 +125,7 @@ export class AgendaTransporteComponent implements OnInit {
       this.carregar();
       return;
     }
-    this.veiculoService.buscarPorId(veiculoId).subscribe({
+    this.veiculoService.buscarResumo(veiculoId).subscribe({
       next: (veiculo) => {
         this.veiculoConhecido = veiculo;
         this.veiculoId = veiculoId;
@@ -227,11 +227,11 @@ export class AgendaTransporteComponent implements OnInit {
   }
 
   // Com um veículo escolhido no filtro, a tabela mostra só ele
-  private buscarPagina(): Observable<{ veiculos: Veiculo[]; paginas: number; registros: number }> {
+  private buscarPagina(): Observable<{ veiculos: VeiculoResumo[]; paginas: number; registros: number }> {
     return this.veiculoId
-      ? this.veiculoService.buscarPorId(this.veiculoId).pipe(
+      ? this.veiculoService.buscarResumo(this.veiculoId).pipe(
         tap((v) => (this.veiculoConhecido = v)), map((v) => ({ veiculos: [v], paginas: 1, registros: 1 })))
-      : this.veiculoService.listar(this.pagina, this.tamanho, '', true).pipe(
+      : this.veiculoService.listarResumos(this.pagina, this.tamanho, '', true).pipe(
         map((r) => ({ veiculos: r.content, paginas: r.page.totalPages, registros: r.page.totalElements })));
   }
 
@@ -378,7 +378,7 @@ export class AgendaTransporteComponent implements OnInit {
     return v.id;
   }
 
-  porVeiculo(_: number, l: { veiculo: Veiculo }): number {
+  porVeiculo(_: number, l: { veiculo: VeiculoResumo }): number {
     return l.veiculo.id!;
   }
 

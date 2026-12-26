@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
 import { textoErro } from '../../../../../util/erros';
 import { agora } from '../../../../../util/validacoes';
-import { Motorista } from '../../../../model/transporte';
+import { MotoristaResumo } from '../../../../model/transporte';
 import { CamposAbastecimento, lerAbastecimento } from '../../../../util/abastecimento';
 import { MotoristaService } from '../../../motorista/motorista.service';
 import { DiarioBordoService } from '../../diario-bordo.service';
@@ -32,8 +32,8 @@ export class RegistrarAbastecimentoComponent {
   salvando = false;
   erro = '';
 
-  buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listar(pagina, 20, texto);
-  rotuloMotorista = (m: Motorista) => m.nome;
+  buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listarResumos(pagina, 20, texto);
+  rotuloMotorista = (m: MotoristaResumo) => m.nome;
 
   valido(): boolean {
     return !!this.motoristaId && !!this.quando && !!lerAbastecimento(this.dados) && !this.salvando;

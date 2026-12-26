@@ -9,9 +9,9 @@ import { STATUS_REQUISICAO } from '../../constantes/status-requisicao';
 import { STATUS_TRANSFERENCIA } from '../../constantes/status-transferencia';
 import { ItemLote } from '../../model/item-lote';
 import { Pagina } from '../../../model/pagina';
-import { Produto } from '../../model/produto';
+import { ProdutoResumo } from '../../model/produto';
 import { Requisicao } from '../../model/requisicao';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
@@ -42,20 +42,20 @@ export class RequisicaoComponent implements OnInit {
   private itensLote = viewChild(ItensLoteComponent);
 
   // Guarda os produtos vistos, para montar a lista com o nome do escolhido
-  private produtosVistos = new Map<number, Produto>();
-  buscarProdutos = (texto: string, pagina: number): Observable<Pagina<Produto>> =>
-    this.produtoService.listar(pagina, 20, texto, true).pipe(
-      tap((resposta) => resposta.content.forEach((p) => this.produtosVistos.set(p.id!, p))));
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto, true);
-  nomeProduto = (p: Produto) => [p.nome, p.concentracao].filter(Boolean).join(' ');
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
+  private produtosVistos = new Map<number, ProdutoResumo>();
+  buscarProdutos = (texto: string, pagina: number): Observable<Pagina<ProdutoResumo>> =>
+    this.produtoService.listarResumos(pagina, 20, texto, true).pipe(
+      tap((resposta) => resposta.content.forEach((p) => this.produtosVistos.set(p.id, p))));
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
+  nomeProduto = (p: ProdutoResumo) => [p.nome, p.concentracao].filter(Boolean).join(' ');
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
   listaStatus = STATUS_REQUISICAO;
 
   // Novo pedido
   solicitanteId: number | null = null;
   fornecedoraId: number | null = null;
   observacao = '';
-  itens: { produto: Produto; quantidade: number }[] = [];
+  itens: { produto: ProdutoResumo; quantidade: number }[] = [];
   produtoId: number | null = null;
   quantidade: number | null = null;
 
@@ -153,7 +153,7 @@ export class RequisicaoComponent implements OnInit {
       solicitanteId: this.solicitanteId!,
       fornecedoraId: this.fornecedoraId!,
       observacao: this.observacao.trim() || null,
-      itens: this.itens.map((i) => ({ produtoId: i.produto.id!, quantidade: i.quantidade })),
+      itens: this.itens.map((i) => ({ produtoId: i.produto.id, quantidade: i.quantidade })),
     }).subscribe({
       next: (r) => {
         this.toast.sucesso(`Requisição nº ${r.id} enviada para ${r.fornecedora.nome}.`);
@@ -198,7 +198,7 @@ export class RequisicaoComponent implements OnInit {
   }
 
   enviando(produtoId: number): number {
-    return this.lotes.filter((l) => (l.lote.produto as Produto).id === produtoId)
+    return this.lotes.filter((l) => l.lote.produto.id === produtoId)
       .reduce((soma, l) => soma + l.quantidade, 0);
   }
 
@@ -208,17 +208,17 @@ export class RequisicaoComponent implements OnInit {
       return 'Há um produto escolhido que ainda não foi adicionado. Clique em Adicionar item ou limpe o campo.';
     }
     const itens = this.atendendo?.itens ?? [];
-    const demais = itens.find((i) => this.enviando(i.produto.id!) > i.quantidade);
+    const demais = itens.find((i) => this.enviando(i.produto.id) > i.quantidade);
     if (demais) {
       return `Foram pedidos ${demais.quantidade} de ${this.nomeProduto(demais.produto)}. Remova o lote e adicione com a quantidade certa.`;
     }
-    const fora = this.lotes.find((l) => !itens.some((i) => i.produto.id === (l.lote.produto as Produto).id));
-    return fora ? `${this.nomeProduto(fora.lote.produto as Produto)} não foi pedido nesta requisição.` : '';
+    const fora = this.lotes.find((l) => !itens.some((i) => i.produto.id === l.lote.produto.id));
+    return fora ? `${this.nomeProduto(fora.lote.produto)} não foi pedido nesta requisição.` : '';
   }
 
   // Envio menor que o pedido é permitido, mas a tela avisa
   parcial(): boolean {
-    return this.lotes.length > 0 && !!this.atendendo?.itens.some((i) => this.enviando(i.produto.id!) < i.quantidade);
+    return this.lotes.length > 0 && !!this.atendendo?.itens.some((i) => this.enviando(i.produto.id) < i.quantidade);
   }
 
   atender(): void {
@@ -228,7 +228,7 @@ export class RequisicaoComponent implements OnInit {
     this.salvando = true;
     this.toast.limpar();
     this.requisicaoService.atender(this.atendendo!.id, this.observacaoEnvio.trim() || null,
-      this.lotes.map((l) => ({ loteId: l.lote.id!, quantidade: l.quantidade }))).subscribe({
+      this.lotes.map((l) => ({ loteId: l.lote.id, quantidade: l.quantidade }))).subscribe({
       next: (r) => {
         this.toast.sucesso(`Requisição nº ${r.id} atendida. O saldo entra em ${r.solicitante.nome} quando o recebimento for confirmado em Transferências.`);
         this.salvando = false;

@@ -1,10 +1,9 @@
-import { Fornecedor } from './fornecedor';
-import { Produto } from './produto';
-import { UnidadeSaude } from './unidade-saude';
+import { FornecedorResumo } from './fornecedor';
+import { ProdutoResumo } from './produto';
+import { UnidadeSaudeResumo } from './unidade-saude';
 
 export interface PedidoCompraItem {
-  id: number;
-  produto: Produto;
+  produto: ProdutoResumo;
   quantidade: number;
   valorUnitario: number | null;
   quantidadeRecebida: number;
@@ -12,8 +11,9 @@ export interface PedidoCompraItem {
 
 export interface PedidoCompra {
   id: number;
-  fornecedor: Fornecedor;
-  unidadeSaude: UnidadeSaude;
+  // CNPJ e endereço saem no pedido impresso
+  fornecedor: FornecedorResumo & { cnpj: string };
+  unidadeSaude: UnidadeSaudeResumo & { endereco: string };
   status: string;
   previsaoEntrega: string | null;
   observacao: string | null;

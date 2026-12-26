@@ -81,7 +81,7 @@ describe('DispensacaoComponent', () => {
     expect(component.problema()).toContain('quem retira');
 
     component.usarPaciente();
-    http.expectOne('/api/pacientes/9').flush({ id: 9, nome: 'Maria', cpf: '11144477735' });
+    http.expectOne('/api/pacientes/resumos/9').flush({ id: 9, nome: 'Maria', cpf: '11144477735' });
     expect(component.receita.compradorDocumento).toBe('CPF 111.444.777-35');
     expect(component.problema()).toContain('dias de tratamento');
     component.itens = [{ lote: controlado, quantidade: 10, diasTratamento: 10 }];

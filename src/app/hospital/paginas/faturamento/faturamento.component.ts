@@ -13,7 +13,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { textoErro } from '../../../util/erros';
 import { hoje } from '../../../util/validacoes';
 import { situacoesAih } from '../../constantes/faturamento';
-import { ItemAih, Procedimento, ResumoMes } from '../../model/faturamento';
+import { ItemAih, ProcedimentoResumo, ResumoMes } from '../../model/faturamento';
 import { enviarAte, formatarProcedimento, prazoAcabando } from '../../util/faturamento';
 import { ListaPaginada } from '../../util/lista-paginada';
 import { PendenciasComponent } from './components/pendencias/pendencias.component';
@@ -45,7 +45,7 @@ export class FaturamentoComponent implements OnInit, OnDestroy {
   situacoes = situacoesAih();
   formatarProcedimento = formatarProcedimento;
   buscarProcedimentos = (texto: string, pagina: number) => this.faturamentoService.escolherProcedimento(false, texto, pagina);
-  rotuloProcedimento = (p: Procedimento) => `${formatarProcedimento(p.codigo)} ${p.nome}`;
+  rotuloProcedimento = (p: ProcedimentoResumo) => `${formatarProcedimento(p.codigo)} ${p.nome}`;
 
   private pendencias = viewChild(PendenciasComponent);
   private busca?: Subscription;

@@ -3,7 +3,7 @@ import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { Paciente } from '../../../model/paciente';
+import { PacienteResumo } from '../../../model/paciente';
 import { PacienteService } from '../../../paginas/paciente/paciente.service';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
@@ -32,8 +32,8 @@ export class AcessoFichaComponent implements OnInit {
   totalRegistros = 0;
   carregando = false;
 
-  buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listar(pagina, 20, texto);
-  rotuloPaciente = (p: Paciente) => p.nome;
+  buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listarResumos(pagina, 20, texto);
+  rotuloPaciente = (p: PacienteResumo) => p.nome;
 
   ngOnInit(): void {
     this.carregar();

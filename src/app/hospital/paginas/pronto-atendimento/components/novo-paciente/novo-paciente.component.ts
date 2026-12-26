@@ -2,7 +2,7 @@ import { Component, inject, output } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { DadosSus, Paciente } from '../../../../../model/paciente';
+import { DadosSus, PacienteResumo } from '../../../../../model/paciente';
 import { DadosSusComponent } from '../../../../../paginas/paciente/components/dados-sus/dados-sus.component';
 import { PacienteService } from '../../../../../paginas/paciente/paciente.service';
 import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
@@ -21,7 +21,7 @@ export class NovoPacienteComponent {
   private pacienteService = inject(PacienteService);
   private toast = inject(ToastService);
 
-  cadastrado = output<Paciente>();
+  cadastrado = output<PacienteResumo>();
   cancelar = output<void>();
 
   hoje = hoje();
@@ -60,7 +60,7 @@ export class NovoPacienteComponent {
       telefone: this.telefone || null, nomeMae: this.nomeMae.trim() || null, endereco: null, alergias: null,
       ...this.dadosSus,
     }).subscribe({
-      next: (paciente) => this.cadastrado.emit(paciente),
+      next: ({ id, nome, cpf, cns }) => this.cadastrado.emit({ id: id!, nome, cpf, cns }),
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));
         this.campos = camposComErro(e);

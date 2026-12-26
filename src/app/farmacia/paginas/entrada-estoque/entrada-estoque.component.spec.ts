@@ -36,7 +36,7 @@ describe('EntradaEstoqueComponent', () => {
 
   it('deve buscar produtos ativos no servidor, uma página por vez', () => {
     component.buscarProdutos('dipi', 2).subscribe();
-    const requisicao = http.expectOne((r) => r.url === '/api/produtos');
+    const requisicao = http.expectOne((r) => r.url === '/api/produtos/resumos');
     expect(requisicao.request.params.get('busca')).toBe('dipi');
     expect(requisicao.request.params.get('ativo')).toBe('true');
     expect(requisicao.request.params.get('page')).toBe('2');

@@ -211,7 +211,7 @@
           <td>{{ n.unidadeSaude.nome }}</td>
           <td class="text-end text-nowrap" [class.text-decoration-line-through]="n.estornadoEm">{{ n.valorTotal | currency:'BRL' }}</td>
           <td>
-            {{ n.usuario?.nome }}
+            {{ n.usuario.nome }}
             <div class="small text-muted text-nowrap">{{ n.dataRegistro | date:'dd/MM/yyyy HH:mm' }}</div>
           </td>
           <td>

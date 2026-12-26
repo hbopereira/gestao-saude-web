@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { UnidadeSaude, UnidadeSaudeResumo } from '../../model/unidade-saude';
 
 @Injectable({ providedIn: 'root' })
 export class UnidadeSaudeService {
@@ -13,14 +13,12 @@ export class UnidadeSaudeService {
 
   // Uma página por vez; busca filtra no servidor e ativo=true traz só os ativos
   listar(pagina: number, tamanho: number, busca = '', ativo?: boolean): Observable<Pagina<UnidadeSaude>> {
-    let params = new HttpParams().set('page', pagina).set('size', tamanho).set('sort', 'nome,asc');
-    if (busca.trim()) {
-      params = params.set('busca', busca.trim());
-    }
-    if (ativo !== undefined) {
-      params = params.set('ativo', ativo);
-    }
-    return this.http.get<Pagina<UnidadeSaude>>(this.url, { params });
+    return this.buscarPagina(this.url, pagina, tamanho, busca, ativo);
+  }
+
+  // Para as listas de escolha das outras telas
+  listarResumos(pagina: number, tamanho: number, busca = '', ativo?: boolean): Observable<Pagina<UnidadeSaudeResumo>> {
+    return this.buscarPagina(`${this.url}/resumos`, pagina, tamanho, busca, ativo);
   }
 
   salvar(unidade: UnidadeSaude): Observable<UnidadeSaude> {
@@ -34,5 +32,16 @@ export class UnidadeSaudeService {
   // A API não apaga: apenas inativa
   inativar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
+  private buscarPagina<T>(url: string, pagina: number, tamanho: number, busca: string, ativo?: boolean): Observable<Pagina<T>> {
+    let params = new HttpParams().set('page', pagina).set('size', tamanho).set('sort', 'nome,asc');
+    if (busca.trim()) {
+      params = params.set('busca', busca.trim());
+    }
+    if (ativo !== undefined) {
+      params = params.set('ativo', ativo);
+    }
+    return this.http.get<Pagina<T>>(url, { params });
   }
 }

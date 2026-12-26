@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { SaidaEstoque } from '../../model/saida-estoque';
+import { SaidaEstoque, NovaSaidaEstoque } from '../../model/saida-estoque';
 
 // Saída não pode ser alterada nem excluída na API
 @Injectable({ providedIn: 'root' })
@@ -18,7 +18,7 @@ export class SaidaEstoqueService {
     });
   }
 
-  salvar(saida: SaidaEstoque): Observable<SaidaEstoque> {
+  salvar(saida: NovaSaidaEstoque): Observable<SaidaEstoque> {
     return this.http.post<SaidaEstoque>(this.url, saida);
   }
 

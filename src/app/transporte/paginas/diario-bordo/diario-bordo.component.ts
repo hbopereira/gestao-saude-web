@@ -12,7 +12,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { textoErro } from '../../../util/erros';
 import { formatarPlaca, hoje } from '../../../util/validacoes';
 import { Abastecimento, DiarioBordo, LinhaDiario } from '../../model/diario-bordo';
-import { Motorista, Veiculo, Viagem } from '../../model/transporte';
+import { MotoristaResumo, VeiculoResumo, Viagem } from '../../model/transporte';
 import { MotoristaService } from '../motorista/motorista.service';
 import { VeiculoService } from '../veiculo/veiculo.service';
 import { CorrigirHorariosComponent } from '../viagem/components/corrigir-horarios/corrigir-horarios.component';
@@ -55,10 +55,10 @@ export class DiarioBordoComponent {
   erroCancelamento = '';
 
   // Entram também os inativos, que podem ter viagens antigas
-  buscarVeiculos = (texto: string, pagina: number) => this.veiculoService.listar(pagina, 20, texto);
-  buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listar(pagina, 20, texto);
-  rotuloVeiculo = (v: Veiculo) => `${v.modelo} - ${formatarPlaca(v.placa)}`;
-  rotuloMotorista = (m: Motorista) => m.nome;
+  buscarVeiculos = (texto: string, pagina: number) => this.veiculoService.listarResumos(pagina, 20, texto);
+  buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listarResumos(pagina, 20, texto);
+  rotuloVeiculo = (v: VeiculoResumo) => `${v.modelo} - ${formatarPlaca(v.placa)}`;
+  rotuloMotorista = (m: MotoristaResumo) => m.nome;
   formatarPlaca = formatarPlaca;
   nomeDoMes = nomeDoMes;
   porId = (_: number, item: { id: number }) => item.id;

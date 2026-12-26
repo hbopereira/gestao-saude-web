@@ -1,12 +1,12 @@
 import { Lote } from './lote';
-import { Produto } from './produto';
-import { UnidadeSaude } from './unidade-saude';
+import { ProdutoResumo } from './produto';
+import { UnidadeSaudeResumo } from './unidade-saude';
 
 export type StatusInventario = 'ABERTO' | 'CONCLUIDO' | 'CANCELADO';
 
 export interface Inventario {
   id: number;
-  unidadeSaude: UnidadeSaude;
+  unidadeSaude: UnidadeSaudeResumo;
   status: StatusInventario;
   dataAbertura: string;
   abertoPor: { id: number; nome: string };
@@ -17,7 +17,8 @@ export interface Inventario {
 
 export interface InventarioItem {
   id: number;
-  lote: Lote & { produto: Produto };
+  // Sem o saldo: quem conta não deve ver antes quanto o sistema espera
+  lote: Pick<Lote, 'produto' | 'numero' | 'validade'>;
   // Saldo quando a contagem foi digitada; nulo enquanto não for contado
   saldoSistema: number | null;
   quantidadeContada: number | null;

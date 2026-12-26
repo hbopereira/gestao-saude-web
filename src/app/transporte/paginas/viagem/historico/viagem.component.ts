@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 
 import { STATUS_VIAGEM } from '../../../constantes/transporte';
 import { Relatorio } from '../../../../model/relatorio';
-import { FiltroViagem, Veiculo, Viagem } from '../../../model/transporte';
+import { FiltroViagem, VeiculoResumo, Viagem } from '../../../model/transporte';
 import { BuscaSelectComponent } from '../../../../templates/busca-select/busca-select.component';
 import { FolhaRelatorioComponent } from '../../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
@@ -36,8 +36,8 @@ export class ViagemComponent implements OnInit {
   private toast = inject(ToastService);
 
   // Entram também os inativos, que podem ter viagens antigas
-  buscarTodosVeiculos = (texto: string, pagina: number) => this.veiculoService.listar(pagina, 20, texto);
-  rotuloVeiculo = (v: Veiculo) => `${v.modelo} - ${formatarPlaca(v.placa)} (${v.capacidade} lugares)`;
+  buscarTodosVeiculos = (texto: string, pagina: number) => this.veiculoService.listarResumos(pagina, 20, texto);
+  rotuloVeiculo = (v: VeiculoResumo) => `${v.modelo} - ${formatarPlaca(v.placa)} (${v.capacidade} lugares)`;
   formatarPlaca = formatarPlaca;
   atraso = atraso;
   diaNaAgenda = diaNaAgenda;

@@ -6,12 +6,12 @@ import { RouterLink } from '@angular/router';
 import { Observable, Subscription, tap } from 'rxjs';
 
 import { STATUS_PEDIDO_COMPRA } from '../../constantes/status-pedido-compra';
-import { Fornecedor } from '../../model/fornecedor';
+import { FornecedorResumo } from '../../model/fornecedor';
 import { Pagina } from '../../../model/pagina';
 import { ItemPedido, PedidoCompra } from '../../model/pedido-compra';
-import { Produto } from '../../model/produto';
+import { ProdutoResumo } from '../../model/produto';
 import { Relatorio } from '../../../model/relatorio';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
@@ -42,17 +42,17 @@ export class PedidoCompraComponent implements OnInit {
   private toast = inject(ToastService);
 
   // Guarda os produtos vistos, para montar a lista com o nome do escolhido
-  private produtosVistos = new Map<number, Produto>();
-  buscarProdutos = (texto: string, pagina: number): Observable<Pagina<Produto>> =>
-    this.produtoService.listar(pagina, 20, texto, true).pipe(
-      tap((resposta) => resposta.content.forEach((p) => this.produtosVistos.set(p.id!, p))));
-  buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listar(pagina, 20, texto, true);
+  private produtosVistos = new Map<number, ProdutoResumo>();
+  buscarProdutos = (texto: string, pagina: number): Observable<Pagina<ProdutoResumo>> =>
+    this.produtoService.listarResumos(pagina, 20, texto, true).pipe(
+      tap((resposta) => resposta.content.forEach((p) => this.produtosVistos.set(p.id, p))));
+  buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listarResumos(pagina, 20, texto, true);
   // No filtro entram também os inativos, que podem ter pedidos antigos
-  buscarTodosFornecedores = (texto: string, pagina: number) => this.fornecedorService.listar(pagina, 20, texto);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto, true);
+  buscarTodosFornecedores = (texto: string, pagina: number) => this.fornecedorService.listarResumos(pagina, 20, texto);
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   nomeProduto = (p: { nome: string; concentracao: string | null }) => [p.nome, p.concentracao].filter(Boolean).join(' ');
-  rotuloFornecedor = (f: Fornecedor) => f.razaoSocial;
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
+  rotuloFornecedor = (f: FornecedorResumo) => f.razaoSocial;
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   hoje = hoje();
   novo = this.pedidoVazio();
@@ -122,7 +122,7 @@ export class PedidoCompraComponent implements OnInit {
     }
     const p = this.produtosVistos.get(this.produtoId!)!;
     this.itens = [...this.itens, {
-      produto: { id: p.id!, nome: p.nome, concentracao: p.concentracao }, quantidade: this.quantidade, valorUnitario: null,
+      produto: { id: p.id, nome: p.nome, concentracao: p.concentracao }, quantidade: this.quantidade, valorUnitario: null,
     }];
     this.produtoId = null;
     this.quantidade = null;

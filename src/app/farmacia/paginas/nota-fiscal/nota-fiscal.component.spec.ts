@@ -36,7 +36,7 @@ describe('NotaFiscalComponent', () => {
 
   it('deve somar os itens, avisar a diferença e enviar no formato da API', () => {
     component.buscarProdutos('', 0).subscribe();
-    http.expectOne((r) => r.url === '/api/produtos').flush(pagina([{ id: 1, nome: 'Gaze' }]));
+    http.expectOne((r) => r.url === '/api/produtos/resumos').flush(pagina([{ id: 1, nome: 'Gaze' }]));
     component.nota = {
       fornecedorId: 4, unidadeSaudeId: 3, numero: ' 123 ', serie: '', dataEmissao: component.hoje, valorTotal: 0.3, observacao: '',
     };

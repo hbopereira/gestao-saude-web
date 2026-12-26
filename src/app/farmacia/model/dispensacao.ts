@@ -1,6 +1,6 @@
-import { Paciente } from '../../model/paciente';
-import { SaidaEstoque } from './saida-estoque';
-import { UnidadeSaude } from './unidade-saude';
+import { PacienteResumo } from '../../model/paciente';
+import { Lote } from './lote';
+import { UnidadeSaudeResumo } from './unidade-saude';
 
 export interface NovaDispensacao {
   pacienteId: number;
@@ -18,10 +18,20 @@ export interface NovaDispensacao {
   itens: { loteId: number; quantidade: number; diasTratamento: number | null }[];
 }
 
+export interface ItemDispensado {
+  id: number;
+  lote: Lote;
+  quantidade: number;
+  diasTratamento: number | null;
+  estornadoEm: string | null;
+  estornadoPor: { id: number; nome: string } | null;
+  motivoEstorno: string | null;
+}
+
 export interface Dispensacao {
   id: number;
-  paciente: Pick<Paciente, 'id' | 'nome' | 'cpf' | 'cns'>;
-  unidadeSaude: UnidadeSaude;
+  paciente: PacienteResumo;
+  unidadeSaude: UnidadeSaudeResumo;
   dataReceita: string | null;
   numeroReceita: string | null;
   prescritor: string | null;
@@ -33,7 +43,7 @@ export interface Dispensacao {
   dataDispensacao: string;
   usuario: { id: number; nome: string };
   // Cada item é uma saída de estoque e pode ser estornado sozinho
-  itens: SaidaEstoque[];
+  itens: ItemDispensado[];
 }
 
 // Retirada anterior que ainda cobre o paciente

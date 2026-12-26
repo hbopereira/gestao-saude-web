@@ -1,14 +1,26 @@
-import { Fornecedor } from './fornecedor';
+import { FornecedorResumo } from './fornecedor';
 import { Lote } from './lote';
 import { Movimentacao } from './movimentacao';
 
 export interface EntradaEstoque extends Movimentacao {
-  id?: number;
+  id: number;
   lote: Lote;
-  fornecedor: Fornecedor | { id: number };
+  fornecedor: FornecedorResumo;
   quantidade: number;
-  valorUnitario?: number | null;
   // Só quando foi lançada por uma nota
-  notaFiscal?: { id: number; numero: string; serie: string } | null;
-  dataEntrada?: string;
+  notaFiscal: { numero: string } | null;
+  dataEntrada: string;
+}
+
+export interface NovaEntradaEstoque {
+  lote: {
+    produto: { id: number };
+    unidadeSaude: { id: number };
+    numero: string;
+    validade: string;
+    cnpjFabricante: string | null;
+  };
+  fornecedor: { id: number };
+  quantidade: number;
+  valorUnitario: number | null;
 }

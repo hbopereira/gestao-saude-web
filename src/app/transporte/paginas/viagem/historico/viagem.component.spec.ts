@@ -133,8 +133,8 @@ describe('Transporte', () => {
     preparar({ dia: '2020-01-10', veiculo: '1' });
     const fixture = TestBed.createComponent(AgendaTransporteComponent);
     fixture.detectChanges();
-    http.expectOne('/api/veiculos/1').flush(VAN);
-    http.expectOne('/api/veiculos/1').flush(VAN);
+    http.expectOne('/api/veiculos/resumos/1').flush(VAN);
+    http.expectOne('/api/veiculos/resumos/1').flush(VAN);
     http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto')).flush(pagina([VIAGEM]));
     expect(fixture.componentInstance.dia).toBe('2020-01-10');
     expect(fixture.componentInstance.linhas.map((l) => [l.veiculo.id, l.viagens.length])).toEqual([[1, 1]]);
@@ -147,7 +147,7 @@ describe('Transporte', () => {
       preparar();
       const fixture = TestBed.createComponent(AgendaTransporteComponent);
       fixture.detectChanges();
-      http.expectOne((r) => r.url === '/api/veiculos').flush(pagina([VAN]));
+      http.expectOne((r) => r.url === '/api/veiculos/resumos').flush(pagina([VAN]));
       http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto')).flush(pagina([{ ...VIAGEM, saidaPrevista: '2026-05-10T07:00:00', retornoPrevisto: '2026-05-10T12:00:00' }]));
       const linha = () => {
         fixture.changeDetectorRef.markForCheck();
@@ -250,7 +250,7 @@ describe('Transporte', () => {
     fixture.detectChanges();
     // Enquanto carrega, nenhum carro parece livre
     expect(fixture.nativeElement.textContent).not.toContain('Livre o dia todo');
-    http.expectOne((r) => r.url === '/api/veiculos').flush(pagina([CARRO, VAN]));
+    http.expectOne((r) => r.url === '/api/veiculos/resumos').flush(pagina([CARRO, VAN]));
     const primeira = doPeriodo('0');
     expect([primeira.request.params.get('inicio'), primeira.request.params.get('fim')]).toEqual(['2019-12-29', '2020-02-01']);
     primeira.flush({ content: [VIAGEM, { ...VIAGEM, id: 8, veiculo: CARRO, status: 'CANCELADA' }], page: { totalPages: 2 } });
@@ -280,21 +280,21 @@ describe('Transporte', () => {
     expect(tela.totalViagens()).toBe(0);
     const ver = [...fixture.nativeElement.querySelectorAll('tbody .btn-link')].find((b) => b.textContent === 'ver viagem de 20/01');
     ver.click();
-    http.expectOne('/api/veiculos/2').flush(CARRO);
+    http.expectOne('/api/veiculos/resumos/2').flush(CARRO);
     desenhar();
     expect(tela.dia).toBe('2020-01-20');
     expect(linhas()[0]).toContain('07:00 (volta 21/01 às 18:00)');
     expect(linhas()[0]).toContain('Curitiba');
     tela.veiculoId = 1;
     tela.filtrarVeiculo();
-    http.expectOne('/api/veiculos/1').flush(CARRO);
+    http.expectOne('/api/veiculos/resumos/1').flush(CARRO);
     desenhar();
     expect(linhas().length).toBe(1);
     expect(fixture.nativeElement.querySelectorAll('.evento').length).toBe(1);
 
     (fixture.nativeElement.querySelector('[aria-label="Mês anterior"]') as HTMLButtonElement).click();
     expect(tela.dia).toBe('2019-12-01');
-    http.expectOne('/api/veiculos/1').flush(CARRO);
+    http.expectOne('/api/veiculos/resumos/1').flush(CARRO);
     doPeriodo('0').flush(pagina([]));
   });
 

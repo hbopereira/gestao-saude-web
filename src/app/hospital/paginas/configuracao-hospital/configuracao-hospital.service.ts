@@ -26,7 +26,7 @@ export class ConfiguracaoHospitalService {
   // De qual unidade sai o medicamento aplicado; nulo enquanto ninguém escolheu
   unidade(): Observable<UnidadeEstoque | null> {
     return this.http.get<{ unidadeSaudeId: number | null }>(`${API_URL}/configuracao-hospital/unidade`).pipe(
-      switchMap(({ unidadeSaudeId: id }) => id ? this.http.get<UnidadeEstoque>(`${API_URL}/unidades-saude/${id}`) : of(null)));
+      switchMap(({ unidadeSaudeId: id }) => id ? this.http.get<UnidadeEstoque>(`${API_URL}/unidades-saude/resumos/${id}`) : of(null)));
   }
 
   escolherUnidade(unidadeSaudeId: number): Observable<void> {
@@ -35,7 +35,7 @@ export class ConfiguracaoHospitalService {
 
   buscarUnidades(busca: string, pagina: number): Observable<Pagina<UnidadeEstoque>> {
     const params = new HttpParams().set('page', pagina).set('size', 20).set('sort', 'nome,asc').set('ativo', true).set('busca', busca.trim());
-    return this.http.get<Pagina<UnidadeEstoque>>(`${API_URL}/unidades-saude`, { params });
+    return this.http.get<Pagina<UnidadeEstoque>>(`${API_URL}/unidades-saude/resumos`, { params });
   }
 
   // Por quantos dias a farmácia aceita a receita da alta

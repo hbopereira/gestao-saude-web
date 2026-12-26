@@ -5,13 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 
-import { Dispensacao, RetiradaRecente } from '../../model/dispensacao';
+import { Dispensacao, ItemDispensado, RetiradaRecente } from '../../model/dispensacao';
 import { ItemLote } from '../../model/item-lote';
 import { Lote } from '../../model/lote';
-import { Paciente } from '../../../model/paciente';
-import { Produto } from '../../model/produto';
-import { SaidaEstoque } from '../../model/saida-estoque';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { PacienteResumo } from '../../../model/paciente';
+import { ProdutoResumo } from '../../model/produto';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
@@ -45,11 +44,11 @@ export class DispensacaoComponent implements OnInit {
   private receitasHospital = viewChild(ReceitasHospitalComponent);
 
   // Campos de seleção: buscam no servidor, 20 por página, só cadastros ativos
-  buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listar(pagina, 20, texto, true);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto, true);
+  buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listarResumos(pagina, 20, texto, true);
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   // Com o documento, para não confundir pacientes de mesmo nome
-  rotuloPaciente = (p: Paciente) => `${p.nome} - ${this.documento(p)}`;
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
+  rotuloPaciente = (p: PacienteResumo) => `${p.nome} - ${this.documento(p)}`;
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   hoje = hoje();
 
@@ -75,7 +74,7 @@ export class DispensacaoComponent implements OnInit {
   carregando = false;
   salvando = false;
 
-  estornando: SaidaEstoque | null = null;
+  estornando: ItemDispensado | null = null;
   salvandoEstorno = false;
   erroEstorno = '';
 
@@ -152,17 +151,17 @@ export class DispensacaoComponent implements OnInit {
   }
 
   temMedicamento(): boolean {
-    return this.itens.some((i) => (i.lote.produto as Produto).tipo === 'MEDICAMENTO');
+    return this.itens.some((i) => i.lote.produto.tipo === 'MEDICAMENTO');
   }
 
   temControlado(): boolean {
-    return this.itens.some((i) => (i.lote.produto as Produto).listaControle);
+    return this.itens.some((i) => i.lote.produto.listaControle);
   }
 
   // Preenche quem retira com os dados do cadastro
   usarPaciente(): void {
     const id = this.pacienteId!;
-    this.pacienteService.buscarPorId(id).subscribe({
+    this.pacienteService.buscarResumo(id).subscribe({
       next: (p) => {
         // Só se ainda for o mesmo paciente na tela
         if (this.pacienteId === id) {
@@ -179,7 +178,7 @@ export class DispensacaoComponent implements OnInit {
     if (this.itens.length === 0) {
       return '';
     }
-    if (this.itens.some((i) => !inteiroPositivo(i.quantidade) || i.quantidade > (i.lote.quantidade ?? 0))) {
+    if (this.itens.some((i) => !inteiroPositivo(i.quantidade) || i.quantidade > i.lote.quantidade)) {
       return 'Confira as quantidades: devem ser de 1 até o saldo do lote.';
     }
     if (this.itensLote()?.pendente) {
@@ -196,7 +195,7 @@ export class DispensacaoComponent implements OnInit {
       if (!preenchido(r.compradorNome) || !preenchido(r.compradorDocumento)) {
         return 'Medicamento controlado exige o nome e o documento de quem retira.';
       }
-      if (this.itens.some((i) => (i.lote.produto as Produto).listaControle && !i.diasTratamento)) {
+      if (this.itens.some((i) => i.lote.produto.listaControle && !i.diasTratamento)) {
         return 'Medicamento controlado exige os dias de tratamento. Remova o item e adicione com os dias.';
       }
     }
@@ -234,7 +233,7 @@ export class DispensacaoComponent implements OnInit {
       observacao: this.observacao.trim() || null,
       receitaId: this.receitaId,
       itens: this.itens.map((i) => ({
-        loteId: i.lote.id!, quantidade: i.quantidade, diasTratamento: i.diasTratamento,
+        loteId: i.lote.id, quantidade: i.quantidade, diasTratamento: i.diasTratamento,
       })),
     }).subscribe({
       next: (salva) => {
@@ -253,13 +252,13 @@ export class DispensacaoComponent implements OnInit {
     });
   }
 
-  abrirEstorno(item: SaidaEstoque): void {
+  abrirEstorno(item: ItemDispensado): void {
     this.toast.limpar();
     this.erroEstorno = '';
     this.estornando = item;
   }
 
-  descricaoEstorno(item: SaidaEstoque): string {
+  descricaoEstorno(item: ItemDispensado): string {
     return `${this.descricaoItem(item)}. A quantidade volta para o saldo do lote.`;
   }
 
@@ -282,13 +281,13 @@ export class DispensacaoComponent implements OnInit {
     });
   }
 
-  descricaoItem(item: SaidaEstoque): string {
+  descricaoItem(item: ItemDispensado): string {
     const lote = item.lote as Lote;
-    const p = lote.produto as Produto;
+    const p = lote.produto;
     return `${item.quantidade} de ${[p.nome, p.concentracao].filter(Boolean).join(' ')}, lote ${lote.numero}`;
   }
 
-  documento(p: Pick<Paciente, 'cpf' | 'cns'>): string {
+  documento(p: Pick<PacienteResumo, 'cpf' | 'cns'>): string {
     return p.cpf ? `CPF ${formatarCpf(p.cpf)}` : `CNS ${formatarCns(p.cns)}`;
   }
 
@@ -296,7 +295,7 @@ export class DispensacaoComponent implements OnInit {
     this.consultaRetiradas?.unsubscribe();
     this.retiradas = [];
     const pacienteId = this.pacienteId;
-    const produtos = [...new Set(this.itens.map((i) => (i.lote.produto as Produto).id!))];
+    const produtos = [...new Set(this.itens.map((i) => i.lote.produto.id))];
     if (!pacienteId || produtos.length === 0) {
       return;
     }

@@ -7,9 +7,9 @@ import { Subscription } from 'rxjs';
 import { STATUS_TRANSFERENCIA } from '../../constantes/status-transferencia';
 import { ItemLote } from '../../model/item-lote';
 import { Lote } from '../../model/lote';
-import { Produto } from '../../model/produto';
+import { ProdutoResumo } from '../../model/produto';
 import { Transferencia } from '../../model/transferencia';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
@@ -36,8 +36,8 @@ export class TransferenciaComponent implements OnInit {
 
   private itensLote = viewChild(ItensLoteComponent);
 
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto, true);
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
   listaStatus = STATUS_TRANSFERENCIA;
 
   origemId: number | null = null;
@@ -120,7 +120,7 @@ export class TransferenciaComponent implements OnInit {
       origemId: this.origemId!,
       destinoId: this.destinoId!,
       observacao: this.observacao.trim() || null,
-      itens: this.itens.map((i) => ({ loteId: i.lote.id!, quantidade: i.quantidade })),
+      itens: this.itens.map((i) => ({ loteId: i.lote.id, quantidade: i.quantidade })),
     }).subscribe({
       next: (enviada) => {
         this.toast.sucesso(`Transferência enviada. O saldo entra em ${enviada.destino.nome} quando o recebimento for confirmado.`);
@@ -187,7 +187,7 @@ export class TransferenciaComponent implements OnInit {
   }
 
   descricaoItem(item: { lote: Lote; quantidade: number }): string {
-    const p = item.lote.produto as Produto;
+    const p = item.lote.produto;
     return `${item.quantidade} de ${[p.nome, p.concentracao].filter(Boolean).join(' ')}, lote ${item.lote.numero}`;
   }
 }

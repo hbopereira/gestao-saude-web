@@ -1,13 +1,11 @@
-import { Produto } from './produto';
-import { UnidadeSaude } from './unidade-saude';
+import { ProdutoResumo } from './produto';
+import { UnidadeSaudeResumo } from './unidade-saude';
 
 export interface Lote {
-  id?: number;
-  produto: Produto | { id: number };
-  unidadeSaude: UnidadeSaude | { id: number };
+  id: number;
+  produto: ProdutoResumo;
+  unidadeSaude: UnidadeSaudeResumo;
   numero: string;
   validade: string;
-  quantidade?: number;
-  valorUnitario?: number | null;
-  cnpjFabricante?: string | null;
+  quantidade: number;
 }

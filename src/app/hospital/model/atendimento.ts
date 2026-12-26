@@ -140,12 +140,8 @@ export interface FichaAtendimento extends Sinais, DadosTriagem {
   chegadaEm: string;
   queixa: string;
   risco: Risco | null;
-  classificadoPor: { id: number; nome: string } | null;
   paciente: {
-    id: number;
     nome: string;
-    cpf: string | null;
-    cns: string | null;
     dataNascimento: string;
     alergias: string | null;
   };
@@ -179,8 +175,7 @@ export interface ChamadaTv {
 }
 
 export interface AcessoFicha {
-  id: number;
-  paciente: { id: number; nome: string };
-  usuario: { id: number; nome: string };
+  paciente: { nome: string };
+  usuario: { nome: string };
   acessadoEm: string;
 }

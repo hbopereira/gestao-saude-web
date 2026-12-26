@@ -93,12 +93,12 @@
       <tr *ngFor="let saida of saidas">
         <td class="text-nowrap">{{ saida.dataSaida | date:'dd/MM/yyyy HH:mm' }}</td>
         <td>{{ descricaoTipo(saida.tipo) }}</td>
-        <td>{{ nomeProduto($any(saida.lote).produto) }}</td>
-        <td>{{ $any(saida.lote).numero }}</td>
-        <td>{{ $any(saida.lote).unidadeSaude.nome }}</td>
+        <td>{{ nomeProduto(saida.lote.produto) }}</td>
+        <td>{{ saida.lote.numero }}</td>
+        <td>{{ saida.lote.unidadeSaude.nome }}</td>
         <td class="text-end" [class.text-decoration-line-through]="saida.estornadoEm">{{ saida.quantidade }}</td>
         <td>{{ saida.observacao || '-' }}</td>
-        <td>{{ saida.usuario?.nome }}</td>
+        <td>{{ saida.usuario.nome }}</td>
         <td>
           <ng-container *ngIf="saida.estornadoEm; else botaoEstorno">
             <span class="badge text-bg-secondary">Estornada</span>

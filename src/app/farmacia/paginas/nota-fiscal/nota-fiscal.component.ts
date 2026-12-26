@@ -5,13 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, Subscription, tap } from 'rxjs';
 
-import { EntradaEstoque } from '../../model/entrada-estoque';
-import { Fornecedor } from '../../model/fornecedor';
-import { NotaFiscal } from '../../model/nota-fiscal';
+import { FornecedorResumo } from '../../model/fornecedor';
+import { ItemLancado, NotaFiscal } from '../../model/nota-fiscal';
 import { Pagina } from '../../../model/pagina';
 import { PedidoCompra, PedidoCompraItem } from '../../model/pedido-compra';
-import { Produto } from '../../model/produto';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { ProdutoResumo } from '../../model/produto';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
@@ -27,7 +26,7 @@ import { NotaFiscalService } from './nota-fiscal.service';
 import { textoErro } from '../../../util/erros';
 
 interface ItemNota {
-  produto: Produto;
+  produto: ProdutoResumo;
   numeroLote: string;
   validade: string;
   quantidade: number;
@@ -54,18 +53,18 @@ export class NotaFiscalComponent implements OnInit {
   private toast = inject(ToastService);
 
   // Guarda os produtos vistos, para montar a lista com o nome do escolhido
-  private produtosVistos = new Map<number, Produto>();
-  buscarProdutos = (texto: string, pagina: number): Observable<Pagina<Produto>> =>
-    this.produtoService.listar(pagina, 20, texto, true).pipe(
-      tap((resposta) => resposta.content.forEach((p) => this.produtosVistos.set(p.id!, p))));
-  buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listar(pagina, 20, texto, true);
+  private produtosVistos = new Map<number, ProdutoResumo>();
+  buscarProdutos = (texto: string, pagina: number): Observable<Pagina<ProdutoResumo>> =>
+    this.produtoService.listarResumos(pagina, 20, texto, true).pipe(
+      tap((resposta) => resposta.content.forEach((p) => this.produtosVistos.set(p.id, p))));
+  buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listarResumos(pagina, 20, texto, true);
   // No filtro entram também os inativos, que podem ter notas antigas
-  buscarTodosFornecedores = (texto: string, pagina: number) => this.fornecedorService.listar(pagina, 20, texto);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto, true);
-  nomeProduto = (p: Produto | { id: number }) =>
-    [(p as Produto).nome, (p as Produto).concentracao].filter(Boolean).join(' ');
-  rotuloFornecedor = (f: Fornecedor) => f.razaoSocial;
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
+  buscarTodosFornecedores = (texto: string, pagina: number) => this.fornecedorService.listarResumos(pagina, 20, texto);
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
+  nomeProduto = (p: ProdutoResumo) =>
+    [p.nome, p.concentracao].filter(Boolean).join(' ');
+  rotuloFornecedor = (f: FornecedorResumo) => f.razaoSocial;
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   hoje = hoje();
   nota = this.notaVazia();
@@ -74,7 +73,7 @@ export class NotaFiscalComponent implements OnInit {
 
   // Pedido de compra que esta nota atende; define o fornecedor e a unidade
   pedido: PedidoCompra | null = null;
-  produtoDoPedido: Produto | null = null;
+  produtoDoPedido: ProdutoResumo | null = null;
 
   notas: NotaFiscal[] = [];
   filtroFornecedorId: number | null = null;
@@ -88,7 +87,7 @@ export class NotaFiscalComponent implements OnInit {
 
   // Nota com os itens abertos na tabela
   abertaId: number | null = null;
-  itensAbertos: EntradaEstoque[] = [];
+  itensAbertos: ItemLancado[] = [];
   paginaItens = 0;
   totalPaginasItens = 0;
   totalItens = 0;
@@ -175,7 +174,7 @@ export class NotaFiscalComponent implements OnInit {
       next: (pedido) => {
         this.pedido = pedido;
         this.nota.fornecedorId = pedido.fornecedor.id!;
-        this.nota.unidadeSaudeId = pedido.unidadeSaude.id!;
+        this.nota.unidadeSaudeId = pedido.unidadeSaude.id;
       },
       error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
     });
@@ -188,10 +187,10 @@ export class NotaFiscalComponent implements OnInit {
   }
 
   preencher(item: PedidoCompraItem): void {
-    this.produtosVistos.set(item.produto.id!, item.produto);
+    this.produtosVistos.set(item.produto.id, item.produto);
     this.produtoDoPedido = item.produto;
     this.item = {
-      ...this.itemVazio(), produtoId: item.produto.id!, quantidade: this.falta(item), valorUnitario: item.valorUnitario,
+      ...this.itemVazio(), produtoId: item.produto.id, quantidade: this.falta(item), valorUnitario: item.valorUnitario,
     };
     document.getElementById('lote')?.focus();
   }

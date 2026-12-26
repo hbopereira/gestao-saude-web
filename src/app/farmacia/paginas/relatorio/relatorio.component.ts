@@ -5,9 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
 import { RELATORIOS, TipoRelatorio } from '../../constantes/relatorios';
-import { Produto } from '../../model/produto';
+import { ProdutoResumo } from '../../model/produto';
 import { FiltroRelatorio, Relatorio } from '../../../model/relatorio';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
@@ -32,11 +32,11 @@ export class RelatorioComponent {
   private toast = inject(ToastService);
 
   // Inclui inativos, que ainda podem ter movimento no período
-  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto);
-  rotuloProduto = (p: Produto) =>
+  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto);
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto);
+  rotuloProduto = (p: ProdutoResumo) =>
     [p.nome, p.concentracao, p.listaControle ? `(${p.listaControle})` : ''].filter(Boolean).join(' ');
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   relatorios = RELATORIOS;
   tipo: TipoRelatorio = RELATORIOS[0];

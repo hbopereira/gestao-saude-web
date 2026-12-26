@@ -4,8 +4,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { Lote } from '../../model/lote';
-import { Produto } from '../../model/produto';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { ProdutoResumo } from '../../model/produto';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
@@ -30,10 +30,10 @@ export class SaldoLoteComponent implements OnInit {
   private toast = inject(ToastService);
 
   // Filtros: buscam no servidor, 20 por página; inclui inativos, que ainda podem ter lotes
-  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto);
-  rotuloProduto = (p: Produto) => this.nomeProduto(p);
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
+  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto);
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto);
+  rotuloProduto = (p: ProdutoResumo) => this.nomeProduto(p);
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   lotes: Lote[] = [];
   filtroProdutoId: number | null = null;
@@ -104,9 +104,8 @@ export class SaldoLoteComponent implements OnInit {
     return null;
   }
 
-  nomeProduto(produto: Produto | { id: number }): string {
-    const p = produto as Produto;
-    return [p.nome, p.concentracao].filter(Boolean).join(' ');
+  nomeProduto(produto: ProdutoResumo): string {
+    return [produto.nome, produto.concentracao].filter(Boolean).join(' ');
   }
 
   private mostrarErro(e: HttpErrorResponse): void {

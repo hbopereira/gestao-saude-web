@@ -3,7 +3,7 @@ import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { Paciente } from '../../../../model/paciente';
+import { PacienteResumo } from '../../../../model/paciente';
 import { PacienteService } from '../../../../paginas/paciente/paciente.service';
 import { BuscaSelectComponent } from '../../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../../templates/estorno/estorno.component';
@@ -45,7 +45,7 @@ export class RecepcaoComponent implements OnInit {
   enderecoTv = '';
 
   pacienteId: number | null = null;
-  pacienteNovo: Paciente | null = null;
+  pacienteNovo: PacienteResumo | null = null;
   cadastrando = false;
   queixa = '';
   salvando = false;
@@ -54,9 +54,9 @@ export class RecepcaoComponent implements OnInit {
   salvandoDesistencia = false;
   erroDesistencia = '';
 
-  buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listar(pagina, 20, texto, true);
+  buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listarResumos(pagina, 20, texto, true);
   // O documento diferencia pessoas de mesmo nome
-  rotuloPaciente = (p: Paciente) => `${p.nome} (${p.cpf ? formatarCpf(p.cpf) : formatarCns(p.cns)})`;
+  rotuloPaciente = (p: PacienteResumo) => `${p.nome} (${p.cpf ? formatarCpf(p.cpf) : formatarCns(p.cns)})`;
 
   ngOnInit(): void {
     this.configuracaoService.enderecoTv().subscribe({
@@ -70,9 +70,9 @@ export class RecepcaoComponent implements OnInit {
     this.atendimentoService.resumo().subscribe({ next: (resumo) => (this.resumo = resumo), error: () => {} });
   }
 
-  usarPaciente(paciente: Paciente): void {
+  usarPaciente(paciente: PacienteResumo): void {
     this.pacienteNovo = paciente;
-    this.pacienteId = paciente.id!;
+    this.pacienteId = paciente.id;
     this.cadastrando = false;
   }
 

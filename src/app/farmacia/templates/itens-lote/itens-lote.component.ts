@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs';
 
 import { ItemLote } from '../../model/item-lote';
 import { Lote } from '../../model/lote';
-import { Produto } from '../../model/produto';
+import { ProdutoResumo } from '../../model/produto';
 import { ProdutoService } from '../../paginas/produto/produto.service';
 import { SaldoLoteService } from '../../paginas/saldo-lote/saldo-lote.service';
 import { hoje, inteiroPositivo } from '../../../util/validacoes';
@@ -31,9 +31,9 @@ export class ItensLoteComponent {
   editavel = input(false);
   itens = model.required<ItemLote[]>();
 
-  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto, true);
-  nomeProduto = (p: Produto | { id: number }) =>
-    [(p as Produto).nome, (p as Produto).concentracao].filter(Boolean).join(' ');
+  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto, true);
+  nomeProduto = (p: ProdutoResumo) =>
+    [p.nome, p.concentracao].filter(Boolean).join(' ');
 
   produtoId: number | null = null;
   loteId: number | null = null;
@@ -85,7 +85,7 @@ export class ItensLoteComponent {
 
   acimaDoSaldo(): boolean {
     const lote = this.lotes.find((l) => l.id === this.loteId);
-    return !!lote && (this.quantidade ?? 0) > (lote.quantidade ?? 0);
+    return !!lote && (this.quantidade ?? 0) > lote.quantidade;
   }
 
   valido(): boolean {
@@ -117,7 +117,7 @@ export class ItensLoteComponent {
   }
 
   quantidadeInvalida(item: ItemLote): boolean {
-    return !inteiroPositivo(item.quantidade) || item.quantidade > (item.lote.quantidade ?? 0);
+    return !inteiroPositivo(item.quantidade) || item.quantidade > item.lote.quantidade;
   }
 
   remover(item: ItemLote): void {

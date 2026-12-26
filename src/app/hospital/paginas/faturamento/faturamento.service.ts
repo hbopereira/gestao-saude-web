@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../../../constantes/api';
 import { DadosSus } from '../../../model/paciente';
 import { Pagina } from '../../../model/pagina';
-import { CadastroSus, FichaAih, ItemAih, Laudo, Pendencia, Procedimento, ResumoMes, TipoPendencia } from '../../model/faturamento';
+import { CadastroSus, FichaAih, ItemAih, Laudo, Pendencia, Procedimento, ProcedimentoResumo, ResumoMes, TipoPendencia } from '../../model/faturamento';
 
 @Injectable({ providedIn: 'root' })
 export class FaturamentoService {
@@ -66,9 +66,9 @@ export class FaturamentoService {
   }
 
   // Só os ativos, da internação (AIH) ou do pronto-atendimento (BPA)
-  escolherProcedimento(aih: boolean, busca: string, pagina: number): Observable<Pagina<Procedimento>> {
+  escolherProcedimento(aih: boolean, busca: string, pagina: number): Observable<Pagina<ProcedimentoResumo>> {
     const params = new HttpParams().set('page', pagina).set('size', 20).set('sort', 'nome,asc').set('aih', aih).set('busca', busca.trim());
-    return this.http.get<Pagina<Procedimento>>(`${this.urlProcedimentos}/escolha`, { params });
+    return this.http.get<Pagina<ProcedimentoResumo>>(`${this.urlProcedimentos}/escolha`, { params });
   }
 
   procedimentos(pagina: number, tamanho: number, busca: string): Observable<Pagina<Procedimento>> {

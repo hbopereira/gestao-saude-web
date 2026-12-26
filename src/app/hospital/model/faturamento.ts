@@ -4,6 +4,13 @@ import { Conduta } from './atendimento';
 // Em que documento o SUS recebe o procedimento
 export type Registro = 'BPA_CONSOLIDADO' | 'BPA_INDIVIDUALIZADO' | 'AIH';
 
+// Para escolher e para o laudo
+export interface ProcedimentoResumo {
+  id: number;
+  codigo: string;
+  nome: string;
+}
+
 export interface Procedimento {
   id?: number;
   // Devolvida à API ao salvar, para não apagar a alteração de outra pessoa
@@ -21,7 +28,7 @@ export interface ResumoMes {
   atendimentos: number;
   prontos: number;
   internacoesComAlta: number;
-  procedimentoAtendimento: Procedimento | null;
+  procedimentoAtendimento: ProcedimentoResumo | null;
   pacientes: number;
   profissionais: number;
   atendimentosSemCid: number;
@@ -76,8 +83,8 @@ export interface FichaAih {
   exames: string | null;
   cid: string | null;
   carater: string | null;
-  procedimentoPedido: Procedimento | null;
-  procedimentoRealizado: Procedimento | null;
+  procedimentoPedido: ProcedimentoResumo | null;
+  procedimentoRealizado: ProcedimentoResumo | null;
   numero: string | null;
   autorizador: string | null;
   motivoSaida: string | null;

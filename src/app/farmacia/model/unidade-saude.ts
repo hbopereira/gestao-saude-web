@@ -8,3 +8,8 @@ export interface UnidadeSaude {
   endereco: string;
   ativo?: boolean;
 }
+
+export interface UnidadeSaudeResumo {
+  id: number;
+  nome: string;
+}

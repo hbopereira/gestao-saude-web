@@ -4,11 +4,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { EntradaEstoque } from '../../model/entrada-estoque';
-import { Fornecedor } from '../../model/fornecedor';
+import { EntradaEstoque, NovaEntradaEstoque } from '../../model/entrada-estoque';
+import { FornecedorResumo } from '../../model/fornecedor';
 import { Lote } from '../../model/lote';
-import { Produto } from '../../model/produto';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { ProdutoResumo } from '../../model/produto';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
@@ -50,12 +50,12 @@ export class EntradaEstoqueComponent implements OnInit {
   private toast = inject(ToastService);
 
   // Campos de seleção: buscam no servidor, 20 por página, só cadastros ativos
-  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto, true);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto, true);
-  rotuloProduto = (p: Produto) => this.nomeProduto(p);
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
-  buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listar(pagina, 20, texto, true);
-  rotuloFornecedor = (f: Fornecedor) => f.razaoSocial;
+  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto, true);
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
+  rotuloProduto = (p: ProdutoResumo) => this.nomeProduto(p);
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
+  buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listarResumos(pagina, 20, texto, true);
+  rotuloFornecedor = (f: FornecedorResumo) => f.razaoSocial;
 
   entradas: EntradaEstoque[] = [];
   novaEntrada: NovaEntrada = this.entradaVazia();
@@ -118,7 +118,7 @@ export class EntradaEstoqueComponent implements OnInit {
     this.toast.limpar();
 
     const e = this.novaEntrada;
-    const entrada: EntradaEstoque = {
+    const entrada: NovaEntradaEstoque = {
       lote: {
         produto: { id: e.produtoId! },
         unidadeSaude: { id: e.unidadeSaudeId! },
@@ -175,9 +175,8 @@ export class EntradaEstoqueComponent implements OnInit {
     });
   }
 
-  nomeProduto(produto: Produto | { id: number }): string {
-    const p = produto as Produto;
-    return [p.nome, p.concentracao].filter(Boolean).join(' ');
+  nomeProduto(produto: ProdutoResumo): string {
+    return [produto.nome, produto.concentracao].filter(Boolean).join(' ');
   }
 
   private entradaVazia(): NovaEntrada {

@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Observable, Subscription, tap } from 'rxjs';
 
 import { Pagina } from '../../../../../model/pagina';
-import { Motorista, NovaViagem, PedidoAmbulancia, PessoaViagem, Veiculo, Viagem } from '../../../../model/transporte';
+import { MotoristaResumo, NovaViagem, PedidoAmbulancia, PessoaViagem, VeiculoResumo, Viagem } from '../../../../model/transporte';
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
 import { formatarPlaca, inteiroPositivo, preenchido } from '../../../../../util/validacoes';
 import { MotoristaService } from '../../../motorista/motorista.service';
@@ -32,7 +32,7 @@ export class AgendarViagemComponent implements OnInit {
 
   dia = input.required<string>();
   // Já escolhido, quando a janela é aberta pelo botão de um veículo
-  veiculo = input<Veiculo | null>(null);
+  veiculo = input<VeiculoResumo | null>(null);
   // Preenchida ao alterar
   viagem = input<Viagem | null>(null);
   // Transferência do hospital que esta viagem vai atender
@@ -42,12 +42,12 @@ export class AgendarViagemComponent implements OnInit {
   fechada = output<void>();
 
   // Guarda os veículos vistos, para conferir a lotação do escolhido
-  private veiculosVistos = new Map<number, Veiculo>();
-  buscarVeiculos = (texto: string, pagina: number): Observable<Pagina<Veiculo>> =>
-    this.veiculoService.listar(pagina, 20, texto, true).pipe(
+  private veiculosVistos = new Map<number, VeiculoResumo>();
+  buscarVeiculos = (texto: string, pagina: number): Observable<Pagina<VeiculoResumo>> =>
+    this.veiculoService.listarResumos(pagina, 20, texto, true).pipe(
       tap((resposta) => resposta.content.forEach((v) => this.veiculosVistos.set(v.id!, v))));
-  buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listar(pagina, 20, texto, true);
-  rotuloVeiculo = (v: Veiculo) => `${v.modelo} - ${formatarPlaca(v.placa)} (${v.tipo === 'AMBULANCIA' ? 'ambulância, ' : ''}${v.capacidade} lugares)`;
+  buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listarResumos(pagina, 20, texto, true);
+  rotuloVeiculo = (v: VeiculoResumo) => `${v.modelo} - ${formatarPlaca(v.placa)} (${v.tipo === 'AMBULANCIA' ? 'ambulância, ' : ''}${v.capacidade} lugares)`;
   necessidades = necessidades;
   rotuloMotorista = (m: { nome: string }) => m.nome;
 
@@ -55,8 +55,8 @@ export class AgendarViagemComponent implements OnInit {
     veiculoId: null as number | null, motoristaId: null as number | null, destino: '', saidaPrevista: '',
     retornoPrevisto: '', passageiros: null as number | null, observacao: '', pessoas: [] as PessoaViagem[],
   };
-  veiculoConhecido: Veiculo | null = null;
-  motoristaConhecido: Motorista | null = null;
+  veiculoConhecido: VeiculoResumo | null = null;
+  motoristaConhecido: MotoristaResumo | null = null;
   // Ao alterar, espera os nomes: salvar sem eles apagaria a lista
   pronto = false;
   comObservacao = false;
@@ -108,7 +108,7 @@ export class AgendarViagemComponent implements OnInit {
   private carregar(v: Viagem): void {
     this.viagemService.listarPessoas(v.id).subscribe({
       next: (pessoas) => {
-        this.motoristaConhecido = v.motorista as Motorista;
+        this.motoristaConhecido = v.motorista;
         this.nova = {
           veiculoId: null, motoristaId: v.motorista.id, destino: v.destino,
           saidaPrevista: v.saidaPrevista.substring(0, 16), retornoPrevisto: v.retornoPrevisto.substring(0, 16),
@@ -123,7 +123,7 @@ export class AgendarViagemComponent implements OnInit {
     });
   }
 
-  private escolherVeiculo(veiculo: Veiculo): void {
+  private escolherVeiculo(veiculo: VeiculoResumo): void {
     this.veiculosVistos.set(veiculo.id!, veiculo);
     this.veiculoConhecido = veiculo;
     this.nova.veiculoId = veiculo.id!;

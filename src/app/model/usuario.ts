@@ -26,3 +26,13 @@ export interface Usuario {
   ativo?: boolean;
   trocarSenha?: boolean;
 }
+
+// Linha da lista de usuários. O resto do cadastro só vem ao abrir
+export interface ItemUsuario {
+  id: number;
+  nome: string;
+  login: string;
+  perfis: string[];
+  ativo: boolean;
+  trocarSenha: boolean;
+}

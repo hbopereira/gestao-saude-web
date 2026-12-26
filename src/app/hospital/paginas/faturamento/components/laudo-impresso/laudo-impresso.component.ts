@@ -4,7 +4,7 @@ import { DatePipe, NgIf } from '@angular/common';
 import { racas } from '../../../../../constantes/dados-sus';
 import { formatarCns, formatarCpf, formatarTelefone } from '../../../../../util/validacoes';
 import { carateres } from '../../../../constantes/faturamento';
-import { FichaAih, Procedimento } from '../../../../model/faturamento';
+import { FichaAih, ProcedimentoResumo } from '../../../../model/faturamento';
 import { formatarProcedimento } from '../../../../util/faturamento';
 
 // Laudo no papel, para o médico assinar e o autorizador preencher
@@ -42,7 +42,7 @@ export class LaudoImpressoComponent implements OnInit {
     return carateres().find((c) => c.valor === this.ficha().carater)?.descricao ?? '';
   }
 
-  procedimento(p: Procedimento | null): string {
+  procedimento(p: ProcedimentoResumo | null): string {
     return p ? `${formatarProcedimento(p.codigo)} ${p.nome}` : '';
   }
 

@@ -2,16 +2,17 @@ import { Component, OnInit, inject } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { Subscription, switchMap } from 'rxjs';
 
 import { GRUPOS_PERFIS, MOTORISTA, PERFIS } from '../../constantes/perfis';
-import { Usuario } from '../../model/usuario';
+import { ItemUsuario, Usuario } from '../../model/usuario';
 import { AuthService } from '../../seguranca/auth.service';
 import { BuscaSelectComponent } from '../../templates/busca-select/busca-select.component';
 import { MascaraDirective } from '../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../templates/toast/toast.service';
-import { Motorista } from '../../transporte/model/transporte';
+import { MotoristaResumo } from '../../transporte/model/transporte';
 import { MotoristaService } from '../../transporte/paginas/motorista/motorista.service';
 import { cnsValido, formatarCns, preenchido } from '../../util/validacoes';
 import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
@@ -34,7 +35,8 @@ export class UsuarioComponent implements OnInit {
   perfisDisponiveis = PERFIS;
   gruposPerfis = GRUPOS_PERFIS;
 
-  usuarios: Usuario[] = [];
+  usuarios: ItemUsuario[] = [];
+  private abrindo?: Subscription;
   novoUsuario: Usuario = this.usuarioVazio();
   editandoId: number | null = null;
 
@@ -47,10 +49,10 @@ export class UsuarioComponent implements OnInit {
   salvando = false;
   campos: CamposComErro = {};
 
-  buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listar(pagina, 20, texto, true);
-  rotuloMotorista = (m: Motorista) => m.nome;
+  buscarMotoristas = (texto: string, pagina: number) => this.motoristaService.listarResumos(pagina, 20, texto, true);
+  rotuloMotorista = (m: MotoristaResumo) => m.nome;
   // Para o campo mostrar o nome ao editar
-  motoristaConhecido: Motorista | null = null;
+  motoristaConhecido: MotoristaResumo | null = null;
 
   busca = '';
   private esperaBusca?: ReturnType<typeof setTimeout>;
@@ -153,8 +155,17 @@ export class UsuarioComponent implements OnInit {
     });
   }
 
-  editarUsuario(usuario: Usuario): void {
+  // A lista traz só o que a tabela mostra: o cadastro completo vem agora
+  editarUsuario(item: ItemUsuario): void {
     this.toast.limpar();
+    this.abrindo?.unsubscribe();
+    this.abrindo = this.usuarioService.buscarPorId(item.id).subscribe({
+      next: (usuario) => this.preencher(usuario),
+      error: (e: HttpErrorResponse) => this.mostrarErro(e),
+    });
+  }
+
+  private preencher(usuario: Usuario): void {
     this.editandoId = usuario.id!;
     this.campos = {};
     this.novoUsuario = { ...usuario, perfis: [...usuario.perfis], senha: '', cns: formatarCns(usuario.cns), cbo: (usuario.cbo ?? '').replace(/^(\d{4})(\d{2})$/, '$1-$2') };
@@ -168,7 +179,7 @@ export class UsuarioComponent implements OnInit {
     }
     // Sem o nome o campo ficaria vazio: só preenche junto com ele
     this.novoUsuario.motoristaId = null;
-    this.motoristaService.buscarPorId(usuario.motoristaId).subscribe({
+    this.motoristaService.buscarResumo(usuario.motoristaId).subscribe({
       next: (motorista) => {
         if (this.editandoId === usuario.id && this.temPerfil(MOTORISTA) && !this.novoUsuario.motoristaId) {
           this.motoristaConhecido = motorista;
@@ -180,14 +191,15 @@ export class UsuarioComponent implements OnInit {
   }
 
   novoUsuarioForm(): void {
+    this.abrindo?.unsubscribe();
     this.editandoId = null;
     this.campos = {};
     this.novoUsuario = this.usuarioVazio();
   }
 
-  inativarUsuario(usuario: Usuario): void {
+  inativarUsuario(usuario: ItemUsuario): void {
     this.toast.limpar();
-    this.usuarioService.inativar(usuario.id!).subscribe({
+    this.usuarioService.inativar(usuario.id).subscribe({
       next: () => {
         this.toast.sucesso(`${usuario.nome} inativado. As sessões abertas dele foram encerradas.`);
         this.carregar();
@@ -196,9 +208,11 @@ export class UsuarioComponent implements OnInit {
     });
   }
 
-  reativarUsuario(usuario: Usuario): void {
+  reativarUsuario(usuario: ItemUsuario): void {
     this.toast.limpar();
-    this.usuarioService.atualizar(usuario.id!, { ...usuario, ativo: true, senha: null }).subscribe({
+    this.usuarioService.buscarPorId(usuario.id).pipe(
+      switchMap((completo) => this.usuarioService.atualizar(usuario.id, { ...completo, ativo: true, senha: null })),
+    ).subscribe({
       next: () => {
         this.toast.sucesso(`${usuario.nome} reativado.`);
         this.carregar();

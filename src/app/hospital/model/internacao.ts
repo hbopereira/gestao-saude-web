@@ -22,7 +22,6 @@ export interface Leito {
   versao?: number;
   setor: string;
   nome: string;
-  limpeza?: boolean;
   ativo?: boolean;
 }
 

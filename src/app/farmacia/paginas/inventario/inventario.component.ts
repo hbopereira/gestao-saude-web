@@ -5,9 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
 import { Inventario, InventarioItem, ResumoInventario } from '../../model/inventario';
-import { Produto } from '../../model/produto';
+import { ProdutoResumo } from '../../model/produto';
 import { Relatorio } from '../../../model/relatorio';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
@@ -35,10 +35,10 @@ export class InventarioComponent implements OnInit {
   private toast = inject(ToastService);
 
   // Inclui inativos, que ainda podem ter estoque para contar
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listar(pagina, 20, texto);
-  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listar(pagina, 20, texto);
-  rotuloUnidade = (u: UnidadeSaude) => u.nome;
-  nomeProduto = (p: Produto) => [p.nome, p.concentracao].filter(Boolean).join(' ');
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto);
+  buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto);
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
+  nomeProduto = (p: ProdutoResumo) => [p.nome, p.concentracao].filter(Boolean).join(' ');
 
   tamanho = 20;
   carregando = false;

@@ -1,6 +1,6 @@
 import { Lote } from './lote';
-import { Produto } from './produto';
-import { UnidadeSaude } from './unidade-saude';
+import { ProdutoResumo } from './produto';
+import { UnidadeSaudeResumo } from './unidade-saude';
 
 export interface NovaRequisicao {
   solicitanteId: number;
@@ -11,8 +11,8 @@ export interface NovaRequisicao {
 
 export interface Requisicao {
   id: number;
-  solicitante: UnidadeSaude;
-  fornecedora: UnidadeSaude;
+  solicitante: UnidadeSaudeResumo;
+  fornecedora: UnidadeSaudeResumo;
   status: string;
   observacao: string | null;
   dataRequisicao: string;
@@ -22,7 +22,7 @@ export interface Requisicao {
   finalizadaEm: string | null;
   finalizadaPor: { id: number; nome: string } | null;
   motivoCancelamento: string | null;
-  itens: { id: number; produto: Produto; quantidade: number; quantidadeAtendida: number | null }[];
+  itens: { produto: ProdutoResumo; quantidade: number; quantidadeAtendida: number | null }[];
 }
 
 export interface SugestaoLote {
