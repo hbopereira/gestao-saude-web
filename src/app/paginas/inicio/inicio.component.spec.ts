@@ -52,6 +52,7 @@ describe('InicioComponent', () => {
 
   it('admin vê os indicadores de todos os módulos', () => {
     const fixture = criar(['ADMIN']);
+    http.expectOne('/api/backup').flush({ situacao: 'EM_DIA', ultimoEm: '2026-12-26T22:00:00', motivo: null });
     http.expectOne('/api/painel/farmacia').flush(PAINEL);
     http.expectOne('/api/pronto-atendimento/resumo').flush({
       aguardandoClassificacao: 1, aguardandoMedico: 2, emAtendimento: 0, emObservacao: 0, encerradosHoje: 7,
@@ -59,6 +60,7 @@ describe('InicioComponent', () => {
     http.expectOne('/api/painel/transporte').flush(TRANSPORTE);
     fixture.detectChanges();
     expect(secoes(fixture.nativeElement)).toEqual(['Assistência Farmacêutica', 'Sistema Hospitalar', 'Transporte Sanitário']);
+    expect(fixture.nativeElement.querySelector('app-aviso-backup').textContent.trim()).toBe('');
   });
 
   it('transporte vê só o próprio módulo, com o aviso de CNH', () => {

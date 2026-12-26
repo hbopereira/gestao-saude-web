@@ -7,12 +7,13 @@ import { FaturamentoComponent } from '../../hospital/paginas/faturamento/faturam
 import { PainelHospitalComponent } from '../../hospital/paginas/painel-hospital/painel-hospital.component';
 import { RetornoComponent } from '../../hospital/paginas/retorno/retorno.component';
 import { AuthService } from '../../seguranca/auth.service';
+import { AvisoBackupComponent } from './components/aviso-backup/aviso-backup.component';
 import { PainelTransporteComponent } from '../../transporte/paginas/painel-transporte/painel-transporte.component';
 
 // Tela inicial: cada perfil vê os indicadores dos módulos a que tem acesso; o admin vê todos
 @Component({
   selector: 'app-inicio',
-  imports: [DatePipe, FaturamentoComponent, NgIf, PainelFarmaciaComponent, PainelHospitalComponent, PainelTransporteComponent, RetornoComponent],
+  imports: [AvisoBackupComponent, DatePipe, FaturamentoComponent, NgIf, PainelFarmaciaComponent, PainelHospitalComponent, PainelTransporteComponent, RetornoComponent],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.css',
 })
@@ -21,6 +22,10 @@ export class InicioComponent {
 
   hoje = new Date();
   saudacao = this.hoje.getHours() < 12 ? 'Bom dia' : this.hoje.getHours() < 18 ? 'Boa tarde' : 'Boa noite';
+
+  get veBackup(): boolean {
+    return this.auth.temPerfil([ADMIN]);
+  }
 
   get veFarmacia(): boolean {
     return this.auth.temPerfil([ADMIN, FARMACIA]);

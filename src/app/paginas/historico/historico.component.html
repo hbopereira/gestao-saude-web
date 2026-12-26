@@ -1,0 +1,70 @@
+<h4 class="mb-3">Histórico de alterações</h4>
+
+<div class="row g-3 mb-3 align-items-end">
+  <div class="col-sm-6 col-xl-2">
+    <label class="form-label" for="cadastro">Cadastro</label>
+    <select id="cadastro" class="form-select" [(ngModel)]="filtro.cadastro" (ngModelChange)="irParaPagina(0)">
+      <option value="">Todos</option>
+      <option *ngFor="let c of cadastros" [value]="c.valor">{{ c.descricao }}</option>
+    </select>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <label class="form-label" for="busca">Nome do registro</label>
+    <input id="busca" class="form-control" [(ngModel)]="filtro.busca" (ngModelChange)="buscar()" maxlength="100"
+      placeholder="Ex.: nome do paciente ou placa">
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <label class="form-label" for="usuario">Quem alterou</label>
+    <app-busca-select inputId="usuario" [(ngModel)]="filtro.usuarioId" (ngModelChange)="irParaPagina(0)"
+      [buscar]="buscarUsuarios" [rotulo]="rotuloUsuario" placeholder="Todos os usuários"></app-busca-select>
+  </div>
+  <div class="col-6 col-sm-3 col-xl">
+    <label class="form-label" for="inicio">De</label>
+    <input id="inicio" type="date" class="form-control" [(ngModel)]="filtro.inicio" (ngModelChange)="buscar()"
+      [max]="filtro.fim">
+  </div>
+  <div class="col-6 col-sm-3 col-xl">
+    <label class="form-label" for="fim">Até</label>
+    <input id="fim" type="date" class="form-control" [(ngModel)]="filtro.fim" (ngModelChange)="buscar()"
+      [min]="filtro.inicio">
+  </div>
+  <div class="col-auto">
+    <button type="button" class="btn btn-outline-secondary" (click)="limpar()">Limpar</button>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table appTabelaCartoes class="table table-striped table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Quando</th>
+        <th>Quem</th>
+        <th>Cadastro</th>
+        <th>Registro</th>
+        <th>O que mudou</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let i of itens">
+        <td class="text-nowrap">{{ i.alteradoEm | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ i.usuario ?? 'Sistema' }}</td>
+        <td>{{ descricaoCadastro(i.cadastro) }}</td>
+        <td>{{ i.registro ?? 'Nº ' + i.registroId + ' (não existe mais)' }}</td>
+        <td class="text-break">
+          <span *ngIf="!i.campo" class="badge text-bg-success">Cadastro criado</span>
+          <ng-container *ngIf="i.campo as campo">
+            <strong>{{ descricaoCampo(campo) }}</strong><span *ngIf="campo === 'senha'"> alterada</span>
+            <span *ngIf="campo !== 'senha'">: <span class="text-muted">{{ descricaoValor(campo, i.anterior) }}</span>
+              <i class="bi bi-arrow-right mx-1" aria-hidden="true"></i><span class="visually-hidden"> para </span>{{ descricaoValor(campo, i.novo) }}</span>
+          </ng-container>
+        </td>
+      </tr>
+      <tr *ngIf="itens.length === 0">
+        <td colspan="5" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhuma alteração encontrada' }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+  descricao="alterações" (mudarPagina)="irParaPagina($event)"></app-paginacao>

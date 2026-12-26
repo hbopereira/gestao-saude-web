@@ -1,0 +1,6 @@
+<div class="alert alert-danger" role="alert" *ngIf="titulo">
+  <strong><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ titulo }}</strong>
+  <span *ngIf="backup?.ultimoEm as ultimo"> O último que deu certo foi em {{ ultimo | date:"dd/MM/yyyy 'às' HH:mm" }}.</span>
+  Avise quem cuida do servidor.
+  <div class="small text-break" *ngIf="backup?.motivo as motivo">Motivo: {{ motivo }}</div>
+</div>

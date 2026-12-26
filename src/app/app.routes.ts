@@ -73,6 +73,12 @@ export const routes: Routes = [
         title: 'Usuários',
         data: SO_ADMIN,
       },
+      {
+        path: 'administracao/historico',
+        loadComponent: () => import('./paginas/historico/historico.component').then((m) => m.HistoricoComponent),
+        title: 'Histórico de alterações',
+        data: SO_ADMIN,
+      },
 
       {
         path: 'trocar-senha',

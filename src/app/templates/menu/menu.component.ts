@@ -149,7 +149,10 @@ export class MenuComponent {
     {
       titulo: 'Administração',
       icone: 'bi-gear',
-      itens: [{ titulo: 'Usuários', icone: 'bi-people', rota: '/administracao/usuarios', perfis: [ADMIN] }],
+      itens: [
+        { titulo: 'Usuários', icone: 'bi-people', rota: '/administracao/usuarios', perfis: [ADMIN] },
+        { titulo: 'Histórico de alterações', icone: 'bi-clock-history', rota: '/administracao/historico', perfis: [ADMIN] },
+      ],
     },
   ];
 

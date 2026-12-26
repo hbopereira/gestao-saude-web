@@ -3,6 +3,8 @@
   <span class="data">{{ hoje | date:"EEEE, d 'de' MMMM 'de' y" }}</span>
 </div>
 
+<app-aviso-backup *ngIf="veBackup"></app-aviso-backup>
+
 <!-- Cada módulo mostra os próprios indicadores -->
 <app-retorno *ngIf="vePosto"></app-retorno>
 <app-faturamento *ngIf="veFaturamento"></app-faturamento>
