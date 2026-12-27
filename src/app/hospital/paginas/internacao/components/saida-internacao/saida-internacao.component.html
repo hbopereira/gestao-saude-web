@@ -36,17 +36,17 @@
       </ng-container>
       <app-transferencia *ngIf="saida.conduta === 'TRANSFERENCIA'" [dados]="saida.transferencia" [situacao]="ambulancia"></app-transferencia>
       <app-obito *ngIf="saida.conduta === 'OBITO'" [dados]="saida.obito" [paciente]="ficha().pacienteNome" [campos]="campos"></app-obito>
-      <div class="alert alert-warning py-2 mt-3" *ngIf="examePendente() && saida.conduta !== 'OBITO'">
-        Há exame sem resultado. O que ainda não foi feito será cancelado; o resto fica na tela Exames até sair o resultado.
-      </div>
+      <ng-container *ngIf="exames() as situacao">
+        <app-aviso-exames *ngIf="saida.conduta !== 'OBITO'" [situacao]="situacao" (mudou)="examesMudaram.emit()"></app-aviso-exames>
+      </ng-container>
 
       <div class="d-flex flex-wrap gap-2 mt-3">
-        <button class="btn btn-primary" *ngIf="saida.conduta === 'ALTA' && saida.alta.receita.length" (click)="confirmar(true)" [disabled]="!valido()">
+        <button class="btn btn-primary" *ngIf="saida.conduta === 'ALTA' && papeisDaAlta()" (click)="confirmar(true)" [disabled]="!valido()">
           <i class="bi bi-printer" aria-hidden="true"></i>
-          Dar alta e imprimir receita
+          Dar alta e imprimir {{ papeisDaAlta() }}
         </button>
-        <button class="btn" [class.btn-primary]="!saida.alta.receita.length || saida.conduta !== 'ALTA'"
-          [class.btn-outline-primary]="saida.alta.receita.length && saida.conduta === 'ALTA'" (click)="confirmar()" [disabled]="!valido()">{{ rotulo() }}</button>
+        <button class="btn" [class.btn-primary]="!papeisDaAlta() || saida.conduta !== 'ALTA'"
+          [class.btn-outline-primary]="papeisDaAlta() && saida.conduta === 'ALTA'" (click)="confirmar()" [disabled]="!valido()">{{ rotulo() }}</button>
       </div>
       <div class="form-text" role="status" *ngIf="falta() as f">{{ f }}</div>
     </ng-container>

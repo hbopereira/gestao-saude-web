@@ -1,0 +1,16 @@
+<div class="card">
+  <div class="card-body">
+    <h6 class="card-title">Prazo do exame para depois da alta</h6>
+    <p class="text-muted small">Por quantos dias, contados da alta, o exame que o paciente não fez fica na lista. Depois disso, ele ainda é achado pelo nome do paciente.</p>
+    <div class="d-flex flex-wrap align-items-end gap-2">
+      <div style="max-width: 10rem">
+        <label class="form-label" for="diasExame">Dias (1 a 365)</label>
+        <input id="diasExame" type="number" class="form-control" min="1" max="365" step="1" [(ngModel)]="dias">
+      </div>
+      <button class="btn btn-primary" (click)="salvar()" [disabled]="!valido()">
+        <i class="bi bi-check-circle" aria-hidden="true"></i>
+        Salvar prazo
+      </button>
+    </div>
+  </div>
+</div>

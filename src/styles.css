@@ -58,6 +58,11 @@
     overflow: visible;
   }
 
+  .nova-pagina {
+    display: block;
+    break-before: page;
+  }
+
   .folha tr {
     break-inside: avoid;
   }

@@ -1,4 +1,4 @@
-<app-receita-impressa *ngIf="imprimindo && ficha" [atendimentoId]="ficha.atendimentoId" (fechada)="imprimindo = false"></app-receita-impressa>
+<app-impressos-alta *ngIf="imprimindo as impressao" [impressao]="impressao" (fechada)="imprimindo = null"></app-impressos-alta>
 <app-folha-internacao *ngIf="folha && ficha" [internacaoId]="ficha.id" [tipo]="folha" (fechada)="folha = null"></app-folha-internacao>
 <app-documento-impresso *ngIf="documento as id" [documentoId]="id" (fechada)="documento = null"></app-documento-impresso>
 
@@ -44,7 +44,8 @@
     <button class="btn btn-outline-danger btn-sm" *ngIf="ehMedico" (click)="cancelarTransferencia()" [disabled]="salvando">Cancelar transferência</button>
   </div>
 
-  <app-saida-internacao class="d-block mb-4" *ngIf="saindo" [ficha]="f" [examePendente]="examePendente" (registrada)="saidaRegistrada($event)" (fechada)="saindo = false"></app-saida-internacao>
+  <app-saida-internacao class="d-block mb-4" *ngIf="saindo" [ficha]="f" [exames]="exames" (examesMudaram)="examesDaFicha.carregar()"
+    (registrada)="saidaRegistrada($event)" (fechada)="saindo = false"></app-saida-internacao>
 
   <!-- O DIA -->
   <div class="card mb-4" *ngIf="ehMedico && aberta() && dia as d">
@@ -99,8 +100,8 @@
   <app-registros class="d-block my-4" [internacaoId]="f.id" [aberta]="aberta()" (mudou)="carregar()"></app-registros>
   <app-liquidos class="d-block my-4" [internacaoId]="f.id" [paciente]="(f.leito ? f.leito + ', ' : '') + f.pacienteNome" [aberta]="aberta()"></app-liquidos>
 
-  <app-exames-atendimento class="d-block my-4" [atendimentoId]="f.atendimentoId" [paciente]="f.pacienteNome" [aberto]="aberta()"
-    (pendentes)="examePendente = $event"></app-exames-atendimento>
+  <app-exames-atendimento #examesDaFicha class="d-block my-4" [atendimentoId]="f.atendimentoId" [paciente]="f.pacienteNome" [aberto]="aberta()"
+    (situacao)="exames = $event" (imprimir)="imprimindo = { atendimentoId: f.atendimentoId, receita: false, exames: true }"></app-exames-atendimento>
   <app-documentos-atendimento class="d-block my-4" *ngIf="ehMedico" [atendimentoId]="f.atendimentoId" [paciente]="f.pacienteNome"
     [chegadaEm]="f.pedidaEm" [cid]="f.cid" (imprimir)="documento = $event"></app-documentos-atendimento>
 

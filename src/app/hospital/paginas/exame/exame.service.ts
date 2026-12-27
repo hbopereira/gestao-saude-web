@@ -4,12 +4,17 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { AnexoExame, Exame, PedidoExame, StatusExame, TipoExame } from '../../model/exame';
+import { AnexoExame, Exame, PedidoExame, PedidoExameImpresso, StatusExame, TipoExame } from '../../model/exame';
 
 export interface FiltroExame {
   atendimentoId?: number;
+  // Do mesmo paciente, em outros atendimentos
+  anterioresA?: number;
   status?: StatusExame[];
   desde?: string;
+  depoisDaAlta?: boolean;
+  // Nome do paciente. Acha também o que passou do prazo
+  busca?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -30,11 +35,29 @@ export class ExameService {
     if (filtro.desde) {
       params = params.set('desde', filtro.desde);
     }
+    if (filtro.anterioresA) {
+      params = params.set('anterioresA', filtro.anterioresA);
+    }
+    if (filtro.depoisDaAlta !== undefined) {
+      params = params.set('depoisDaAlta', filtro.depoisDaAlta);
+    }
+    if (filtro.busca) {
+      params = params.set('busca', filtro.busca);
+    }
     return this.http.get<Pagina<Exame>>(this.url, { params });
   }
 
   pedir(pedido: PedidoExame): Observable<void> {
     return this.http.post<void>(this.url, pedido);
+  }
+
+  // Sem isto, a alta cancela o exame que não foi feito
+  deixarParaDepoisDaAlta(id: number): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/depois-da-alta`, {});
+  }
+
+  pedidoImpresso(atendimentoId: number): Observable<PedidoExameImpresso> {
+    return this.http.get<PedidoExameImpresso>(`${this.url}/pedido-impresso/${atendimentoId}`);
   }
 
   marcarFeito(id: number): Observable<void> {

@@ -12,6 +12,8 @@ import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.co
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';
 import { hoje, preenchido } from '../../../../util/validacoes';
+import { ImpressaoAlta } from '../../../model/alta';
+import { SituacaoExames } from '../../../model/exame';
 import { Dia, FichaInternacao, Prescricao } from '../../../model/internacao';
 import { TipoFolha } from '../../../model/impresso';
 import { diaInternacao, textoPrescricao } from '../../../util/internacao';
@@ -23,7 +25,7 @@ import { ExamesAtendimentoComponent } from '../../exame/components/exames-atendi
 import { ListaMedicacaoComponent } from '../../medicacao/components/lista-medicacao/lista-medicacao.component';
 import { FiltroMedicacao } from '../../medicacao/medicacao.service';
 import { HistoricoComponent } from '../../pronto-atendimento/components/historico/historico.component';
-import { ReceitaImpressaComponent } from '../../pronto-atendimento/components/receita-impressa/receita-impressa.component';
+import { ImpressosAltaComponent } from '../../pronto-atendimento/components/impressos-alta/impressos-alta.component';
 import { EscolherLeitoComponent } from '../components/escolher-leito/escolher-leito.component';
 import { FolhaInternacaoComponent } from '../components/folha-internacao/folha-internacao.component';
 import { LiquidosComponent } from '../components/liquidos/liquidos.component';
@@ -37,8 +39,8 @@ import { InternacaoService } from '../internacao.service';
 @Component({
   selector: 'app-internado',
   imports: [DatePipe, DocumentoImpressoComponent, DocumentosAtendimentoComponent, EscolherLeitoComponent, EstornoComponent, ExamesAtendimentoComponent,
-    FolhaInternacaoComponent, FormsModule, HistoricoComponent, LiquidosComponent, ListaMedicacaoComponent, MedirSinaisComponent, NgFor, NgIf, PaginacaoComponent,
-    PrescricaoDiaComponent, ReceitaImpressaComponent, RegistrosComponent, RouterLink, SaidaInternacaoComponent],
+    FolhaInternacaoComponent, FormsModule, HistoricoComponent, ImpressosAltaComponent, LiquidosComponent, ListaMedicacaoComponent, MedirSinaisComponent, NgFor, NgIf, PaginacaoComponent,
+    PrescricaoDiaComponent, RegistrosComponent, RouterLink, SaidaInternacaoComponent],
   templateUrl: './internado.component.html',
 })
 export class InternadoComponent implements OnInit {
@@ -70,11 +72,11 @@ export class InternadoComponent implements OnInit {
   medindo = false;
   trocandoLeito = false;
   saindo = false;
-  // O que está na tela para imprimir: a receita, uma folha da pasta ou um documento do paciente
-  imprimindo = false;
+  // O que está na tela para imprimir: a receita e o pedido de exame, uma folha da pasta ou um documento do paciente
+  imprimindo: ImpressaoAlta | null = null;
   folha: TipoFolha | null = null;
   documento: number | null = null;
-  examePendente = false;
+  exames: SituacaoExames | null = null;
 
   idade = idade;
   horaOuDia = horaOuDia;
@@ -181,9 +183,9 @@ export class InternadoComponent implements OnInit {
     this.carregar();
   }
 
-  saidaRegistrada(imprimir: boolean): void {
+  saidaRegistrada(impressao: ImpressaoAlta | null): void {
     this.saindo = false;
-    this.imprimindo = imprimir;
+    this.imprimindo = impressao;
     this.carregar();
     this.atualizarListas();
   }

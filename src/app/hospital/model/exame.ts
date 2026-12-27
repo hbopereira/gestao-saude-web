@@ -14,6 +14,9 @@ export interface Exame {
   status: StatusExame;
   pedidoEm: string;
   pedidoPor: string;
+  // Só do exame para depois da alta
+  fazerAte: string | null;
+  ondeFazer: string | null;
   feitoEm: string | null;
   prontoEm: string | null;
   resultado: string | null;
@@ -42,6 +45,29 @@ export interface PedidoExame {
   exames: string[];
   motivo: string | null;
   urgente: boolean;
+  depoisDaAlta: boolean;
+  ondeFazer: string | null;
+}
+
+// O que ainda está sem resultado, para a tela da alta avisar
+export interface SituacaoExames {
+  porFazer: Exame[];
+  esperando: boolean;
+  paraDepois: boolean;
+}
+
+// O papel que o paciente leva: uma folha para cada médico que pediu
+export interface PedidoExameImpresso {
+  paciente: string;
+  cpf: string | null;
+  cns: string | null;
+  nascimento: string;
+  folhas: {
+    medico: string;
+    registroMedico: string | null;
+    pedidoEm: string;
+    exames: { nome: string; motivo: string | null; urgente: boolean; fazerAte: string; ondeFazer: string | null }[];
+  }[];
 }
 
 // Cadastro, nas configurações

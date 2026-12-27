@@ -7,9 +7,12 @@ import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-cam
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
+import { ImpressaoAlta } from '../../../../model/alta';
 import { Conduta, Consulta, SituacaoAmbulancia } from '../../../../model/atendimento';
+import { SituacaoExames } from '../../../../model/exame';
 import { FichaInternacao } from '../../../../model/internacao';
 import { altaValida, novaAlta, novaTransferencia, novoObito, transferenciaValida } from '../../../../util/conduta';
+import { AvisoExamesComponent } from '../../../exame/components/aviso-exames/aviso-exames.component';
 import { AtendimentoService } from '../../../pronto-atendimento/atendimento.service';
 import { AltaComponent } from '../../../pronto-atendimento/components/alta/alta.component';
 import { ObitoComponent } from '../../../pronto-atendimento/components/obito/obito.component';
@@ -26,7 +29,7 @@ const SAIDAS: { valor: Conduta; descricao: string; icone: string; ajuda: string 
 // Como o paciente deixa o leito. Usa a mesma receita, retorno e ambulância do pronto-atendimento
 @Component({
   selector: 'app-saida-internacao',
-  imports: [AltaComponent, ErroCampoDirective, FormsModule, NgFor, NgIf, ObitoComponent, TransferenciaComponent],
+  imports: [AltaComponent, AvisoExamesComponent, ErroCampoDirective, FormsModule, NgFor, NgIf, ObitoComponent, TransferenciaComponent],
   templateUrl: './saida-internacao.component.html',
 })
 export class SaidaInternacaoComponent implements OnInit {
@@ -35,9 +38,10 @@ export class SaidaInternacaoComponent implements OnInit {
   private toast = inject(ToastService);
 
   ficha = input.required<FichaInternacao>();
-  examePendente = input(false);
-  // true = imprimir a receita
-  registrada = output<boolean>();
+  exames = input<SituacaoExames | null>(null);
+  examesMudaram = output<void>();
+  // O que imprimir, ou nada
+  registrada = output<ImpressaoAlta | null>();
   fechada = output<void>();
 
   private alta = viewChild(AltaComponent);
@@ -86,6 +90,10 @@ export class SaidaInternacaoComponent implements OnInit {
     return !!this.saida.conduta && !this.falta() && !this.salvando;
   }
 
+  papeisDaAlta(): string {
+    return [this.saida.alta.receita.length ? 'receita' : '', this.exames()?.paraDepois ? 'pedido de exame' : ''].filter(Boolean).join(' e ');
+  }
+
   rotulo(): string {
     const s = this.saida;
     return s.conduta === 'ALTA' ? 'Só dar alta' : s.conduta === 'TRANSFERENCIA' && !s.transferencia.externa ? 'Pedir ambulância'
@@ -105,7 +113,8 @@ export class SaidaInternacaoComponent implements OnInit {
         this.toast.sucesso(s.conduta === 'TRANSFERENCIA' && !s.transferencia.externa
           ? 'Ambulância pedida. O leito fica livre quando ela sair com o paciente.'
           : `Saída de ${this.ficha().pacienteNome} registrada. O leito foi para a limpeza.`);
-        this.registrada.emit(imprimir);
+        this.registrada.emit(imprimir
+          ? { atendimentoId: this.ficha().atendimentoId, receita: s.alta.receita.length > 0, exames: !!this.exames()?.paraDepois } : null);
       },
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));

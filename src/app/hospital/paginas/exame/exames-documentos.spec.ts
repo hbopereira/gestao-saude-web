@@ -19,12 +19,12 @@ import { ExameComponent } from './exame.component';
 const pagina = (content: object[], totalPages = 1) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages } });
 const EXAME: Exame = {
   id: 7, atendimentoId: 1, senha: 'A001', pacienteNome: 'Maria da Silva', setor: 'Enfermaria', leito: 'Leito 2', nome: 'Hemograma', motivo: 'Febre',
-  urgente: true, status: 'PEDIDO', pedidoEm: '2026-12-24T08:00:00', pedidoPor: 'Dra. Ana', feitoEm: null, prontoEm: null, resultado: null,
+  urgente: true, status: 'PEDIDO', pedidoEm: '2026-12-24T08:00:00', pedidoPor: 'Dra. Ana', fazerAte: null, ondeFazer: null, feitoEm: null, prontoEm: null, resultado: null,
   resultadoPorId: null, resultadoPor: null, motivoEncerrado: null, anexos: 0,
 };
 const SAIDA: ItemSaida = {
   id: 1, senha: 'A001', pacienteNome: 'Maria da Silva', conduta: 'OBITO', destino: null, chegadaEm: '2026-12-24T08:00:00',
-  encerradoEm: '2026-12-24T10:00:00', comReceita: false, digitadoPor: null, internacaoId: 5, semDeclaracaoObito: true, chegouEm: null,
+  encerradoEm: '2026-12-24T10:00:00', comReceita: false, digitadoPor: null, internacaoId: 5, semDeclaracaoObito: true, comPedidoExame: false, chegouEm: null,
 };
 const FICHA = {
   id: 1, senha: 'A001', status: 'EM_ATENDIMENTO', chegadaEm: '2026-12-24T08:00:00', queixa: 'Dor', risco: 'VERDE',
@@ -113,10 +113,79 @@ describe('Exames, documentos e óbito', () => {
     c.adicionarTexto();
     responder('/api/tipos-exame/resumos', pagina([]));
     c.urgente = true;
+    // Sem escolher quando, não dá para pedir
+    expect(c.valido()).toBe(false);
+    c.ondeFazer = 'Ivaiporã';
+    c.quando = 'AGORA';
     c.salvar();
     const envio = http.expectOne('/api/exames');
-    expect(envio.request.body).toEqual({ atendimentoId: 1, exames: ['Raio-X de tórax', 'Hemograma', 'Troponina'], motivo: null, urgente: true });
+    expect(envio.request.body).toEqual({ atendimentoId: 1, exames: ['Raio-X de tórax', 'Hemograma', 'Troponina'], motivo: null, urgente: true, depoisDaAlta: false, ondeFazer: null });
     envio.flush(null);
+    fixture.destroy();
+  });
+
+  it('exame feito em outra cidade fica na aba própria e é achado pelo nome', () => {
+    vi.useFakeTimers();
+    perfis = ['ENFERMAGEM'];
+    const fixture = TestBed.createComponent(ExameComponent);
+    fixture.detectChanges();
+    expect(http.expectOne((r) => r.url === '/api/exames').request.params.get('depoisDaAlta')).toBe('false');
+    fixture.componentInstance.aba = 'depois';
+    desenhar(fixture);
+    const lista = http.expectOne((r) => r.url === '/api/exames' && r.params.get('depoisDaAlta') === 'true');
+    lista.flush(pagina([{ ...EXAME, fazerAte: '2020-01-01', ondeFazer: 'Ivaiporã' }]));
+    desenhar(fixture);
+    const tela: HTMLElement = fixture.nativeElement;
+    expect(tela.textContent).toContain('em Ivaiporã, até 01/01/2020');
+    expect(tela.textContent).toContain('Passou do prazo');
+    fixture.componentInstance.busca = ' maria ';
+    fixture.componentInstance.digitou();
+    vi.advanceTimersByTime(300);
+    desenhar(fixture);
+    http.expectOne((r) => r.params.get('busca') === 'maria').flush(pagina([]));
+    desenhar(fixture);
+    expect(tela.textContent).toContain('Nenhum exame deste paciente');
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
+  it('na alta o médico salva o exame do cancelamento e imprime o pedido', () => {
+    const fixture = TestBed.createComponent(ConsultaComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/pronto-atendimento/consulta').flush(FICHA);
+    desenhar(fixture);
+    responder('/api/pronto-atendimento/1/historico', pagina([]));
+    http.expectOne((r) => r.params.has('anterioresA')).flush(pagina([]));
+    responder('/api/exames', pagina([EXAME]));
+    responder('/api/documentos', pagina([]));
+    const c = fixture.componentInstance;
+    const tela: HTMLElement = fixture.nativeElement;
+    c.consulta!.conduta = 'ALTA';
+    desenhar(fixture);
+    expect(c.papeisDaAlta()).toBe('');
+    tela.querySelector<HTMLButtonElement>('[aria-label="Fazer Hemograma depois da alta"]')!.click();
+    http.expectOne('/api/exames/7/depois-da-alta').flush(null);
+    responder('/api/exames', pagina([{ ...EXAME, fazerAte: '2027-02-24' }]));
+    desenhar(fixture);
+    expect(tela.textContent).not.toContain('será cancelado');
+    expect(tela.textContent).toContain('Dar alta e imprimir pedido de exame');
+
+    c.consulta!.alta.volta = 'NAO';
+    c.concluir(true);
+    http.expectOne((r) => r.method === 'PUT').flush(null);
+    desenhar(fixture);
+    http.expectOne('/api/exames/pedido-impresso/1').flush({
+      paciente: 'Maria da Silva', cpf: null, cns: null, nascimento: '1959-01-01',
+      folhas: [{ medico: 'Dra. Ana', registroMedico: 'CRM 1', pedidoEm: '2026-12-24T08:00:00',
+        exames: [{ nome: 'Hemograma', motivo: null, urgente: false, fazerAte: '2027-02-24', ondeFazer: 'Ivaiporã' }] }],
+    });
+    responder('/api/prazos-risco', []);
+    responder('/api/pronto-atendimento', pagina([]));
+    responder('/api/pronto-atendimento/saidas', pagina([]));
+    desenhar(fixture);
+    TestBed.tick();
+    expect(tela.querySelector('app-folha-pedido-exame')!.textContent).toContain('Fazer em Ivaiporã, até 24/02/2027');
+    expect(imprimir).toHaveBeenCalledTimes(1);
     fixture.destroy();
   });
 
@@ -185,7 +254,7 @@ describe('Exames, documentos e óbito', () => {
 
     c.consulta!.conduta = 'ALTA';
     desenhar(fixture);
-    expect(tela.textContent).toContain('Há exame sem resultado');
+    expect(tela.textContent).toContain('Ainda não foi feito e será cancelado');
     c.consulta!.conduta = 'OBITO';
     desenhar(fixture);
     expect(tela.querySelector('app-obito')!.textContent).toContain('Maria da Silva');

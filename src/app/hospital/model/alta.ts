@@ -40,6 +40,13 @@ export interface ReceitaImpressa {
   };
 }
 
+// O que sai no papel na alta
+export interface ImpressaoAlta {
+  atendimentoId: number;
+  receita: boolean;
+  exames: boolean;
+}
+
 // Quem teve alta ou foi transferido desde ontem
 export interface ItemSaida {
   id: number;
@@ -56,6 +63,8 @@ export interface ItemSaida {
   internacaoId: number | null;
   // Óbito em que falta o número do documento oficial
   semDeclaracaoObito: boolean;
+  // Há exame para fazer depois da alta
+  comPedidoExame: boolean;
   chegouEm: string | null;
 }
 

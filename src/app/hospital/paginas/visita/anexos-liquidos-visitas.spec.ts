@@ -21,7 +21,7 @@ import { VisitaComponent } from './visita.component';
 const pagina = (content: object[]) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } });
 const EXAME: Exame = {
   id: 7, atendimentoId: 1, senha: 'A001', pacienteNome: 'Maria', setor: null, leito: null, nome: 'Hemograma', motivo: null, urgente: false,
-  status: 'FEITO', pedidoEm: '2026-12-24T08:00:00', pedidoPor: 'Dra. Ana', feitoEm: null, prontoEm: null, resultado: null, resultadoPorId: null,
+  status: 'FEITO', pedidoEm: '2026-12-24T08:00:00', pedidoPor: 'Dra. Ana', fazerAte: null, ondeFazer: null, feitoEm: null, prontoEm: null, resultado: null, resultadoPorId: null,
   resultadoPor: null, motivoEncerrado: null, anexos: 0,
 };
 const ANEXO: AnexoExame = {

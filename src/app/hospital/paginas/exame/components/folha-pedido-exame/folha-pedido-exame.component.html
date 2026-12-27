@@ -1,0 +1,38 @@
+<ng-container *ngFor="let f of pedido().folhas; let primeira = first">
+  <div class="alert alert-warning nao-imprimir mt-3" *ngIf="!f.registroMedico">
+    O CRM de {{ f.medico }} não está no cadastro do usuário. Escreva ou carimbe no pedido, e peça ao administrador para cadastrar.
+  </div>
+
+  <section class="bg-white border rounded p-3 mt-3 folha folha-receita" [class.nova-pagina]="!primeira">
+    <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
+      <img src="brasao-godoy-moreira.png" alt="" height="64">
+      <div>
+        <div class="small">Prefeitura Municipal de Godoy Moreira - Secretaria Municipal de Saúde</div>
+        <h5 class="mb-0">Pedido de exame</h5>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <div><strong>Paciente:</strong> {{ pedido().paciente }}</div>
+      <div><strong>Nascimento:</strong> {{ pedido().nascimento | date:'dd/MM/yyyy' }}</div>
+      <div *ngIf="pedido().cpf as cpf"><strong>CPF:</strong> {{ formatarCpf(cpf) }}</div>
+      <div *ngIf="pedido().cns as cns"><strong>Cartão SUS:</strong> {{ formatarCns(cns) }}</div>
+    </div>
+
+    <ol class="mb-4">
+      <li class="mb-3" *ngFor="let e of f.exames">
+        <div><strong>{{ e.nome }}</strong><span *ngIf="e.urgente">, urgente</span></div>
+        <div *ngIf="e.motivo">Motivo: {{ e.motivo }}</div>
+        <div>Fazer {{ e.ondeFazer ? 'em ' + e.ondeFazer + ', ' : '' }}até {{ e.fazerAte | date:'dd/MM/yyyy' }}</div>
+      </li>
+    </ol>
+
+    <p>Traga o resultado ao hospital.</p>
+    <div class="small">Godoy Moreira, {{ f.pedidoEm | date:"d 'de' MMMM 'de' y" }}.</div>
+
+    <div class="assinatura">
+      {{ f.medico }}
+      <div>{{ f.registroMedico || 'CRM:' }}</div>
+    </div>
+  </section>
+</ng-container>

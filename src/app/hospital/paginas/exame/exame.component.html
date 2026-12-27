@@ -7,6 +7,11 @@
     </button>
   </li>
   <li class="nav-item">
+    <button type="button" class="nav-link" [class.active]="aba === 'depois'" [attr.aria-current]="aba === 'depois' ? 'true' : null" (click)="aba = 'depois'">
+      Depois da alta
+    </button>
+  </li>
+  <li class="nav-item">
     <button type="button" class="nav-link" [class.active]="aba === 'prontos'" [attr.aria-current]="aba === 'prontos' ? 'true' : null" (click)="aba = 'prontos'">
       Prontos desde ontem
     </button>
@@ -15,4 +20,13 @@
 
 <!-- A primeira lista fica montada na outra aba: é ela que conta quantos faltam -->
 <app-lista-exames [hidden]="aba !== 'fazer'" [filtro]="pendentes" vazio="Nenhum exame para fazer" (atualizada)="total = $event.total"></app-lista-exames>
+<ng-container *ngIf="aba === 'depois'">
+  <p class="text-muted">Exames que o paciente vai fazer depois de sair, aqui ou em outra cidade. Quando ele trouxer o resultado, use o botão Resultado.</p>
+  <div class="mb-3" style="max-width: 30rem">
+    <label class="form-label" for="buscaPaciente">Paciente</label>
+    <input id="buscaPaciente" type="search" class="form-control" maxlength="100" autocomplete="off" placeholder="Digite o nome" [(ngModel)]="busca" (ngModelChange)="digitou()">
+    <div class="form-text">A busca acha também os exames que passaram do prazo.</div>
+  </div>
+  <app-lista-exames [filtro]="depois" [vazio]="depois.busca ? 'Nenhum exame deste paciente' : 'Nenhum exame para depois da alta'"></app-lista-exames>
+</ng-container>
 <app-lista-exames *ngIf="aba === 'prontos'" [filtro]="prontos" vazio="Nenhum exame pronto desde ontem" (mudou)="voltou()"></app-lista-exames>

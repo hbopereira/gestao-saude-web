@@ -1,10 +1,22 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
   <h6 class="mb-0">Exames deste atendimento</h6>
-  <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="ehMedico && aberto()" (click)="pedindo = true">
-    <i class="bi bi-plus-circle" aria-hidden="true"></i>
-    Pedir exame
-  </button>
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="comPedido" (click)="imprimir.emit()">
+      <i class="bi bi-printer" aria-hidden="true"></i>
+      Imprimir pedido
+    </button>
+    <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="ehMedico && aberto()" (click)="pedindo = true">
+      <i class="bi bi-plus-circle" aria-hidden="true"></i>
+      Pedir exame
+    </button>
+  </div>
 </div>
-<app-lista-exames [filtro]="filtro" [comPaciente]="false" vazio="Nenhum exame pedido" (atualizada)="pendentes.emit($event.pendentes)"></app-lista-exames>
+<app-lista-exames [filtro]="filtro" [comPaciente]="false" vazio="Nenhum exame pedido" (atualizada)="atualizou($event.itens)"></app-lista-exames>
+
+<!-- O que ele fez depois da última alta aparece aqui no retorno -->
+<div [hidden]="!temAnteriores">
+  <h6 class="mt-3">Exames de atendimentos anteriores</h6>
+  <app-lista-exames [filtro]="anteriores" [comPaciente]="false" (atualizada)="temAnteriores = $event.total > 0"></app-lista-exames>
+</div>
 
 <app-pedir-exame *ngIf="pedindo" [atendimentoId]="atendimentoId()" [paciente]="paciente()" (pedido)="pedido()" (fechada)="pedindo = false"></app-pedir-exame>

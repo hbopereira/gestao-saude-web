@@ -33,6 +33,23 @@
           </ul>
         </ng-container>
 
+        <fieldset class="mb-3">
+          <legend class="form-label fs-6">Quando vai ser feito</legend>
+          <div class="form-check">
+            <input id="examesAgora" type="radio" class="form-check-input" name="quando" value="AGORA" [(ngModel)]="quando">
+            <label class="form-check-label" for="examesAgora">Agora, neste atendimento</label>
+          </div>
+          <div class="form-check">
+            <input id="examesDepois" type="radio" class="form-check-input" name="quando" value="DEPOIS" [(ngModel)]="quando">
+            <label class="form-check-label" for="examesDepois">Depois da alta, aqui ou em outra cidade</label>
+          </div>
+        </fieldset>
+        <div class="mb-3" *ngIf="quando === 'DEPOIS'">
+          <label class="form-label" for="ondeFazer">Onde vai fazer <span class="opcional">(opcional)</span></label>
+          <input id="ondeFazer" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="Ivaiporã" [(ngModel)]="ondeFazer">
+          <div class="form-text">O paciente leva o pedido impresso.</div>
+        </div>
+
         <label class="form-label" for="motivoExame">Motivo <span class="opcional">(opcional)</span></label>
         <input id="motivoExame" type="text" class="form-control mb-3" maxlength="255" autocomplete="off" placeholder="Suspeita de pneumonia" [(ngModel)]="motivo">
         <div class="form-check">

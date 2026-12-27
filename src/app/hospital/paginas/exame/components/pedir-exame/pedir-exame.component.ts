@@ -31,6 +31,9 @@ export class PedirExameComponent implements OnInit, OnDestroy {
   escolhidos: string[] = [];
   motivo = '';
   urgente = false;
+  // O médico precisa escolher: o errado some da lista da enfermagem ou é cancelado na alta
+  quando: 'AGORA' | 'DEPOIS' | null = null;
+  ondeFazer = '';
   salvando = false;
   erro = '';
 
@@ -81,7 +84,7 @@ export class PedirExameComponent implements OnInit, OnDestroy {
   }
 
   valido(): boolean {
-    return this.escolhidos.length > 0 && !this.salvando;
+    return this.escolhidos.length > 0 && !!this.quando && !this.salvando;
   }
 
   salvar(): void {
@@ -90,8 +93,10 @@ export class PedirExameComponent implements OnInit, OnDestroy {
     }
     this.salvando = true;
     this.erro = '';
+    const depoisDaAlta = this.quando === 'DEPOIS';
     this.exameService.pedir({
       atendimentoId: this.atendimentoId(), exames: this.escolhidos, motivo: this.motivo.trim() || null, urgente: this.urgente,
+      depoisDaAlta, ondeFazer: (depoisDaAlta && this.ondeFazer.trim()) || null,
     }).subscribe({
       next: () => {
         this.toast.sucesso(this.escolhidos.length === 1 ? `${this.escolhidos[0]} pedido.` : `${this.escolhidos.length} exames pedidos.`);

@@ -1,5 +1,5 @@
-import { Component, DestroyRef, OnInit, inject, input, output } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { Component, DestroyRef, OnChanges, OnInit, SimpleChanges, inject, input, output } from '@angular/core';
+import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription, interval } from 'rxjs';
@@ -11,6 +11,7 @@ import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao
 import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
+import { hoje } from '../../../../../util/validacoes';
 import { STATUS_EXAME } from '../../../../constantes/exame';
 import { Exame, StatusExame } from '../../../../model/exame';
 import { horaOuDia } from '../../../../util/tempo';
@@ -23,10 +24,10 @@ const ATUALIZAR_A_CADA = 30_000;
 // Exames do hospital inteiro ou de um atendimento, com os botões que cada perfil pode usar
 @Component({
   selector: 'app-lista-exames',
-  imports: [ArquivosExameComponent, EstornoComponent, InformarResultadoComponent, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [ArquivosExameComponent, DatePipe, EstornoComponent, InformarResultadoComponent, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './lista-exames.component.html',
 })
-export class ListaExamesComponent implements OnInit {
+export class ListaExamesComponent implements OnChanges, OnInit {
   private exameService = inject(ExameService);
   private toast = inject(ToastService);
   private auth = inject(AuthService);
@@ -36,8 +37,8 @@ export class ListaExamesComponent implements OnInit {
   vazio = input('Nenhum exame');
   // Dentro da ficha o paciente já está escrito na tela
   comPaciente = input(true);
-  // pendentes: algum desta página ainda está sem resultado
-  atualizada = output<{ total: number; pendentes: boolean }>();
+  // itens: só os desta página, com os que faltam na frente
+  atualizada = output<{ total: number; itens: Exame[] }>();
   // Alguém usou um botão. Esta lista já se atualiza sozinha
   mudou = output<void>();
 
@@ -69,6 +70,13 @@ export class ListaExamesComponent implements OnInit {
     this.destroyRef.onDestroy(() => this.busca?.unsubscribe());
   }
 
+  // Mudou a busca: começa da primeira página
+  ngOnChanges(mudancas: SimpleChanges): void {
+    if (mudancas['filtro'] && !mudancas['filtro'].firstChange) {
+      this.irParaPagina(0);
+    }
+  }
+
   carregar(): void {
     this.busca?.unsubscribe();
     this.busca = this.exameService.listar(this.pagina, this.tamanho, this.filtro()).subscribe({
@@ -83,7 +91,7 @@ export class ListaExamesComponent implements OnInit {
           this.irParaPagina(Math.max(0, this.totalPaginas - 1));
           return;
         }
-        this.atualizada.emit({ total: this.totalRegistros, pendentes: this.itens.some((e) => this.pendente(e)) });
+        this.atualizada.emit({ total: this.totalRegistros, itens: this.itens });
       },
       error: (e: HttpErrorResponse) => {
         this.erro = textoErro(e);
@@ -99,6 +107,11 @@ export class ListaExamesComponent implements OnInit {
 
   pendente(exame: Exame): boolean {
     return exame.status === 'PEDIDO' || exame.status === 'FEITO';
+  }
+
+  // Ainda pode ser feito: o prazo só tira da lista
+  vencido(exame: Exame): boolean {
+    return exame.status === 'PEDIDO' && !!exame.fazerAte && exame.fazerAte < hoje();
   }
 
   // Só quem digitou anula o resultado

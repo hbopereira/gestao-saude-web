@@ -23,7 +23,11 @@
         <td>
           <span class="fw-semibold">{{ e.nome }}</span>
           <span class="badge text-bg-danger ms-1" *ngIf="e.urgente && pendente(e)">Urgente</span>
+          <span class="badge text-bg-danger ms-1" *ngIf="vencido(e)">Passou do prazo</span>
           <div class="small" *ngIf="e.motivo">{{ e.motivo }}</div>
+          <div class="small" *ngIf="e.fazerAte && e.status === 'PEDIDO'">
+            Para depois da alta{{ e.ondeFazer ? ', em ' + e.ondeFazer : '' }}, até {{ e.fazerAte | date:'dd/MM/yyyy' }}
+          </div>
           <div class="small text-muted fw-normal">Pedido {{ horaOuDia(e.pedidoEm) }}, {{ e.pedidoPor }}</div>
         </td>
         <td>

@@ -47,6 +47,15 @@ export class ConfiguracaoHospitalService {
     return this.http.put<void>(`${API_URL}/configuracao-hospital/receita`, { dias });
   }
 
+  // Por quantos dias o exame para depois da alta fica na lista
+  prazoExame(): Observable<number> {
+    return this.http.get<{ dias: number }>(`${API_URL}/configuracao-hospital/exames`).pipe(map((r) => r.dias));
+  }
+
+  alterarPrazoExame(dias: number): Observable<void> {
+    return this.http.put<void>(`${API_URL}/configuracao-hospital/exames`, { dias });
+  }
+
   // Endereço da tela que fica aberta na TV, sem login
   enderecoTv(): Observable<string> {
     return this.http.get<{ chave: string }>(`${API_URL}/tv/chave`).pipe(map((r) => `/tv/${r.chave}`));

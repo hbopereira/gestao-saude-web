@@ -11,13 +11,15 @@ import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';
 import { preenchido } from '../../../../util/validacoes';
 import { CONDUTAS, RISCOS } from '../../../constantes/hospital';
-import { ItemSaida } from '../../../model/alta';
+import { ImpressaoAlta, ItemSaida } from '../../../model/alta';
 import { Consulta, FichaAtendimento, ItemFila, SituacaoAmbulancia, StatusAtendimento } from '../../../model/atendimento';
+import { SituacaoExames } from '../../../model/exame';
 import { Medicacao } from '../../../model/medicacao';
 import { altaValida, novaAlta, novaTransferencia, novoObito, transferenciaValida } from '../../../util/conduta';
 import { horaOuDia, idade } from '../../../util/tempo';
 import { DocumentoImpressoComponent } from '../../documento/components/documento-impresso/documento-impresso.component';
 import { DocumentosAtendimentoComponent } from '../../documento/components/documentos-atendimento/documentos-atendimento.component';
+import { AvisoExamesComponent } from '../../exame/components/aviso-exames/aviso-exames.component';
 import { ExamesAtendimentoComponent } from '../../exame/components/exames-atendimento/exames-atendimento.component';
 import { ListaMedicacaoComponent } from '../../medicacao/components/lista-medicacao/lista-medicacao.component';
 import { FiltroMedicacao, MedicacaoService } from '../../medicacao/medicacao.service';
@@ -27,9 +29,9 @@ import { AssumirComponent } from '../components/assumir/assumir.component';
 import { DeclaracaoObitoComponent } from '../components/declaracao-obito/declaracao-obito.component';
 import { FilaComponent } from '../components/fila/fila.component';
 import { HistoricoComponent } from '../components/historico/historico.component';
+import { ImpressosAltaComponent } from '../components/impressos-alta/impressos-alta.component';
 import { ObitoComponent } from '../components/obito/obito.component';
 import { PrescricaoComponent } from '../components/prescricao/prescricao.component';
-import { ReceitaImpressaComponent } from '../components/receita-impressa/receita-impressa.component';
 import { SaidasComponent } from '../components/saidas/saidas.component';
 import { TransferenciaComponent } from '../components/transferencia/transferencia.component';
 
@@ -38,9 +40,9 @@ const CHAVE_LOCAL = 'gestao-saude.local-consulta';
 // Fila e atendimento do médico na mesma tela
 @Component({
   selector: 'app-consulta',
-  imports: [AltaComponent, AssumirComponent, DecimalPipe, DeclaracaoObitoComponent, DocumentoImpressoComponent, DocumentosAtendimentoComponent, ErroCampoDirective,
-    EstornoComponent, ExamesAtendimentoComponent, FilaComponent, FormsModule, HistoricoComponent, ListaMedicacaoComponent, NgFor, NgIf, ObitoComponent,
-    PrescricaoComponent, ReceitaImpressaComponent, RouterLink, SaidasComponent, TransferenciaComponent],
+  imports: [AltaComponent, AssumirComponent, AvisoExamesComponent, DecimalPipe, DeclaracaoObitoComponent, DocumentoImpressoComponent, DocumentosAtendimentoComponent, ErroCampoDirective,
+    EstornoComponent, ExamesAtendimentoComponent, FilaComponent, FormsModule, HistoricoComponent, ImpressosAltaComponent, ListaMedicacaoComponent, NgFor, NgIf, ObitoComponent,
+    PrescricaoComponent, RouterLink, SaidasComponent, TransferenciaComponent],
   templateUrl: './consulta.component.html',
 })
 export class ConsultaComponent implements OnInit {
@@ -79,14 +81,14 @@ export class ConsultaComponent implements OnInit {
   salvandoSuspensao = false;
   erroSuspensao = '';
 
-  // Atendimento da receita que está na tela para imprimir
-  imprimindo: number | null = null;
+  // Receita e pedido de exame na tela para imprimir
+  imprimindo: ImpressaoAlta | null = null;
   // Atestado, comparecimento ou encaminhamento na tela para imprimir
   documento: number | null = null;
   // Quem já saiu e voltou para pedir um documento, ou espera a declaração de óbito
   documentosDe: ItemSaida | null = null;
   declarando: ItemSaida | null = null;
-  examePendente = false;
+  exames: SituacaoExames | null = null;
 
   ngOnInit(): void {
     // Recarregou a página no meio de um atendimento: volta para ele
@@ -169,6 +171,11 @@ export class ConsultaComponent implements OnInit {
       : c?.conduta === 'TRANSFERENCIA' && !c.transferencia.externa ? 'Pedir ambulância' : 'Concluir';
   }
 
+  // O que o paciente leva no papel; vazio quando não há nada para imprimir
+  papeisDaAlta(): string {
+    return [this.consulta?.alta.receita.length ? 'receita' : '', this.exames?.paraDepois ? 'pedido de exame' : ''].filter(Boolean).join(' e ');
+  }
+
   private textoConcluido(): string {
     const c = this.consulta!;
     const senha = this.ficha!.senha;
@@ -231,7 +238,8 @@ export class ConsultaComponent implements OnInit {
       next: () => {
         this.toast.sucesso(this.textoConcluido());
         this.salvando = false;
-        this.imprimindo = imprimir ? this.ficha!.id : null;
+        this.imprimindo = imprimir
+          ? { atendimentoId: this.ficha!.id, receita: this.consulta!.alta.receita.length > 0, exames: !!this.exames?.paraDepois } : null;
         this.abrir(null);
       },
       error: (e: HttpErrorResponse) => {
@@ -267,7 +275,7 @@ export class ConsultaComponent implements OnInit {
     this.ficha = ficha;
     this.campos = {};
     this.documentosDe = null;
-    this.examePendente = false;
+    this.exames = null;
     this.consulta = ficha && {
       avaliacao: ficha.avaliacao ?? '', diagnostico: ficha.diagnostico, cid: ficha.cid, orientacoes: ficha.orientacoes, conduta: null,
       medicacoes: [], transferencia: novaTransferencia(ficha.transferenciaDestino ?? ''), alta: novaAlta(), obito: novoObito(),

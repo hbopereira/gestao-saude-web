@@ -3,15 +3,15 @@
     <i class="bi bi-arrow-left" aria-hidden="true"></i>
     Voltar
   </button>
-  <button type="button" class="btn btn-primary" (click)="imprimir()" [disabled]="!dados">
+  <button type="button" class="btn btn-primary" (click)="imprimir()" [disabled]="!carregado">
     <i class="bi bi-printer" aria-hidden="true"></i>
     Imprimir ou salvar em PDF
   </button>
 </div>
 
-<p class="text-muted" *ngIf="!dados">Carregando a receita...</p>
+<p class="text-muted" *ngIf="!carregado">Carregando...</p>
 
-<ng-container *ngIf="dados as d">
+<ng-container *ngIf="receita as d">
   <div class="alert alert-warning nao-imprimir" *ngIf="!d.receita.registroPrescritor">
     O CRM não está no cadastro do usuário. Escreva ou carimbe na receita, e peça ao administrador para cadastrar.
   </div>
@@ -53,3 +53,5 @@
     </div>
   </section>
 </ng-container>
+
+<app-folha-pedido-exame *ngIf="exames as pedido" [pedido]="pedido" [class.nova-pagina]="receita"></app-folha-pedido-exame>
