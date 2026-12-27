@@ -1,0 +1,24 @@
+<div class="border rounded p-3 mt-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <strong><i class="bi bi-shield-lock"></i> Medicamento controlado: quem retira</strong>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="usarPaciente()"
+      [disabled]="!pacienteId()">O próprio paciente</button>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-7">
+      <label class="form-label" for="compradorNome">Nome</label>
+      <input id="compradorNome" type="text" class="form-control" [(ngModel)]="receita().compradorNome" maxlength="150">
+    </div>
+    <div class="col-md-5">
+      <label class="form-label" for="compradorDocumento">Documento</label>
+      <input id="compradorDocumento" type="text" class="form-control" [(ngModel)]="receita().compradorDocumento"
+        maxlength="30" placeholder="RG ou CPF">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="justificativa">Justificativa do prescritor (só acima da quantidade máxima)</label>
+      <input id="justificativa" type="text" class="form-control" [(ngModel)]="receita().justificativa" maxlength="255"
+        placeholder="CID ou diagnóstico">
+      <div class="form-text">As listas B2 e C2 não aceitam passar do máximo.</div>
+    </div>
+  </div>
+</div>

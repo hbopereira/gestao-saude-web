@@ -1,149 +1,10 @@
 <h4 class="mb-3">Requisições entre unidades</h4>
 
-<!-- ATENDIMENTO -->
-<div class="card border-primary mb-4" *ngIf="atendendo as r; else novoPedido">
-  <div class="card-body">
+<app-atender-requisicao *ngIf="atendendo" [requisicao]="atendendo" [(salvando)]="salvando" (atendida)="fecharAtendimento()"
+  (falhou)="requisicoes.carregar()" (fechada)="atendendo = null"></app-atender-requisicao>
 
-    <h6 class="card-title">Atender a requisição nº {{ r.id }}</h6>
-    <p class="mb-2">De {{ r.fornecedora.nome }} para {{ r.solicitante.nome }}</p>
-
-    <div class="table-responsive">
-      <table class="table table-sm table-bordered align-middle">
-        <thead class="table-light">
-          <tr>
-            <th>Produto</th>
-            <th class="text-end">Pedido</th>
-            <th class="text-end">Vai enviar</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of r.itens">
-            <td>{{ nomeProduto(item.produto) }}</td>
-            <td class="text-end">{{ item.quantidade }}</td>
-            <td class="text-end" [class.text-danger]="enviando(item.produto.id!) !== item.quantidade">
-              {{ enviando(item.produto.id!) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h6 class="mt-3">Lotes que vão sair</h6>
-    <p class="form-text mt-0">
-      {{ carregandoSugestao ? 'Procurando os lotes...' : 'Sugeridos pelo que vence primeiro. Remova ou adicione, se precisar.' }}
-    </p>
-    <app-itens-lote [unidadeId]="r.fornecedora.id!" [(itens)]="lotes"></app-itens-lote>
-
-    <div class="mt-3">
-      <label class="form-label" for="observacaoEnvio">Observação do envio <span class="opcional">(opcional)</span></label>
-      <input id="observacaoEnvio" type="text" class="form-control" [(ngModel)]="observacaoEnvio" maxlength="255">
-    </div>
-
-    <div class="form-text text-danger" *ngIf="problemaAtendimento()">{{ problemaAtendimento() }}</div>
-    <div class="alert alert-warning py-2 mt-3 mb-0" *ngIf="!carregandoSugestao && lotes.length === 0">
-      Nenhum lote para enviar. Se não houver estoque, cancele a requisição e informe o motivo.
-    </div>
-    <div class="alert alert-warning py-2 mt-3 mb-0" *ngIf="!problemaAtendimento() && parcial()">
-      Vai menos do que foi pedido. A requisição será encerrada; o que faltar precisa de um novo pedido.
-    </div>
-
-    <div class="d-flex flex-wrap gap-2 mt-3">
-      <button class="btn btn-primary" (click)="atender()"
-        [disabled]="salvando || carregandoSugestao || lotes.length === 0 || !!problemaAtendimento()">
-        <i class="bi bi-send"></i>
-        Enviar
-      </button>
-      <button class="btn btn-outline-secondary" (click)="fecharAtendimento()" [disabled]="salvando">Voltar</button>
-    </div>
-
-  </div>
-</div>
-
-<!-- NOVO PEDIDO -->
-<ng-template #novoPedido>
-  <div class="card mb-4">
-    <div class="card-body">
-
-      <h6 class="card-title mb-3">Nova requisição</h6>
-
-      <div class="row g-3">
-
-        <div class="col-md-6">
-          <label class="form-label" for="solicitante">Quem pede</label>
-          <app-busca-select inputId="solicitante" [(ngModel)]="solicitanteId" [buscar]="buscarUnidades"
-            [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label" for="fornecedora">Pedir para</label>
-          <app-busca-select inputId="fornecedora" [(ngModel)]="fornecedoraId" [buscar]="buscarUnidades"
-            [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
-          <div class="form-text text-danger" *ngIf="mesmaUnidade()">Escolha uma unidade diferente da que pede</div>
-        </div>
-
-        <div class="col-md-6">
-          <label class="form-label" for="produto">Produto</label>
-          <app-busca-select inputId="produto" [(ngModel)]="produtoId" [buscar]="buscarProdutos"
-            [rotulo]="nomeProduto" placeholder="Digite o nome ou princípio ativo"></app-busca-select>
-          <div class="form-text text-danger" *ngIf="jaPedido()">Este produto já está no pedido</div>
-        </div>
-
-        <div class="col-5 col-md-2">
-          <label class="form-label" for="quantidade">Quantidade</label>
-          <input id="quantidade" type="number" class="form-control" [(ngModel)]="quantidade" min="1" step="1">
-        </div>
-
-        <div class="col-7 col-md-4">
-          <div class="form-label">&nbsp;</div>
-          <button type="button" class="btn btn-outline-primary" (click)="adicionarItem()" [disabled]="!itemValido()">
-            <i class="bi bi-plus-circle"></i>
-            Adicionar item
-          </button>
-        </div>
-
-      </div>
-
-      <div class="table-responsive mt-3" *ngIf="itens.length">
-        <table class="table table-sm table-bordered align-middle mb-0">
-          <thead class="table-light">
-            <tr>
-              <th>Produto</th>
-              <th class="text-end">Quantidade</th>
-              <th class="text-center">Remover</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of itens; let i = index">
-              <td>{{ nomeProduto(item.produto) }}</td>
-              <td class="text-end">{{ item.quantidade }}</td>
-              <td class="text-center">
-                <button type="button" class="btn btn-sm btn-outline-danger" (click)="itens.splice(i, 1)"
-                  [attr.aria-label]="'Remover ' + nomeProduto(item.produto)">
-                  <i class="bi bi-trash"></i>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="mt-3">
-        <label class="form-label" for="observacao">Observação <span class="opcional">(opcional)</span></label>
-        <input id="observacao" type="text" class="form-control" [(ngModel)]="observacao" maxlength="255">
-      </div>
-
-      <div class="form-text text-danger" *ngIf="itemPendente()">
-        Há um produto escolhido que ainda não foi adicionado. Clique em Adicionar item ou limpe o campo.
-      </div>
-
-      <button class="btn btn-primary mt-3" (click)="solicitar()" [disabled]="!formValido() || salvando">
-        <i class="bi bi-clipboard-plus"></i>
-        Enviar requisição
-      </button>
-
-    </div>
-  </div>
-</ng-template>
+<!-- Escondida enquanto atende, para não perder o que já foi digitado -->
+<app-nova-requisicao [hidden]="atendendo" [(salvando)]="salvando" (enviada)="requisicoes.ir(0)"></app-nova-requisicao>
 
 <!-- FILTROS -->
 <div class="row g-3 mb-3">
@@ -226,9 +87,5 @@
 <app-paginacao [pagina]="requisicoes.pagina" [totalPaginas]="requisicoes.totalPaginas" [totalRegistros]="requisicoes.totalRegistros"
   descricao="requisições" (mudarPagina)="requisicoes.ir($event)"></app-paginacao>
 
-<!-- CANCELAMENTO -->
-<app-estorno *ngIf="cancelando" titulo="Cancelar requisição" acao="Cancelar requisição"
-  rotuloMotivo="Motivo do cancelamento"
-  descricao="O estoque não muda. Use quando quem pediu desistir ou quem atende não puder enviar."
-  [salvando]="salvandoCancelamento" [erro]="erroCancelamento" (confirmar)="confirmarCancelamento($event)"
-  (cancelar)="cancelando = null"></app-estorno>
+<app-cancelar-requisicao *ngIf="cancelando" [requisicao]="cancelando" (cancelada)="cancelou()"
+  (fechada)="cancelando = null"></app-cancelar-requisicao>

@@ -1,0 +1,107 @@
+<div class="card mb-4">
+  <div class="card-body">
+
+    <h6 class="card-title mb-1">Novo pedido</h6>
+    <p class="form-text mt-0 mb-3">
+      Para começar pelo que está faltando, use a <a routerLink="/farmacia/sugestao-compra">sugestão de compra</a>.
+    </p>
+
+    <div class="row g-3">
+
+      <div class="col-md-5">
+        <label class="form-label" for="fornecedor">Fornecedor</label>
+        <app-busca-select inputId="fornecedor" [(ngModel)]="novo.fornecedorId" [buscar]="buscarFornecedores"
+          [rotulo]="rotuloFornecedor" placeholder="Digite a razão social ou CNPJ"></app-busca-select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label" for="unidade">Entregar em</label>
+        <app-busca-select inputId="unidade" [(ngModel)]="novo.unidadeSaudeId" [buscar]="buscarUnidades"
+          [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label" for="previsao">Entrega prevista <span class="opcional">(opcional)</span></label>
+        <input id="previsao" type="date" class="form-control" [(ngModel)]="novo.previsaoEntrega" [min]="hoje">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="produto">Produto</label>
+        <app-busca-select inputId="produto" [(ngModel)]="produtoId" [buscar]="produtos.buscar"
+          [rotulo]="nomeProduto" placeholder="Digite o nome ou princípio ativo"></app-busca-select>
+        <div class="form-text text-danger" *ngIf="jaPedido()">Este produto já está no pedido</div>
+      </div>
+
+      <div class="col-5 col-md-2">
+        <label class="form-label" for="quantidade">Quantidade</label>
+        <input id="quantidade" type="number" class="form-control" [(ngModel)]="quantidade" min="1" step="1">
+      </div>
+
+      <div class="col-7 col-md-4">
+        <div class="form-label">&nbsp;</div>
+        <button type="button" class="btn btn-outline-primary" (click)="adicionarItem()" [disabled]="!novoItemValido()">
+          <i class="bi bi-plus-circle"></i>
+          Adicionar item
+        </button>
+      </div>
+
+    </div>
+    <div class="form-text">Quantidade e valor na menor unidade: um comprimido, um frasco...</div>
+
+    <div class="table-responsive mt-3" *ngIf="itens.length">
+      <table appTabelaCartoes class="table table-sm table-bordered align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Produto</th>
+            <th class="text-end">Quantidade</th>
+            <th class="text-end">Valor unitário (R$)</th>
+            <th class="text-end">Total</th>
+            <th class="text-center">Remover</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let i of itens">
+            <td>{{ nomeProduto(i.produto) }}</td>
+            <td>
+              <input type="number" class="form-control form-control-sm text-end ms-auto" style="width: 8rem"
+                [(ngModel)]="i.quantidade" min="1" step="1" [attr.aria-label]="'Quantidade de ' + nomeProduto(i.produto)">
+            </td>
+            <td>
+              <input type="number" class="form-control form-control-sm text-end ms-auto" style="width: 8rem"
+                [(ngModel)]="i.valorUnitario" placeholder="Opcional" min="0.0001" step="0.0001"
+                [attr.aria-label]="'Valor unitário de ' + nomeProduto(i.produto)">
+            </td>
+            <td class="text-end">{{ i.valorUnitario ? (totalItens([i]) | currency:'BRL') : '' }}</td>
+            <td class="text-center">
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="removerItem(i)"
+                [attr.aria-label]="'Remover ' + nomeProduto(i.produto)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+          <tr class="fw-semibold" *ngIf="totalItens(itens)">
+            <td colspan="3">Total dos itens com valor</td>
+            <td class="text-end">{{ totalItens(itens) | currency:'BRL' }}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-3">
+      <label class="form-label" for="observacao">Observação <span class="opcional">(opcional)</span></label>
+      <input id="observacao" type="text" class="form-control" [(ngModel)]="novo.observacao" maxlength="255"
+        placeholder="Ex.: número do empenho ou da licitação">
+    </div>
+
+    <div class="form-text text-danger" *ngIf="itemPendente()">
+      Há um produto escolhido que ainda não foi adicionado. Clique em Adicionar item ou limpe o campo.
+    </div>
+
+    <button class="btn btn-primary mt-3" (click)="salvar()" [disabled]="!formValido() || salvando">
+      <i class="bi bi-cart-check"></i>
+      Registrar pedido
+    </button>
+
+  </div>
+</div>

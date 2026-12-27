@@ -1,0 +1,3 @@
+<app-estorno titulo="Estornar nota"
+  [descricao]="'Todos os itens da nota ' + nota().numero + ' saem do estoque. Depois, ela pode ser lançada de novo.'"
+  [salvando]="salvando" [erro]="erro" (confirmar)="confirmar($event)" (cancelar)="fechada.emit()"></app-estorno>

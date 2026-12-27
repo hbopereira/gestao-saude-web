@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 
 import { By } from '@angular/platform-browser';
 
+import { QuemRetiraComponent } from './components/quem-retira/quem-retira.component';
 import { ReceitasHospitalComponent } from './components/receitas-hospital/receitas-hospital.component';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { DispensacaoComponent } from './dispensacao.component';
@@ -40,11 +41,23 @@ describe('DispensacaoComponent', () => {
 
   afterEach(() => http.verify());
 
+  const desenhar = () => {
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  };
+  // O histórico e as receitas do hospital são buscados quando o paciente muda
+  const mostrarPaciente = () => {
+    desenhar();
+    http.expectOne((r) => r.url === '/api/dispensacoes').flush(pagina([]));
+    http.expectOne((r) => r.url === '/api/receitas').flush(pagina([]));
+  };
+
   const consultaRetirada = () => http.expectOne((r) => r.url === '/api/dispensacoes/retirada-recente');
 
   it('deve exigir receita e motivo quando o paciente já retirou', () => {
     component.unidadeSaudeId = 3;
     component.pacienteId = 9;
+    mostrarPaciente();
     component.mudarItens([{ lote: LOTE, quantidade: 10, diasTratamento: 30 }]);
     consultaRetirada().flush({ data: '2026-12-01T10:00:00', produto: 'Losartana 50 mg', unidade: 'Posto', quantidade: 30, tratamentoAte: '2026-12-30' });
 
@@ -62,6 +75,7 @@ describe('DispensacaoComponent', () => {
       registroPrescritor: null, compradorNome: null, compradorDocumento: null, justificativa: null, observacao: 'Perdeu a cartela', receitaId: null, itens: [{ loteId: 12, quantidade: 10, diasTratamento: 30 }],
     });
     requisicao.flush({ paciente: { nome: 'Maria' } });
+    desenhar();
     http.expectOne((r) => r.url === '/api/dispensacoes').flush(pagina([]));
     expect(toast()).toContain('Maria');
     expect(component.unidadeSaudeId).toBe(3);
@@ -73,6 +87,7 @@ describe('DispensacaoComponent', () => {
     const controlado = { ...(LOTE as object), produto: { id: 2, nome: 'Diazepam', tipo: 'MEDICAMENTO', listaControle: 'B1' } } as never;
     component.unidadeSaudeId = 3;
     component.pacienteId = 9;
+    mostrarPaciente();
     component.mudarItens([{ lote: controlado, quantidade: 10, diasTratamento: null }]);
     consultaRetirada().flush(null);
     Object.assign(component.receita, { dataReceita: component.hoje, prescritor: 'Dr. José' });
@@ -80,7 +95,9 @@ describe('DispensacaoComponent', () => {
     Object.assign(component.receita, { numeroReceita: 'N1', registroPrescritor: 'CRM-PR 1' });
     expect(component.problema()).toContain('quem retira');
 
-    component.usarPaciente();
+    desenhar();
+    const quemRetira: QuemRetiraComponent = fixture.debugElement.query(By.directive(QuemRetiraComponent)).componentInstance;
+    quemRetira.usarPaciente();
     http.expectOne('/api/pacientes/resumos/9').flush({ id: 9, nome: 'Maria', cpf: '11144477735' });
     expect(component.receita.compradorDocumento).toBe('CPF 111.444.777-35');
     expect(component.problema()).toContain('dias de tratamento');
@@ -102,6 +119,7 @@ describe('DispensacaoComponent', () => {
     component.receita.prescritor = 'Dr. José';
     component.pacienteId = 10;
     component.trocarPaciente();
+    desenhar();
     expect(component.itens).toEqual([]);
     expect(component.receita.prescritor).toBe('');
     const historico = http.expectOne((r) => r.url === '/api/dispensacoes');
@@ -110,8 +128,7 @@ describe('DispensacaoComponent', () => {
       id: 1, paciente: { id: 10, nome: 'João', cpf: '52998224725' }, unidadeSaude: { nome: 'UBS' }, usuario: { nome: 'Ana' },
       dataDispensacao: '2026-12-01T10:00:00', itens: [{ id: 5, lote: LOTE, quantidade: 7, diasTratamento: 7 }],
     }]));
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
+    desenhar();
     expect(fixture.nativeElement.textContent).toContain('7 de Losartana 50 mg, lote A1');
     http.expectOne((r) => r.url === '/api/receitas').flush(pagina([]));
   });
@@ -121,8 +138,8 @@ describe('DispensacaoComponent', () => {
       id, produtoId, medicamento: 'Remédio ' + id, comoUsar: '1 ao dia', dias: 30, quantidade: 30, entregue, controlado: false });
     component.unidadeSaudeId = 3;
     component.pacienteId = 9;
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
+    desenhar();
+    http.expectOne((r) => r.url === '/api/dispensacoes').flush(pagina([]));
     http.expectOne((r) => r.url === '/api/receitas').flush(pagina([{
       id: 7, emitidaEm: '2026-12-01T14:20:00', validaAte: '2090-01-01', prescritor: 'Dra. Teste', registroPrescritor: 'CRM-PR 1',
       itens: [item(1, 1, 5), item(2, 2, 0), item(3, null, 0)],
@@ -137,8 +154,7 @@ describe('DispensacaoComponent', () => {
     consultaRetirada().flush(null);
     expect(component.itens.map((i) => [i.lote.id, i.quantidade])).toEqual([[12, 20], [13, 5]]);
     expect(component.observacao).toBe('Restante da receita');
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
+    desenhar();
     expect(fixture.nativeElement.textContent).toContain('Sem estoque, fica pendente');
     expect(fixture.nativeElement.querySelector('#prescritor').readOnly).toBe(true);
 
@@ -149,6 +165,7 @@ describe('DispensacaoComponent', () => {
     const envio = http.expectOne({ method: 'POST', url: '/api/dispensacoes' });
     expect(envio.request.body).toMatchObject({ receitaId: 7, prescritor: 'Dra. Teste', dataReceita: '2026-12-01' });
     envio.flush({ paciente: { nome: 'Maria' } });
+    desenhar();
     http.expectOne((r) => r.url === '/api/dispensacoes').flush(pagina([]));
     expect(component.receitaId).toBeNull();
   });

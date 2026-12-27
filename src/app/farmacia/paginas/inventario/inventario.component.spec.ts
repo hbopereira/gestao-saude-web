@@ -1,9 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ContagemInventarioComponent } from './components/contagem-inventario/contagem-inventario.component';
+import { FinalizarInventarioComponent } from './components/finalizar-inventario/finalizar-inventario.component';
 import { InventarioComponent } from './inventario.component';
 
 const pagina = (content: object[], totalPages = 1) => ({
@@ -20,7 +23,7 @@ const ITEM = {
 const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('InventarioComponent', () => {
-  let component: InventarioComponent;
+  let component: ContagemInventarioComponent;
   let fixture: ComponentFixture<InventarioComponent>;
   let http: HttpTestingController;
   const itens = () => http.expectOne((r) => r.url === '/api/inventarios/5/itens');
@@ -43,10 +46,11 @@ describe('InventarioComponent', () => {
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(InventarioComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
     http.expectOne((r) => r.url === '/api/inventarios').flush(pagina([INVENTARIO]));
-    component.escolher(INVENTARIO as never);
+    fixture.componentInstance.escolher(INVENTARIO as never);
+    desenhar();
+    component = fixture.debugElement.query(By.directive(ContagemInventarioComponent)).componentInstance;
     itens().flush(pagina([ITEM], 2));
     resumo(0, 0);
     desenhar();
@@ -64,8 +68,9 @@ describe('InventarioComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('-7');
 
     component.pedirConfirmacao('CONCLUIR');
-    expect(component.textoConfirmacao()).toContain('ficam como estão: 29');
     desenhar();
+    const janela: FinalizarInventarioComponent = fixture.debugElement.query(By.directive(FinalizarInventarioComponent)).componentInstance;
+    expect(janela.descricao()).toContain('ficam como estão: 29');
     const botao = () => fixture.nativeElement.querySelector('app-estorno .btn-danger') as HTMLButtonElement;
     expect(botao().disabled).toBe(true);
     component.resumo = { total: 30, contados: 1, divergentes: 0 };

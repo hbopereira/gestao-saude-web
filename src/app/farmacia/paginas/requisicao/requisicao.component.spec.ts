@@ -1,9 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
 import { ToastService } from '../../../templates/toast/toast.service';
+import { AtenderRequisicaoComponent } from './components/atender-requisicao/atender-requisicao.component';
+import { NovaRequisicaoComponent } from './components/nova-requisicao/nova-requisicao.component';
 import { RequisicaoComponent } from './requisicao.component';
 
 const pagina = (content: object[]) => ({
@@ -21,6 +24,7 @@ const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
 describe('RequisicaoComponent', () => {
   let component: RequisicaoComponent;
+  let fixture: ComponentFixture<RequisicaoComponent>;
   let http: HttpTestingController;
 
   beforeEach(async () => {
@@ -29,7 +33,7 @@ describe('RequisicaoComponent', () => {
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
-    const fixture = TestBed.createComponent(RequisicaoComponent);
+    fixture = TestBed.createComponent(RequisicaoComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     responderLista();
@@ -44,45 +48,49 @@ describe('RequisicaoComponent', () => {
   }
 
   it('deve montar o pedido sem repetir produto', () => {
-    component.buscarProdutos('', 0).subscribe();
+    const nova: NovaRequisicaoComponent = fixture.debugElement.query(By.directive(NovaRequisicaoComponent)).componentInstance;
+    nova.produtos.buscar('', 0).subscribe();
     http.expectOne((r) => r.url === '/api/produtos/resumos').flush(pagina([GAZE]));
-    component.solicitanteId = 3;
-    component.fornecedoraId = 3;
-    component.produtoId = 1;
-    component.quantidade = 10;
-    component.adicionarItem();
-    expect(component.formValido()).toBe(false);
-    component.fornecedoraId = 4;
-    expect(component.formValido()).toBe(true);
-    component.produtoId = 1;
-    component.quantidade = 5;
-    expect(component.itemValido()).toBe(false);
-    expect(component.formValido()).toBe(false);
-    component.produtoId = null;
+    nova.solicitanteId = 3;
+    nova.fornecedoraId = 3;
+    nova.produtoId = 1;
+    nova.quantidade = 10;
+    nova.adicionarItem();
+    expect(nova.formValido()).toBe(false);
+    nova.fornecedoraId = 4;
+    expect(nova.formValido()).toBe(true);
+    nova.produtoId = 1;
+    nova.quantidade = 5;
+    expect(nova.itemValido()).toBe(false);
+    expect(nova.formValido()).toBe(false);
+    nova.produtoId = null;
 
-    component.solicitar();
+    nova.solicitar();
     const requisicao = http.expectOne({ method: 'POST', url: '/api/requisicoes' });
     expect(requisicao.request.body).toEqual({ solicitanteId: 3, fornecedoraId: 4, observacao: null, itens: [{ produtoId: 1, quantidade: 10 }] });
     requisicao.flush(REQUISICAO);
     responderLista();
-    expect(component.itens).toEqual([]);
+    expect(nova.itens).toEqual([]);
     expect(toast()).toContain('Almoxarifado');
   });
 
   it('deve atender com os lotes sugeridos e barrar o que passa do pedido', () => {
     component.abrirAtendimento(REQUISICAO);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const atendimento: AtenderRequisicaoComponent = fixture.debugElement.query(By.directive(AtenderRequisicaoComponent)).componentInstance;
     http.expectOne('/api/requisicoes/7/sugestao').flush([{ lote: lote(12, GAZE), quantidade: 8 }]);
-    expect(component.parcial()).toBe(true);
-    expect(component.problemaAtendimento()).toBe('');
+    expect(atendimento.parcial()).toBe(true);
+    expect(atendimento.problema()).toBe('');
 
-    const sugeridos = component.lotes;
-    component.lotes = [...sugeridos, { lote: lote(13, GAZE) as never, quantidade: 3, diasTratamento: null }];
-    expect(component.problemaAtendimento()).toContain('Foram pedidos 10');
-    component.lotes = [{ lote: lote(14, { id: 2, nome: 'Luva' }) as never, quantidade: 1, diasTratamento: null }];
-    expect(component.problemaAtendimento()).toContain('Luva não foi pedido');
+    const sugeridos = atendimento.lotes;
+    atendimento.lotes = [...sugeridos, { lote: lote(13, GAZE) as never, quantidade: 3, diasTratamento: null }];
+    expect(atendimento.problema()).toContain('Foram pedidos 10');
+    atendimento.lotes = [{ lote: lote(14, { id: 2, nome: 'Luva' }) as never, quantidade: 1, diasTratamento: null }];
+    expect(atendimento.problema()).toContain('Luva não foi pedido');
 
-    component.lotes = sugeridos;
-    component.atender();
+    atendimento.lotes = sugeridos;
+    atendimento.atender();
     const requisicao = http.expectOne({ method: 'POST', url: '/api/requisicoes/7/atendimento' });
     expect(requisicao.request.body).toEqual({ observacao: null, itens: [{ loteId: 12, quantidade: 8 }] });
     requisicao.flush(REQUISICAO);

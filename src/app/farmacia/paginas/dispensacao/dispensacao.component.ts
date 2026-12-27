@@ -1,42 +1,39 @@
-import { Component, OnInit, inject, viewChild } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 
-import { Dispensacao, ItemDispensado, RetiradaRecente } from '../../model/dispensacao';
+import { RetiradaRecente } from '../../model/dispensacao';
 import { ItemLote } from '../../model/item-lote';
-import { Lote } from '../../model/lote';
 import { PacienteResumo } from '../../../model/paciente';
 import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
-import { EstornoComponent } from '../../../templates/estorno/estorno.component';
-import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
-import { ListaPaginada } from '../../../util/lista-paginada';
-import { formatarCns, formatarCpf, hoje, inteiroPositivo, preenchido } from '../../../util/validacoes';
+import { hoje, inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { PacienteService } from '../../../paginas/paciente/paciente.service';
-import { SaidaEstoqueService } from '../saida-estoque/saida-estoque.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
+import { HistoricoDispensacoesComponent } from './components/historico-dispensacoes/historico-dispensacoes.component';
+import { QuemRetiraComponent } from './components/quem-retira/quem-retira.component';
 import { ReceitaEscolhida, ReceitasHospitalComponent } from './components/receitas-hospital/receitas-hospital.component';
 import { DispensacaoService } from './dispensacao.service';
+import { documentoPaciente } from './util/documento-paciente';
+import { receitaVazia } from './util/receita-digitada';
 import { textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-dispensacao',
   imports: [
-    BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf,
-    PaginacaoComponent, ReceitasHospitalComponent, RouterLink, TabelaCartoesDirective,
+    BuscaSelectComponent, DatePipe, FormsModule, HistoricoDispensacoesComponent, ItensLoteComponent, NgFor, NgIf,
+    QuemRetiraComponent, ReceitasHospitalComponent, RouterLink,
   ],
   templateUrl: './dispensacao.component.html',
 })
-export class DispensacaoComponent implements OnInit {
+export class DispensacaoComponent {
   private dispensacaoService = inject(DispensacaoService);
   private pacienteService = inject(PacienteService);
-  private saidaService = inject(SaidaEstoqueService);
   private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
@@ -47,14 +44,14 @@ export class DispensacaoComponent implements OnInit {
   buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listarResumos(pagina, 20, texto, true);
   buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   // Com o documento, para não confundir pacientes de mesmo nome
-  rotuloPaciente = (p: PacienteResumo) => `${p.nome} - ${this.documento(p)}`;
+  rotuloPaciente = (p: PacienteResumo) => `${p.nome} - ${documentoPaciente(p)}`;
   rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   hoje = hoje();
 
   unidadeSaudeId: number | null = null;
   pacienteId: number | null = null;
-  receita = this.receitaVazia();
+  receita = receitaVazia();
   observacao = '';
   // Receita da alta em uso: a data e o prescritor vêm dela e não mudam
   receitaId: number | null = null;
@@ -64,18 +61,7 @@ export class DispensacaoComponent implements OnInit {
   retiradas: RetiradaRecente[] = [];
   private consultaRetiradas?: Subscription;
 
-  dispensacoes = new ListaPaginada<Dispensacao>((pagina, tamanho) =>
-    this.dispensacaoService.listar(pagina, tamanho, this.pacienteId), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
-
   salvando = false;
-
-  estornando: ItemDispensado | null = null;
-  salvandoEstorno = false;
-  erroEstorno = '';
-
-  ngOnInit(): void {
-    this.dispensacoes.carregar();
-  }
 
   // Os lotes são da unidade: trocar esvazia os itens
   trocarUnidade(): void {
@@ -89,17 +75,16 @@ export class DispensacaoComponent implements OnInit {
   // A receita e os itens são do paciente: trocar limpa os dois, para não irem no nome de outro
   trocarPaciente(): void {
     this.receitaId = null;
-    this.receita = this.receitaVazia();
+    this.receita = receitaVazia();
     this.observacao = '';
     this.mudarItens([]);
-    this.dispensacoes.ir(0);
   }
 
   // Entrega o que ainda falta; o farmacêutico pode trocar o lote e diminuir a quantidade
   usarReceita({ receita, itens }: ReceitaEscolhida): void {
     this.receitaId = receita.id;
     this.receita = {
-      ...this.receitaVazia(), dataReceita: receita.emitidaEm.substring(0, 10), prescritor: receita.prescritor,
+      ...receitaVazia(), dataReceita: receita.emitidaEm.substring(0, 10), prescritor: receita.prescritor,
       registroPrescritor: receita.registroPrescritor ?? '',
     };
     this.observacao = receita.itens.some((i) => i.entregue > 0) ? 'Restante da receita' : '';
@@ -111,7 +96,7 @@ export class DispensacaoComponent implements OnInit {
 
   deixarReceita(): void {
     this.receitaId = null;
-    this.receita = this.receitaVazia();
+    this.receita = receitaVazia();
     this.observacao = '';
     this.mudarItens([]);
   }
@@ -127,21 +112,6 @@ export class DispensacaoComponent implements OnInit {
 
   temControlado(): boolean {
     return this.itens.some((i) => i.lote.produto.listaControle);
-  }
-
-  // Preenche quem retira com os dados do cadastro
-  usarPaciente(): void {
-    const id = this.pacienteId!;
-    this.pacienteService.buscarResumo(id).subscribe({
-      next: (p) => {
-        // Só se ainda for o mesmo paciente na tela
-        if (this.pacienteId === id) {
-          this.receita.compradorNome = p.nome;
-          this.receita.compradorDocumento = this.documento(p);
-        }
-      },
-      error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
-    });
   }
 
   // Mensagem do que falta para liberar o botão; vazia quando está tudo certo
@@ -223,43 +193,10 @@ export class DispensacaoComponent implements OnInit {
     });
   }
 
-  abrirEstorno(item: ItemDispensado): void {
-    this.toast.limpar();
-    this.erroEstorno = '';
-    this.estornando = item;
-  }
-
-  descricaoEstorno(item: ItemDispensado): string {
-    return `${this.descricaoItem(item)}. A quantidade volta para o saldo do lote.`;
-  }
-
-  confirmarEstorno(motivo: string): void {
-    this.salvandoEstorno = true;
-    this.erroEstorno = '';
-    this.saidaService.estornar(this.estornando!.id!, motivo).subscribe({
-      next: () => {
-        this.toast.sucesso('Item estornado.');
-        this.salvandoEstorno = false;
-        this.estornando = null;
-        this.conferirRetiradas();
-        this.dispensacoes.carregar();
-        this.receitasHospital()?.carregar();
-      },
-      error: (e: HttpErrorResponse) => {
-        this.erroEstorno = textoErro(e);
-        this.salvandoEstorno = false;
-      },
-    });
-  }
-
-  descricaoItem(item: ItemDispensado): string {
-    const lote = item.lote as Lote;
-    const p = lote.produto;
-    return `${item.quantidade} de ${[p.nome, p.concentracao].filter(Boolean).join(' ')}, lote ${lote.numero}`;
-  }
-
-  documento(p: Pick<PacienteResumo, 'cpf' | 'cns'>): string {
-    return p.cpf ? `CPF ${formatarCpf(p.cpf)}` : `CNS ${formatarCns(p.cns)}`;
+  // O item estornado volta a faltar na receita e pode deixar de contar como já retirado
+  estornou(): void {
+    this.conferirRetiradas();
+    this.receitasHospital()?.carregar();
   }
 
   private conferirRetiradas(): void {
@@ -276,12 +213,5 @@ export class DispensacaoComponent implements OnInit {
         // Sem o aviso na tela, a API ainda confere ao registrar
         error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
       });
-  }
-
-  private receitaVazia() {
-    return {
-      dataReceita: '', numeroReceita: '', prescritor: '', registroPrescritor: '',
-      compradorNome: '', compradorDocumento: '', justificativa: '',
-    };
   }
 }

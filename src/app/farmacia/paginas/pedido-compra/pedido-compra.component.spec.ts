@@ -1,10 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
 import { SugestaoCompraComponent } from '../sugestao-compra/sugestao-compra.component';
+import { NovoPedidoComponent } from './components/novo-pedido/novo-pedido.component';
 import { PedidoCompraComponent } from './pedido-compra.component';
 
 const pagina = (content: object[]) => ({
@@ -47,7 +49,7 @@ describe('Compras', () => {
     const fixture = TestBed.createComponent(PedidoCompraComponent);
     fixture.detectChanges();
     http.expectOne((r) => r.url === '/api/pedidos-compra').flush(pagina([]));
-    const component = fixture.componentInstance;
+    const component: NovoPedidoComponent = fixture.debugElement.query(By.directive(NovoPedidoComponent)).componentInstance;
     expect(component.formValido()).toBe(false);
     component.novo.fornecedorId = 4;
     component.novo.unidadeSaudeId = 3;

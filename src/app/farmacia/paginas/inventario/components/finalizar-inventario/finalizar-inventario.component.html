@@ -1,0 +1,5 @@
+<app-estorno [titulo]="acao() === 'CONCLUIR' ? 'Concluir inventário' : 'Cancelar inventário'"
+  [descricao]="descricao()" [acao]="acao() === 'CONCLUIR' ? 'Concluir' : 'Cancelar inventário'"
+  [rotuloMotivo]="acao() === 'CONCLUIR' ? (resumo()?.divergentes ? 'Justificativa das diferenças' : 'Observação (opcional)') : 'Motivo do cancelamento'"
+  [motivoObrigatorio]="acao() === 'CANCELAR' || !!resumo()?.divergentes" [salvando]="salvando"
+  [erro]="erro" (confirmar)="confirmar($event)" (cancelar)="fechada.emit()"></app-estorno>

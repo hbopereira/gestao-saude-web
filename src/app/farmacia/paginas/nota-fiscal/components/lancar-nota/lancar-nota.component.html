@@ -1,0 +1,80 @@
+<div class="card mb-4">
+  <div class="card-body">
+
+    <h6 class="card-title mb-3">Lançar nota</h6>
+
+    <!-- PEDIDO DE COMPRA -->
+    <div class="border rounded p-3 mb-3" *ngIf="pedido as p">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div>
+          <strong>Pedido de compra nº {{ p.id }}</strong>
+          <div>{{ p.fornecedor.razaoSocial }}, entrega em {{ p.unidadeSaude.nome }}</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary align-self-start" (click)="soltarPedido()">Lançar sem pedido</button>
+      </div>
+      <div class="d-flex align-items-center gap-2 mt-2" *ngFor="let i of p.itens">
+        <button type="button" class="btn btn-sm btn-outline-primary" (click)="preencher(i)" [disabled]="falta(i) === 0"
+          [attr.aria-label]="'Preencher com ' + nomeProduto(i.produto)">Preencher</button>
+        <span [class.text-muted]="falta(i) === 0">{{ nomeProduto(i.produto) }}: {{ falta(i) ? 'faltam ' + falta(i) : 'completo' }} de {{ i.quantidade }}</span>
+      </div>
+    </div>
+
+    <div class="row g-3">
+
+      <div class="col-md-6" *ngIf="!pedido">
+        <label class="form-label" for="fornecedor">Fornecedor</label>
+        <app-busca-select inputId="fornecedor" [(ngModel)]="nota.fornecedorId" [buscar]="buscarFornecedores"
+          [rotulo]="rotuloFornecedor" placeholder="Digite a razão social ou CNPJ"></app-busca-select>
+      </div>
+
+      <div class="col-md-6" *ngIf="!pedido">
+        <label class="form-label" for="unidade">Unidade que recebeu</label>
+        <app-busca-select inputId="unidade" [(ngModel)]="nota.unidadeSaudeId" [buscar]="buscarUnidades"
+          [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+      </div>
+
+      <div class="col-8 col-md-3">
+        <label class="form-label" for="numero">Número da nota</label>
+        <input id="numero" appMascara="numeroNota" type="text" class="form-control" [(ngModel)]="nota.numero" maxlength="11">
+      </div>
+
+      <div class="col-4 col-md-2">
+        <label class="form-label" for="serie">Série</label>
+        <input id="serie" appMascara="serieNota" type="text" class="form-control" [(ngModel)]="nota.serie" maxlength="3">
+      </div>
+
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="dataEmissao">Emissão</label>
+        <input id="dataEmissao" type="date" class="form-control" [(ngModel)]="nota.dataEmissao" [max]="hoje">
+      </div>
+
+      <div class="col-6 col-md-4">
+        <label class="form-label" for="valorTotal">Valor total da nota (R$)</label>
+        <input id="valorTotal" type="number" class="form-control" [(ngModel)]="nota.valorTotal" min="0.01" step="0.01">
+      </div>
+
+    </div>
+
+    <app-itens-nota [(itens)]="itens"></app-itens-nota>
+
+    <div class="alert alert-warning py-2 mt-3 mb-0" *ngIf="diferenca() !== 0">
+      A nota vale {{ diferenca() > 0 ? 'mais' : 'menos' }} que a soma dos itens. Diferença:
+      {{ (diferenca() > 0 ? diferenca() : -diferenca()) | currency:'BRL' }}. Confira os itens; se for frete, imposto ou desconto, pode lançar assim.
+    </div>
+
+    <div class="mt-3">
+      <label class="form-label" for="observacao">Observação <span class="opcional">(opcional)</span></label>
+      <input id="observacao" type="text" class="form-control" [(ngModel)]="nota.observacao" maxlength="255">
+    </div>
+
+    <div class="form-text text-danger" *ngIf="itemPendente()">
+      Há um produto escolhido que ainda não foi adicionado. Clique em Adicionar item ou limpe o campo.
+    </div>
+
+    <button class="btn btn-primary mt-3" (click)="salvar()" [disabled]="!formValido() || salvando">
+      <i class="bi bi-receipt"></i>
+      Lançar nota
+    </button>
+
+  </div>
+</div>

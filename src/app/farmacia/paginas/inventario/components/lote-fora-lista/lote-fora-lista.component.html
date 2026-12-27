@@ -1,0 +1,19 @@
+<div class="row g-3 mt-1">
+  <div class="col-md-5">
+    <label class="form-label" for="produto">Produto</label>
+    <app-busca-select inputId="produto" [(ngModel)]="novo.produtoId" [buscar]="buscarProdutos"
+      [rotulo]="nomeProduto" placeholder="Digite o nome ou princípio ativo"></app-busca-select>
+  </div>
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="lote">Lote</label>
+    <input id="lote" type="text" class="form-control" [(ngModel)]="novo.numeroLote" maxlength="50">
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="form-label" for="validade">Validade</label>
+    <input id="validade" type="date" class="form-control" [(ngModel)]="novo.validade">
+  </div>
+  <div class="col-md-2">
+    <div class="form-label d-none d-md-block">&nbsp;</div>
+    <button type="button" class="btn btn-primary" (click)="incluir()" [disabled]="!valido() || salvando">Incluir</button>
+  </div>
+</div>

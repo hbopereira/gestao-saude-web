@@ -1,0 +1,86 @@
+<hr>
+<h6 class="mb-3">Itens</h6>
+
+<div class="row g-3">
+
+  <div class="col-md-6">
+    <label class="form-label" for="produto">Produto</label>
+    <app-busca-select inputId="produto" [(ngModel)]="item.produtoId" [conhecido]="produtoDoPedido" [buscar]="produtos.buscar"
+      [rotulo]="nomeProduto" placeholder="Digite o nome ou princípio ativo"></app-busca-select>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="lote">Lote</label>
+    <input id="lote" type="text" class="form-control" [(ngModel)]="item.numeroLote" maxlength="50">
+  </div>
+
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="validade">Validade</label>
+    <input id="validade" type="date" class="form-control" [(ngModel)]="item.validade" [min]="hoje">
+  </div>
+
+  <div class="col-6 col-md-2">
+    <label class="form-label" for="quantidade">Quantidade</label>
+    <input id="quantidade" type="number" class="form-control" [(ngModel)]="item.quantidade" min="1" step="1">
+  </div>
+
+  <div class="col-6 col-md-3">
+    <label class="form-label" for="valorUnitario">Valor unitário (R$)</label>
+    <input id="valorUnitario" type="number" class="form-control" [(ngModel)]="item.valorUnitario" min="0.0001"
+      step="0.0001">
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label" for="cnpjFabricante">CNPJ do fabricante <span class="opcional">(opcional)</span></label>
+    <input id="cnpjFabricante" appMascara="cnpj" type="text" class="form-control" [(ngModel)]="item.cnpjFabricante" maxlength="18"
+      [class.is-invalid]="cnpjComErro()">
+    <div class="invalid-feedback">CNPJ inválido</div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="form-label d-none d-md-block">&nbsp;</div>
+    <button type="button" class="btn btn-outline-primary" (click)="adicionar()" [disabled]="!itemValido()">
+      <i class="bi bi-plus-circle"></i>
+      Adicionar item
+    </button>
+  </div>
+
+</div>
+<div class="form-text">Quantidade e valor na menor unidade: um comprimido, um frasco... Se a nota traz caixas, converta antes.</div>
+
+<div class="table-responsive mt-3" *ngIf="itens().length">
+  <table appTabelaCartoes class="table table-sm table-bordered align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Produto</th>
+        <th>Lote</th>
+        <th>Validade</th>
+        <th class="text-end">Quantidade</th>
+        <th class="text-end">Valor unitário</th>
+        <th class="text-end">Total</th>
+        <th class="text-center">Remover</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let i of itens()">
+        <td>{{ nomeProduto(i.produto) }}</td>
+        <td>{{ i.numeroLote }}</td>
+        <td>{{ i.validade | date:'dd/MM/yyyy' }}</td>
+        <td class="text-end">{{ i.quantidade }}</td>
+        <td class="text-end">{{ i.valorUnitario | currency:'BRL':'symbol':'1.2-4' }}</td>
+        <td class="text-end">{{ i.quantidade * i.valorUnitario | currency:'BRL' }}</td>
+        <td class="text-center">
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="remover(i)"
+            [attr.aria-label]="'Remover ' + nomeProduto(i.produto) + ' lote ' + i.numeroLote">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+      <tr class="fw-semibold">
+        <td colspan="5">Soma dos itens</td>
+        <td class="text-end">{{ somaItens(itens()) | currency:'BRL' }}</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,7 @@
+<div *ngIf="itens.carregando">Carregando...</div>
+<div *ngFor="let e of itens.itens" [class.text-decoration-line-through]="e.estornadoEm">
+  {{ e.quantidade }} de {{ nomeProduto(e.lote.produto) }}, lote {{ e.lote.numero }}, validade
+  {{ e.lote.validade | date:'dd/MM/yyyy' }}, {{ e.valorUnitario | currency:'BRL':'symbol':'1.2-4' }} cada
+</div>
+<app-paginacao [pagina]="itens.pagina" [totalPaginas]="itens.totalPaginas" [totalRegistros]="itens.totalRegistros"
+  descricao="itens" (mudarPagina)="itens.ir($event)"></app-paginacao>

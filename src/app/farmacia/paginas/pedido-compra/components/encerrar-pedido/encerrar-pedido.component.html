@@ -1,0 +1,3 @@
+<app-estorno [titulo]="titulo()" [acao]="titulo()" rotuloMotivo="Motivo"
+  [descricao]="pedido().status === 'PENDENTE' ? 'Nada foi recebido deste pedido. O estoque não muda.' : 'O que falta não será mais esperado. O que já chegou continua no estoque.'"
+  [salvando]="salvando" [erro]="erro" (confirmar)="confirmar($event)" (cancelar)="fechada.emit()"></app-estorno>

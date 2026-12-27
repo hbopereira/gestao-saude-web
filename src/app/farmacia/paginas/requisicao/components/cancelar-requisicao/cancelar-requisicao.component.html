@@ -1,0 +1,4 @@
+<app-estorno titulo="Cancelar requisição" acao="Cancelar requisição"
+  rotuloMotivo="Motivo do cancelamento"
+  descricao="O estoque não muda. Use quando quem pediu desistir ou quem atende não puder enviar."
+  [salvando]="salvando" [erro]="erro" (confirmar)="confirmar($event)" (cancelar)="fechada.emit()"></app-estorno>
