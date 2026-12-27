@@ -40,6 +40,14 @@ describe('Rotas dos módulos', () => {
     expect(await abrir(['ENFERMAGEM'], '/hospital/classificacao')).toBe('/hospital/classificacao');
     TestBed.resetTestingModule();
     expect(await abrir(['MEDICO'], '/hospital/acessos')).toBe('/inicio');
+    for (const url of ['/hospital/recepcao', '/hospital/plantao', '/pacientes']) {
+      TestBed.resetTestingModule();
+      expect(await abrir(['MEDICO'], url)).toBe('/inicio');
+    }
+    TestBed.resetTestingModule();
+    expect(await abrir(['ENFERMAGEM'], '/hospital/recepcao')).toBe('/inicio');
+    TestBed.resetTestingModule();
+    expect(await abrir(['ENFERMAGEM'], '/hospital/plantao')).toBe('/hospital/plantao');
     TestBed.resetTestingModule();
     expect(await abrir(['FARMACIA'], '/farmacia/pacientes')).toBe('/pacientes');
   }, PRAZO);

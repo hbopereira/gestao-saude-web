@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 
-import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, FATURAMENTO, MEDICO, MOTORISTA, POSTO, TRANSPORTE } from '../../constantes/perfis';
+import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, FATURAMENTO, MEDICO, MOTORISTA, POSTO, RECEPCAO, TRANSPORTE } from '../../constantes/perfis';
 import { AuthService } from '../../seguranca/auth.service';
 
 interface ItemMenu {
@@ -117,7 +117,7 @@ export class MenuComponent {
       titulo: 'Sistema Hospitalar',
       icone: 'bi-hospital',
       itens: [
-        { titulo: 'Recepção', icone: 'bi-person-plus', rota: '/hospital/recepcao', perfis: DO_HOSPITAL },
+        { titulo: 'Recepção', icone: 'bi-person-plus', rota: '/hospital/recepcao', perfis: [ADMIN, RECEPCAO] },
         { titulo: 'Classificação de risco', icone: 'bi-heart-pulse', rota: '/hospital/classificacao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
         { titulo: 'Medicação', icone: 'bi-capsule', rota: '/hospital/medicacao', perfis: [ADMIN, ENFERMAGEM] },
@@ -125,8 +125,8 @@ export class MenuComponent {
         { titulo: 'Leitos', icone: 'bi-grid-3x3-gap', rota: '/hospital/leitos', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Internados', icone: 'bi-list-check', rota: '/hospital/enfermagem', perfis: [ADMIN, ENFERMAGEM] },
         { titulo: 'Visitas', icone: 'bi-people', rota: '/hospital/visitas', perfis: DO_HOSPITAL },
-        { titulo: 'Passagem de plantão', icone: 'bi-arrow-left-right', rota: '/hospital/plantao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
-        { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: DO_HOSPITAL },
+        { titulo: 'Passagem de plantão', icone: 'bi-arrow-left-right', rota: '/hospital/plantao', perfis: [ADMIN, ENFERMAGEM] },
+        { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: [ADMIN, RECEPCAO, ENFERMAGEM] },
         { titulo: 'Para acompanhar', icone: 'bi-person-check', rota: '/hospital/acompanhamento', perfis: [ADMIN, POSTO] },
         { titulo: 'Faturamento', icone: 'bi-file-earmark-medical', rota: '/hospital/faturamento', perfis: [ADMIN, FATURAMENTO] },
         { titulo: 'Procedimentos do SUS', icone: 'bi-card-list', rota: '/hospital/procedimentos', perfis: [ADMIN, FATURAMENTO] },

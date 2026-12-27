@@ -12,7 +12,7 @@
 
   <div class="row g-3" *ngIf="resumo as r">
     <div class="col-6 col-lg">
-      <a class="card indicador" routerLink="/hospital/recepcao">
+      <a class="card indicador" [routerLink]="telaClassificacao">
         <div class="card-body">
           <i class="bi bi-heart-pulse icone-numero" aria-hidden="true"></i>
           <div class="text-muted small">Esperando classificação</div>
@@ -21,7 +21,7 @@
       </a>
     </div>
     <div class="col-6 col-lg">
-      <a class="card indicador" routerLink="/hospital/recepcao">
+      <a class="card indicador" [routerLink]="telaMedico">
         <div class="card-body">
           <i class="bi bi-hourglass-split icone-numero" aria-hidden="true"></i>
           <div class="text-muted small">Esperando médico</div>

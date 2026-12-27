@@ -3,6 +3,8 @@ import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 
+import { ADMIN, ENFERMAGEM, MEDICO } from '../../../constantes/perfis';
+import { AuthService } from '../../../seguranca/auth.service';
 import { textoErro } from '../../../util/erros';
 import { ResumoAtendimentos } from '../../model/atendimento';
 import { AtendimentoService } from '../pronto-atendimento/atendimento.service';
@@ -16,6 +18,12 @@ import { AtendimentoService } from '../pronto-atendimento/atendimento.service';
 })
 export class PainelHospitalComponent implements OnInit {
   private atendimentoService = inject(AtendimentoService);
+
+  private auth = inject(AuthService);
+
+  // Cada perfil abre a tela em que trabalha
+  telaClassificacao = this.auth.temPerfil([ADMIN, ENFERMAGEM, MEDICO]) ? '/hospital/classificacao' : '/hospital/recepcao';
+  telaMedico = this.auth.temPerfil([ADMIN, MEDICO]) ? '/hospital/consulta' : this.telaClassificacao;
 
   resumo: ResumoAtendimentos | null = null;
   erro = '';

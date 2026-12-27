@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { ADMIN, DO_HOSPITAL, FARMACIA, FATURAMENTO, MOTORISTA, POSTO, TRANSPORTE } from './constantes/perfis';
+import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, FATURAMENTO, MOTORISTA, POSTO, RECEPCAO, TRANSPORTE } from './constantes/perfis';
 import { LoginComponent } from './paginas/login/login.component';
 import { authGuard } from './seguranca/auth.guard';
 
@@ -37,7 +37,7 @@ export const routes: Routes = [
         path: 'pacientes',
         loadComponent: () => import('./paginas/paciente/paciente.component').then((m) => m.PacienteComponent),
         title: 'Pacientes',
-        data: { perfis: [FARMACIA, ...DO_HOSPITAL] },
+        data: { perfis: [ADMIN, FARMACIA, RECEPCAO, ENFERMAGEM] },
       },
 
       // Um arquivo de rotas por módulo; o perfil vale para todas as telas dele
