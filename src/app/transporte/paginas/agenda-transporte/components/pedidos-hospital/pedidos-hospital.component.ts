@@ -3,9 +3,9 @@ import { DatePipe, NgFor, NgIf } from '@angular/common';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
-import { acompanharHora } from '../../../../../util/relogio';
+import { acompanharHora } from '../../util/relogio';
 import { PedidoAmbulancia } from '../../../../model/transporte';
-import { necessidades } from '../../../viagem/util/pedido';
+import { necessidades } from '../../util/pedido';
 import { PedidoAmbulanciaService } from './pedido-ambulancia.service';
 
 // Aviso no alto da agenda: transferências do hospital esperando ambulância. Some quando não há nenhuma

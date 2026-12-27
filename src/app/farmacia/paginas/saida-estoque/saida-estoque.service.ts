@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { SaidaEstoque, NovaSaidaEstoque } from '../../model/saida-estoque';
+import { SaidaEstoque, NovaSaidaEstoque } from './model/saida-estoque';
 
 // Saída não pode ser alterada nem excluída na API
 @Injectable({ providedIn: 'root' })

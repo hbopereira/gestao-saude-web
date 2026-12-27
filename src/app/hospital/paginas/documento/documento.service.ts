@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { Atestado, Comparecimento, DocumentoImpresso, Encaminhamento, ItemDocumento } from '../../model/documento';
+import { Atestado, Comparecimento, DocumentoImpresso, Encaminhamento, ItemDocumento } from './model/documento';
 
 @Injectable({ providedIn: 'root' })
 export class DocumentoService {

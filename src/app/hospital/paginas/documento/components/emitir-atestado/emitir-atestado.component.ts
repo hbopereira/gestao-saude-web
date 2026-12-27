@@ -3,9 +3,9 @@ import { NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { JanelaComponent } from '../../../../../templates/janela/janela.component';
-import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../../../../diretivas/erro-campo/erro-campo.directive';
 import { hoje, inteiroPositivo, preenchido } from '../../../../../util/validacoes';
-import { JanelaDocumento } from '../../../../util/janela-documento';
+import { JanelaDocumento } from '../../util/janela-documento';
 
 @Component({
   selector: 'app-emitir-atestado',

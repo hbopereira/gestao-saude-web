@@ -7,7 +7,7 @@ import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { hoje } from '../../../../../util/validacoes';
 import { ItemLote } from '../../../../model/item-lote';
-import { ItemReceitaAberta, ReceitaAberta } from '../../../../model/receita';
+import { ItemReceitaAberta, ReceitaAberta } from '../../model/receita';
 import { SaldoLoteService } from '../../../saldo-lote/saldo-lote.service';
 import { DispensacaoService } from '../../dispensacao.service';
 

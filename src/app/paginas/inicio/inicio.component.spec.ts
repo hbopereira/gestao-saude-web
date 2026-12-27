@@ -4,10 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
-import { PainelFarmacia } from '../../farmacia/model/painel-farmacia';
+import { PainelFarmacia } from '../../farmacia/paginas/painel-farmacia/model/painel-farmacia';
 import { PainelFarmaciaComponent } from '../../farmacia/paginas/painel-farmacia/painel-farmacia.component';
 import { AuthService } from '../../seguranca/auth.service';
-import { PainelTransporte } from '../../transporte/model/painel-transporte';
+import { PainelTransporte } from '../../transporte/paginas/painel-transporte/model/painel-transporte';
 import { PainelTransporteComponent } from '../../transporte/paginas/painel-transporte/painel-transporte.component';
 import { InicioComponent } from './inicio.component';
 

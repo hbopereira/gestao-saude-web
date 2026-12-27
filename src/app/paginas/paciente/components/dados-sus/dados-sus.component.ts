@@ -4,10 +4,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 
 import { racas } from '../../../../constantes/dados-sus';
-import { Municipio } from '../../../../model/municipio';
+import { Municipio } from '../../model/municipio';
 import { DadosSus } from '../../../../model/paciente';
 import { BuscaSelectComponent } from '../../../../templates/busca-select/busca-select.component';
-import { ErroCampoDirective } from '../../../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../../../diretivas/erro-campo/erro-campo.directive';
 import { CamposComErro } from '../../../../util/erros';
 import { MunicipioService } from '../../municipio.service';
 

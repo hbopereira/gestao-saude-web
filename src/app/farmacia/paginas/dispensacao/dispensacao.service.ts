@@ -3,8 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { Dispensacao, NovaDispensacao, RetiradaRecente } from '../../model/dispensacao';
-import { ReceitaAberta } from '../../model/receita';
+import { Dispensacao, NovaDispensacao, RetiradaRecente } from './model/dispensacao';
+import { ReceitaAberta } from './model/receita';
 import { Pagina } from '../../../model/pagina';
 
 @Injectable({ providedIn: 'root' })

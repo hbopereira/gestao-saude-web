@@ -3,7 +3,7 @@ import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { ErroCampoDirective } from '../../../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../../../diretivas/erro-campo/erro-campo.directive';
 import { avisarAoSair } from '../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';

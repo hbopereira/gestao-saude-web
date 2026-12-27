@@ -7,7 +7,7 @@ import { concatMap, from } from 'rxjs';
 import { AuthService } from '../../../../../seguranca/auth.service';
 import { mostrarArquivo, reduzirFoto, textoTamanho } from '../../../../../util/arquivos';
 import { textoErro } from '../../../../../util/erros';
-import { ANEXO_ACEITOS, ANEXO_TAMANHO_MAXIMO } from '../../../../constantes/exame';
+import { ANEXO_ACEITOS, ANEXO_TAMANHO_MAXIMO } from '../../constantes/exame';
 import { AnexoExame } from '../../../../model/exame';
 import { horaOuDia } from '../../../../util/tempo';
 import { ExameService } from '../../exame.service';

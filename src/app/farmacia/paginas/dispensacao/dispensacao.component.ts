@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 
-import { RetiradaRecente } from '../../model/dispensacao';
+import { RetiradaRecente } from './model/dispensacao';
 import { ItemLote } from '../../model/item-lote';
 import { PacienteResumo } from '../../../model/paciente';
 import { UnidadeSaudeResumo } from '../../model/unidade-saude';

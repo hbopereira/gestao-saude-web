@@ -4,16 +4,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { ErroCampoDirective } from '../../../../templates/erro-campo/erro-campo.directive';
-import { MascaraDirective } from '../../../../templates/mascara/mascara.directive';
+import { ErroCampoDirective } from '../../../../diretivas/erro-campo/erro-campo.directive';
+import { MascaraDirective } from '../../../../diretivas/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../../../util/erros';
 import { preenchido } from '../../../../util/validacoes';
-import { registrosSus } from '../../../constantes/faturamento';
-import { Procedimento, Registro } from '../../../model/faturamento';
-import { formatarProcedimento } from '../../../util/faturamento';
+import { registrosSus } from '../constantes/faturamento';
+import { Procedimento, Registro } from '../model/faturamento';
+import { formatarProcedimento } from '../util/faturamento';
 import { ListaPaginada } from '../../../../util/lista-paginada';
 import { FaturamentoService } from '../faturamento.service';
 

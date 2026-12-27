@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { NovaRequisicao, Requisicao, SugestaoLote } from '../../model/requisicao';
+import { NovaRequisicao, Requisicao, SugestaoLote } from './model/requisicao';
 
 @Injectable({ providedIn: 'root' })
 export class RequisicaoService {

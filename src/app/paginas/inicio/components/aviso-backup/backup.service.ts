@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../../constantes/api';
-import { SituacaoBackup } from '../../../../model/backup';
+import { SituacaoBackup } from '../../model/backup';
 
 @Injectable({ providedIn: 'root' })
 export class BackupService {

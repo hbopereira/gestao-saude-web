@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { EntradaEstoque, NovaEntradaEstoque } from '../../model/entrada-estoque';
+import { EntradaEstoque, NovaEntradaEstoque } from './model/entrada-estoque';
 import { Pagina } from '../../../model/pagina';
 
 // Entrada não pode ser alterada nem excluída na API

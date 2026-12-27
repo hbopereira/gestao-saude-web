@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { DiarioBordo } from '../../model/diario-bordo';
+import { DiarioBordo } from './model/diario-bordo';
 import { NovoAbastecimento } from '../../model/minhas-viagens';
 
 @Injectable({ providedIn: 'root' })

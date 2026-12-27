@@ -2,7 +2,7 @@ import { Component, OnChanges, inject, input } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { formatarTelefone, hoje } from '../../../../../util/validacoes';
 import { ItemRetorno, LocalRetorno } from '../../../../model/alta';

@@ -7,15 +7,15 @@ import { Subscription, switchMap } from 'rxjs';
 import { ItemPaciente, Paciente } from '../../model/paciente';
 import { ADMIN, FARMACIA } from '../../constantes/perfis';
 import { AuthService } from '../../seguranca/auth.service';
-import { MascaraDirective } from '../../templates/mascara/mascara.directive';
+import { MascaraDirective } from '../../diretivas/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../templates/toast/toast.service';
 import { ListaPaginada } from '../../util/lista-paginada';
 import { cnsValido, cpfValido, formatarCns, formatarCpf, formatarTelefone, hoje, preenchido } from '../../util/validacoes';
 import { DadosSusComponent } from './components/dados-sus/dados-sus.component';
 import { PacienteService } from './paciente.service';
-import { ErroCampoDirective } from '../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../diretivas/erro-campo/erro-campo.directive';
 import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../util/erros';
 
 @Component({

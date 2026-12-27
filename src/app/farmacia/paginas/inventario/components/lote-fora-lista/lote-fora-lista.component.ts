@@ -6,7 +6,7 @@ import { BuscaSelectComponent } from '../../../../../templates/busca-select/busc
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
-import { InventarioItem } from '../../../../model/inventario';
+import { InventarioItem } from '../../model/inventario';
 import { nomeProduto } from '../../../../util/produto';
 import { ProdutoService } from '../../../produto/produto.service';
 import { InventarioService } from '../../inventario.service';

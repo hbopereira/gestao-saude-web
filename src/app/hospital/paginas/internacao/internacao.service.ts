@@ -8,8 +8,8 @@ import { Consulta } from '../../model/atendimento';
 import {
   Dia, Evolucao, FichaInternacao, ItemEspera, ItemLeito, Medicao, NovaPrescricao, Plantao, Prescricao, ResumoPlantao, SinaisMedidos, Tarefa,
 } from '../../model/internacao';
-import { FolhaEvolucao, FolhaPrescricao, FolhaResumo } from '../../model/impresso';
-import { BalancoDia, Liquido, NovoLiquido } from '../../model/liquido';
+import { FolhaEvolucao, FolhaPrescricao, FolhaResumo } from './model/impresso';
+import { BalancoDia, Liquido, NovoLiquido } from './model/liquido';
 import { corpoConsulta } from '../../util/conduta';
 
 @Injectable({ providedIn: 'root' })

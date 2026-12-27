@@ -3,7 +3,7 @@ import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../../../../diretivas/erro-campo/erro-campo.directive';
 import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
@@ -15,9 +15,9 @@ import { FichaInternacao } from '../../../../model/internacao';
 import { altaValida, novaAlta, novaTransferencia, novoObito, transferenciaValida } from '../../../../util/conduta';
 import { AvisoExamesComponent } from '../../../exame/components/aviso-exames/aviso-exames.component';
 import { AtendimentoService } from '../../../pronto-atendimento/atendimento.service';
-import { AltaComponent } from '../../../pronto-atendimento/components/alta/alta.component';
-import { ObitoComponent } from '../../../pronto-atendimento/components/obito/obito.component';
-import { TransferenciaComponent } from '../../../pronto-atendimento/components/transferencia/transferencia.component';
+import { AltaComponent } from '../../../../templates/alta/alta.component';
+import { ObitoComponent } from '../../../../templates/obito/obito.component';
+import { TransferenciaComponent } from '../../../../templates/transferencia/transferencia.component';
 import { InternacaoService } from '../../internacao.service';
 
 const SAIDAS: { valor: Conduta; descricao: string; icone: string; ajuda: string }[] = [

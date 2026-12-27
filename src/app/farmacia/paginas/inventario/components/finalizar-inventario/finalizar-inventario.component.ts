@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { EstornoComponent } from '../../../../../templates/estorno/estorno.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
-import { Inventario, ResumoInventario } from '../../../../model/inventario';
+import { Inventario, ResumoInventario } from '../../model/inventario';
 import { InventarioService } from '../../inventario.service';
 
 export type AcaoInventario = 'CONCLUIR' | 'CANCELAR';

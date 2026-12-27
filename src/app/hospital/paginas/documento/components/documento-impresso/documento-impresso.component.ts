@@ -5,8 +5,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { formatarCpf } from '../../../../../util/validacoes';
-import { DOCUMENTOS } from '../../../../constantes/documento';
-import { DocumentoImpresso, TipoDocumento } from '../../../../model/documento';
+import { DOCUMENTOS } from '../../constantes/documento';
+import { DocumentoImpresso, TipoDocumento } from '../../model/documento';
 import { DocumentoService } from '../../documento.service';
 
 // O papel do paciente, para assinar. Abre a impressão assim que aparece

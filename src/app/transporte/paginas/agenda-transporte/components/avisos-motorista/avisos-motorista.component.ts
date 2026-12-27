@@ -6,7 +6,7 @@ import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
-import { acompanharHora } from '../../../../../util/relogio';
+import { acompanharHora } from '../../util/relogio';
 import { formatarPlaca, hoje } from '../../../../../util/validacoes';
 import { AvisoViagem } from '../../../../model/minhas-viagens';
 import { AvisoViagemService } from './aviso-viagem.service';

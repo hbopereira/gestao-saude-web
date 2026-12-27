@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { Indicadores } from '../../model/indicadores';
+import { Indicadores } from './model/indicadores';
 
 @Injectable({ providedIn: 'root' })
 export class IndicadoresService {

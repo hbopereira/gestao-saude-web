@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 
-import { EMPRESA } from '../../constantes/empresa';
+import { EMPRESA } from './empresa';
 
 @Component({
   selector: 'app-rodape',

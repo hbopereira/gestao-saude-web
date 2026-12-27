@@ -8,9 +8,9 @@ import { GRUPOS_PERFIS, MOTORISTA, PERFIS } from '../../constantes/perfis';
 import { ItemUsuario, Usuario } from '../../model/usuario';
 import { AuthService } from '../../seguranca/auth.service';
 import { BuscaSelectComponent } from '../../templates/busca-select/busca-select.component';
-import { MascaraDirective } from '../../templates/mascara/mascara.directive';
+import { MascaraDirective } from '../../diretivas/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../templates/toast/toast.service';
 import { MotoristaResumo } from '../../transporte/model/transporte';
 import { MotoristaService } from '../../transporte/paginas/motorista/motorista.service';
@@ -18,7 +18,7 @@ import { ListaPaginada } from '../../util/lista-paginada';
 import { cnsValido, formatarCns, preenchido } from '../../util/validacoes';
 import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
 import { UsuarioService } from './usuario.service';
-import { ErroCampoDirective } from '../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../diretivas/erro-campo/erro-campo.directive';
 import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../util/erros';
 
 @Component({

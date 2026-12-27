@@ -3,16 +3,16 @@ import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { TIPOS_UNIDADE } from '../../constantes/tipos-unidade';
+import { TIPOS_UNIDADE } from './constantes/tipos-unidade';
 import { UnidadeSaude } from '../../model/unidade-saude';
-import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
+import { MascaraDirective } from '../../../diretivas/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ListaPaginada } from '../../../util/lista-paginada';
 import { preenchido } from '../../../util/validacoes';
 import { UnidadeSaudeService } from './unidade-saude.service';
-import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../../diretivas/erro-campo/erro-campo.directive';
 import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../../util/erros';
 
 @Component({

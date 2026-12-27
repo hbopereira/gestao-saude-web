@@ -4,11 +4,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { EstornoComponent } from '../../../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
-import { Dispensacao, ItemDispensado } from '../../../../model/dispensacao';
+import { Dispensacao, ItemDispensado } from '../../model/dispensacao';
 import { nomeProduto } from '../../../../util/produto';
 import { SaidaEstoqueService } from '../../../saida-estoque/saida-estoque.service';
 import { DispensacaoService } from '../../dispensacao.service';

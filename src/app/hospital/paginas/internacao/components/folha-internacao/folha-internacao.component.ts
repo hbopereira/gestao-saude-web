@@ -8,7 +8,7 @@ import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { formatarCns, hoje } from '../../../../../util/validacoes';
 import { descricaoVia } from '../../../../constantes/medicacao';
-import { CabecalhoFolha, FolhaEvolucao, FolhaPrescricao, FolhaResumo, MedicamentoFolha, TipoFolha } from '../../../../model/impresso';
+import { CabecalhoFolha, FolhaEvolucao, FolhaPrescricao, FolhaResumo, MedicamentoFolha, TipoFolha } from '../../model/impresso';
 import { InternacaoService } from '../../internacao.service';
 
 const TITULOS: Record<TipoFolha, string> = { prescricao: 'Prescrição do dia', evolucao: 'Evolução do paciente', resumo: 'Resumo de alta' };

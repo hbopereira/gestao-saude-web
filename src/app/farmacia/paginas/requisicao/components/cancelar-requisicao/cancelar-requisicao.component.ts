@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { EstornoComponent } from '../../../../../templates/estorno/estorno.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
-import { Requisicao } from '../../../../model/requisicao';
+import { Requisicao } from '../../model/requisicao';
 import { RequisicaoService } from '../../requisicao.service';
 
 // Pede o motivo e cancela a requisição

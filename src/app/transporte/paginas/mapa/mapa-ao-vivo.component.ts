@@ -6,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, Subscription, catchError, exhaustMap, filter, timer } from 'rxjs';
 
-import { PontoCaminho, VeiculoNoMapa } from '../../model/rastreamento';
+import { PontoCaminho, VeiculoNoMapa } from './model/rastreamento';
 import { textoErro } from '../../../util/erros';
 import { formatarPlaca, formatarTelefone, hoje } from '../../../util/validacoes';
 import { MapaComponent, Marcador } from './components/mapa/mapa.component';

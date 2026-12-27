@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { RELATORIOS } from '../../constantes/relatorios';
+import { RELATORIOS } from './constantes/relatorios';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { RelatorioComponent } from './relatorio.component';
 

@@ -17,11 +17,12 @@ Em desenvolvimento, `proxy.conf.json` encaminha `/api` para a API.
 
 ## Estrutura
 
-- `src/app/farmacia`, `src/app/hospital` e `src/app/transporte`: um por módulo, cada um com suas `paginas`, `model`, `constantes`, `templates` e o arquivo de rotas
+Cada arquivo fica o mais perto possível de quem o usa:
 
-Fora dos módulos fica só o que é comum a todos:
+1. **Usado por uma funcionalidade:** no pacote dela, em `paginas/<nome>`. A tela e o service ficam na raiz do pacote; o resto, em `components`, `model`, `constantes` e `util`.
+2. **Usado por várias do mesmo módulo:** nas pastas do módulo (`farmacia`, `hospital` ou `transporte`): `templates` para componentes, `model`, `constantes` e `util`.
+3. **Usado por mais de um módulo:** nas mesmas pastas, em `src/app`.
+4. **Diretivas:** em `src/app/diretivas/<nome>`.
+5. **Testes:** ao lado do que testam, com o mesmo nome.
 
-- `src/app/constantes`: valores fixos (endereço da API, listas de opções)
-- `src/app/model`: interfaces dos dados
-- `src/app/paginas`: login, início, trocar senha e usuários; uma pasta por tela, com o componente e o service
-- `src/app/templates/menu`: menu lateral com os três módulos da proposta
+Na raiz de `src/app` ficam só os arquivos `app.*`. Login, sessão e permissões ficam em `src/app/seguranca`.

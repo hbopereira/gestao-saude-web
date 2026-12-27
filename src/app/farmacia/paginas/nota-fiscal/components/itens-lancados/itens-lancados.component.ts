@@ -4,7 +4,7 @@ import { CurrencyPipe, DatePipe, NgFor, NgIf } from '@angular/common';
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
-import { ItemLancado } from '../../../../model/nota-fiscal';
+import { ItemLancado } from '../../model/nota-fiscal';
 import { nomeProduto } from '../../../../util/produto';
 import { NotaFiscalService } from '../../nota-fiscal.service';
 

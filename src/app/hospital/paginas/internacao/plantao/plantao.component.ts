@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 import { ADMIN, ENFERMAGEM } from '../../../../constantes/perfis';
 import { AuthService } from '../../../../seguranca/auth.service';
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { avisarAoSair } from '../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';

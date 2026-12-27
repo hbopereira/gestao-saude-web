@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { DatePipe, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { SituacaoBackup } from '../../../../model/backup';
+import { SituacaoBackup } from '../../model/backup';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';
 import { BackupService } from './backup.service';

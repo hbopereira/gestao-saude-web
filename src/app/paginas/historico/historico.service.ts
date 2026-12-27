@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../constantes/api';
-import { FiltroHistorico, ItemHistorico } from '../../model/historico';
+import { FiltroHistorico, ItemHistorico } from './model/historico';
 import { Pagina } from '../../model/pagina';
 
 @Injectable({ providedIn: 'root' })

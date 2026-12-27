@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { ItemLote } from '../../../../model/item-lote';
-import { Requisicao } from '../../../../model/requisicao';
+import { Requisicao } from '../../model/requisicao';
 import { ItensLoteComponent } from '../../../../templates/itens-lote/itens-lote.component';
 import { nomeProduto } from '../../../../util/produto';
 import { RequisicaoService } from '../../requisicao.service';

@@ -8,8 +8,8 @@ import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { somarDias } from '../../../../../util/validacoes';
-import { tipoLiquido } from '../../../../constantes/liquido';
-import { BalancoDia, Liquido, TipoLiquido } from '../../../../model/liquido';
+import { tipoLiquido } from '../../constantes/liquido';
+import { BalancoDia, Liquido, TipoLiquido } from '../../model/liquido';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { InternacaoService } from '../../internacao.service';
 import { RegistrarLiquidoComponent } from '../registrar-liquido/registrar-liquido.component';

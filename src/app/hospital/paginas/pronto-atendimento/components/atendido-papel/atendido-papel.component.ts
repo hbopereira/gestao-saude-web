@@ -4,16 +4,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
-import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../../../../diretivas/erro-campo/erro-campo.directive';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { hoje, preenchido } from '../../../../../util/validacoes';
-import { ENCAMINHAMENTOS_PAPEL } from '../../../../constantes/ficha-papel';
+import { ENCAMINHAMENTOS_PAPEL } from '../../constantes/ficha-papel';
 import { Conduta, ItemFila, Medico } from '../../../../model/atendimento';
 import { novaTransferencia, transferenciaValida } from '../../../../util/conduta';
 import { horaOuDia } from '../../../../util/tempo';
 import { AtendimentoService } from '../../atendimento.service';
-import { TransferenciaComponent } from '../transferencia/transferencia.component';
+import { TransferenciaComponent } from '../../../../templates/transferencia/transferencia.component';
 
 // O médico atendeu sem o computador: a enfermagem copia a ficha para o paciente sair da fila
 @Component({

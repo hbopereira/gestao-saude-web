@@ -3,10 +3,10 @@ import { CurrencyPipe, DatePipe, NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { FornecedorResumo } from '../../model/fornecedor';
-import { NotaFiscal } from '../../model/nota-fiscal';
+import { NotaFiscal } from './model/nota-fiscal';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ListaPaginada } from '../../../util/lista-paginada';
 import { FornecedorService } from '../fornecedor/fornecedor.service';

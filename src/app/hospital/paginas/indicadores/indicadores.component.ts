@@ -9,7 +9,7 @@ import { textoErro } from '../../../util/erros';
 import { hoje } from '../../../util/validacoes';
 import { RISCOS } from '../../constantes/hospital';
 import { Risco } from '../../model/atendimento';
-import { Indicadores } from '../../model/indicadores';
+import { Indicadores } from './model/indicadores';
 import { textoMinutos } from '../../util/tempo';
 import { IndicadoresService } from './indicadores.service';
 

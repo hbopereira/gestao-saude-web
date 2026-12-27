@@ -1,4 +1,4 @@
-import { VeiculoNoMapa } from '../../../model/rastreamento';
+import { VeiculoNoMapa } from '../model/rastreamento';
 
 // O celular envia a cada 30 segundos, com a tela Minhas viagens aberta
 const SEM_SINAL_APOS = 3 * 60;

@@ -4,11 +4,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { JanelaComponent } from '../../../../../templates/janela/janela.component';
-import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../../../../diretivas/erro-campo/erro-campo.directive';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { agora, inteiroPositivo } from '../../../../../util/validacoes';
-import { TIPOS_LIQUIDO } from '../../../../constantes/liquido';
-import { TipoLiquido } from '../../../../model/liquido';
+import { TIPOS_LIQUIDO } from '../../constantes/liquido';
+import { TipoLiquido } from '../../model/liquido';
 import { InternacaoService } from '../../internacao.service';
 
 const MAXIMO_ML = 5000;

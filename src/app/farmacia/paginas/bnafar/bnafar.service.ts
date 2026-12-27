@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { ConferenciaBnafar, DadosLote } from '../../model/bnafar';
+import { ConferenciaBnafar, DadosLote } from './model/bnafar';
 
 @Injectable({ providedIn: 'root' })
 export class BnafarService {

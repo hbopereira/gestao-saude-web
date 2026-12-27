@@ -5,9 +5,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { formatarCns, formatarTelefone } from '../../../../../util/validacoes';
-import { CARATER_ATENDIMENTO, ENTIDADE } from '../../../../constantes/ficha-papel';
+import { CARATER_ATENDIMENTO, ENTIDADE } from '../../constantes/ficha-papel';
 import { FichaImpressa } from '../../../../model/atendimento';
-import { temAlergia } from '../../../../util/alergia';
+import { temAlergia } from '../../util/alergia';
 import { idade } from '../../../../util/tempo';
 import { AtendimentoService } from '../../atendimento.service';
 

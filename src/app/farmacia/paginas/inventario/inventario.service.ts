@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { Inventario, InventarioItem, ResumoInventario } from '../../model/inventario';
+import { Inventario, InventarioItem, ResumoInventario } from './model/inventario';
 import { Pagina } from '../../../model/pagina';
 import { Relatorio } from '../../../model/relatorio';
 

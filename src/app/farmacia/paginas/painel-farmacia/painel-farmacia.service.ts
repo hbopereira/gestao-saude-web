@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { PainelFarmacia } from '../../model/painel-farmacia';
+import { PainelFarmacia } from './model/painel-farmacia';
 
 @Injectable({ providedIn: 'root' })
 export class PainelFarmaciaService {

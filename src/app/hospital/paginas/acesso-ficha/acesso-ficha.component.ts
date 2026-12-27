@@ -6,7 +6,7 @@ import { PacienteResumo } from '../../../model/paciente';
 import { PacienteService } from '../../../paginas/paciente/paciente.service';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ListaPaginada } from '../../../util/lista-paginada';
 import { AcessoFicha } from '../../model/atendimento';

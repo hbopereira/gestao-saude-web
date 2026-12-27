@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { descricaoValor } from '../../constantes/historico';
+import { descricaoValor } from './constantes/historico';
 import { HistoricoComponent } from './historico.component';
 
 const BASE = { id: 1, alteradoEm: '2026-12-26T09:30:00', usuario: 'Maria', cadastro: 'Paciente', registroId: 7, registro: 'José', acao: 'ALTEROU' };

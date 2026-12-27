@@ -8,7 +8,7 @@ import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { FichaInternacao, Prescricao } from '../../../../model/internacao';
-import { textoPrescricao } from '../../../../util/internacao';
+import { textoPrescricao } from '../../util/internacao';
 import { InternacaoService } from '../../internacao.service';
 
 // Os cuidados e os medicamentos que estão valendo; o médico suspende por aqui

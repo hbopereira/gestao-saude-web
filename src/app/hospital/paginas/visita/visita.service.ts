@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { InternadoVisita, NovaVisita, RegrasVisita, Visita } from '../../model/visita';
+import { InternadoVisita, NovaVisita, RegrasVisita, Visita } from './model/visita';
 
 @Injectable({ providedIn: 'root' })
 export class VisitaService {

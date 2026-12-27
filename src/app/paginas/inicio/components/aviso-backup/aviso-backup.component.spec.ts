@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { SituacaoBackup } from '../../../../model/backup';
+import { SituacaoBackup } from '../../model/backup';
 import { AvisoBackupComponent } from './aviso-backup.component';
 
 describe('AvisoBackupComponent', () => {

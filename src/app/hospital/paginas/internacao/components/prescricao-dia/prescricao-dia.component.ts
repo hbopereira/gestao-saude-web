@@ -12,7 +12,7 @@ import { agora, preenchido } from '../../../../../util/validacoes';
 import { VIAS } from '../../../../constantes/medicacao';
 import { NovaPrescricao } from '../../../../model/internacao';
 import { Medicamento, ViaMedicacao } from '../../../../model/medicacao';
-import { textoPrescricao } from '../../../../util/internacao';
+import { textoPrescricao } from '../../util/internacao';
 import { MedicacaoService } from '../../../medicacao/medicacao.service';
 import { InternacaoService } from '../../internacao.service';
 

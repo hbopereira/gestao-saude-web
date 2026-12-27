@@ -17,7 +17,7 @@ import { AssumirComponent } from '../components/assumir/assumir.component';
 import { DeclaracaoObitoComponent } from '../components/declaracao-obito/declaracao-obito.component';
 import { FichaConsultaComponent } from '../components/ficha-consulta/ficha-consulta.component';
 import { FilaComponent } from '../components/fila/fila.component';
-import { ImpressosAltaComponent } from '../components/impressos-alta/impressos-alta.component';
+import { ImpressosAltaComponent } from '../../../templates/impressos-alta/impressos-alta.component';
 import { SaidasComponent } from '../components/saidas/saidas.component';
 
 const CHAVE_LOCAL = 'gestao-saude.local-consulta';

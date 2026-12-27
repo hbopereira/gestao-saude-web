@@ -12,7 +12,7 @@ import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';
 import { hoje } from '../../../../util/validacoes';
 import { ItemEspera, ItemLeito } from '../../../model/internacao';
-import { diaInternacao } from '../../../util/internacao';
+import { diaInternacao } from '../util/internacao';
 import { ListaPaginada } from '../../../../util/lista-paginada';
 import { horaOuDia, idade } from '../../../util/tempo';
 import { EscolherLeitoComponent } from '../components/escolher-leito/escolher-leito.component';

@@ -3,13 +3,13 @@ import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { STATUS_REQUISICAO } from '../../constantes/status-requisicao';
+import { STATUS_REQUISICAO } from './constantes/status-requisicao';
 import { STATUS_TRANSFERENCIA } from '../../constantes/status-transferencia';
-import { Requisicao } from '../../model/requisicao';
+import { Requisicao } from './model/requisicao';
 import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ListaPaginada } from '../../../util/lista-paginada';
 import { nomeProduto } from '../../util/produto';

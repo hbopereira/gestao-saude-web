@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 
 import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { textoErro } from '../../../../../util/erros';
-import { InternadoVisita } from '../../../../model/visita';
+import { InternadoVisita } from '../../model/visita';
 import { VisitaService } from '../../visita.service';
 
 // O recado de quem cuida do paciente para quem libera a entrada

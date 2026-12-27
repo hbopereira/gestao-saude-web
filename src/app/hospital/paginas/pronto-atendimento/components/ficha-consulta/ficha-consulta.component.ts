@@ -3,7 +3,7 @@ import { DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
+import { ErroCampoDirective } from '../../../../../diretivas/erro-campo/erro-campo.directive';
 import { EstornoComponent } from '../../../../../templates/estorno/estorno.component';
 import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
@@ -22,11 +22,11 @@ import { ExamesAtendimentoComponent } from '../../../exame/components/exames-ate
 import { ListaMedicacaoComponent } from '../../../medicacao/components/lista-medicacao/lista-medicacao.component';
 import { FiltroMedicacao, MedicacaoService } from '../../../medicacao/medicacao.service';
 import { AtendimentoService } from '../../atendimento.service';
-import { AltaComponent } from '../alta/alta.component';
-import { HistoricoComponent } from '../historico/historico.component';
-import { ObitoComponent } from '../obito/obito.component';
+import { AltaComponent } from '../../../../templates/alta/alta.component';
+import { HistoricoComponent } from '../../../../templates/historico/historico.component';
+import { ObitoComponent } from '../../../../templates/obito/obito.component';
 import { PrescricaoComponent } from '../prescricao/prescricao.component';
-import { TransferenciaComponent } from '../transferencia/transferencia.component';
+import { TransferenciaComponent } from '../../../../templates/transferencia/transferencia.component';
 
 // O paciente que está com o médico: o que ele escreve, pede e decide até concluir
 @Component({

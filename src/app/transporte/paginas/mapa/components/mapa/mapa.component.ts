@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, NgZone, OnChanges, OnDestroy, SimpleChanges, inject, input, output, viewChild } from '@angular/core';
 import * as L from 'leaflet';
 
-import { MAPA_CENTRO, MAPA_CREDITO, MAPA_IMAGENS, MAPA_ZOOM_MAXIMO } from '../../../../constantes/mapa';
+import { MAPA_CENTRO, MAPA_CREDITO, MAPA_IMAGENS, MAPA_ZOOM_MAXIMO } from '../../constantes/mapa';
 
 export interface Marcador {
   id: number;

@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { STATUS_MEDICACAO, descricaoVia } from '../../../../constantes/medicacao';
 import { Medicacao } from '../../../../model/medicacao';

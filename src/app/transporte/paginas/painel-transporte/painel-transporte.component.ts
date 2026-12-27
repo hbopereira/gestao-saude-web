@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 
 import { SEM_DADOS, graficoTotais, nomeMes } from '../../../templates/grafico/dados-grafico';
 import { GraficoComponent } from '../../../templates/grafico/grafico.component';
-import { PainelTransporte } from '../../model/painel-transporte';
+import { PainelTransporte } from './model/painel-transporte';
 import { PainelTransporteService } from './painel-transporte.service';
 import { textoErro } from '../../../util/erros';
 

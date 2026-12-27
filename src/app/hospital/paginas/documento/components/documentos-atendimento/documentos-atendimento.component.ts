@@ -7,8 +7,8 @@ import { EstornoComponent } from '../../../../../templates/estorno/estorno.compo
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
-import { DOCUMENTOS } from '../../../../constantes/documento';
-import { ItemDocumento, TipoDocumento } from '../../../../model/documento';
+import { DOCUMENTOS } from '../../constantes/documento';
+import { ItemDocumento, TipoDocumento } from '../../model/documento';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { horaOuDia } from '../../../../util/tempo';
 import { DocumentoService } from '../../documento.service';

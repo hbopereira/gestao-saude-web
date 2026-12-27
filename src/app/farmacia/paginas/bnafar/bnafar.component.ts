@@ -5,10 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
-import { ConferenciaBnafar, DadosLote, PendenciaBnafar } from '../../model/bnafar';
-import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
+import { ConferenciaBnafar, DadosLote, PendenciaBnafar } from './model/bnafar';
+import { MascaraDirective } from '../../../diretivas/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { baixarArquivo } from '../../../util/arquivos';
 import { cnpjValido, hoje, limparCnpj, ontem, preenchido } from '../../../util/validacoes';

@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../../../constantes/api';
 import { DadosSus } from '../../../model/paciente';
 import { Pagina } from '../../../model/pagina';
-import { CadastroSus, FichaAih, ItemAih, Laudo, Pendencia, Procedimento, ProcedimentoResumo, ResumoMes, TipoPendencia } from '../../model/faturamento';
+import { CadastroSus, FichaAih, ItemAih, Laudo, Pendencia, Procedimento, ProcedimentoResumo, ResumoMes, TipoPendencia } from './model/faturamento';
 
 @Injectable({ providedIn: 'root' })
 export class FaturamentoService {

@@ -11,7 +11,7 @@ import { ProdutoService } from '../../paginas/produto/produto.service';
 import { SaldoLoteService } from '../../paginas/saldo-lote/saldo-lote.service';
 import { hoje, inteiroPositivo } from '../../../util/validacoes';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
-import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { textoErro } from '../../../util/erros';
 
 // Monta a lista de lotes de uma unidade, usada na dispensação e na transferência

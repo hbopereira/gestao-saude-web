@@ -10,7 +10,7 @@ import {
   Tooltip,
 } from 'chart.js';
 
-import { COR_GRADE, COR_TEXTO_EIXO, CORES_SERIES } from '../../constantes/cores-graficos';
+import { COR_GRADE, COR_TEXTO_EIXO, CORES_SERIES } from './cores-graficos';
 
 // Registra só o que é usado, para o pacote ficar menor
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);

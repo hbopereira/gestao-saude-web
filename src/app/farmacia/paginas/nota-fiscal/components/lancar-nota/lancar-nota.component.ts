@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
-import { MascaraDirective } from '../../../../../templates/mascara/mascara.directive';
+import { MascaraDirective } from '../../../../../diretivas/mascara/mascara.directive';
 import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';

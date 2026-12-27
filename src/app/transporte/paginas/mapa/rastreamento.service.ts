@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { PontoCaminho, VeiculoNoMapa } from '../../model/rastreamento';
+import { PontoCaminho, VeiculoNoMapa } from './model/rastreamento';
 
 @Injectable({ providedIn: 'root' })
 export class RastreamentoService {

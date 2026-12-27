@@ -3,9 +3,9 @@ import { DatePipe, NgIf } from '@angular/common';
 
 import { racas } from '../../../../../constantes/dados-sus';
 import { formatarCns, formatarCpf, formatarTelefone } from '../../../../../util/validacoes';
-import { carateres } from '../../../../constantes/faturamento';
-import { FichaAih, ProcedimentoResumo } from '../../../../model/faturamento';
-import { formatarProcedimento } from '../../../../util/faturamento';
+import { carateres } from '../../constantes/faturamento';
+import { FichaAih, ProcedimentoResumo } from '../../model/faturamento';
+import { formatarProcedimento } from '../../util/faturamento';
 
 // Laudo no papel, para o médico assinar e o autorizador preencher
 @Component({

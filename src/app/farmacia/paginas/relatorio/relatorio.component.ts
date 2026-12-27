@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
-import { RELATORIOS, TipoRelatorio } from '../../constantes/relatorios';
+import { RELATORIOS, TipoRelatorio } from './constantes/relatorios';
 import { ProdutoResumo } from '../../model/produto';
 import { FiltroRelatorio, Relatorio } from '../../../model/relatorio';
 import { UnidadeSaudeResumo } from '../../model/unidade-saude';

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
-import { ItemLancado, NotaFiscal, NovaNotaFiscal } from '../../model/nota-fiscal';
+import { ItemLancado, NotaFiscal, NovaNotaFiscal } from './model/nota-fiscal';
 import { Pagina } from '../../../model/pagina';
 
 @Injectable({ providedIn: 'root' })

@@ -7,13 +7,13 @@ import { interval } from 'rxjs';
 
 import { EstornoComponent } from '../../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';
 import { descricaoVia } from '../../../constantes/medicacao';
 import { Prescricao, Tarefa } from '../../../model/internacao';
 import { ParaAplicar } from '../../../model/medicacao';
-import { podeAplicar, prazoTarefa, textoPrescricao } from '../../../util/internacao';
+import { podeAplicar, prazoTarefa, textoPrescricao } from '../util/internacao';
 import { ListaPaginada } from '../../../../util/lista-paginada';
 import { horaOuDia } from '../../../util/tempo';
 import { AplicarMedicacaoComponent } from '../../medicacao/components/aplicar-medicacao/aplicar-medicacao.component';

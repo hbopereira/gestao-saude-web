@@ -2,13 +2,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { ToastService } from '../../../templates/toast/toast.service';
-import { AdicionarPessoaComponent } from '../viagem/components/adicionar-pessoa/adicionar-pessoa.component';
-import { AgendarViagemComponent } from '../viagem/components/agendar-viagem/agendar-viagem.component';
-import { CancelarViagemComponent } from '../viagem/components/cancelar-viagem/cancelar-viagem.component';
 import { AgendaTransporteComponent } from './agenda-transporte.component';
+import { AdicionarPessoaComponent } from './components/adicionar-pessoa/adicionar-pessoa.component';
+import { AgendarViagemComponent } from './components/agendar-viagem/agendar-viagem.component';
+import { CancelarViagemComponent } from './components/cancelar-viagem/cancelar-viagem.component';
 
 const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
 
@@ -259,5 +259,144 @@ describe('AgendaTransporteComponent', () => {
     expect(janela.nova.pacienteId).toBeUndefined();
     http.match((r) => r.url === '/api/viagens/pacientes').forEach((r) => r.flush(pagina([])));
     vi.useRealTimers();
+  });
+});
+
+describe('AgendaTransporteComponent: calendário e carros do dia', () => {
+  const pagina = (content: object[]) => ({
+    content, page: { size: 20, number: 0, totalElements: content.length, totalPages: 1 },
+  });
+  const VAN = { id: 1, placa: 'ABC1D23', modelo: 'Van', tipo: 'VAN', capacidade: 15, ativo: true };
+  const CARRO = { id: 2, placa: 'ABC1234', modelo: 'Cronos', tipo: 'CARRO', capacidade: 4, ativo: true };
+  const VIAGEM = {
+    id: 7, veiculo: VAN, motorista: { id: 3, nome: 'João', telefone: null }, destino: 'Londrina', passageiros: 10,
+    saidaPrevista: '2020-01-10T07:00:00', retornoPrevisto: '2020-01-10T12:00:00', observacao: null, status: 'AGENDADA',
+    saidaEm: null, kmSaida: null, pedidoHospital: false, chegouDestinoEm: null, retornoEm: null, kmRetorno: null, ocorrencia: null, motivoCancelamento: null, usuario: { id: 1, nome: 'Ana' },
+  };
+
+  let http: HttpTestingController;
+  function preparar(parametros = {}) {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(parametros) } } }],
+    });
+    http = TestBed.inject(HttpTestingController);
+  }
+
+  afterEach(() => {
+    http.match((r) => ['/api/pedidos-ambulancia', '/api/avisos-viagem'].includes(r.url)).filter((r) => !r.cancelled).forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
+    // Atrasadas e nomes da agenda, conferidos no teste dela
+    http.match((r) => r.url === '/api/viagens' && r.params.has('emAberto')).filter((r) => !r.cancelled).forEach((r) => r.flush(pagina([])));
+    http.match((r) => r.url === '/api/viagens/pessoas').forEach((r) => r.flush([]));
+    http.verify();
+  });
+
+  it('a agenda aberta pelo histórico já vem no dia e no veículo da viagem', () => {
+    preparar({ dia: '2020-01-10', veiculo: '1' });
+    const fixture = TestBed.createComponent(AgendaTransporteComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/veiculos/resumos/1').flush(VAN);
+    http.expectOne('/api/veiculos/resumos/1').flush(VAN);
+    http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto')).flush(pagina([VIAGEM]));
+    expect(fixture.componentInstance.dia).toBe('2020-01-10');
+    expect(fixture.componentInstance.linhas.map((l) => [l.veiculo.id, l.viagens.length])).toEqual([[1, 1]]);
+  });
+
+  it('passado o horário sem registrar a saída, a viagem fica atrasada sozinha', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-05-10T06:59:40'));
+      preparar();
+      const fixture = TestBed.createComponent(AgendaTransporteComponent);
+      fixture.detectChanges();
+      http.expectOne((r) => r.url === '/api/veiculos/resumos').flush(pagina([VAN]));
+      http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto')).flush(pagina([{ ...VIAGEM, saidaPrevista: '2026-05-10T07:00:00', retornoPrevisto: '2026-05-10T12:00:00' }]));
+      const linha = () => {
+        fixture.changeDetectorRef.markForCheck();
+        fixture.detectChanges();
+        return fixture.nativeElement.querySelector('table:not(.calendario) tbody tr').textContent;
+      };
+      expect(linha()).toContain('Agendada');
+      expect(linha()).toContain('Livre após 12:00');
+      // Vale mesmo sem resposta da API
+      vi.advanceTimersByTime(90_000);
+      expect(linha()).toContain('Saída atrasada');
+      expect(linha()).toContain('Aguardando saída');
+      expect(linha()).not.toContain('Agendada');
+      expect(fixture.nativeElement.querySelector('.evento').className).toContain('text-bg-danger');
+      // O motorista registrou a saída pelo celular: a agenda muda sozinha
+      const abertas = (daLista: boolean) => http.match((r) => r.url === '/api/viagens' && r.params.has('emAberto') === daLista).filter((r) => !r.cancelled);
+      const saiu = { ...VIAGEM, status: 'EM_ANDAMENTO', saidaPrevista: '2026-05-10T07:00:00', retornoPrevisto: '2026-05-10T12:00:00', saidaEm: '2026-05-10T07:01:00' };
+      abertas(false).forEach((r) => r.flush(pagina([saiu])));
+      abertas(true).forEach((r) => r.flush(pagina([saiu])));
+      expect(linha()).toContain('Em viagem');
+      expect(linha()).not.toContain('Saída atrasada');
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a agenda mostra as viagens no calendário e os carros do dia escolhido, sem as canceladas', () => {
+    preparar();
+    const fixture = TestBed.createComponent(AgendaTransporteComponent);
+    const tela = fixture.componentInstance;
+    const desenhar = () => {
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+    };
+    const linhas = () => [...fixture.nativeElement.querySelectorAll('table:not(.calendario) tbody tr')].map((l) => l.textContent);
+    const doPeriodo = (numero: string) =>
+      http.expectOne((r) => r.url === '/api/viagens' && !r.params.has('emAberto') && r.params.get('page') === numero);
+    tela.dia = '2020-01-10';
+    fixture.detectChanges();
+    // Enquanto carrega, nenhum carro parece livre
+    expect(fixture.nativeElement.textContent).not.toContain('Livre o dia todo');
+    http.expectOne((r) => r.url === '/api/veiculos/resumos').flush(pagina([CARRO, VAN]));
+    const primeira = doPeriodo('0');
+    expect([primeira.request.params.get('inicio'), primeira.request.params.get('fim')]).toEqual(['2019-12-29', '2020-02-01']);
+    primeira.flush({ content: [VIAGEM, { ...VIAGEM, id: 8, veiculo: CARRO, status: 'CANCELADA' }], page: { totalPages: 2 } });
+    // Mês com mais de uma página: busca as que faltam. Esta viagem dura dois dias
+    doPeriodo('1').flush(pagina([{ ...VIAGEM, id: 9, veiculo: CARRO, destino: 'Curitiba',
+      saidaPrevista: '2020-01-20T07:00:00', retornoPrevisto: '2020-01-21T18:00:00' }]));
+    desenhar();
+    const eventos = [...fixture.nativeElement.querySelectorAll('.evento')].map((e) => e.textContent);
+    expect(eventos).toEqual(['07:00 Van: Londrina', '07:00 Cronos: Curitiba']);
+    expect(linhas()[0]).toContain('Livre o dia todo');
+    expect(linhas()[1]).toContain('07:00 às 12:00');
+    expect(linhas()[1]).toContain('Aguardando saída');
+    // Ocupado de manhã, o carro ainda pode sair à tarde
+    const agendar = [...fixture.nativeElement.querySelectorAll('tbody button[aria-label^="Agendar viagem com"]')];
+    expect(agendar.length).toBe(2);
+
+    // Outro dia do mesmo mês não consulta a API de novo
+    const dia21 = fixture.nativeElement.querySelector('[aria-label^="21 de"][aria-label$="viagens: 0"]') as HTMLButtonElement;
+    dia21.click();
+    desenhar();
+    expect(dia21.isConnected).toBe(true);
+    expect(dia21.getAttribute('aria-pressed')).toBe('true');
+    expect(tela.dia).toBe('2020-01-21');
+    // A que saiu no dia 20 fica só no dia 20, mas o carro não aparece livre
+    expect(linhas()[0]).not.toContain('Curitiba');
+    expect(linhas()[0]).not.toContain('Livre o dia todo');
+    expect(tela.totalViagens()).toBe(0);
+    const ver = [...fixture.nativeElement.querySelectorAll('tbody .btn-link')].find((b) => b.textContent === 'ver viagem de 20/01');
+    ver.click();
+    http.expectOne('/api/veiculos/resumos/2').flush(CARRO);
+    desenhar();
+    expect(tela.dia).toBe('2020-01-20');
+    expect(linhas()[0]).toContain('07:00 (volta 21/01 às 18:00)');
+    expect(linhas()[0]).toContain('Curitiba');
+    tela.veiculoId = 1;
+    tela.filtrarVeiculo();
+    http.expectOne('/api/veiculos/resumos/1').flush(CARRO);
+    desenhar();
+    expect(linhas().length).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('.evento').length).toBe(1);
+
+    (fixture.nativeElement.querySelector('[aria-label="Mês anterior"]') as HTMLButtonElement).click();
+    expect(tela.dia).toBe('2019-12-01');
+    http.expectOne('/api/veiculos/resumos/1').flush(CARRO);
+    doPeriodo('0').flush(pagina([]));
   });
 });

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { PendenciaBnafar } from '../../model/bnafar';
+import { PendenciaBnafar } from './model/bnafar';
 import { BnafarComponent } from './bnafar.component';
 
 describe('BnafarComponent', () => {

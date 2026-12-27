@@ -1,5 +1,5 @@
 import { Relatorio } from '../../../../model/relatorio';
-import { EventoCalendario } from '../../../../templates/calendario/calendario.component';
+import { EventoCalendario } from '../components/calendario/calendario.component';
 import { formatarPlaca, hoje } from '../../../../util/validacoes';
 import { STATUS_VIAGEM } from '../../../constantes/transporte';
 import { VeiculoResumo, Viagem } from '../../../model/transporte';

@@ -5,9 +5,9 @@ import { RouterLink } from '@angular/router';
 
 import { SEM_DADOS, graficoTotais, nomeMes } from '../../../templates/grafico/dados-grafico';
 import { GraficoComponent } from '../../../templates/grafico/grafico.component';
-import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { TIPOS_SAIDA } from '../../constantes/tipos-saida';
-import { PainelFarmacia } from '../../model/painel-farmacia';
+import { PainelFarmacia } from './model/painel-farmacia';
 import { PainelFarmaciaService } from './painel-farmacia.service';
 import { textoErro } from '../../../util/erros';
 

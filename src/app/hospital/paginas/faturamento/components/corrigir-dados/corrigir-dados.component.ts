@@ -7,12 +7,12 @@ import { Observable } from 'rxjs';
 import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { DadosSus } from '../../../../../model/paciente';
 import { DadosSusComponent } from '../../../../../paginas/paciente/components/dados-sus/dados-sus.component';
-import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
-import { MascaraDirective } from '../../../../../templates/mascara/mascara.directive';
+import { ErroCampoDirective } from '../../../../../diretivas/erro-campo/erro-campo.directive';
+import { MascaraDirective } from '../../../../../diretivas/mascara/mascara.directive';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { cnsValido, formatarCns, preenchido } from '../../../../../util/validacoes';
-import { TipoPendencia } from '../../../../model/faturamento';
+import { TipoPendencia } from '../../model/faturamento';
 import { FaturamentoService } from '../../faturamento.service';
 
 // Janela que completa só o que o SUS pede, sem abrir o cadastro inteiro

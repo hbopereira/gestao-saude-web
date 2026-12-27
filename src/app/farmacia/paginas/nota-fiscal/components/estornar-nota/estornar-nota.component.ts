@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { EstornoComponent } from '../../../../../templates/estorno/estorno.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
-import { NotaFiscal } from '../../../../model/nota-fiscal';
+import { NotaFiscal } from '../../model/nota-fiscal';
 import { NotaFiscalService } from '../../nota-fiscal.service';
 
 // Pede o motivo e estorna a nota inteira

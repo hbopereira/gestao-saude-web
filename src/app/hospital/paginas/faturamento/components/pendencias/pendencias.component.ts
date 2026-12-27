@@ -2,8 +2,8 @@ import { Component, OnChanges, SimpleChanges, inject, input, output } from '@ang
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
-import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
-import { Pendencia, ResumoMes, TipoPendencia } from '../../../../model/faturamento';
+import { TabelaCartoesDirective } from '../../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
+import { Pendencia, ResumoMes, TipoPendencia } from '../../model/faturamento';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { CorrigirDadosComponent } from '../corrigir-dados/corrigir-dados.component';
 import { FaturamentoService } from '../../faturamento.service';

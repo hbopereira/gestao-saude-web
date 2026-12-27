@@ -1,0 +1,133 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+
+import { AuthService } from '../../../../seguranca/auth.service';
+import { ItemSaida } from '../../../model/alta';
+import { ItemFila } from '../../../model/atendimento';
+import { RecepcaoComponent } from './recepcao.component';
+
+describe('RecepcaoComponent: comparecimento', () => {
+  const pagina = (content: object[], totalPages = 1) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages } });
+  const SAIDA: ItemSaida = {
+    id: 1, senha: 'A001', pacienteNome: 'Maria da Silva', conduta: 'OBITO', destino: null, chegadaEm: '2026-12-24T08:00:00',
+    encerradoEm: '2026-12-24T10:00:00', comReceita: false, digitadoPor: null, internacaoId: 5, semDeclaracaoObito: true, comPedidoExame: false, chegouEm: null,
+  };
+  const PAPEL = {
+    tipo: 'ATESTADO', paciente: 'Maria da Silva', cpf: null, nascimento: '1959-01-01', emitidoEm: '2026-12-24T10:00:00', emissor: 'Dra. Ana',
+    registroEmissor: null, dias: 2, inicio: '2026-12-24', cid: null, entrada: null, saida: null, especialidade: null, motivo: null, observacao: null,
+  };
+
+  let http: HttpTestingController;
+  let perfis: string[];
+  let imprimir: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    perfis = ['MEDICO'];
+    localStorage.clear();
+    imprimir = vi.spyOn(window, 'print').mockImplementation(() => {});
+    imprimir.mockClear();
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
+        { provide: AuthService, useValue: { usuario: { id: 2 }, temPerfil: (p: string[]) => p.some((x) => perfis.includes(x)) } }],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  const desenhar = (fixture: { changeDetectorRef: { markForCheck(): void }; detectChanges(): void }) => {
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  };
+  const responder = (url: string, corpo: object | null) => http.match((r) => r.url === url).filter((r) => !r.cancelled).forEach((r) => r.flush(corpo));
+
+  it('recepção emite só o comparecimento', () => {
+    perfis = ['RECEPCAO'];
+    const fixture = TestBed.createComponent(RecepcaoComponent);
+    fixture.componentInstance.aba = 'saidas';
+    fixture.detectChanges();
+    http.expectOne('/api/tv/chave').flush({ chave: 'abc' });
+    responder('/api/prazos-risco', []);
+    responder('/api/pronto-atendimento', pagina([]));
+    responder('/api/pronto-atendimento/resumo', null);
+    responder('/api/pronto-atendimento/saidas', pagina([SAIDA]));
+    desenhar(fixture);
+    const tela: HTMLElement = fixture.nativeElement;
+    tela.querySelector<HTMLButtonElement>('[aria-label^="Declaração de comparecimento"]')!.click();
+    desenhar(fixture);
+    const janela = fixture.debugElement.query(By.css('app-emitir-comparecimento')).componentInstance;
+    janela.salvar();
+    const envio = http.expectOne('/api/documentos/comparecimentos');
+    expect(envio.request.body).toEqual({ atendimentoId: 1, entrada: '2026-12-24T08:00', saida: '2026-12-24T10:00' });
+    envio.flush({ id: 9 });
+    desenhar(fixture);
+    http.expectOne('/api/documentos/comparecimentos/9').flush({ ...PAPEL, tipo: 'COMPARECIMENTO', entrada: '2026-12-24T08:00:00', saida: '2026-12-24T10:00:00' });
+    desenhar(fixture);
+    expect(tela.textContent).toContain('24/12/2026 08:00');
+    fixture.destroy();
+  });
+});
+
+describe('RecepcaoComponent: fila', () => {
+  const PRAZOS = [{ risco: 'VERMELHO', minutos: 0 }, { risco: 'LARANJA', minutos: 10 }, { risco: 'VERDE', minutos: 120 }];
+  const ha = (minutos: number) => new Date(Date.now() - minutos * 60_000 - 5_000).toLocaleString('sv-SE').replace(' ', 'T');
+  const item = (dados: Partial<ItemFila>): ItemFila => ({
+    id: 1, senha: 'A001', pacienteId: 9, pacienteNome: 'Maria da Silva', status: 'AGUARDANDO_MEDICO', risco: 'LARANJA',
+    queixa: 'Dor no peito', chegadaEm: ha(14), medicoId: null, medicoNome: null, chamadoEm: null, exames: 0, examesProntos: 0, ambulancia: null, ...dados,
+  });
+  const pagina = (content: object[]) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } });
+
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ chave: 'abc' }) } } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  const responderFila = (itens: ItemFila[]) => {
+    http.match('/api/prazos-risco').forEach((r) => r.flush(PRAZOS));
+    http.match((r) => r.url === '/api/pronto-atendimento' && r.method === 'GET').forEach((r) => r.flush(pagina(itens)));
+    http.match((r) => r.url === '/api/pronto-atendimento/saidas').forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
+    http.match('/api/pronto-atendimento/resumo').forEach((r) => r.flush({
+      aguardandoClassificacao: 1, aguardandoMedico: 2, emAtendimento: 0, emObservacao: 0, aguardandoAmbulancia: 0, encerradosHoje: 0,
+    }));
+  };
+
+  it('recepção marca só quem passou do prazo e gera a senha', () => {
+    const fixture = TestBed.createComponent(RecepcaoComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/tv/chave').flush({ chave: 'abc' });
+    responderFila([item({}), item({ id: 2, senha: 'A002', risco: 'VERDE' }), item({ id: 3, senha: 'A003', risco: null, status: 'AGUARDANDO_CLASSIFICACAO' })]);
+    fixture.detectChanges();
+    const linhas = [...fixture.nativeElement.querySelectorAll('tbody tr')].map((l: any) => l.textContent as string);
+    expect(linhas[0]).toContain('14 min, atrasado');
+    expect(linhas[0]).toContain('prazo 10 min');
+    expect(linhas[1]).not.toContain('atrasado');
+    expect(linhas[2]).toContain('A classificar');
+
+    const tela = fixture.componentInstance;
+    expect(tela.valido()).toBe(false);
+    tela.pacienteId = 9;
+    tela.queixa = ' Febre ';
+    tela.receber();
+    const envio = http.expectOne((r) => r.method === 'POST');
+    expect(envio.request.body).toEqual({ pacienteId: 9, queixa: 'Febre' });
+    envio.flush({ id: 4, senha: 'A004' });
+    responderFila([]);
+    expect(tela.pacienteId).toBeNull();
+    fixture.destroy();
+  });
+});

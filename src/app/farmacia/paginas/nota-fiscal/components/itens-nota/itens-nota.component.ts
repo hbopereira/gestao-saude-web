@@ -3,8 +3,8 @@ import { CurrencyPipe, DatePipe, NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
-import { MascaraDirective } from '../../../../../templates/mascara/mascara.directive';
-import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { MascaraDirective } from '../../../../../diretivas/mascara/mascara.directive';
+import { TabelaCartoesDirective } from '../../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { cnpjValido, hoje, inteiroPositivo, limparCnpj, preenchido } from '../../../../../util/validacoes';
 import { PedidoCompraItem } from '../../../../model/pedido-compra';
 import { ProdutoResumo } from '../../../../model/produto';
