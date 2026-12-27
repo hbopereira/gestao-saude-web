@@ -10,7 +10,7 @@ import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
 import { TipoExame } from '../../../../model/exame';
-import { ListaPaginada } from '../../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { ExameService } from '../../../exame/exame.service';
 
 // A lista que o médico vê ao pedir um exame

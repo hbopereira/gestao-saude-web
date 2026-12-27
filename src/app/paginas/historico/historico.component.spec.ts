@@ -43,7 +43,7 @@ describe('HistoricoComponent', () => {
     const primeira = http.expectOne((r) => r.url === '/api/historico-cadastros');
     const tela = fixture.componentInstance;
     tela.filtro = { ...tela.filtro, cadastro: 'Veiculo', inicio: '2026-12-01' };
-    tela.irParaPagina(0);
+    tela.alteracoes.ir(0);
     expect(primeira.cancelled).toBe(true);
     const segunda = http.expectOne((r) => r.url === '/api/historico-cadastros' && r.params.has('cadastro'));
     expect(segunda.request.params.keys()).toEqual(['page', 'size', 'cadastro', 'inicio']);

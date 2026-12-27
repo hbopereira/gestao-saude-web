@@ -1,4 +1,4 @@
-<div class="alert alert-danger" role="alert" *ngIf="erro">{{ erro }} A lista pode estar desatualizada.</div>
+<div class="alert alert-danger" role="alert" *ngIf="lista.erro">{{ lista.erro }} A lista pode estar desatualizada.</div>
 
 <div class="table-responsive">
   <table appTabelaCartoes class="table table-bordered align-middle">
@@ -12,7 +12,7 @@
     </thead>
 
     <tbody>
-      <tr *ngFor="let s of itens; trackBy: porId">
+      <tr *ngFor="let s of lista.itens; trackBy: porId">
         <td><span class="fw-semibold">{{ s.senha }}</span> · {{ s.pacienteNome }}</td>
         <td>
           <ng-container *ngIf="s.conduta === 'TRANSFERENCIA'; else alta">
@@ -29,13 +29,13 @@
         </td>
       </tr>
 
-      <tr *ngIf="itens.length === 0">
-        <td [attr.colspan]="acoes() ? 3 : 2" class="text-center">{{ carregando ? 'Carregando...' : 'Ninguém saiu desde ontem' }}</td>
+      <tr *ngIf="lista.itens.length === 0">
+        <td [attr.colspan]="acoes() ? 3 : 2" class="text-center">{{ lista.carregando ? 'Carregando...' : 'Ninguém saiu desde ontem' }}</td>
       </tr>
     </tbody>
 
   </table>
 </div>
 
-<app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="pacientes" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao *ngIf="lista.totalPaginas > 1" [pagina]="lista.pagina" [totalPaginas]="lista.totalPaginas" [totalRegistros]="lista.totalRegistros"
+  descricao="pacientes" (mudarPagina)="lista.ir($event)"></app-paginacao>

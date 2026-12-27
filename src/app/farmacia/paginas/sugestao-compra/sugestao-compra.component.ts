@@ -1,17 +1,15 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { DecimalPipe, NgFor, NgIf } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
 
 import { ItemPedido, SugestaoCompra } from '../../model/pedido-compra';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { inteiroPositivo } from '../../../util/validacoes';
 import { PedidoCompraService } from '../pedido-compra/pedido-compra.service';
-import { textoErro } from '../../../util/erros';
 
 @Component({
   selector: 'app-sugestao-compra',
@@ -26,57 +24,23 @@ export class SugestaoCompraComponent implements OnInit {
   opcoesMeses = [1, 2, 3, 6, 12];
   filtro = { mesesConsumo: 3, mesesCobertura: 3, busca: '', todos: false };
 
-  sugestoes: SugestaoCompra[] = [];
+  sugestoes = new ListaPaginada<SugestaoCompra>((pagina, tamanho) => {
+    this.toast.limpar();
+    return this.pedidoCompraService.sugerir(pagina, tamanho, this.filtro);
+  }, 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   // Continuam escolhidos ao mudar de página ou de busca
   escolhidos = new Map<number, ItemPedido>();
-
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  carregando = false;
-  private consulta?: Subscription;
-  private esperaBusca?: ReturnType<typeof setTimeout>;
 
   nome = (s: { nome: string; concentracao: string | null }) => [s.nome, s.concentracao].filter(Boolean).join(' ');
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  carregar(): void {
-    this.consulta?.unsubscribe();
-    this.carregando = true;
-    this.toast.limpar();
-    this.consulta = this.pedidoCompraService.sugerir(this.pagina, this.tamanho, this.filtro).subscribe({
-      next: (resposta) => {
-        this.sugestoes = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.toast.erro(textoErro(e));
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.sugestoes.carregar();
   }
 
   // As quantidades mudam com os meses: o que estava escolhido deixa de valer
   mudarMeses(): void {
     this.escolhidos.clear();
-    this.irParaPagina(0);
-  }
-
-  // Espera o usuário parar de digitar
-  buscar(): void {
-    clearTimeout(this.esperaBusca);
-    this.esperaBusca = setTimeout(() => this.irParaPagina(0), 300);
+    this.sugestoes.ir(0);
   }
 
   alternar(s: SugestaoCompra): void {
@@ -91,12 +55,12 @@ export class SugestaoCompraComponent implements OnInit {
   }
 
   todosDaPagina(): boolean {
-    return this.sugestoes.length > 0 && this.sugestoes.every((s) => this.escolhidos.has(s.produtoId));
+    return this.sugestoes.itens.length > 0 && this.sugestoes.itens.every((s) => this.escolhidos.has(s.produtoId));
   }
 
   alternarPagina(): void {
     const marcar = !this.todosDaPagina();
-    this.sugestoes.filter((s) => this.escolhidos.has(s.produtoId) !== marcar).forEach((s) => this.alternar(s));
+    this.sugestoes.itens.filter((s) => this.escolhidos.has(s.produtoId) !== marcar).forEach((s) => this.alternar(s));
   }
 
   podeCriar(): boolean {

@@ -15,6 +15,7 @@ import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { cnpjValido, inteiroPositivo, limparCnpj, preenchido } from '../../../util/validacoes';
 import { FornecedorService } from '../fornecedor/fornecedor.service';
 import { ProdutoService } from '../produto/produto.service';
@@ -57,16 +58,11 @@ export class EntradaEstoqueComponent implements OnInit {
   buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listarResumos(pagina, 20, texto, true);
   rotuloFornecedor = (f: FornecedorResumo) => f.razaoSocial;
 
-  entradas: EntradaEstoque[] = [];
+  entradas = new ListaPaginada<EntradaEstoque>((pagina, tamanho) =>
+    this.entradaService.listar(pagina, tamanho), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   novaEntrada: NovaEntrada = this.entradaVazia();
   hoje = new Date().toLocaleDateString('sv-SE'); // yyyy-MM-dd, para o campo de data
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
   salvando = false;
 
   // Entrada escolhida para estorno; com ela preenchida, a janela de confirmação aparece
@@ -75,28 +71,7 @@ export class EntradaEstoqueComponent implements OnInit {
   erroEstorno = '';
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.entradaService.listar(this.pagina, this.tamanho).subscribe({
-      next: (resposta) => {
-        this.entradas = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.entradas.carregar();
   }
 
   formValido(): boolean {
@@ -137,8 +112,7 @@ export class EntradaEstoqueComponent implements OnInit {
         this.salvando = false;
         // Mantém unidade e fornecedor, que costumam se repetir na mesma nota
         this.novaEntrada = { ...this.entradaVazia(), unidadeSaudeId: e.unidadeSaudeId, fornecedorId: e.fornecedorId };
-        this.pagina = 0;
-        this.carregar();
+        this.entradas.ir(0);
       },
       error: (erro: HttpErrorResponse) => {
         this.mostrarErro(erro);
@@ -166,7 +140,7 @@ export class EntradaEstoqueComponent implements OnInit {
         this.toast.sucesso(`Entrada estornada. Saldo do lote ${lote.numero}: ${lote.quantidade}.`);
         this.salvandoEstorno = false;
         this.estornando = null;
-        this.carregar();
+        this.entradas.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.erroEstorno = textoErro(e);

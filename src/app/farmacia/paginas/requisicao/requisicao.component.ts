@@ -18,6 +18,7 @@ import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.compo
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { inteiroPositivo } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
@@ -66,16 +67,11 @@ export class RequisicaoComponent implements OnInit {
   carregandoSugestao = false;
   private sugestao?: Subscription;
 
-  requisicoes: Requisicao[] = [];
+  requisicoes = new ListaPaginada<Requisicao>((pagina, tamanho) =>
+    this.requisicaoService.listar(pagina, tamanho, this.filtroStatus, this.filtroUnidadeId), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   filtroStatus = 'PENDENTE';
   filtroUnidadeId: number | null = null;
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  private consulta?: Subscription;
 
-  carregando = false;
   salvando = false;
 
   cancelando: Requisicao | null = null;
@@ -83,31 +79,7 @@ export class RequisicaoComponent implements OnInit {
   erroCancelamento = '';
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  carregar(): void {
-    this.consulta?.unsubscribe();
-    this.carregando = true;
-    this.consulta = this.requisicaoService
-      .listar(this.pagina, this.tamanho, this.filtroStatus, this.filtroUnidadeId)
-      .subscribe({
-        next: (resposta) => {
-          this.requisicoes = resposta.content;
-          this.totalPaginas = resposta.page.totalPages;
-          this.totalRegistros = resposta.page.totalElements;
-          this.carregando = false;
-        },
-        error: (e: HttpErrorResponse) => {
-          this.toast.erro(textoErro(e));
-          this.carregando = false;
-        },
-      });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.requisicoes.carregar();
   }
 
   // ----- Novo pedido -----
@@ -160,7 +132,7 @@ export class RequisicaoComponent implements OnInit {
         this.salvando = false;
         this.itens = [];
         this.observacao = '';
-        this.irParaPagina(0);
+        this.requisicoes.ir(0);
       },
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));
@@ -233,12 +205,12 @@ export class RequisicaoComponent implements OnInit {
         this.toast.sucesso(`Requisição nº ${r.id} atendida. O saldo entra em ${r.solicitante.nome} quando o recebimento for confirmado em Transferências.`);
         this.salvando = false;
         this.fecharAtendimento();
-        this.carregar();
+        this.requisicoes.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));
         this.salvando = false;
-        this.carregar();
+        this.requisicoes.carregar();
       },
     });
   }
@@ -263,7 +235,7 @@ export class RequisicaoComponent implements OnInit {
         if (this.atendendo?.id === requisicao.id) {
           this.fecharAtendimento();
         }
-        this.carregar();
+        this.requisicoes.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.erroCancelamento = textoErro(e);

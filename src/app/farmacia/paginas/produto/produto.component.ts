@@ -14,6 +14,7 @@ import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
 import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../../util/erros';
+import { ListaPaginada } from '../../../util/lista-paginada';
 
 @Component({
   selector: 'app-produto',
@@ -34,54 +35,18 @@ export class ProdutoComponent implements OnInit {
   }
   componentes = COMPONENTES_BNAFAR;
 
-  produtos: Produto[] = [];
+  produtos = new ListaPaginada<Produto>((pagina, tamanho) =>
+    this.produtoService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   novoProduto: Produto = this.produtoVazio();
   editandoId: number | null = null;
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
   salvando = false;
   campos: CamposComErro = {};
 
   busca = '';
-  private esperaBusca?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  // Espera o usuário parar de digitar e volta para a primeira página
-  buscar(): void {
-    clearTimeout(this.esperaBusca);
-    this.esperaBusca = setTimeout(() => {
-      this.pagina = 0;
-      this.carregar();
-    }, 300);
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.produtoService.listar(this.pagina, this.tamanho, this.busca).subscribe({
-      next: (resposta) => {
-        this.produtos = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.produtos.carregar();
   }
 
   formValido(): boolean {
@@ -136,7 +101,7 @@ export class ProdutoComponent implements OnInit {
         this.toast.sucesso(this.editandoId !== null ? 'Produto atualizado.' : 'Produto cadastrado.');
         this.salvando = false;
         this.novoProdutoForm();
-        this.carregar();
+        this.produtos.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
@@ -174,7 +139,7 @@ export class ProdutoComponent implements OnInit {
     this.produtoService.inativar(produto.id!).subscribe({
       next: () => {
         this.toast.sucesso(`${produto.nome} inativado.`);
-        this.carregar();
+        this.produtos.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -185,7 +150,7 @@ export class ProdutoComponent implements OnInit {
     this.produtoService.atualizar(produto.id!, { ...produto, ativo: true }).subscribe({
       next: () => {
         this.toast.sucesso(`${produto.nome} reativado.`);
-        this.carregar();
+        this.produtos.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -217,7 +182,7 @@ export class ProdutoComponent implements OnInit {
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
     if (alteradoPorOutro(e)) {
-      this.carregar();
+      this.produtos.carregar();
     }
   }
 }

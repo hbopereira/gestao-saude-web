@@ -10,6 +10,7 @@ import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { cpfValido, formatarCpf, formatarTelefone, hoje, preenchido } from '../../../util/validacoes';
 import { MotoristaService } from './motorista.service';
 import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
@@ -29,51 +30,18 @@ export class MotoristaComponent implements OnInit {
   formatarTelefone = formatarTelefone;
   hoje = hoje();
 
-  motoristas: Motorista[] = [];
+  motoristas = new ListaPaginada<Motorista>((pagina, tamanho) =>
+    this.motoristaService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   novo: Motorista = this.motoristaVazio();
   editandoId: number | null = null;
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
   salvando = false;
   campos: CamposComErro = {};
 
   busca = '';
-  private esperaBusca?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  // Espera o usuário parar de digitar e volta para a primeira página
-  buscar(): void {
-    clearTimeout(this.esperaBusca);
-    this.esperaBusca = setTimeout(() => this.irParaPagina(0), 300);
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.motoristaService.listar(this.pagina, this.tamanho, this.busca).subscribe({
-      next: (resposta) => {
-        this.motoristas = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.motoristas.carregar();
   }
 
   // Só marca o campo como inválido depois que o usuário digitou algo
@@ -110,7 +78,7 @@ export class MotoristaComponent implements OnInit {
         this.toast.sucesso(this.editandoId !== null ? 'Motorista atualizado.' : 'Motorista cadastrado.');
         this.salvando = false;
         this.novoForm();
-        this.carregar();
+        this.motoristas.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
@@ -142,7 +110,7 @@ export class MotoristaComponent implements OnInit {
     (requisicao as Observable<unknown>).subscribe({
       next: () => {
         this.toast.sucesso(`${motorista.nome} ${motorista.ativo ? 'inativado' : 'reativado'}.`);
-        this.carregar();
+        this.motoristas.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -155,7 +123,7 @@ export class MotoristaComponent implements OnInit {
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
     if (alteradoPorOutro(e)) {
-      this.carregar();
+      this.motoristas.carregar();
     }
   }
 }

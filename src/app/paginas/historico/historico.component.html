@@ -3,29 +3,29 @@
 <div class="row g-3 mb-3 align-items-end">
   <div class="col-sm-6 col-xl-2">
     <label class="form-label" for="cadastro">Cadastro</label>
-    <select id="cadastro" class="form-select" [(ngModel)]="filtro.cadastro" (ngModelChange)="irParaPagina(0)">
+    <select id="cadastro" class="form-select" [(ngModel)]="filtro.cadastro" (ngModelChange)="alteracoes.ir(0)">
       <option value="">Todos</option>
       <option *ngFor="let c of cadastros" [value]="c.valor">{{ c.descricao }}</option>
     </select>
   </div>
   <div class="col-sm-6 col-xl-3">
     <label class="form-label" for="busca">Nome do registro</label>
-    <input id="busca" class="form-control" [(ngModel)]="filtro.busca" (ngModelChange)="buscar()" maxlength="100"
+    <input id="busca" class="form-control" [(ngModel)]="filtro.busca" (ngModelChange)="alteracoes.pesquisar()" maxlength="100"
       placeholder="Ex.: nome do paciente ou placa">
   </div>
   <div class="col-sm-6 col-xl-3">
     <label class="form-label" for="usuario">Quem alterou</label>
-    <app-busca-select inputId="usuario" [(ngModel)]="filtro.usuarioId" (ngModelChange)="irParaPagina(0)"
+    <app-busca-select inputId="usuario" [(ngModel)]="filtro.usuarioId" (ngModelChange)="alteracoes.ir(0)"
       [buscar]="buscarUsuarios" [rotulo]="rotuloUsuario" placeholder="Todos os usuários"></app-busca-select>
   </div>
   <div class="col-6 col-sm-3 col-xl">
     <label class="form-label" for="inicio">De</label>
-    <input id="inicio" type="date" class="form-control" [(ngModel)]="filtro.inicio" (ngModelChange)="buscar()"
+    <input id="inicio" type="date" class="form-control" [(ngModel)]="filtro.inicio" (ngModelChange)="alteracoes.pesquisar()"
       [max]="filtro.fim">
   </div>
   <div class="col-6 col-sm-3 col-xl">
     <label class="form-label" for="fim">Até</label>
-    <input id="fim" type="date" class="form-control" [(ngModel)]="filtro.fim" (ngModelChange)="buscar()"
+    <input id="fim" type="date" class="form-control" [(ngModel)]="filtro.fim" (ngModelChange)="alteracoes.pesquisar()"
       [min]="filtro.inicio">
   </div>
   <div class="col-auto">
@@ -45,7 +45,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let i of itens">
+      <tr *ngFor="let i of alteracoes.itens">
         <td class="text-nowrap">{{ i.alteradoEm | date:'dd/MM/yyyy HH:mm' }}</td>
         <td>{{ i.usuario ?? 'Sistema' }}</td>
         <td>{{ descricaoCadastro(i.cadastro) }}</td>
@@ -59,12 +59,12 @@
           </ng-container>
         </td>
       </tr>
-      <tr *ngIf="itens.length === 0">
-        <td colspan="5" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhuma alteração encontrada' }}</td>
+      <tr *ngIf="alteracoes.itens.length === 0">
+        <td colspan="5" class="text-center">{{ alteracoes.carregando ? 'Carregando...' : 'Nenhuma alteração encontrada' }}</td>
       </tr>
     </tbody>
   </table>
 </div>
 
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="alterações" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="alteracoes.pagina" [totalPaginas]="alteracoes.totalPaginas" [totalRegistros]="alteracoes.totalRegistros"
+  descricao="alterações" (mudarPagina)="alteracoes.ir($event)"></app-paginacao>

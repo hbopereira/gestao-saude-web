@@ -8,7 +8,7 @@ import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { Evolucao, SinaisMedidos } from '../../../../model/internacao';
-import { ListaPaginada } from '../../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { horaOuDia } from '../../../../util/tempo';
 import { InternacaoService } from '../../internacao.service';
 

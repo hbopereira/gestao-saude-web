@@ -1,6 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { Lote } from '../../model/lote';
@@ -13,7 +12,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { ProdutoService } from '../produto/produto.service';
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { SaldoLoteService } from './saldo-lote.service';
-import { textoErro } from '../../../util/erros';
+import { ListaPaginada } from '../../../util/lista-paginada';
 
 // Lotes que vencem neste prazo aparecem em destaque
 const DIAS_ALERTA_VENCIMENTO = 30;
@@ -35,52 +34,25 @@ export class SaldoLoteComponent implements OnInit {
   rotuloProduto = (p: ProdutoResumo) => this.nomeProduto(p);
   rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
-  lotes: Lote[] = [];
+  lotes = new ListaPaginada<Lote>((pagina, tamanho) => {
+    this.toast.limpar();
+    return this.saldoLoteService.listar(pagina, tamanho, this.filtroProdutoId, this.filtroUnidadeId);
+  }, 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   filtroProdutoId: number | null = null;
   filtroUnidadeId: number | null = null;
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
-
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.toast.limpar();
-    this.saldoLoteService.listar(this.pagina, this.tamanho, this.filtroProdutoId, this.filtroUnidadeId).subscribe({
-      next: (resposta) => {
-        this.lotes = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
+    this.lotes.carregar();
   }
 
   filtrar(): void {
-    this.pagina = 0;
-    this.carregar();
+    this.lotes.ir(0);
   }
 
   limparFiltros(): void {
     this.filtroProdutoId = null;
     this.filtroUnidadeId = null;
     this.filtrar();
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
   }
 
   diasParaVencer(validade: string): number {
@@ -106,9 +78,5 @@ export class SaldoLoteComponent implements OnInit {
 
   nomeProduto(produto: ProdutoResumo): string {
     return [produto.nome, produto.concentracao].filter(Boolean).join(' ');
-  }
-
-  private mostrarErro(e: HttpErrorResponse): void {
-    this.toast.erro(textoErro(e));
   }
 }

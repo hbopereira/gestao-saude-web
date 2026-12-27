@@ -45,7 +45,7 @@
 
     <tbody>
 
-      <tr *ngFor="let lote of lotes">
+      <tr *ngFor="let lote of lotes.itens">
         <td>{{ nomeProduto(lote.produto) }}</td>
         <td>{{ lote.unidadeSaude.nome }}</td>
         <td>{{ lote.numero }}</td>
@@ -56,9 +56,9 @@
         </td>
       </tr>
 
-      <tr *ngIf="lotes.length === 0">
+      <tr *ngIf="lotes.itens.length === 0">
         <td colspan="6" class="text-center">
-          {{ carregando ? 'Carregando...' : 'Nenhum lote encontrado' }}
+          {{ lotes.carregando ? 'Carregando...' : 'Nenhum lote encontrado' }}
         </td>
       </tr>
 
@@ -68,5 +68,5 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="lotes" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="lotes.pagina" [totalPaginas]="lotes.totalPaginas" [totalRegistros]="lotes.totalRegistros"
+  descricao="lotes" (mudarPagina)="lotes.ir($event)"></app-paginacao>

@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { agora, preenchido } from '../../../../../util/validacoes';
@@ -13,7 +14,7 @@ import { AnexosExameComponent } from '../anexos-exame/anexos-exame.component';
 // Janela para digitar o que veio do laboratório ou do aparelho
 @Component({
   selector: 'app-informar-resultado',
-  imports: [AnexosExameComponent, ErroCampoDirective, FormsModule, NgIf],
+  imports: [AnexosExameComponent, ErroCampoDirective, FormsModule, JanelaComponent, NgIf],
   templateUrl: './informar-resultado.component.html',
 })
 export class InformarResultadoComponent implements OnInit {
@@ -60,7 +61,6 @@ export class InformarResultadoComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

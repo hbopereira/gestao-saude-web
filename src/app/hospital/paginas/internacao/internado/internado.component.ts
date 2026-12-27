@@ -17,7 +17,7 @@ import { SituacaoExames } from '../../../model/exame';
 import { Dia, FichaInternacao, Prescricao } from '../../../model/internacao';
 import { TipoFolha } from '../../../model/impresso';
 import { diaInternacao, textoPrescricao } from '../../../util/internacao';
-import { ListaPaginada } from '../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../util/lista-paginada';
 import { horaOuDia, idade } from '../../../util/tempo';
 import { DocumentoImpressoComponent } from '../../documento/components/documento-impresso/documento-impresso.component';
 import { DocumentosAtendimentoComponent } from '../../documento/components/documentos-atendimento/documentos-atendimento.component';

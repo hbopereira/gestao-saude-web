@@ -67,7 +67,7 @@
     <div class="input-group">
       <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
       <input id="busca" type="search" class="form-control" placeholder="Buscar por razão social, nome fantasia ou CNPJ" [(ngModel)]="busca"
-        (ngModelChange)="buscar()">
+        (ngModelChange)="fornecedores.pesquisar()">
     </div>
   </div>
 </div>
@@ -89,7 +89,7 @@
 
     <tbody>
 
-      <tr *ngFor="let fornecedor of fornecedores">
+      <tr *ngFor="let fornecedor of fornecedores.itens">
         <td>
           {{ fornecedor.razaoSocial }}
           <div class="small text-muted" *ngIf="fornecedor.nomeFantasia">{{ fornecedor.nomeFantasia }}</div>
@@ -123,9 +123,9 @@
         </td>
       </tr>
 
-      <tr *ngIf="fornecedores.length === 0">
+      <tr *ngIf="fornecedores.itens.length === 0">
         <td colspan="6" class="text-center">
-          {{ carregando ? 'Carregando...' : 'Nenhum fornecedor cadastrado' }}
+          {{ fornecedores.carregando ? 'Carregando...' : 'Nenhum fornecedor cadastrado' }}
         </td>
       </tr>
 
@@ -135,5 +135,5 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="fornecedores" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="fornecedores.pagina" [totalPaginas]="fornecedores.totalPaginas" [totalRegistros]="fornecedores.totalRegistros"
+  descricao="fornecedores" (mudarPagina)="fornecedores.ir($event)"></app-paginacao>

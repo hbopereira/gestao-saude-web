@@ -3,7 +3,7 @@ import { CurrencyPipe, DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, Subscription, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 import { FornecedorResumo } from '../../model/fornecedor';
 import { ItemLancado, NotaFiscal } from '../../model/nota-fiscal';
@@ -17,6 +17,7 @@ import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { cnpjValido, hoje, inteiroPositivo, limparCnpj, preenchido } from '../../../util/validacoes';
 import { FornecedorService } from '../fornecedor/fornecedor.service';
 import { PedidoCompraService } from '../pedido-compra/pedido-compra.service';
@@ -75,26 +76,23 @@ export class NotaFiscalComponent implements OnInit {
   pedido: PedidoCompra | null = null;
   produtoDoPedido: ProdutoResumo | null = null;
 
-  notas: NotaFiscal[] = [];
+  notas = new ListaPaginada<NotaFiscal>((pagina, tamanho) => {
+    this.fecharItens();
+    return this.notaService.listar(pagina, tamanho, this.filtroFornecedorId, this.filtroNumero);
+  }, 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   filtroFornecedorId: number | null = null;
   filtroNumero = '';
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  private consulta?: Subscription;
-  private esperaBusca?: ReturnType<typeof setTimeout>;
 
   // Nota com os itens abertos na tabela
   abertaId: number | null = null;
-  itensAbertos: ItemLancado[] = [];
-  paginaItens = 0;
-  totalPaginasItens = 0;
-  totalItens = 0;
-  carregandoItens = false;
-  private consultaItens?: Subscription;
+  itensAbertos = new ListaPaginada<ItemLancado>((pagina, tamanho) =>
+    this.notaService.itens(this.abertaId!, pagina, tamanho), 20, {
+    aoFalhar: (erro) => {
+      this.toast.erro(erro);
+      this.fecharItens();
+    },
+  });
 
-  carregando = false;
   salvando = false;
 
   estornando: NotaFiscal | null = null;
@@ -106,37 +104,7 @@ export class NotaFiscalComponent implements OnInit {
     if (pedidoId) {
       this.carregarPedido(pedidoId);
     }
-    this.carregar();
-  }
-
-  carregar(): void {
-    this.consulta?.unsubscribe();
-    this.fecharItens();
-    this.carregando = true;
-    this.consulta = this.notaService.listar(this.pagina, this.tamanho, this.filtroFornecedorId, this.filtroNumero)
-      .subscribe({
-        next: (resposta) => {
-          this.notas = resposta.content;
-          this.totalPaginas = resposta.page.totalPages;
-          this.totalRegistros = resposta.page.totalElements;
-          this.carregando = false;
-        },
-        error: (e: HttpErrorResponse) => {
-          this.toast.erro(textoErro(e));
-          this.carregando = false;
-        },
-      });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
-  }
-
-  // Espera o usuário parar de digitar
-  buscar(): void {
-    clearTimeout(this.esperaBusca);
-    this.esperaBusca = setTimeout(() => this.irParaPagina(0), 300);
+    this.notas.carregar();
   }
 
   alternarItens(nota: NotaFiscal): void {
@@ -146,25 +114,7 @@ export class NotaFiscalComponent implements OnInit {
       return;
     }
     this.abertaId = nota.id;
-    this.irParaPaginaItens(0);
-  }
-
-  irParaPaginaItens(pagina: number): void {
-    this.consultaItens?.unsubscribe();
-    this.carregandoItens = true;
-    this.consultaItens = this.notaService.itens(this.abertaId!, pagina, this.tamanho).subscribe({
-      next: (resposta) => {
-        this.itensAbertos = resposta.content;
-        this.paginaItens = resposta.page.number;
-        this.totalPaginasItens = resposta.page.totalPages;
-        this.totalItens = resposta.page.totalElements;
-        this.carregandoItens = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.toast.erro(textoErro(e));
-        this.fecharItens();
-      },
-    });
+    this.itensAbertos.ir(0);
   }
 
   // ----- Pedido de compra -----
@@ -284,7 +234,7 @@ export class NotaFiscalComponent implements OnInit {
           this.soltarPedido();
         }
         this.itens = [];
-        this.irParaPagina(0);
+        this.notas.ir(0);
       },
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));
@@ -309,7 +259,7 @@ export class NotaFiscalComponent implements OnInit {
         this.toast.sucesso(`Nota ${estornada.numero} estornada. Os itens saíram do estoque.`);
         this.salvandoEstorno = false;
         this.estornando = null;
-        this.carregar();
+        this.notas.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.erroEstorno = textoErro(e);
@@ -319,12 +269,8 @@ export class NotaFiscalComponent implements OnInit {
   }
 
   private fecharItens(): void {
-    this.consultaItens?.unsubscribe();
     this.abertaId = null;
-    this.itensAbertos = [];
-    this.totalPaginasItens = 0;
-    this.totalItens = 0;
-    this.carregandoItens = false;
+    this.itensAbertos.limpar();
   }
 
   private notaVazia() {

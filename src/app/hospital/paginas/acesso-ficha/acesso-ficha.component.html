@@ -3,7 +3,7 @@
 <div class="row mb-3">
   <div class="col-md-8 col-xl-5">
     <label class="form-label" for="paciente">Paciente</label>
-    <app-busca-select inputId="paciente" [(ngModel)]="pacienteId" (ngModelChange)="irParaPagina(0)"
+    <app-busca-select inputId="paciente" [(ngModel)]="pacienteId" (ngModelChange)="acessos.ir(0)"
       [buscar]="buscarPacientes" [rotulo]="rotuloPaciente" placeholder="Todos os pacientes"></app-busca-select>
   </div>
 </div>
@@ -18,17 +18,17 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let a of acessos">
+      <tr *ngFor="let a of acessos.itens">
         <td>{{ a.usuario.nome }}</td>
         <td>{{ a.paciente.nome }}</td>
         <td>{{ a.acessadoEm | date:'dd/MM/yyyy HH:mm' }}</td>
       </tr>
-      <tr *ngIf="acessos.length === 0">
-        <td colspan="3" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhum acesso registrado' }}</td>
+      <tr *ngIf="acessos.itens.length === 0">
+        <td colspan="3" class="text-center">{{ acessos.carregando ? 'Carregando...' : 'Nenhum acesso registrado' }}</td>
       </tr>
     </tbody>
   </table>
 </div>
 
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="acessos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="acessos.pagina" [totalPaginas]="acessos.totalPaginas" [totalRegistros]="acessos.totalRegistros"
+  descricao="acessos" (mudarPagina)="acessos.ir($event)"></app-paginacao>

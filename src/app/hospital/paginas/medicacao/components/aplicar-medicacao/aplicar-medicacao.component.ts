@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, OnInit, inject, input, output } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { textoErro } from '../../../../../util/erros';
 import { inteiroPositivo } from '../../../../../util/validacoes';
 import { descricaoVia } from '../../../../constantes/medicacao';
@@ -12,12 +13,11 @@ import { MedicacaoService } from '../../medicacao.service';
 // Janela que confirma a aplicação e dá baixa no lote usado
 @Component({
   selector: 'app-aplicar-medicacao',
-  imports: [DatePipe, FormsModule, NgFor, NgIf],
+  imports: [DatePipe, FormsModule, JanelaComponent, NgFor, NgIf],
   templateUrl: './aplicar-medicacao.component.html',
 })
 export class AplicarMedicacaoComponent implements OnInit {
   private medicacaoService = inject(MedicacaoService);
-  private injector = inject(Injector);
 
   medicacao = input.required<ParaAplicar>();
   aplicada = output<void>();
@@ -35,10 +35,8 @@ export class AplicarMedicacaoComponent implements OnInit {
   descricaoVia = descricaoVia;
 
   private pagina = 0;
-  private janela = viewChild.required<ElementRef<HTMLElement>>('janela');
 
   ngOnInit(): void {
-    afterNextRender(() => this.janela().nativeElement.focus(), { injector: this.injector });
     this.carregar(0);
   }
 
@@ -92,7 +90,6 @@ export class AplicarMedicacaoComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { textoErro } from '../../../../../util/erros';
 import { InternadoVisita } from '../../../../model/visita';
 import { VisitaService } from '../../visita.service';
@@ -10,7 +11,7 @@ import { VisitaService } from '../../visita.service';
 // O recado de quem cuida do paciente para quem libera a entrada
 @Component({
   selector: 'app-aviso-visitas',
-  imports: [FormsModule, NgIf],
+  imports: [FormsModule, JanelaComponent, NgIf],
   templateUrl: './aviso-visitas.component.html',
 })
 export class AvisoVisitasComponent implements OnInit {
@@ -48,7 +49,6 @@ export class AvisoVisitasComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

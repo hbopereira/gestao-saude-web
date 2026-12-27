@@ -21,13 +21,13 @@
 
       <div class="col-md-6">
         <label class="form-label" for="busca">Produto</label>
-        <input id="busca" type="search" class="form-control" [(ngModel)]="filtro.busca" (ngModelChange)="buscar()"
+        <input id="busca" type="search" class="form-control" [(ngModel)]="filtro.busca" (ngModelChange)="sugestoes.pesquisar()"
           placeholder="Nome ou princípio ativo">
       </div>
 
     </div>
     <div class="form-check mt-3">
-      <input id="todos" type="checkbox" class="form-check-input" [(ngModel)]="filtro.todos" (ngModelChange)="irParaPagina(0)">
+      <input id="todos" type="checkbox" class="form-check-input" [(ngModel)]="filtro.todos" (ngModelChange)="sugestoes.ir(0)">
       <label class="form-check-label" for="todos">Mostrar também o que não precisa comprar</label>
     </div>
     <p class="form-text mb-0">
@@ -39,7 +39,7 @@
 
 <!-- TABELA -->
 <!-- No celular, o cabeçalho da tabela não aparece -->
-<div class="form-check mb-2 d-md-none" *ngIf="sugestoes.length">
+<div class="form-check mb-2 d-md-none" *ngIf="sugestoes.itens.length">
   <input id="todosCelular" type="checkbox" class="form-check-input" [checked]="todosDaPagina()" (change)="alternarPagina()">
   <label class="form-check-label" for="todosCelular">Escolher todos desta página</label>
 </div>
@@ -50,7 +50,7 @@
       <tr>
         <th class="text-center">
           <input type="checkbox" class="form-check-input" aria-label="Escolher todos desta página"
-            [checked]="todosDaPagina()" [disabled]="!sugestoes.length" (change)="alternarPagina()">
+            [checked]="todosDaPagina()" [disabled]="!sugestoes.itens.length" (change)="alternarPagina()">
         </th>
         <th>Produto</th>
         <th class="text-end">Consumo por mês</th>
@@ -63,7 +63,7 @@
     </thead>
 
     <tbody>
-      <tr *ngFor="let s of sugestoes">
+      <tr *ngFor="let s of sugestoes.itens">
         <td class="text-center">
           <input type="checkbox" class="form-check-input" [attr.aria-label]="'Escolher ' + nome(s)"
             [checked]="escolhidos.has(s.produtoId)" (change)="alternar(s)">
@@ -81,9 +81,9 @@
           <ng-template #sugerido><strong>{{ s.sugerido | number }}</strong></ng-template>
         </td>
       </tr>
-      <tr *ngIf="sugestoes.length === 0">
+      <tr *ngIf="sugestoes.itens.length === 0">
         <td colspan="8" class="text-center">
-          {{ carregando ? 'Carregando...' : (filtro.busca ? 'Nenhum produto encontrado' : 'Nada para comprar com esses critérios') }}
+          {{ sugestoes.carregando ? 'Carregando...' : (filtro.busca ? 'Nenhum produto encontrado' : 'Nada para comprar com esses critérios') }}
         </td>
       </tr>
     </tbody>
@@ -91,8 +91,8 @@
   </table>
 </div>
 
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="produtos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="sugestoes.pagina" [totalPaginas]="sugestoes.totalPaginas" [totalRegistros]="sugestoes.totalRegistros"
+  descricao="produtos" (mudarPagina)="sugestoes.ir($event)"></app-paginacao>
 
 <button type="button" class="btn btn-primary mt-2" (click)="criarPedido()" [disabled]="!podeCriar()">
   <i class="bi bi-cart-plus"></i>

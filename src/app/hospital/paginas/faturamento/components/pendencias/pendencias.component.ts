@@ -1,10 +1,10 @@
-import { Component, OnChanges, OnDestroy, SimpleChanges, inject, input, output } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, inject, input, output } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { Pendencia, ResumoMes, TipoPendencia } from '../../../../model/faturamento';
-import { ListaPaginada } from '../../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { CorrigirDadosComponent } from '../corrigir-dados/corrigir-dados.component';
 import { FaturamentoService } from '../../faturamento.service';
 
@@ -14,7 +14,7 @@ import { FaturamentoService } from '../../faturamento.service';
   imports: [CorrigirDadosComponent, DatePipe, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './pendencias.component.html',
 })
-export class PendenciasComponent implements OnChanges, OnDestroy {
+export class PendenciasComponent implements OnChanges {
   private faturamentoService = inject(FaturamentoService);
 
   mes = input.required<string>();
@@ -37,10 +37,6 @@ export class PendenciasComponent implements OnChanges, OnDestroy {
     }
   }
 
-  ngOnDestroy(): void {
-    this.lista.parar();
-  }
-
   quantidade(tipo: TipoPendencia): number {
     const r = this.resumo();
     return !r ? 0 : tipo === 'PACIENTE' ? r.pacientes : tipo === 'PROFISSIONAL' ? r.profissionais : r.atendimentosSemCid;
@@ -52,7 +48,6 @@ export class PendenciasComponent implements OnChanges, OnDestroy {
 
   abrir(tipo: TipoPendencia): void {
     this.tipo = tipo;
-    this.lista.carregando = true;
     this.lista.itens = [];
     this.lista.ir(0);
   }

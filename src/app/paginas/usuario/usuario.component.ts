@@ -14,6 +14,7 @@ import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-ca
 import { ToastService } from '../../templates/toast/toast.service';
 import { MotoristaResumo } from '../../transporte/model/transporte';
 import { MotoristaService } from '../../transporte/paginas/motorista/motorista.service';
+import { ListaPaginada } from '../../util/lista-paginada';
 import { cnsValido, formatarCns, preenchido } from '../../util/validacoes';
 import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
 import { UsuarioService } from './usuario.service';
@@ -35,17 +36,12 @@ export class UsuarioComponent implements OnInit {
   perfisDisponiveis = PERFIS;
   gruposPerfis = GRUPOS_PERFIS;
 
-  usuarios: ItemUsuario[] = [];
+  usuarios = new ListaPaginada<ItemUsuario>((pagina, tamanho) =>
+    this.usuarioService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   private abrindo?: Subscription;
   novoUsuario: Usuario = this.usuarioVazio();
   editandoId: number | null = null;
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
   salvando = false;
   campos: CamposComErro = {};
 
@@ -55,40 +51,9 @@ export class UsuarioComponent implements OnInit {
   motoristaConhecido: MotoristaResumo | null = null;
 
   busca = '';
-  private esperaBusca?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  // Espera o usuário parar de digitar e volta para a primeira página
-  buscar(): void {
-    clearTimeout(this.esperaBusca);
-    this.esperaBusca = setTimeout(() => {
-      this.pagina = 0;
-      this.carregar();
-    }, 300);
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.usuarioService.listar(this.pagina, this.tamanho, this.busca).subscribe({
-      next: (resposta) => {
-        this.usuarios = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.usuarios.carregar();
   }
 
   temPerfil(perfil: string): boolean {
@@ -145,7 +110,7 @@ export class UsuarioComponent implements OnInit {
           : 'Usuário cadastrado. Passe a senha provisória a ele: será pedida a troca no primeiro acesso.');
         this.salvando = false;
         this.novoUsuarioForm();
-        this.carregar();
+        this.usuarios.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
@@ -202,7 +167,7 @@ export class UsuarioComponent implements OnInit {
     this.usuarioService.inativar(usuario.id).subscribe({
       next: () => {
         this.toast.sucesso(`${usuario.nome} inativado. As sessões abertas dele foram encerradas.`);
-        this.carregar();
+        this.usuarios.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -215,7 +180,7 @@ export class UsuarioComponent implements OnInit {
     ).subscribe({
       next: () => {
         this.toast.sucesso(`${usuario.nome} reativado.`);
-        this.carregar();
+        this.usuarios.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -232,7 +197,7 @@ export class UsuarioComponent implements OnInit {
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
     if (alteradoPorOutro(e)) {
-      this.carregar();
+      this.usuarios.carregar();
     }
   }
 }

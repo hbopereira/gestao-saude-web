@@ -1,5 +1,4 @@
 import { Lote } from './lote';
-import { ProdutoResumo } from './produto';
 import { UnidadeSaudeResumo } from './unidade-saude';
 
 export type StatusInventario = 'ABERTO' | 'CONCLUIDO' | 'CANCELADO';

@@ -1,9 +1,10 @@
-import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, OnInit, inject, input, output } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { DadosSus } from '../../../../../model/paciente';
 import { DadosSusComponent } from '../../../../../paginas/paciente/components/dados-sus/dados-sus.component';
 import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
@@ -17,13 +18,12 @@ import { FaturamentoService } from '../../faturamento.service';
 // Janela que completa só o que o SUS pede, sem abrir o cadastro inteiro
 @Component({
   selector: 'app-corrigir-dados',
-  imports: [DadosSusComponent, ErroCampoDirective, FormsModule, MascaraDirective, NgIf],
+  imports: [DadosSusComponent, ErroCampoDirective, FormsModule, JanelaComponent, MascaraDirective, NgIf],
   templateUrl: './corrigir-dados.component.html',
 })
 export class CorrigirDadosComponent implements OnInit {
   private faturamentoService = inject(FaturamentoService);
   private toast = inject(ToastService);
-  private injector = inject(Injector);
 
   tipo = input.required<TipoPendencia>();
   // Do paciente, do profissional ou, sem CID, do atendimento
@@ -42,10 +42,8 @@ export class CorrigirDadosComponent implements OnInit {
   erro = '';
   campos: CamposComErro = {};
 
-  private janela = viewChild.required<ElementRef<HTMLElement>>('janela');
 
   ngOnInit(): void {
-    afterNextRender(() => this.janela().nativeElement.focus(), { injector: this.injector });
     const falhou = (e: HttpErrorResponse) => {
       this.erro = textoErro(e);
       this.carregando = false;
@@ -108,7 +106,6 @@ export class CorrigirDadosComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

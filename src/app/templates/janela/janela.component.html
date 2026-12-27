@@ -1,0 +1,19 @@
+<div #janela class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" [attr.aria-labelledby]="idTitulo">
+  <div class="modal-dialog modal-dialog-centered" [class.modal-lg]="larga()" [class.modal-dialog-scrollable]="rolagem()">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" [id]="idTitulo"><i *ngIf="icone()" class="bi me-1" [ngClass]="icone()" aria-hidden="true"></i>{{ titulo() }}</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando()" (click)="fechar()"></button>
+      </div>
+
+      <div class="modal-body">
+        <ng-content></ng-content>
+      </div>
+
+      <ng-content select=".modal-footer"></ng-content>
+
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show"></div>

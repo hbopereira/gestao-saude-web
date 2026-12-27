@@ -9,7 +9,6 @@ import { Dispensacao, ItemDispensado, RetiradaRecente } from '../../model/dispen
 import { ItemLote } from '../../model/item-lote';
 import { Lote } from '../../model/lote';
 import { PacienteResumo } from '../../../model/paciente';
-import { ProdutoResumo } from '../../model/produto';
 import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
@@ -17,6 +16,7 @@ import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.compo
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { formatarCns, formatarCpf, hoje, inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { PacienteService } from '../../../paginas/paciente/paciente.service';
 import { SaidaEstoqueService } from '../saida-estoque/saida-estoque.service';
@@ -64,14 +64,9 @@ export class DispensacaoComponent implements OnInit {
   retiradas: RetiradaRecente[] = [];
   private consultaRetiradas?: Subscription;
 
-  dispensacoes: Dispensacao[] = [];
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  private consultaHistorico?: Subscription;
+  dispensacoes = new ListaPaginada<Dispensacao>((pagina, tamanho) =>
+    this.dispensacaoService.listar(pagina, tamanho, this.pacienteId), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
 
-  carregando = false;
   salvando = false;
 
   estornando: ItemDispensado | null = null;
@@ -79,30 +74,7 @@ export class DispensacaoComponent implements OnInit {
   erroEstorno = '';
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  // Histórico: do paciente escolhido ou de todos
-  carregar(): void {
-    this.consultaHistorico?.unsubscribe();
-    this.carregando = true;
-    this.consultaHistorico = this.dispensacaoService.listar(this.pagina, this.tamanho, this.pacienteId).subscribe({
-      next: (resposta) => {
-        this.dispensacoes = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.toast.erro(textoErro(e));
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.dispensacoes.carregar();
   }
 
   // Os lotes são da unidade: trocar esvazia os itens
@@ -120,8 +92,7 @@ export class DispensacaoComponent implements OnInit {
     this.receita = this.receitaVazia();
     this.observacao = '';
     this.mudarItens([]);
-    this.pagina = 0;
-    this.carregar();
+    this.dispensacoes.ir(0);
   }
 
   // Entrega o que ainda falta; o farmacêutico pode trocar o lote e diminuir a quantidade
@@ -271,7 +242,7 @@ export class DispensacaoComponent implements OnInit {
         this.salvandoEstorno = false;
         this.estornando = null;
         this.conferirRetiradas();
-        this.carregar();
+        this.dispensacoes.carregar();
         this.receitasHospital()?.carregar();
       },
       error: (e: HttpErrorResponse) => {

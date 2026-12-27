@@ -1,10 +1,8 @@
-import { Component, OnDestroy, OnInit, inject, output } from '@angular/core';
+import { Component, OnInit, inject, output } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
-import { Subscription } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
-import { textoErro } from '../../../../../util/erros';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { acompanharHora } from '../../../../../util/relogio';
 import { PedidoAmbulancia } from '../../../../model/transporte';
 import { necessidades } from '../../../viagem/util/pedido';
@@ -16,21 +14,15 @@ import { PedidoAmbulanciaService } from './pedido-ambulancia.service';
   imports: [DatePipe, NgFor, NgIf, PaginacaoComponent],
   templateUrl: './pedidos-hospital.component.html',
 })
-export class PedidosHospitalComponent implements OnInit, OnDestroy {
+export class PedidosHospitalComponent implements OnInit {
   private pedidoService = inject(PedidoAmbulanciaService);
 
   agendar = output<PedidoAmbulancia>();
   // Id da viagem que o hospital não precisa mais
   cancelarViagem = output<number>();
 
-  pedidos: PedidoAmbulancia[] = [];
-  pagina = 0;
-  tamanho = 5;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  erro = '';
+  pedidos = new ListaPaginada<PedidoAmbulancia>((pagina, tamanho) => this.pedidoService.listar(pagina, tamanho), 5);
   necessidades = necessidades;
-  private consulta?: Subscription;
 
   constructor() {
     acompanharHora(() => this.carregar());
@@ -40,29 +32,8 @@ export class PedidosHospitalComponent implements OnInit, OnDestroy {
     this.carregar();
   }
 
-  ngOnDestroy(): void {
-    this.consulta?.unsubscribe();
-  }
-
   carregar(): void {
-    this.consulta?.unsubscribe();
-    this.consulta = this.pedidoService.listar(this.pagina, this.tamanho).subscribe({
-      next: (r) => {
-        this.pedidos = r.content;
-        this.totalPaginas = r.page.totalPages;
-        this.totalRegistros = r.page.totalElements;
-        this.erro = '';
-        if (!this.pedidos.length && this.pagina > 0) {
-          this.irParaPagina(Math.max(0, this.totalPaginas - 1));
-        }
-      },
-      error: (e: HttpErrorResponse) => (this.erro = textoErro(e)),
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.pedidos.carregar();
   }
 
   ha(p: PedidoAmbulancia): string {

@@ -8,6 +8,7 @@ import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { cnpjValido, formatarCnpj, formatarTelefone, preenchido } from '../../../util/validacoes';
 import { FornecedorService } from './fornecedor.service';
 import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
@@ -26,54 +27,18 @@ export class FornecedorComponent implements OnInit {
   formatarCnpj = formatarCnpj;
   formatarTelefone = formatarTelefone;
 
-  fornecedores: Fornecedor[] = [];
+  fornecedores = new ListaPaginada<Fornecedor>((pagina, tamanho) =>
+    this.fornecedorService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   novoFornecedor: Fornecedor = this.fornecedorVazio();
   editandoId: number | null = null;
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
   salvando = false;
   campos: CamposComErro = {};
 
   busca = '';
-  private esperaBusca?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  // Espera o usuário parar de digitar e volta para a primeira página
-  buscar(): void {
-    clearTimeout(this.esperaBusca);
-    this.esperaBusca = setTimeout(() => {
-      this.pagina = 0;
-      this.carregar();
-    }, 300);
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.fornecedorService.listar(this.pagina, this.tamanho, this.busca).subscribe({
-      next: (resposta) => {
-        this.fornecedores = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.fornecedores.carregar();
   }
 
   // Só marca o CNPJ como inválido depois que o usuário digitou algo
@@ -117,7 +82,7 @@ export class FornecedorComponent implements OnInit {
         this.toast.sucesso(this.editandoId !== null ? 'Fornecedor atualizado.' : 'Fornecedor cadastrado.');
         this.salvando = false;
         this.novoFornecedorForm();
-        this.carregar();
+        this.fornecedores.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
@@ -152,7 +117,7 @@ export class FornecedorComponent implements OnInit {
     this.fornecedorService.inativar(fornecedor.id!).subscribe({
       next: () => {
         this.toast.sucesso(`${fornecedor.razaoSocial} inativado.`);
-        this.carregar();
+        this.fornecedores.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -163,7 +128,7 @@ export class FornecedorComponent implements OnInit {
     this.fornecedorService.atualizar(fornecedor.id!, { ...fornecedor, ativo: true }).subscribe({
       next: () => {
         this.toast.sucesso(`${fornecedor.razaoSocial} reativado.`);
-        this.carregar();
+        this.fornecedores.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -176,7 +141,7 @@ export class FornecedorComponent implements OnInit {
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
     if (alteradoPorOutro(e)) {
-      this.carregar();
+      this.fornecedores.carregar();
     }
   }
 }

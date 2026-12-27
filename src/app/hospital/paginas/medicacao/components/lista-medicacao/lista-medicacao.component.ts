@@ -1,12 +1,11 @@
 import { Component, DestroyRef, OnInit, TemplateRef, inject, input, output } from '@angular/core';
 import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription, interval } from 'rxjs';
+import { interval } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
-import { textoErro } from '../../../../../util/erros';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { STATUS_MEDICACAO, descricaoVia } from '../../../../constantes/medicacao';
 import { Medicacao } from '../../../../model/medicacao';
 import { horaOuDia } from '../../../../util/tempo';
@@ -31,13 +30,8 @@ export class ListaMedicacaoComponent implements OnInit {
   acoes = input<TemplateRef<{ $implicit: Medicacao }>>();
   atualizada = output<number>();
 
-  itens: Medicacao[] = [];
-  pagina = 0;
-  tamanho = 10;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  carregando = true;
-  erro = '';
+  lista = new ListaPaginada<Medicacao>((pagina, tamanho) =>
+    this.medicacaoService.listar(pagina, tamanho, this.filtro()), 10, { aoCarregar: () => this.atualizada.emit(this.lista.totalRegistros) });
 
   horaOuDia = horaOuDia;
   // A atualização automática não recria a linha: o botão em uso não perde o clique nem o foco
@@ -45,40 +39,13 @@ export class ListaMedicacaoComponent implements OnInit {
   descricaoVia = descricaoVia;
   status = (valor: string) => STATUS_MEDICACAO.find((s) => s.valor === valor);
 
-  private busca?: Subscription;
-
   ngOnInit(): void {
     this.carregar();
     interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
-    this.destroyRef.onDestroy(() => this.busca?.unsubscribe());
   }
 
   carregar(): void {
-    this.busca?.unsubscribe();
-    this.busca = this.medicacaoService.listar(this.pagina, this.tamanho, this.filtro()).subscribe({
-      next: (resposta) => {
-        this.itens = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-        this.erro = '';
-        // A última página esvaziou enquanto a pessoa estava nela
-        if (this.itens.length === 0 && this.pagina > 0) {
-          this.irParaPagina(Math.max(0, this.totalPaginas - 1));
-          return;
-        }
-        this.atualizada.emit(this.totalRegistros);
-      },
-      error: (e: HttpErrorResponse) => {
-        this.erro = textoErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.lista.carregar();
   }
 
   colunas(): number {

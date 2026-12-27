@@ -103,7 +103,7 @@
     <div class="input-group">
       <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
       <input id="busca" type="search" class="form-control" placeholder="Buscar por nome ou login" [(ngModel)]="busca"
-        (ngModelChange)="buscar()">
+        (ngModelChange)="usuarios.pesquisar()">
     </div>
   </div>
 </div>
@@ -124,7 +124,7 @@
 
     <tbody>
 
-      <tr *ngFor="let usuario of usuarios">
+      <tr *ngFor="let usuario of usuarios.itens">
         <td>{{ usuario.nome }}</td>
         <td>{{ usuario.login }}</td>
         <td>{{ descricaoPerfis(usuario.perfis) }}</td>
@@ -156,9 +156,9 @@
         </td>
       </tr>
 
-      <tr *ngIf="usuarios.length === 0">
+      <tr *ngIf="usuarios.itens.length === 0">
         <td colspan="5" class="text-center">
-          {{ carregando ? 'Carregando...' : 'Nenhum usuário cadastrado' }}
+          {{ usuarios.carregando ? 'Carregando...' : 'Nenhum usuário cadastrado' }}
         </td>
       </tr>
 
@@ -168,5 +168,5 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="usuários" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="usuarios.pagina" [totalPaginas]="usuarios.totalPaginas" [totalRegistros]="usuarios.totalRegistros"
+  descricao="usuários" (mudarPagina)="usuarios.ir($event)"></app-paginacao>

@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, OnInit, inject, input, output } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { textoErro } from '../../../../../util/erros';
 import { ItemLeito } from '../../../../model/internacao';
 import { InternacaoService } from '../../internacao.service';
@@ -10,12 +11,11 @@ import { InternacaoService } from '../../internacao.service';
 // Janela com os leitos livres, para internar ou trocar
 @Component({
   selector: 'app-escolher-leito',
-  imports: [FormsModule, NgFor, NgIf],
+  imports: [FormsModule, JanelaComponent, NgFor, NgIf],
   templateUrl: './escolher-leito.component.html',
 })
 export class EscolherLeitoComponent implements OnInit {
   private internacaoService = inject(InternacaoService);
-  private injector = inject(Injector);
 
   internacaoId = input.required<number>();
   paciente = input.required<string>();
@@ -30,10 +30,8 @@ export class EscolherLeitoComponent implements OnInit {
   salvando = false;
   erro = '';
 
-  private janela = viewChild.required<ElementRef<HTMLElement>>('janela');
 
   ngOnInit(): void {
-    afterNextRender(() => this.janela().nativeElement.focus(), { injector: this.injector });
     this.carregar();
   }
 
@@ -68,7 +66,6 @@ export class EscolherLeitoComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

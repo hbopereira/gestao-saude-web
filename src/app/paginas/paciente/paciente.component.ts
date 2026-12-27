@@ -11,6 +11,7 @@ import { MascaraDirective } from '../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../templates/toast/toast.service';
+import { ListaPaginada } from '../../util/lista-paginada';
 import { cnsValido, cpfValido, formatarCns, formatarCpf, formatarTelefone, hoje, preenchido } from '../../util/validacoes';
 import { DadosSusComponent } from './components/dados-sus/dados-sus.component';
 import { PacienteService } from './paciente.service';
@@ -34,55 +35,19 @@ export class PacienteComponent implements OnInit {
   formatarCns = formatarCns;
   hoje = hoje();
 
-  pacientes: ItemPaciente[] = [];
+  pacientes = new ListaPaginada<ItemPaciente>((pagina, tamanho) =>
+    this.pacienteService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   private abrindo?: Subscription;
   novoPaciente: Paciente = this.pacienteVazio();
   editandoId: number | null = null;
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
   salvando = false;
   campos: CamposComErro = {};
 
   busca = '';
-  private esperaBusca?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  // Espera o usuário parar de digitar e volta para a primeira página
-  buscar(): void {
-    clearTimeout(this.esperaBusca);
-    this.esperaBusca = setTimeout(() => {
-      this.pagina = 0;
-      this.carregar();
-    }, 300);
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.pacienteService.listar(this.pagina, this.tamanho, this.busca).subscribe({
-      next: (resposta) => {
-        this.pacientes = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.pacientes.carregar();
   }
 
   // Só marca o documento como inválido depois que o usuário digitou algo
@@ -130,7 +95,7 @@ export class PacienteComponent implements OnInit {
         this.toast.sucesso(this.editandoId !== null ? 'Paciente atualizado.' : 'Paciente cadastrado.');
         this.salvando = false;
         this.novoPacienteForm();
-        this.carregar();
+        this.pacientes.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
@@ -177,7 +142,7 @@ export class PacienteComponent implements OnInit {
     this.pacienteService.inativar(paciente.id).subscribe({
       next: () => {
         this.toast.sucesso(`${paciente.nome} inativado.`);
-        this.carregar();
+        this.pacientes.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -190,7 +155,7 @@ export class PacienteComponent implements OnInit {
     ).subscribe({
       next: () => {
         this.toast.sucesso(`${paciente.nome} reativado.`);
-        this.carregar();
+        this.pacientes.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -206,7 +171,7 @@ export class PacienteComponent implements OnInit {
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
     if (alteradoPorOutro(e)) {
-      this.carregar();
+      this.pacientes.carregar();
     }
   }
 }

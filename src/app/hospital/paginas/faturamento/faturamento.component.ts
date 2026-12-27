@@ -15,7 +15,7 @@ import { hoje } from '../../../util/validacoes';
 import { situacoesAih } from '../../constantes/faturamento';
 import { ItemAih, ProcedimentoResumo, ResumoMes } from '../../model/faturamento';
 import { enviarAte, formatarProcedimento, prazoAcabando } from '../../util/faturamento';
-import { ListaPaginada } from '../../util/lista-paginada';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { PendenciasComponent } from './components/pendencias/pendencias.component';
 import { FaturamentoService } from './faturamento.service';
 
@@ -57,7 +57,6 @@ export class FaturamentoComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.busca?.unsubscribe();
-    this.aihs.parar();
   }
 
   mudarMes(mes: string): void {
@@ -65,7 +64,6 @@ export class FaturamentoComponent implements OnInit, OnDestroy {
     sessionStorage.setItem(CHAVE_MES, mes);
     this.resumo = null;
     this.carregarResumo();
-    this.aihs.carregando = true;
     this.aihs.itens = [];
     this.aihs.ir(0);
   }

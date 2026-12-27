@@ -10,7 +10,7 @@ import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
 import { Leito } from '../../../../model/internacao';
-import { ListaPaginada } from '../../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { ConfiguracaoInternacaoService } from '../../configuracao-internacao.service';
 
 @Component({

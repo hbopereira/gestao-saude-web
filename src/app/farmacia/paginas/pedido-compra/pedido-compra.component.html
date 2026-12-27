@@ -129,14 +129,14 @@
 <div class="row g-3 mb-3">
   <div class="col-md-3">
     <label class="form-label" for="filtroSituacao">Mostrar</label>
-    <select id="filtroSituacao" class="form-select" [(ngModel)]="emAberto" (ngModelChange)="irParaPagina(0)">
+    <select id="filtroSituacao" class="form-select" [(ngModel)]="emAberto" (ngModelChange)="pedidos.ir(0)">
       <option [ngValue]="true">Falta receber</option>
       <option [ngValue]="false">Todos</option>
     </select>
   </div>
   <div class="col-md-6">
     <label class="form-label" for="filtroFornecedor">Fornecedor</label>
-    <app-busca-select inputId="filtroFornecedor" [(ngModel)]="filtroFornecedorId" (ngModelChange)="irParaPagina(0)"
+    <app-busca-select inputId="filtroFornecedor" [(ngModel)]="filtroFornecedorId" (ngModelChange)="pedidos.ir(0)"
       [buscar]="buscarTodosFornecedores" [rotulo]="rotuloFornecedor" placeholder="Todos"></app-busca-select>
   </div>
 </div>
@@ -158,7 +158,7 @@
 
     <tbody>
 
-      <tr *ngFor="let p of pedidos">
+      <tr *ngFor="let p of pedidos.itens">
         <td>{{ p.id }}</td>
         <td>
           <span class="text-nowrap">{{ p.dataPedido | date:'dd/MM/yyyy' }}</span>
@@ -199,8 +199,8 @@
         </td>
       </tr>
 
-      <tr *ngIf="pedidos.length === 0">
-        <td colspan="6" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhum pedido encontrado' }}</td>
+      <tr *ngIf="pedidos.itens.length === 0">
+        <td colspan="6" class="text-center">{{ pedidos.carregando ? 'Carregando...' : 'Nenhum pedido encontrado' }}</td>
       </tr>
 
     </tbody>
@@ -208,8 +208,8 @@
   </table>
 </div>
 
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="pedidos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="pedidos.pagina" [totalPaginas]="pedidos.totalPaginas" [totalRegistros]="pedidos.totalRegistros"
+  descricao="pedidos" (mudarPagina)="pedidos.ir($event)"></app-paginacao>
 </ng-template>
 
 <!-- ENCERRAMENTO -->

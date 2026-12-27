@@ -12,7 +12,7 @@ import { ToastService } from '../../../templates/toast/toast.service';
 import { textoErro } from '../../../util/erros';
 import { ontem } from '../../../util/validacoes';
 import { InternadoVisita, RegrasVisita, Visita } from '../../model/visita';
-import { ListaPaginada } from '../../util/lista-paginada';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { horaOuDia, idade } from '../../util/tempo';
 import { direitoAcompanhante } from '../../util/visita';
 import { AvisoVisitasComponent } from './components/aviso-visitas/aviso-visitas.component';
@@ -69,7 +69,6 @@ export class VisitaComponent implements OnInit {
     });
     this.carregar();
     interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
-    this.destroyRef.onDestroy(() => [this.internados, this.presentes, this.sairam].forEach((lista) => lista.parar()));
   }
 
   // Quem está no hospital é sempre buscado, para o total da aba

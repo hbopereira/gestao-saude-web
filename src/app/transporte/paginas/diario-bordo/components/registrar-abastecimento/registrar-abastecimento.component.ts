@@ -1,8 +1,9 @@
-import { Component, HostListener, inject, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
 import { textoErro } from '../../../../../util/erros';
 import { agora } from '../../../../../util/validacoes';
@@ -14,7 +15,7 @@ import { DiarioBordoService } from '../../diario-bordo.service';
 // Para quando o motorista não registrou pelo celular
 @Component({
   selector: 'app-registrar-abastecimento',
-  imports: [BuscaSelectComponent, FormsModule, NgIf],
+  imports: [BuscaSelectComponent, FormsModule, JanelaComponent, NgIf],
   templateUrl: './registrar-abastecimento.component.html',
 })
 export class RegistrarAbastecimentoComponent {
@@ -56,7 +57,6 @@ export class RegistrarAbastecimentoComponent {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechado.emit();

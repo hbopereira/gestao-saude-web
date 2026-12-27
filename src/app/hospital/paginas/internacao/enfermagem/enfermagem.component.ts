@@ -14,7 +14,7 @@ import { descricaoVia } from '../../../constantes/medicacao';
 import { Prescricao, Tarefa } from '../../../model/internacao';
 import { ParaAplicar } from '../../../model/medicacao';
 import { podeAplicar, prazoTarefa, textoPrescricao } from '../../../util/internacao';
-import { ListaPaginada } from '../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../util/lista-paginada';
 import { horaOuDia } from '../../../util/tempo';
 import { AplicarMedicacaoComponent } from '../../medicacao/components/aplicar-medicacao/aplicar-medicacao.component';
 import { MedicacaoService } from '../../medicacao/medicacao.service';
@@ -56,10 +56,6 @@ export class EnfermagemComponent implements OnInit {
   ngOnInit(): void {
     this.carregar();
     interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
-    this.destroyRef.onDestroy(() => {
-      this.tarefas.parar();
-      this.sePrecisar.parar();
-    });
   }
 
   carregar(): void {

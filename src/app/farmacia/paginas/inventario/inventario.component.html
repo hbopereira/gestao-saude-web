@@ -53,7 +53,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let i of inventarios">
+        <tr *ngFor="let i of inventarios.itens">
           <td>{{ i.id }}</td>
           <td>{{ i.unidadeSaude.nome }}</td>
           <td>
@@ -74,15 +74,15 @@
             </button>
           </td>
         </tr>
-        <tr *ngIf="inventarios.length === 0">
-          <td colspan="6" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhum inventário' }}</td>
+        <tr *ngIf="inventarios.itens.length === 0">
+          <td colspan="6" class="text-center">{{ inventarios.carregando ? 'Carregando...' : 'Nenhum inventário' }}</td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-    descricao="inventários" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+  <app-paginacao [pagina]="inventarios.pagina" [totalPaginas]="inventarios.totalPaginas" [totalRegistros]="inventarios.totalRegistros"
+    descricao="inventários" (mudarPagina)="inventarios.ir($event)"></app-paginacao>
 </ng-container>
 
 <!-- CONTAGEM -->
@@ -161,11 +161,11 @@
   <div class="row g-3 mb-3">
     <div class="col-md-6">
       <label class="form-label" for="busca">Produto ou lote</label>
-      <input id="busca" type="search" class="form-control" [(ngModel)]="busca" (ngModelChange)="buscar()">
+      <input id="busca" type="search" class="form-control" [(ngModel)]="busca" (ngModelChange)="lotes.pesquisar()">
     </div>
     <div class="col-md-3">
       <label class="form-label" for="situacao">Mostrar</label>
-      <select id="situacao" class="form-select" [(ngModel)]="situacao" (ngModelChange)="carregarItens(0)">
+      <select id="situacao" class="form-select" [(ngModel)]="situacao" (ngModelChange)="lotes.ir(0)">
         <option value="">Todos</option>
         <option value="A_CONTAR">A contar</option>
         <option value="CONTADO">Contados</option>
@@ -187,7 +187,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let item of itens">
+        <tr *ngFor="let item of lotes.itens">
           <td>{{ nomeProduto(item.lote.produto) }}</td>
           <td>{{ item.lote.numero }}</td>
           <td>{{ item.lote.validade | date:'dd/MM/yyyy' }}</td>
@@ -204,8 +204,8 @@
             {{ (item.diferenca ?? 0) > 0 ? '+' : '' }}{{ item.diferenca | number }}
           </td>
         </tr>
-        <tr *ngIf="itens.length === 0">
-          <td colspan="6" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhum lote encontrado' }}</td>
+        <tr *ngIf="lotes.itens.length === 0">
+          <td colspan="6" class="text-center">{{ lotes.carregando ? 'Carregando...' : 'Nenhum lote encontrado' }}</td>
         </tr>
       </tbody>
     </table>
@@ -215,8 +215,8 @@
     Digite logo após contar: a diferença é calculada com o saldo daquele momento.
   </p>
 
-  <app-paginacao [pagina]="paginaItens" [totalPaginas]="totalPaginasItens" [totalRegistros]="totalItens"
-    descricao="lotes" (mudarPagina)="mudarPaginaItens($event)"></app-paginacao>
+  <app-paginacao [pagina]="lotes.pagina" [totalPaginas]="lotes.totalPaginas" [totalRegistros]="lotes.totalRegistros"
+    descricao="lotes" (mudarPagina)="mudarPagina($event)"></app-paginacao>
 </ng-container>
 
 <ng-template #situacaoInventario let-i>

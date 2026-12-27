@@ -117,7 +117,7 @@
     <div class="input-group">
       <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
       <input id="busca" type="search" class="form-control" placeholder="Buscar por nome, princípio ativo ou concentração" [(ngModel)]="busca"
-        (ngModelChange)="buscar()">
+        (ngModelChange)="produtos.pesquisar()">
     </div>
   </div>
 </div>
@@ -140,7 +140,7 @@
 
     <tbody>
 
-      <tr *ngFor="let produto of produtos">
+      <tr *ngFor="let produto of produtos.itens">
         <td>
           {{ produto.nome }} {{ produto.concentracao }}
           <span class="badge text-bg-dark" *ngIf="produto.listaControle" title="Medicamento controlado">{{ produto.listaControle }}</span>
@@ -175,9 +175,9 @@
         </td>
       </tr>
 
-      <tr *ngIf="produtos.length === 0">
+      <tr *ngIf="produtos.itens.length === 0">
         <td colspan="7" class="text-center">
-          {{ carregando ? 'Carregando...' : 'Nenhum produto cadastrado' }}
+          {{ produtos.carregando ? 'Carregando...' : 'Nenhum produto cadastrado' }}
         </td>
       </tr>
 
@@ -187,5 +187,5 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="produtos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="produtos.pagina" [totalPaginas]="produtos.totalPaginas" [totalRegistros]="produtos.totalRegistros"
+  descricao="produtos" (mudarPagina)="produtos.ir($event)"></app-paginacao>

@@ -93,10 +93,10 @@ describe('NotaFiscalComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('7 de Gaze, lote A1');
     expect(fixture.nativeElement.textContent).toContain('Página 1 de 2');
-    component.irParaPaginaItens(1);
+    component.itensAbertos.ir(1);
     http.expectOne('/api/notas-fiscais/5/itens?page=1&size=20').flush(
       { content: [], page: { size: 20, number: 1, totalElements: 21, totalPages: 2 } });
-    expect(component.paginaItens).toBe(1);
+    expect(component.itensAbertos.pagina).toBe(1);
     component.alternarItens(NOTA as never);
     expect(component.abertaId).toBeNull();
   });

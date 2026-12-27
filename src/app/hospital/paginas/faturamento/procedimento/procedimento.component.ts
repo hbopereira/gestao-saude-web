@@ -14,7 +14,7 @@ import { preenchido } from '../../../../util/validacoes';
 import { registrosSus } from '../../../constantes/faturamento';
 import { Procedimento, Registro } from '../../../model/faturamento';
 import { formatarProcedimento } from '../../../util/faturamento';
-import { ListaPaginada } from '../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../util/lista-paginada';
 import { FaturamentoService } from '../faturamento.service';
 
 // Só os procedimentos que o hospital usa, copiados da tabela do SUS

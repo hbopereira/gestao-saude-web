@@ -75,7 +75,7 @@
 
     <tbody>
 
-      <tr *ngFor="let t of transferencias">
+      <tr *ngFor="let t of transferencias.itens">
         <td>
           <span class="text-nowrap">{{ t.dataEnvio | date:'dd/MM/yyyy HH:mm' }}</span>
           <div class="small text-muted">{{ t.enviadaPor.nome }}</div>
@@ -115,8 +115,8 @@
         </td>
       </tr>
 
-      <tr *ngIf="transferencias.length === 0">
-        <td colspan="6" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhuma transferência encontrada' }}</td>
+      <tr *ngIf="transferencias.itens.length === 0">
+        <td colspan="6" class="text-center">{{ transferencias.carregando ? 'Carregando...' : 'Nenhuma transferência encontrada' }}</td>
       </tr>
 
     </tbody>
@@ -125,7 +125,7 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
+<app-paginacao [pagina]="transferencias.pagina" [totalPaginas]="transferencias.totalPaginas" [totalRegistros]="transferencias.totalRegistros"
   descricao="transferências" (mudarPagina)="irParaPagina($event)"></app-paginacao>
 
 <!-- CANCELAMENTO -->

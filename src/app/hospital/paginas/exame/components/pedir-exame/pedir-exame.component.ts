@@ -1,9 +1,10 @@
-import { Component, ElementRef, HostListener, Injector, OnDestroy, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, OnDestroy, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
@@ -12,7 +13,7 @@ import { ExameService } from '../../exame.service';
 // Janela do médico: escolhe um ou mais exames da lista do hospital, ou digita outro
 @Component({
   selector: 'app-pedir-exame',
-  imports: [FormsModule, NgFor, NgIf],
+  imports: [FormsModule, JanelaComponent, NgFor, NgIf],
   templateUrl: './pedir-exame.component.html',
 })
 export class PedirExameComponent implements OnInit, OnDestroy {
@@ -109,7 +110,6 @@ export class PedirExameComponent implements OnInit, OnDestroy {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

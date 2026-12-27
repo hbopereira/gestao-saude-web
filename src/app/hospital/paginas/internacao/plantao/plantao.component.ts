@@ -11,7 +11,7 @@ import { TabelaCartoesDirective } from '../../../../templates/tabela-cartoes/tab
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';
 import { Plantao, ResumoPlantao } from '../../../model/internacao';
-import { ListaPaginada } from '../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../util/lista-paginada';
 import { horaOuDia } from '../../../util/tempo';
 import { InternacaoService } from '../internacao.service';
 

@@ -1,7 +1,8 @@
-import { Component, ElementRef, HostListener, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, inject, input, output, viewChild } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { textoErro } from '../../../../../util/erros';
 import { FichaAtendimento, ItemFila } from '../../../../model/atendimento';
 import { AtendimentoService } from '../../atendimento.service';
@@ -9,7 +10,7 @@ import { AtendimentoService } from '../../atendimento.service';
 // Confirma antes de passar para este médico o paciente que está com outro
 @Component({
   selector: 'app-assumir',
-  imports: [NgIf],
+  imports: [JanelaComponent, NgIf],
   templateUrl: './assumir.component.html',
 })
 export class AssumirComponent {
@@ -42,7 +43,6 @@ export class AssumirComponent {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechado.emit();

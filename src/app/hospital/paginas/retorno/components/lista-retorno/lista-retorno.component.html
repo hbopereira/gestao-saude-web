@@ -1,5 +1,5 @@
-<div class="alert alert-danger" role="alert" *ngIf="erro">
-  {{ erro }}
+<div class="alert alert-danger" role="alert" *ngIf="lista.erro">
+  {{ lista.erro }}
   <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="carregar()">Tentar de novo</button>
 </div>
 
@@ -24,7 +24,7 @@
     </thead>
 
     <tbody>
-      <tr *ngFor="let r of itens">
+      <tr *ngFor="let r of lista.itens">
         <td>
           <span class="fw-semibold">{{ r.pacienteNome }}</span>
           <div class="small fw-normal">
@@ -52,9 +52,9 @@
         </td>
       </tr>
 
-      <tr *ngIf="itens.length === 0">
+      <tr *ngIf="lista.itens.length === 0">
         <td [attr.colspan]="concluidos ? 4 : 5" class="text-center">
-          {{ carregando ? 'Carregando...' : concluidos ? 'Nada registrado ainda' : 'Ninguém para acompanhar' }}
+          {{ lista.carregando ? 'Carregando...' : concluidos ? 'Nada registrado ainda' : 'Ninguém para acompanhar' }}
         </td>
       </tr>
     </tbody>
@@ -62,8 +62,8 @@
   </table>
 </div>
 
-<app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="pacientes" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao *ngIf="lista.totalPaginas > 1" [pagina]="lista.pagina" [totalPaginas]="lista.totalPaginas" [totalRegistros]="lista.totalRegistros"
+  descricao="pacientes" (mudarPagina)="lista.ir($event)"></app-paginacao>
 
 <app-registrar-retorno *ngIf="registrando as r" [retorno]="r" [local]="local()" (registrado)="registrando = null; carregar()"
   (fechado)="registrando = null"></app-registrar-retorno>

@@ -21,23 +21,23 @@
 <div class="row g-3 mb-3">
   <div class="col-md-6 col-xl-3">
     <label class="form-label" for="filtroSituacao">Mostrar</label>
-    <select id="filtroSituacao" class="form-select" [(ngModel)]="filtro.emAberto" (ngModelChange)="irParaPagina(0)">
+    <select id="filtroSituacao" class="form-select" [(ngModel)]="filtro.emAberto" (ngModelChange)="viagens.ir(0)">
       <option [ngValue]="false">Todas</option>
       <option [ngValue]="true">Agendadas e em viagem</option>
     </select>
   </div>
   <div class="col-md-6 col-xl-5">
     <label class="form-label" for="filtroVeiculo">Veículo</label>
-    <app-busca-select inputId="filtroVeiculo" [(ngModel)]="filtro.veiculoId" (ngModelChange)="irParaPagina(0)"
+    <app-busca-select inputId="filtroVeiculo" [(ngModel)]="filtro.veiculoId" (ngModelChange)="viagens.ir(0)"
       [buscar]="buscarTodosVeiculos" [rotulo]="rotuloVeiculo" placeholder="Todos"></app-busca-select>
   </div>
   <div class="col-6 col-xl-2">
     <label class="form-label" for="filtroInicio">De</label>
-    <input id="filtroInicio" type="date" class="form-control" [(ngModel)]="filtro.inicio" (ngModelChange)="irParaPagina(0)">
+    <input id="filtroInicio" type="date" class="form-control" [(ngModel)]="filtro.inicio" (ngModelChange)="viagens.ir(0)">
   </div>
   <div class="col-6 col-xl-2">
     <label class="form-label" for="filtroFim">Até</label>
-    <input id="filtroFim" type="date" class="form-control" [(ngModel)]="filtro.fim" (ngModelChange)="irParaPagina(0)">
+    <input id="filtroFim" type="date" class="form-control" [(ngModel)]="filtro.fim" (ngModelChange)="viagens.ir(0)">
   </div>
 </div>
 
@@ -57,7 +57,7 @@
 
     <tbody>
 
-      <tr *ngFor="let v of viagens">
+      <tr *ngFor="let v of viagens.itens">
         <td class="text-nowrap">
           {{ v.saidaPrevista | date:'dd/MM/yyyy HH:mm' }}
           <div class="small text-muted">até {{ v.retornoPrevisto | date:'dd/MM/yyyy HH:mm' }}</div>
@@ -96,8 +96,8 @@
         </td>
       </tr>
 
-      <tr *ngIf="viagens.length === 0">
-        <td colspan="5" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhuma viagem encontrada' }}</td>
+      <tr *ngIf="viagens.itens.length === 0">
+        <td colspan="5" class="text-center">{{ viagens.carregando ? 'Carregando...' : 'Nenhuma viagem encontrada' }}</td>
       </tr>
 
     </tbody>
@@ -105,6 +105,6 @@
   </table>
 </div>
 
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="viagens" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="viagens.pagina" [totalPaginas]="viagens.totalPaginas" [totalRegistros]="viagens.totalRegistros"
+  descricao="viagens" (mudarPagina)="viagens.ir($event)"></app-paginacao>
 </div>

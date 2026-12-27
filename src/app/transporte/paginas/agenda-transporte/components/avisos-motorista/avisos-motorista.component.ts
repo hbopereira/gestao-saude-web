@@ -1,11 +1,11 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subscription } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { acompanharHora } from '../../../../../util/relogio';
 import { formatarPlaca, hoje } from '../../../../../util/validacoes';
 import { AvisoViagem } from '../../../../model/minhas-viagens';
@@ -17,19 +17,13 @@ import { AvisoViagemService } from './aviso-viagem.service';
   imports: [DatePipe, NgFor, NgIf, PaginacaoComponent],
   templateUrl: './avisos-motorista.component.html',
 })
-export class AvisosMotoristaComponent implements OnInit, OnDestroy {
+export class AvisosMotoristaComponent implements OnInit {
   private service = inject(AvisoViagemService);
   private toast = inject(ToastService);
 
-  avisos: AvisoViagem[] = [];
-  pagina = 0;
-  tamanho = 5;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  erro = '';
+  avisos = new ListaPaginada<AvisoViagem>((pagina, tamanho) => this.service.listar(pagina, tamanho), 5);
   salvando = new Set<number>();
   formatarPlaca = formatarPlaca;
-  private consulta?: Subscription;
 
   constructor() {
     acompanharHora(() => this.carregar());
@@ -39,29 +33,8 @@ export class AvisosMotoristaComponent implements OnInit, OnDestroy {
     this.carregar();
   }
 
-  ngOnDestroy(): void {
-    this.consulta?.unsubscribe();
-  }
-
   carregar(): void {
-    this.consulta?.unsubscribe();
-    this.consulta = this.service.listar(this.pagina, this.tamanho).subscribe({
-      next: (r) => {
-        this.avisos = r.content;
-        this.totalPaginas = r.page.totalPages;
-        this.totalRegistros = r.page.totalElements;
-        this.erro = '';
-        if (!this.avisos.length && this.pagina > 0) {
-          this.irParaPagina(Math.max(0, this.totalPaginas - 1));
-        }
-      },
-      error: (e: HttpErrorResponse) => (this.erro = textoErro(e)),
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.avisos.carregar();
   }
 
   ciente(aviso: AvisoViagem): void {
@@ -69,7 +42,7 @@ export class AvisosMotoristaComponent implements OnInit, OnDestroy {
     this.service.ciente(aviso.id).subscribe({
       next: () => {
         this.salvando.delete(aviso.id);
-        this.avisos = this.avisos.filter((a) => a.id !== aviso.id);
+        this.avisos.itens = this.avisos.itens.filter((a) => a.id !== aviso.id);
         this.carregar();
       },
       error: (e: HttpErrorResponse) => {

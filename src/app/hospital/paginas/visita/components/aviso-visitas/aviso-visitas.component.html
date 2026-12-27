@@ -1,21 +1,11 @@
-<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloAviso">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="tituloAviso">Aviso para a recepção</h5>
-        <button type="button" class="btn-close" aria-label="Fechar" [disabled]="salvando" (click)="fechar()"></button>
-      </div>
-      <div class="modal-body">
-        <label class="form-label" for="avisoVisitas">Sobre as visitas de {{ internado().pacienteNome }}</label>
-        <input #campo id="avisoVisitas" type="text" class="form-control" maxlength="200" autocomplete="off" placeholder="Só com máscara" [(ngModel)]="aviso">
-        <div class="form-text">A recepção lê este texto: não escreva o diagnóstico. Para tirar o aviso, apague e salve.</div>
-      </div>
-      <div class="modal-footer">
-        <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
-        <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
-        <button type="button" class="btn btn-primary" [disabled]="!mudou()" (click)="salvar()">{{ salvando ? 'Aguarde...' : 'Salvar aviso' }}</button>
-      </div>
-    </div>
+<app-janela titulo="Aviso para a recepção" [rolagem]="false" [salvando]="salvando" (fechada)="fechar()">
+  <label class="form-label" for="avisoVisitas">Sobre as visitas de {{ internado().pacienteNome }}</label>
+  <input #campo id="avisoVisitas" type="text" class="form-control" maxlength="200" autocomplete="off" placeholder="Só com máscara" [(ngModel)]="aviso">
+  <div class="form-text">A recepção lê este texto: não escreva o diagnóstico. Para tirar o aviso, apague e salve.</div>
+
+  <div class="modal-footer">
+    <div class="alert alert-danger py-2 w-100 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="salvando" (click)="fechar()">Voltar</button>
+    <button type="button" class="btn btn-primary" [disabled]="!mudou()" (click)="salvar()">{{ salvando ? 'Aguarde...' : 'Salvar aviso' }}</button>
   </div>
-</div>
-<div class="modal-backdrop show"></div>
+</app-janela>

@@ -1,13 +1,13 @@
-<div class="alert alert-danger py-2" role="alert" *ngIf="erro">Pedidos do hospital: {{ erro }}</div>
+<div class="alert alert-danger py-2" role="alert" *ngIf="pedidos.erro">Pedidos do hospital: {{ pedidos.erro }}</div>
 
-<div class="card border-danger mb-3" *ngIf="pedidos.length">
+<div class="card border-danger mb-3" *ngIf="pedidos.itens.length">
   <div class="card-body">
     <h6 class="card-title" role="status">
       <i class="bi bi-hospital" aria-hidden="true"></i>
-      {{ totalRegistros === 1 ? '1 pedido do hospital para resolver' : totalRegistros + ' pedidos do hospital para resolver' }}
+      {{ pedidos.totalRegistros === 1 ? '1 pedido do hospital para resolver' : pedidos.totalRegistros + ' pedidos do hospital para resolver' }}
     </h6>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 border-top py-2" *ngFor="let p of pedidos">
+    <div class="d-flex flex-wrap align-items-center gap-2 border-top py-2" *ngFor="let p of pedidos.itens">
       <div class="me-auto">
         <strong>{{ p.pacienteNome }}</strong>{{ p.acompanhante ? ' e acompanhante' : '' }}, para {{ p.destino }}
         <span class="badge text-bg-danger" *ngIf="p.urgente && !p.canceladoEm">Urgente</span>
@@ -25,7 +25,7 @@
         [attr.aria-label]="'Cancelar a viagem de ' + p.pacienteNome">Cancelar viagem</button>
     </div>
 
-    <app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-      descricao="pedidos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+    <app-paginacao *ngIf="pedidos.totalPaginas > 1" [pagina]="pedidos.pagina" [totalPaginas]="pedidos.totalPaginas" [totalRegistros]="pedidos.totalRegistros"
+      descricao="pedidos" (mudarPagina)="pedidos.ir($event)"></app-paginacao>
   </div>
 </div>

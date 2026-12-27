@@ -10,6 +10,7 @@ import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { formatarPlaca, inteiroPositivo, placaValida, preenchido } from '../../../util/validacoes';
 import { VeiculoService } from './veiculo.service';
 import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
@@ -28,51 +29,18 @@ export class VeiculoComponent implements OnInit {
   formatarPlaca = formatarPlaca;
   nomeTipo = (valor: string) => this.tipos.find((t) => t.valor === valor)?.descricao ?? valor;
 
-  veiculos: Veiculo[] = [];
+  veiculos = new ListaPaginada<Veiculo>((pagina, tamanho) =>
+    this.veiculoService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   novo: Veiculo = this.veiculoVazio();
   editandoId: number | null = null;
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
   salvando = false;
   campos: CamposComErro = {};
 
   busca = '';
-  private esperaBusca?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  // Espera o usuário parar de digitar e volta para a primeira página
-  buscar(): void {
-    clearTimeout(this.esperaBusca);
-    this.esperaBusca = setTimeout(() => this.irParaPagina(0), 300);
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.veiculoService.listar(this.pagina, this.tamanho, this.busca).subscribe({
-      next: (resposta) => {
-        this.veiculos = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.veiculos.carregar();
   }
 
   // Só marca a placa como inválida depois que o usuário digitou algo
@@ -101,7 +69,7 @@ export class VeiculoComponent implements OnInit {
         this.toast.sucesso(this.editandoId !== null ? 'Veículo atualizado.' : 'Veículo cadastrado.');
         this.salvando = false;
         this.novoForm();
-        this.carregar();
+        this.veiculos.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
@@ -133,7 +101,7 @@ export class VeiculoComponent implements OnInit {
     (requisicao as Observable<unknown>).subscribe({
       next: () => {
         this.toast.sucesso(`${veiculo.placa} ${veiculo.ativo ? 'inativado' : 'reativado'}.`);
-        this.carregar();
+        this.veiculos.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -146,7 +114,7 @@ export class VeiculoComponent implements OnInit {
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
     if (alteradoPorOutro(e)) {
-      this.carregar();
+      this.veiculos.carregar();
     }
   }
 }

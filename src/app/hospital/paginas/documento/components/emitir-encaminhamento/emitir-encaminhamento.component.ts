@@ -2,13 +2,14 @@ import { Component } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
 import { preenchido } from '../../../../../util/validacoes';
 import { JanelaDocumento } from '../../../../util/janela-documento';
 
 @Component({
   selector: 'app-emitir-encaminhamento',
-  imports: [ErroCampoDirective, FormsModule, NgIf],
+  imports: [ErroCampoDirective, FormsModule, JanelaComponent, NgIf],
   templateUrl: './emitir-encaminhamento.component.html',
 })
 export class EmitirEncaminhamentoComponent extends JanelaDocumento {

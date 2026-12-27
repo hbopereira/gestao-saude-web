@@ -9,7 +9,7 @@ import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { DOCUMENTOS } from '../../../../constantes/documento';
 import { ItemDocumento, TipoDocumento } from '../../../../model/documento';
-import { ListaPaginada } from '../../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { horaOuDia } from '../../../../util/tempo';
 import { DocumentoService } from '../../documento.service';
 import { EmitirAtestadoComponent } from '../emitir-atestado/emitir-atestado.component';

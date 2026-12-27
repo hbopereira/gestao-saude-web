@@ -1,13 +1,14 @@
-import { AfterViewInit, Component, ElementRef, HostListener, input, output, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, input, output, viewChild } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../janela/janela.component';
 import { preenchido } from '../../util/validacoes';
 
 // Janela que confirma e pede o motivo: estornos, cancelamentos e conclusão de inventário
 @Component({
   selector: 'app-estorno',
-  imports: [FormsModule, NgIf],
+  imports: [FormsModule, JanelaComponent, NgIf],
   templateUrl: './estorno.component.html',
 })
 export class EstornoComponent implements AfterViewInit {
@@ -41,7 +42,6 @@ export class EstornoComponent implements AfterViewInit {
     }
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando()) {
       this.cancelar.emit();

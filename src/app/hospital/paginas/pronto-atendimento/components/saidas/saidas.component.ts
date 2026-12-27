@@ -1,12 +1,11 @@
 import { Component, DestroyRef, OnInit, TemplateRef, inject, input } from '@angular/core';
 import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription, interval } from 'rxjs';
+import { interval } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
-import { textoErro } from '../../../../../util/erros';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { ItemSaida } from '../../../../model/alta';
 import { horaOuDia } from '../../../../util/tempo';
 import { AtendimentoService } from '../../atendimento.service';
@@ -26,43 +25,17 @@ export class SaidasComponent implements OnInit {
 
   acoes = input<TemplateRef<{ $implicit: ItemSaida }>>();
 
-  itens: ItemSaida[] = [];
-  pagina = 0;
-  tamanho = 5;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  carregando = true;
-  erro = '';
+  lista = new ListaPaginada<ItemSaida>((pagina, tamanho) => this.atendimentoService.saidas(pagina, tamanho), 5);
 
   horaOuDia = horaOuDia;
   porId = (_: number, item: { id: number }) => item.id;
-  private busca?: Subscription;
 
   ngOnInit(): void {
     this.carregar();
     interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
-    this.destroyRef.onDestroy(() => this.busca?.unsubscribe());
   }
 
   carregar(): void {
-    this.busca?.unsubscribe();
-    this.busca = this.atendimentoService.saidas(this.pagina, this.tamanho).subscribe({
-      next: (resposta) => {
-        this.itens = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-        this.erro = '';
-      },
-      error: (e: HttpErrorResponse) => {
-        this.erro = textoErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.lista.carregar();
   }
 }

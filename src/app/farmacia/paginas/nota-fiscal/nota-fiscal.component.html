@@ -172,12 +172,12 @@
 <div class="row g-3 mb-3">
   <div class="col-md-6">
     <label class="form-label" for="filtroFornecedor">Fornecedor</label>
-    <app-busca-select inputId="filtroFornecedor" [(ngModel)]="filtroFornecedorId" (ngModelChange)="irParaPagina(0)"
+    <app-busca-select inputId="filtroFornecedor" [(ngModel)]="filtroFornecedorId" (ngModelChange)="notas.ir(0)"
       [buscar]="buscarTodosFornecedores" [rotulo]="rotuloFornecedor" placeholder="Todos"></app-busca-select>
   </div>
   <div class="col-md-3">
     <label class="form-label" for="filtroNumero">Número da nota</label>
-    <input id="filtroNumero" type="search" class="form-control" [(ngModel)]="filtroNumero" (ngModelChange)="buscar()">
+    <input id="filtroNumero" type="search" class="form-control" [(ngModel)]="filtroNumero" (ngModelChange)="notas.pesquisar()">
   </div>
 </div>
 
@@ -199,7 +199,7 @@
 
     <tbody>
 
-      <ng-container *ngFor="let n of notas">
+      <ng-container *ngFor="let n of notas.itens">
         <tr>
           <td>
             {{ n.numero }}<span *ngIf="n.serie"> / {{ n.serie }}</span>
@@ -231,19 +231,19 @@
 
         <tr *ngIf="abertaId === n.id">
           <td colspan="7" class="bg-light">
-            <div *ngIf="carregandoItens">Carregando...</div>
-            <div *ngFor="let e of itensAbertos" [class.text-decoration-line-through]="e.estornadoEm">
+            <div *ngIf="itensAbertos.carregando">Carregando...</div>
+            <div *ngFor="let e of itensAbertos.itens" [class.text-decoration-line-through]="e.estornadoEm">
               {{ e.quantidade }} de {{ nomeProduto(e.lote.produto) }}, lote {{ e.lote.numero }}, validade
               {{ e.lote.validade | date:'dd/MM/yyyy' }}, {{ e.valorUnitario | currency:'BRL':'symbol':'1.2-4' }} cada
             </div>
-            <app-paginacao [pagina]="paginaItens" [totalPaginas]="totalPaginasItens" [totalRegistros]="totalItens"
-              descricao="itens" (mudarPagina)="irParaPaginaItens($event)"></app-paginacao>
+            <app-paginacao [pagina]="itensAbertos.pagina" [totalPaginas]="itensAbertos.totalPaginas" [totalRegistros]="itensAbertos.totalRegistros"
+              descricao="itens" (mudarPagina)="itensAbertos.ir($event)"></app-paginacao>
           </td>
         </tr>
       </ng-container>
 
-      <tr *ngIf="notas.length === 0">
-        <td colspan="7" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhuma nota encontrada' }}</td>
+      <tr *ngIf="notas.itens.length === 0">
+        <td colspan="7" class="text-center">{{ notas.carregando ? 'Carregando...' : 'Nenhuma nota encontrada' }}</td>
       </tr>
 
     </tbody>
@@ -252,8 +252,8 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="notas" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="notas.pagina" [totalPaginas]="notas.totalPaginas" [totalRegistros]="notas.totalRegistros"
+  descricao="notas" (mudarPagina)="notas.ir($event)"></app-paginacao>
 
 <!-- ESTORNO -->
 <app-estorno *ngIf="estornando" titulo="Estornar nota"

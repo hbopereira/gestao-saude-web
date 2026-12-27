@@ -130,7 +130,7 @@
 
     <tbody>
 
-      <tr *ngFor="let d of dispensacoes">
+      <tr *ngFor="let d of dispensacoes.itens">
         <td class="text-nowrap">{{ d.dataDispensacao | date:'dd/MM/yyyy HH:mm' }}</td>
         <td>
           {{ d.paciente.nome }}
@@ -165,8 +165,8 @@
         <td>{{ d.usuario.nome }}</td>
       </tr>
 
-      <tr *ngIf="dispensacoes.length === 0">
-        <td colspan="7" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhuma dispensação registrada' }}</td>
+      <tr *ngIf="dispensacoes.itens.length === 0">
+        <td colspan="7" class="text-center">{{ dispensacoes.carregando ? 'Carregando...' : 'Nenhuma dispensação registrada' }}</td>
       </tr>
 
     </tbody>
@@ -175,8 +175,8 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="dispensações" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="dispensacoes.pagina" [totalPaginas]="dispensacoes.totalPaginas" [totalRegistros]="dispensacoes.totalRegistros"
+  descricao="dispensações" (mudarPagina)="dispensacoes.ir($event)"></app-paginacao>
 
 <!-- ESTORNO -->
 <app-estorno *ngIf="estornando" titulo="Estornar item" [descricao]="descricaoEstorno(estornando)"

@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnChanges, OnInit, SimpleChanges, inject, input,
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subscription, interval } from 'rxjs';
+import { Observable, interval } from 'rxjs';
 
 import { ADMIN, MEDICO } from '../../../../../constantes/perfis';
 import { AuthService } from '../../../../../seguranca/auth.service';
@@ -11,6 +11,7 @@ import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao
 import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { hoje } from '../../../../../util/validacoes';
 import { STATUS_EXAME } from '../../../../constantes/exame';
 import { Exame, StatusExame } from '../../../../model/exame';
@@ -42,13 +43,8 @@ export class ListaExamesComponent implements OnChanges, OnInit {
   // Alguém usou um botão. Esta lista já se atualiza sozinha
   mudou = output<void>();
 
-  itens: Exame[] = [];
-  pagina = 0;
-  tamanho = 10;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  carregando = true;
-  erro = '';
+  lista = new ListaPaginada<Exame>((pagina, tamanho) =>
+    this.exameService.listar(pagina, tamanho, this.filtro()), 10, { aoCarregar: () => this.atualizada.emit({ total: this.lista.totalRegistros, itens: this.lista.itens }) });
 
   informando: Exame | null = null;
   comArquivos: Exame | null = null;
@@ -62,47 +58,20 @@ export class ListaExamesComponent implements OnChanges, OnInit {
   porId = (_: number, item: { id: number }) => item.id;
   status = (valor: StatusExame) => STATUS_EXAME[valor];
 
-  private busca?: Subscription;
-
   ngOnInit(): void {
     this.carregar();
     interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
-    this.destroyRef.onDestroy(() => this.busca?.unsubscribe());
   }
 
   // Mudou a busca: começa da primeira página
   ngOnChanges(mudancas: SimpleChanges): void {
     if (mudancas['filtro'] && !mudancas['filtro'].firstChange) {
-      this.irParaPagina(0);
+      this.lista.ir(0);
     }
   }
 
   carregar(): void {
-    this.busca?.unsubscribe();
-    this.busca = this.exameService.listar(this.pagina, this.tamanho, this.filtro()).subscribe({
-      next: (resposta) => {
-        this.itens = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-        this.erro = '';
-        // A última página esvaziou enquanto a pessoa estava nela
-        if (this.itens.length === 0 && this.pagina > 0) {
-          this.irParaPagina(Math.max(0, this.totalPaginas - 1));
-          return;
-        }
-        this.atualizada.emit({ total: this.totalRegistros, itens: this.itens });
-      },
-      error: (e: HttpErrorResponse) => {
-        this.erro = textoErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.lista.carregar();
   }
 
   pendente(exame: Exame): boolean {

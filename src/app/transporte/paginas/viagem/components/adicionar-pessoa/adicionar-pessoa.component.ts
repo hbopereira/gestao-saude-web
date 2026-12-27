@@ -1,8 +1,9 @@
-import { Component, HostListener, Injector, OnInit, afterNextRender, inject, input, output } from '@angular/core';
+import { Component, Injector, OnInit, afterNextRender, inject, input, output } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { PessoaViagem, Viagem } from '../../../../model/transporte';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { formatarPlaca, preenchido } from '../../../../../util/validacoes';
@@ -14,7 +15,7 @@ import { textoErro } from '../../../../../util/erros';
 // Janela que inclui pessoas em uma viagem agendada; cada uma já fica gravada ao clicar em Adicionar
 @Component({
   selector: 'app-adicionar-pessoa',
-  imports: [DatePipe, FormsModule, NgFor, NgIf, NomePassageiroComponent],
+  imports: [DatePipe, FormsModule, JanelaComponent, NgFor, NgIf, NomePassageiroComponent],
   templateUrl: './adicionar-pessoa.component.html',
 })
 export class AdicionarPessoaComponent implements OnInit {
@@ -95,7 +96,6 @@ export class AdicionarPessoaComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

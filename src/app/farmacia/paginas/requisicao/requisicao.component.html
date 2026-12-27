@@ -149,14 +149,14 @@
 <div class="row g-3 mb-3">
   <div class="col-md-4 col-xl-3">
     <label class="form-label" for="filtroStatus">Situação</label>
-    <select id="filtroStatus" class="form-select" [(ngModel)]="filtroStatus" (ngModelChange)="irParaPagina(0)">
+    <select id="filtroStatus" class="form-select" [(ngModel)]="filtroStatus" (ngModelChange)="requisicoes.ir(0)">
       <option value="">Todas</option>
       <option *ngFor="let s of listaStatus" [value]="s.valor">{{ s.descricao }}</option>
     </select>
   </div>
   <div class="col-md-8 col-xl-5">
     <label class="form-label" for="filtroUnidade">Unidade (pede ou atende)</label>
-    <app-busca-select inputId="filtroUnidade" [(ngModel)]="filtroUnidadeId" (ngModelChange)="irParaPagina(0)"
+    <app-busca-select inputId="filtroUnidade" [(ngModel)]="filtroUnidadeId" (ngModelChange)="requisicoes.ir(0)"
       [buscar]="buscarUnidades" [rotulo]="rotuloUnidade" placeholder="Todas"></app-busca-select>
   </div>
 </div>
@@ -179,7 +179,7 @@
 
     <tbody>
 
-      <tr *ngFor="let r of requisicoes">
+      <tr *ngFor="let r of requisicoes.itens">
         <td>{{ r.id }}</td>
         <td>
           <span class="text-nowrap">{{ r.dataRequisicao | date:'dd/MM/yyyy HH:mm' }}</span>
@@ -213,8 +213,8 @@
         </td>
       </tr>
 
-      <tr *ngIf="requisicoes.length === 0">
-        <td colspan="7" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhuma requisição encontrada' }}</td>
+      <tr *ngIf="requisicoes.itens.length === 0">
+        <td colspan="7" class="text-center">{{ requisicoes.carregando ? 'Carregando...' : 'Nenhuma requisição encontrada' }}</td>
       </tr>
 
     </tbody>
@@ -223,8 +223,8 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="requisições" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="requisicoes.pagina" [totalPaginas]="requisicoes.totalPaginas" [totalRegistros]="requisicoes.totalRegistros"
+  descricao="requisições" (mudarPagina)="requisicoes.ir($event)"></app-paginacao>
 
 <!-- CANCELAMENTO -->
 <app-estorno *ngIf="cancelando" titulo="Cancelar requisição" acao="Cancelar requisição"

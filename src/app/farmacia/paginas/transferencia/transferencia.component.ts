@@ -2,12 +2,10 @@ import { Component, OnInit, inject, viewChild } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
 
 import { STATUS_TRANSFERENCIA } from '../../constantes/status-transferencia';
 import { ItemLote } from '../../model/item-lote';
 import { Lote } from '../../model/lote';
-import { ProdutoResumo } from '../../model/produto';
 import { Transferencia } from '../../model/transferencia';
 import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
@@ -19,6 +17,7 @@ import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.compon
 import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { TransferenciaService } from './transferencia.service';
 import { textoErro } from '../../../util/erros';
+import { ListaPaginada } from '../../../util/lista-paginada';
 
 // O saldo sai da origem no envio e entra no destino só quando o recebimento é confirmado
 @Component({
@@ -45,16 +44,11 @@ export class TransferenciaComponent implements OnInit {
   observacao = '';
   itens: ItemLote[] = [];
 
-  transferencias: Transferencia[] = [];
+  transferencias = new ListaPaginada<Transferencia>((pagina, tamanho) =>
+    this.transferenciaService.listar(pagina, tamanho, this.filtroStatus, this.filtroUnidadeId), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   filtroStatus = '';
   filtroUnidadeId: number | null = null;
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  private consulta?: Subscription;
 
-  carregando = false;
   salvando = false;
 
   // Transferência com o recebimento a confirmar na própria linha
@@ -65,26 +59,7 @@ export class TransferenciaComponent implements OnInit {
   erroCancelamento = '';
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  carregar(): void {
-    this.consulta?.unsubscribe();
-    this.carregando = true;
-    this.consulta = this.transferenciaService
-      .listar(this.pagina, this.tamanho, this.filtroStatus, this.filtroUnidadeId)
-      .subscribe({
-        next: (resposta) => {
-          this.transferencias = resposta.content;
-          this.totalPaginas = resposta.page.totalPages;
-          this.totalRegistros = resposta.page.totalElements;
-          this.carregando = false;
-        },
-        error: (e: HttpErrorResponse) => {
-          this.toast.erro(textoErro(e));
-          this.carregando = false;
-        },
-      });
+    this.transferencias.carregar();
   }
 
   filtrar(): void {
@@ -92,9 +67,8 @@ export class TransferenciaComponent implements OnInit {
   }
 
   irParaPagina(pagina: number): void {
-    this.pagina = pagina;
     this.recebendoId = null;
-    this.carregar();
+    this.transferencias.ir(pagina);
   }
 
   mesmaUnidade(): boolean {
@@ -148,13 +122,13 @@ export class TransferenciaComponent implements OnInit {
         this.toast.sucesso(`Recebimento confirmado. O saldo entrou em ${transferencia.destino.nome}.`);
         this.salvando = false;
         this.recebendoId = null;
-        this.carregar();
+        this.transferencias.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));
         this.salvando = false;
         this.recebendoId = null;
-        this.carregar();
+        this.transferencias.carregar();
       },
     });
   }
@@ -173,7 +147,7 @@ export class TransferenciaComponent implements OnInit {
         this.toast.sucesso(`Transferência cancelada. O saldo voltou para ${cancelada.origem.nome}.`);
         this.salvandoCancelamento = false;
         this.cancelando = null;
-        this.carregar();
+        this.transferencias.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.erroCancelamento = textoErro(e);

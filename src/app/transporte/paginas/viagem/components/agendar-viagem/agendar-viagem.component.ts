@@ -1,9 +1,10 @@
-import { Component, ElementRef, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, Injector, OnInit, afterNextRender, inject, input, output } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Observable, Subscription, tap } from 'rxjs';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { Pagina } from '../../../../../model/pagina';
 import { MotoristaResumo, NovaViagem, PedidoAmbulancia, PessoaViagem, VeiculoResumo, Viagem } from '../../../../model/transporte';
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
@@ -21,7 +22,7 @@ import { textoErro } from '../../../../../util/erros';
 // Não fecha com Esc nem ao clicar fora, para não perder o que foi digitado
 @Component({
   selector: 'app-agendar-viagem',
-  imports: [BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, NomePassageiroComponent],
+  imports: [BuscaSelectComponent, DatePipe, FormsModule, JanelaComponent, NgFor, NgIf, NomePassageiroComponent],
   templateUrl: './agendar-viagem.component.html',
 })
 export class AgendarViagemComponent implements OnInit {
@@ -68,10 +69,8 @@ export class AgendarViagemComponent implements OnInit {
 
   salvando = false;
   erro = '';
-  private janela = viewChild.required<ElementRef<HTMLElement>>('janela');
 
   ngOnInit(): void {
-    afterNextRender(() => this.janela().nativeElement.focus(), { injector: this.injector });
     const v = this.viagem();
     if (v) {
       this.carregar(v);

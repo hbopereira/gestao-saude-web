@@ -3,7 +3,7 @@ import { CurrencyPipe, DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/commo
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Observable, Subscription, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 import { STATUS_PEDIDO_COMPRA } from '../../constantes/status-pedido-compra';
 import { FornecedorResumo } from '../../model/fornecedor';
@@ -18,6 +18,7 @@ import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folh
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { formatarCnpj, hoje, inteiroPositivo } from '../../../util/validacoes';
 import { FornecedorService } from '../fornecedor/fornecedor.service';
 import { ProdutoService } from '../produto/produto.service';
@@ -60,16 +61,11 @@ export class PedidoCompraComponent implements OnInit {
   produtoId: number | null = null;
   quantidade: number | null = null;
 
-  pedidos: PedidoCompra[] = [];
+  pedidos = new ListaPaginada<PedidoCompra>((pagina, tamanho) =>
+    this.pedidoCompraService.listar(pagina, tamanho, this.filtroFornecedorId, this.emAberto), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   emAberto = true;
   filtroFornecedorId: number | null = null;
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  private consulta?: Subscription;
 
-  carregando = false;
   salvando = false;
 
   folha: Relatorio | null = null;
@@ -80,30 +76,7 @@ export class PedidoCompraComponent implements OnInit {
 
   ngOnInit(): void {
     this.itens = this.pedidoCompraService.pegarRascunho();
-    this.carregar();
-  }
-
-  carregar(): void {
-    this.consulta?.unsubscribe();
-    this.carregando = true;
-    this.consulta = this.pedidoCompraService
-      .listar(this.pagina, this.tamanho, this.filtroFornecedorId, this.emAberto).subscribe({
-        next: (resposta) => {
-          this.pedidos = resposta.content;
-          this.totalPaginas = resposta.page.totalPages;
-          this.totalRegistros = resposta.page.totalElements;
-          this.carregando = false;
-        },
-        error: (e: HttpErrorResponse) => {
-          this.toast.erro(textoErro(e));
-          this.carregando = false;
-        },
-      });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.pedidos.carregar();
   }
 
   // ----- Novo pedido -----
@@ -171,7 +144,7 @@ export class PedidoCompraComponent implements OnInit {
         this.salvando = false;
         this.novo = this.pedidoVazio();
         this.itens = [];
-        this.irParaPagina(0);
+        this.pedidos.ir(0);
       },
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));
@@ -235,7 +208,7 @@ export class PedidoCompraComponent implements OnInit {
         this.toast.sucesso(`Pedido nº ${pedido.id} ${pedido.status === 'CANCELADO' ? 'cancelado' : 'encerrado'}.`);
         this.salvandoEncerramento = false;
         this.encerrando = null;
-        this.carregar();
+        this.pedidos.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.erroEncerramento = textoErro(e);

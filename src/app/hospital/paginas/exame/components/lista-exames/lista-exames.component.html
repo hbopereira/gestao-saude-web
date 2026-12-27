@@ -1,5 +1,5 @@
-<div class="alert alert-danger" role="alert" *ngIf="erro">
-  {{ erro }} A lista pode estar desatualizada.
+<div class="alert alert-danger" role="alert" *ngIf="lista.erro">
+  {{ lista.erro }} A lista pode estar desatualizada.
 </div>
 
 <div class="table-responsive">
@@ -15,7 +15,7 @@
     </thead>
 
     <tbody>
-      <tr *ngFor="let e of itens; trackBy: porId">
+      <tr *ngFor="let e of lista.itens; trackBy: porId">
         <td *ngIf="comPaciente()">
           <span class="fw-semibold">{{ e.senha }}</span> · {{ e.pacienteNome }}
           <div class="small text-muted fw-normal" *ngIf="e.leito">{{ e.setor }}, {{ e.leito }}</div>
@@ -54,16 +54,16 @@
         </td>
       </tr>
 
-      <tr *ngIf="itens.length === 0">
-        <td [attr.colspan]="comPaciente() ? 4 : 3" class="text-center">{{ carregando ? 'Carregando...' : vazio() }}</td>
+      <tr *ngIf="lista.itens.length === 0">
+        <td [attr.colspan]="comPaciente() ? 4 : 3" class="text-center">{{ lista.carregando ? 'Carregando...' : vazio() }}</td>
       </tr>
     </tbody>
 
   </table>
 </div>
 
-<app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="exames" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao *ngIf="lista.totalPaginas > 1" [pagina]="lista.pagina" [totalPaginas]="lista.totalPaginas" [totalRegistros]="lista.totalRegistros"
+  descricao="exames" (mudarPagina)="lista.ir($event)"></app-paginacao>
 
 <app-informar-resultado *ngIf="informando as e" [exame]="e" (salvo)="resultadoSalvo()" (anexoMudou)="carregar()"
   (fechada)="informando = null"></app-informar-resultado>

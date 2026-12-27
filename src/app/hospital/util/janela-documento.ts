@@ -1,4 +1,4 @@
-import { Directive, HostListener, inject, input, output } from '@angular/core';
+import { Directive, inject, input, output } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -40,7 +40,6 @@ export abstract class JanelaDocumento {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

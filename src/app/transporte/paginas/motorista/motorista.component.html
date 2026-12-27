@@ -71,7 +71,7 @@
     <label class="visually-hidden" for="busca">Buscar</label>
     <div class="input-group">
       <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-      <input id="busca" type="search" class="form-control" placeholder="Buscar por nome, CPF ou CNH" [(ngModel)]="busca" (ngModelChange)="buscar()">
+      <input id="busca" type="search" class="form-control" placeholder="Buscar por nome, CPF ou CNH" [(ngModel)]="busca" (ngModelChange)="motoristas.pesquisar()">
     </div>
   </div>
 </div>
@@ -94,7 +94,7 @@
 
     <tbody>
 
-      <tr *ngFor="let motorista of motoristas">
+      <tr *ngFor="let motorista of motoristas.itens">
         <td>{{ motorista.nome }}</td>
         <td class="text-nowrap">{{ formatarCpf(motorista.cpf) }}</td>
         <td>{{ formatarTelefone(motorista.telefone) || '-' }}</td>
@@ -119,8 +119,8 @@
         </td>
       </tr>
 
-      <tr *ngIf="motoristas.length === 0">
-        <td colspan="7" class="text-center">{{ carregando ? 'Carregando...' : 'Nenhum motorista encontrado' }}</td>
+      <tr *ngIf="motoristas.itens.length === 0">
+        <td colspan="7" class="text-center">{{ motoristas.carregando ? 'Carregando...' : 'Nenhum motorista encontrado' }}</td>
       </tr>
 
     </tbody>
@@ -128,5 +128,5 @@
   </table>
 </div>
 
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="motoristas" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="motoristas.pagina" [totalPaginas]="motoristas.totalPaginas" [totalRegistros]="motoristas.totalRegistros"
+  descricao="motoristas" (mudarPagina)="motoristas.ir($event)"></app-paginacao>

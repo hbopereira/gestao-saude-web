@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
@@ -12,7 +13,7 @@ import { AtendimentoService } from '../../atendimento.service';
 // O número do documento oficial, quando ele fica pronto depois da saída
 @Component({
   selector: 'app-declaracao-obito',
-  imports: [FormsModule, NgIf],
+  imports: [FormsModule, JanelaComponent, NgIf],
   templateUrl: './declaracao-obito.component.html',
 })
 export class DeclaracaoObitoComponent implements OnInit {
@@ -56,7 +57,6 @@ export class DeclaracaoObitoComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

@@ -1,7 +1,7 @@
-<div class="alert alert-danger py-2" role="alert" *ngIf="erro">Avisos dos motoristas: {{ erro }}</div>
+<div class="alert alert-danger py-2" role="alert" *ngIf="avisos.erro">Avisos dos motoristas: {{ avisos.erro }}</div>
 
 <div role="status">
-  <div class="alert alert-success d-flex flex-wrap align-items-center gap-2 py-2 mb-2" *ngFor="let a of avisos; trackBy: identificar">
+  <div class="alert alert-success d-flex flex-wrap align-items-center gap-2 py-2 mb-2" *ngFor="let a of avisos.itens; trackBy: identificar">
     <span class="me-auto">
       <i class="bi me-1" [class.bi-geo-alt-fill]="a.momento === 'DESTINO'" [class.bi-house-check-fill]="a.momento === 'VOLTA'" aria-hidden="true"></i>
       <strong>{{ a.motorista }}</strong>
@@ -13,5 +13,5 @@
   </div>
 </div>
 
-<app-paginacao *ngIf="totalPaginas > 1" [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="avisos" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao *ngIf="avisos.totalPaginas > 1" [pagina]="avisos.pagina" [totalPaginas]="avisos.totalPaginas" [totalRegistros]="avisos.totalRegistros"
+  descricao="avisos" (mudarPagina)="avisos.ir($event)"></app-paginacao>

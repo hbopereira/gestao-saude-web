@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, afterNextRender, inject, input, output } from '@angular/core';
+import { Component, ElementRef, afterNextRender, inject, input, output } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { hoje } from '../../../../../util/validacoes';
@@ -12,7 +13,7 @@ import { RetornoService } from '../../retorno.service';
 // Janela que registra o que aconteceu com o paciente que precisava voltar
 @Component({
   selector: 'app-registrar-retorno',
-  imports: [FormsModule, NgFor, NgIf],
+  imports: [FormsModule, JanelaComponent, NgFor, NgIf],
   templateUrl: './registrar-retorno.component.html',
 })
 export class RegistrarRetornoComponent {
@@ -66,7 +67,6 @@ export class RegistrarRetornoComponent {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechado.emit();

@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, afterNextRender, inject, input, output } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
@@ -15,13 +16,14 @@ type Sinal = Exclude<keyof Medicao, 'anotacao'>;
 // Janela da enfermagem: os sinais medidos agora ou só uma anotação
 @Component({
   selector: 'app-medir-sinais',
-  imports: [ErroCampoDirective, FormsModule, NgFor, NgIf],
+  imports: [ErroCampoDirective, FormsModule, JanelaComponent, NgFor, NgIf],
   templateUrl: './medir-sinais.component.html',
 })
 export class MedirSinaisComponent implements OnInit {
   private internacaoService = inject(InternacaoService);
   private toast = inject(ToastService);
   private injector = inject(Injector);
+  private elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 
   internacaoId = input.required<number>();
   // Leito e nome
@@ -47,10 +49,9 @@ export class MedirSinaisComponent implements OnInit {
   salvando = false;
   erro = '';
 
-  private janela = viewChild.required<ElementRef<HTMLElement>>('janela');
 
   ngOnInit(): void {
-    afterNextRender(() => this.janela().nativeElement.querySelector('input')?.focus(), { injector: this.injector });
+    afterNextRender(() => this.elemento.nativeElement.querySelector('input')?.focus(), { injector: this.injector });
   }
 
   valido(): boolean {
@@ -82,7 +83,6 @@ export class MedirSinaisComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

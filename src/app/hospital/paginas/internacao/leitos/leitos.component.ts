@@ -13,7 +13,7 @@ import { textoErro } from '../../../../util/erros';
 import { hoje } from '../../../../util/validacoes';
 import { ItemEspera, ItemLeito } from '../../../model/internacao';
 import { diaInternacao } from '../../../util/internacao';
-import { ListaPaginada } from '../../../util/lista-paginada';
+import { ListaPaginada } from '../../../../util/lista-paginada';
 import { horaOuDia, idade } from '../../../util/tempo';
 import { EscolherLeitoComponent } from '../components/escolher-leito/escolher-leito.component';
 import { InternacaoService } from '../internacao.service';
@@ -58,10 +58,7 @@ export class LeitosComponent implements OnInit {
   ngOnInit(): void {
     this.carregar();
     interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
-    this.destroyRef.onDestroy(() => {
-      this.busca?.unsubscribe();
-      this.espera.parar();
-    });
+    this.destroyRef.onDestroy(() => this.busca?.unsubscribe());
   }
 
   carregar(): void {

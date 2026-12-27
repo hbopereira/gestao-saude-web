@@ -15,6 +15,7 @@ import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
 import { SaldoLoteService } from '../saldo-lote/saldo-lote.service';
@@ -57,15 +58,10 @@ export class SaidaEstoqueComponent implements OnInit {
   // Lotes com saldo do produto na unidade, do que vence primeiro ao último
   lotes: Lote[] = [];
 
-  saidas: SaidaEstoque[] = [];
+  saidas = new ListaPaginada<SaidaEstoque>((pagina, tamanho) =>
+    this.saidaService.listar(pagina, tamanho), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   novaSaida: NovaSaida = this.saidaVazia();
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
   carregandoLotes = false;
   salvando = false;
 
@@ -75,28 +71,7 @@ export class SaidaEstoqueComponent implements OnInit {
   erroEstorno = '';
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.saidaService.listar(this.pagina, this.tamanho).subscribe({
-      next: (resposta) => {
-        this.saidas = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.saidas.carregar();
   }
 
   // Chamado ao trocar unidade ou produto
@@ -179,8 +154,7 @@ export class SaidaEstoqueComponent implements OnInit {
         // Mantém unidade, produto e tipo para a próxima saída; o saldo dos lotes é recarregado
         this.novaSaida = { ...this.saidaVazia(), unidadeSaudeId: s.unidadeSaudeId, produtoId: s.produtoId, tipo: s.tipo };
         this.carregarLotes();
-        this.pagina = 0;
-        this.carregar();
+        this.saidas.ir(0);
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
@@ -214,7 +188,7 @@ export class SaidaEstoqueComponent implements OnInit {
         this.estornando = null;
         // O saldo mudou: atualiza os lotes do formulário
         this.carregarLotes();
-        this.carregar();
+        this.saidas.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.erroEstorno = textoErro(e);

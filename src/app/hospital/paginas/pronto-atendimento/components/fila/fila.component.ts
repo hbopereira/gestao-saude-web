@@ -1,12 +1,11 @@
 import { Component, DestroyRef, OnInit, TemplateRef, inject, input, output } from '@angular/core';
 import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription, interval } from 'rxjs';
+import { interval } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
-import { textoErro } from '../../../../../util/erros';
+import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { SITUACOES, RISCOS } from '../../../../constantes/hospital';
 import { ItemFila, StatusAtendimento } from '../../../../model/atendimento';
 import { textoAmbulancia } from '../../../../util/ambulancia';
@@ -34,13 +33,8 @@ export class FilaComponent implements OnInit {
   // A tela atualiza os totais junto com a lista
   atualizada = output<void>();
 
-  itens: ItemFila[] = [];
-  pagina = 0;
-  tamanho = 10;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  carregando = true;
-  erro = '';
+  lista = new ListaPaginada<ItemFila>((pagina, tamanho) =>
+    this.atendimentoService.fila(this.status(), pagina, tamanho), 10, { aoCarregar: () => this.atualizada.emit() });
 
   horaOuDia = horaOuDia;
   // A atualização automática não recria a linha: o botão em uso não perde o clique nem o foco
@@ -50,7 +44,6 @@ export class FilaComponent implements OnInit {
   risco = (item: ItemFila) => RISCOS.find((r) => r.valor === item.risco);
 
   private prazos = new Map<string, number>();
-  private busca?: Subscription;
 
   ngOnInit(): void {
     this.configuracaoService.prazos().subscribe({
@@ -60,35 +53,10 @@ export class FilaComponent implements OnInit {
     });
     this.carregar();
     interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
-    this.destroyRef.onDestroy(() => this.busca?.unsubscribe());
   }
 
   carregar(): void {
-    this.busca?.unsubscribe();
-    this.busca = this.atendimentoService.fila(this.status(), this.pagina, this.tamanho).subscribe({
-      next: (resposta) => {
-        this.itens = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-        this.erro = '';
-        // A última página esvaziou enquanto a pessoa estava nela
-        if (this.itens.length === 0 && this.pagina > 0) {
-          this.irParaPagina(Math.max(0, this.totalPaginas - 1));
-          return;
-        }
-        this.atualizada.emit();
-      },
-      error: (e: HttpErrorResponse) => {
-        this.erro = textoErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.lista.carregar();
   }
 
   textoExames(item: ItemFila): string {

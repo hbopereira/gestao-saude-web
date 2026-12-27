@@ -3,7 +3,6 @@ import { DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
 
 import { STATUS_VIAGEM } from '../../../constantes/transporte';
 import { Relatorio } from '../../../../model/relatorio';
@@ -13,6 +12,7 @@ import { FolhaRelatorioComponent } from '../../../../templates/folha-relatorio/f
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../../util/lista-paginada';
 import { formatarPlaca } from '../../../../util/validacoes';
 import { VeiculoService } from '../../veiculo/veiculo.service';
 import { listaMotorista } from '../util/lista-motorista';
@@ -46,41 +46,13 @@ export class ViagemComponent implements OnInit {
   // Folha para o motorista, no lugar da tela enquanto é impressa
   folha: Relatorio | null = null;
 
-  viagens: Viagem[] = [];
+  viagens = new ListaPaginada<Viagem>((pagina, tamanho) =>
+    this.viagemService.listar(pagina, tamanho, this.filtro), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   // O painel abre direto nas que estão em aberto
   filtro: FiltroViagem = { inicio: '', fim: '', emAberto: this.rota.snapshot.queryParamMap.has('abertas'), veiculoId: null };
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-  private consulta?: Subscription;
-
-  carregando = false;
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  carregar(): void {
-    this.consulta?.unsubscribe();
-    this.carregando = true;
-    this.consulta = this.viagemService.listar(this.pagina, this.tamanho, this.filtro).subscribe({
-      next: (resposta) => {
-        this.viagens = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.viagens.carregar();
   }
 
   abrirLista(v: Viagem): void {

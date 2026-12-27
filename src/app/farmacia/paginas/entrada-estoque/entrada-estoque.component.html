@@ -91,7 +91,7 @@
 
     <tbody>
 
-      <tr *ngFor="let entrada of entradas">
+      <tr *ngFor="let entrada of entradas.itens">
         <td class="text-nowrap">{{ entrada.dataEntrada | date:'dd/MM/yyyy HH:mm' }}</td>
         <td>{{ nomeProduto(entrada.lote.produto) }}</td>
         <td>{{ entrada.lote.numero }}</td>
@@ -120,9 +120,9 @@
         </td>
       </tr>
 
-      <tr *ngIf="entradas.length === 0">
+      <tr *ngIf="entradas.itens.length === 0">
         <td colspan="9" class="text-center">
-          {{ carregando ? 'Carregando...' : 'Nenhuma entrada registrada' }}
+          {{ entradas.carregando ? 'Carregando...' : 'Nenhuma entrada registrada' }}
         </td>
       </tr>
 
@@ -132,8 +132,8 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="entradas" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="entradas.pagina" [totalPaginas]="entradas.totalPaginas" [totalRegistros]="entradas.totalRegistros"
+  descricao="entradas" (mudarPagina)="entradas.ir($event)"></app-paginacao>
 
 <!-- ESTORNO -->
 <app-estorno *ngIf="estornando" titulo="Estornar entrada" [descricao]="descricaoEstorno(estornando)"

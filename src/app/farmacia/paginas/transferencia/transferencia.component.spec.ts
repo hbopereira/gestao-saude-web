@@ -53,7 +53,7 @@ describe('TransferenciaComponent', () => {
   });
 
   it('deve pedir confirmação antes de receber e mostrar o erro da API', () => {
-    component.carregar();
+    component.transferencias.carregar();
     http.expectOne((r) => r.method === 'GET').flush(pagina([{
       id: 7, origem: { nome: 'UBS' }, destino: { nome: 'Posto Rural' }, status: 'ENVIADA', dataEnvio: '2026-12-01T10:00:00',
       enviadaPor: { nome: 'Ana' }, itens: [{ id: 1, lote: LOTE, quantidade: 5 }],

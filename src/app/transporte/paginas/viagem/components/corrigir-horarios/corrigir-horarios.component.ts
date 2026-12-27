@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { textoErro } from '../../../../../util/erros';
 import { formatarPlaca, inteiroPositivo } from '../../../../../util/validacoes';
 import { Viagem } from '../../../../model/transporte';
@@ -11,7 +12,7 @@ import { ViagemService } from '../../viagem.service';
 // Janela da coordenação para acertar o que o motorista registrou, ou desfazer a chegada e a volta
 @Component({
   selector: 'app-corrigir-horarios',
-  imports: [FormsModule, NgIf],
+  imports: [FormsModule, JanelaComponent, NgIf],
   templateUrl: './corrigir-horarios.component.html',
 })
 export class CorrigirHorariosComponent implements OnInit {
@@ -74,7 +75,6 @@ export class CorrigirHorariosComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
@@ -13,7 +14,7 @@ import { VisitaService } from '../../visita.service';
 // Janela da recepção para quem vai ficar com o paciente
 @Component({
   selector: 'app-registrar-entrada',
-  imports: [ErroCampoDirective, FormsModule, NgFor, NgIf],
+  imports: [ErroCampoDirective, FormsModule, JanelaComponent, NgFor, NgIf],
   templateUrl: './registrar-entrada.component.html',
 })
 export class RegistrarEntradaComponent implements OnInit {
@@ -68,7 +69,6 @@ export class RegistrarEntradaComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

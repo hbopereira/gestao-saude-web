@@ -1,18 +1,8 @@
-<div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloArquivos">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="tituloArquivos">Arquivos do exame</h5>
-        <button type="button" class="btn-close" aria-label="Fechar" (click)="fechada.emit()"></button>
-      </div>
-      <div class="modal-body">
-        <p><span class="fw-semibold">{{ exame().nome }}</span>, {{ exame().pacienteNome }}</p>
-        <app-anexos-exame [exameId]="exame().id" [podeAnexar]="valendo()" (mudou)="mudou.emit()"></app-anexos-exame>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" (click)="fechada.emit()">Voltar</button>
-      </div>
-    </div>
+<app-janela titulo="Arquivos do exame" (fechada)="fechada.emit()">
+  <p><span class="fw-semibold">{{ exame().nome }}</span>, {{ exame().pacienteNome }}</p>
+  <app-anexos-exame [exameId]="exame().id" [podeAnexar]="valendo()" (mudou)="mudou.emit()"></app-anexos-exame>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="fechada.emit()">Voltar</button>
   </div>
-</div>
-<div class="modal-backdrop show"></div>
+</app-janela>

@@ -89,13 +89,13 @@ describe('InventarioComponent', () => {
     digitar('3');
     http.expectOne('/api/inventarios/5/itens/1').flush({ ...ITEM, saldoSistema: 3, quantidadeContada: 3, diferenca: 0 });
     resumo(1, 0);
-    component.mudarPaginaItens(1);
+    component.mudarPagina(1);
     let r = itens();
     expect(r.request.params.get('page')).toBe('0');
     r.flush(pagina([ITEM], 2));
-    component.mudarPaginaItens(1);
+    component.mudarPagina(1);
     r = itens();
     expect(r.request.params.get('page')).toBe('1');
-    r.flush(pagina([]));
+    r.flush(pagina([ITEM], 2));
   });
 });

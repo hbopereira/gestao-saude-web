@@ -9,6 +9,7 @@ import { MascaraDirective } from '../../../templates/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../templates/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { ListaPaginada } from '../../../util/lista-paginada';
 import { preenchido } from '../../../util/validacoes';
 import { UnidadeSaudeService } from './unidade-saude.service';
 import { ErroCampoDirective } from '../../../templates/erro-campo/erro-campo.directive';
@@ -26,54 +27,18 @@ export class UnidadeSaudeComponent implements OnInit {
 
   tipos = TIPOS_UNIDADE;
 
-  unidades: UnidadeSaude[] = [];
+  unidades = new ListaPaginada<UnidadeSaude>((pagina, tamanho) =>
+    this.unidadeSaudeService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   novaUnidade: UnidadeSaude = this.unidadeVazia();
   editandoId: number | null = null;
 
-  pagina = 0;
-  tamanho = 20;
-  totalPaginas = 0;
-  totalRegistros = 0;
-
-  carregando = false;
   salvando = false;
   campos: CamposComErro = {};
 
   busca = '';
-  private esperaBusca?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
-    this.carregar();
-  }
-
-  // Espera o usuário parar de digitar e volta para a primeira página
-  buscar(): void {
-    clearTimeout(this.esperaBusca);
-    this.esperaBusca = setTimeout(() => {
-      this.pagina = 0;
-      this.carregar();
-    }, 300);
-  }
-
-  carregar(): void {
-    this.carregando = true;
-    this.unidadeSaudeService.listar(this.pagina, this.tamanho, this.busca).subscribe({
-      next: (resposta) => {
-        this.unidades = resposta.content;
-        this.totalPaginas = resposta.page.totalPages;
-        this.totalRegistros = resposta.page.totalElements;
-        this.carregando = false;
-      },
-      error: (e: HttpErrorResponse) => {
-        this.mostrarErro(e);
-        this.carregando = false;
-      },
-    });
-  }
-
-  irParaPagina(pagina: number): void {
-    this.pagina = pagina;
-    this.carregar();
+    this.unidades.carregar();
   }
 
   // CNES é opcional, mas se informado precisa ter 7 dígitos
@@ -106,7 +71,7 @@ export class UnidadeSaudeComponent implements OnInit {
         this.toast.sucesso(this.editandoId !== null ? 'Unidade atualizada.' : 'Unidade cadastrada.');
         this.salvando = false;
         this.novaUnidadeForm();
-        this.carregar();
+        this.unidades.carregar();
       },
       error: (e: HttpErrorResponse) => {
         this.mostrarErro(e);
@@ -135,7 +100,7 @@ export class UnidadeSaudeComponent implements OnInit {
     this.unidadeSaudeService.inativar(unidade.id!).subscribe({
       next: () => {
         this.toast.sucesso(`${unidade.nome} inativada.`);
-        this.carregar();
+        this.unidades.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -146,7 +111,7 @@ export class UnidadeSaudeComponent implements OnInit {
     this.unidadeSaudeService.atualizar(unidade.id!, { ...unidade, ativo: true }).subscribe({
       next: () => {
         this.toast.sucesso(`${unidade.nome} reativada.`);
-        this.carregar();
+        this.unidades.carregar();
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
@@ -163,7 +128,7 @@ export class UnidadeSaudeComponent implements OnInit {
   private mostrarErro(e: HttpErrorResponse): void {
     this.toast.erro(textoErro(e));
     if (alteradoPorOutro(e)) {
-      this.carregar();
+      this.unidades.carregar();
     }
   }
 }

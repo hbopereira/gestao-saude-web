@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
 import { DatePipe, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { Viagem } from '../../../../model/transporte';
 import { agora, formatarPlaca } from '../../../../../util/validacoes';
 import { ViagemService } from '../../viagem.service';
@@ -11,7 +12,7 @@ import { textoErro } from '../../../../../util/erros';
 // Janela que registra a saída de uma viagem agendada ou a chegada de volta de uma em andamento
 @Component({
   selector: 'app-registrar-viagem',
-  imports: [DatePipe, FormsModule, NgIf],
+  imports: [DatePipe, FormsModule, JanelaComponent, NgIf],
   templateUrl: './registrar-viagem.component.html',
 })
 export class RegistrarViagemComponent implements OnInit {
@@ -60,7 +61,6 @@ export class RegistrarViagemComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     if (!this.salvando) {
       this.fechada.emit();

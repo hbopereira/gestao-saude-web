@@ -1,12 +1,13 @@
-import { Component, HostListener, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
+import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { Exame } from '../../../../model/exame';
 import { AnexosExameComponent } from '../anexos-exame/anexos-exame.component';
 
 // Janela com os arquivos de um exame, para abrir ou acrescentar depois do resultado
 @Component({
   selector: 'app-arquivos-exame',
-  imports: [AnexosExameComponent],
+  imports: [AnexosExameComponent, JanelaComponent],
   templateUrl: './arquivos-exame.component.html',
 })
 export class ArquivosExameComponent {
@@ -19,7 +20,6 @@ export class ArquivosExameComponent {
     return this.exame().status !== 'CANCELADO' && this.exame().status !== 'ANULADO';
   }
 
-  @HostListener('document:keydown.escape')
   fechar(): void {
     this.fechada.emit();
   }

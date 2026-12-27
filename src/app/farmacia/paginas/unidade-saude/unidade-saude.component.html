@@ -60,7 +60,7 @@
     <div class="input-group">
       <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
       <input id="busca" type="search" class="form-control" placeholder="Buscar por nome ou CNES" [(ngModel)]="busca"
-        (ngModelChange)="buscar()">
+        (ngModelChange)="unidades.pesquisar()">
     </div>
   </div>
 </div>
@@ -82,7 +82,7 @@
 
     <tbody>
 
-      <tr *ngFor="let unidade of unidades">
+      <tr *ngFor="let unidade of unidades.itens">
         <td>{{ unidade.nome }}</td>
         <td>{{ descricaoTipo(unidade.tipo) }}</td>
         <td>{{ unidade.cnes || '-' }}</td>
@@ -113,9 +113,9 @@
         </td>
       </tr>
 
-      <tr *ngIf="unidades.length === 0">
+      <tr *ngIf="unidades.itens.length === 0">
         <td colspan="6" class="text-center">
-          {{ carregando ? 'Carregando...' : 'Nenhuma unidade cadastrada' }}
+          {{ unidades.carregando ? 'Carregando...' : 'Nenhuma unidade cadastrada' }}
         </td>
       </tr>
 
@@ -125,5 +125,5 @@
 </div>
 
 <!-- PAGINAÇÃO -->
-<app-paginacao [pagina]="pagina" [totalPaginas]="totalPaginas" [totalRegistros]="totalRegistros"
-  descricao="unidades" (mudarPagina)="irParaPagina($event)"></app-paginacao>
+<app-paginacao [pagina]="unidades.pagina" [totalPaginas]="unidades.totalPaginas" [totalRegistros]="unidades.totalRegistros"
+  descricao="unidades" (mudarPagina)="unidades.ir($event)"></app-paginacao>
