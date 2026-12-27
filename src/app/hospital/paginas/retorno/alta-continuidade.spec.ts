@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 
 import { hoje } from '../../../util/validacoes';
 import { AltaComponent } from '../pronto-atendimento/components/alta/alta.component';
+import { FichaConsultaComponent } from '../pronto-atendimento/components/ficha-consulta/ficha-consulta.component';
 import { ConsultaComponent } from '../pronto-atendimento/consulta/consulta.component';
 import { RegistrarRetornoComponent } from './components/registrar-retorno/registrar-retorno.component';
 import { RetornoComponent } from './retorno.component';
@@ -37,12 +38,15 @@ describe('Alta com continuidade', () => {
     const fixture = TestBed.createComponent(ConsultaComponent);
     fixture.detectChanges();
     http.expectOne('/api/pronto-atendimento/consulta').flush(FICHA);
-    fixture.componentInstance.consulta!.conduta = 'ALTA';
+    fixture.detectChanges();
+    const tela = fixture.debugElement.query(By.directive(FichaConsultaComponent)).componentInstance as FichaConsultaComponent;
+    tela.consulta.conduta = 'ALTA';
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     http.expectOne((r) => r.url === '/api/pronto-atendimento/1/historico').flush(pagina([]));
     http.match((r) => ['/api/exames', '/api/documentos'].includes(r.url)).forEach((r) => r.flush(pagina([])));
     const alta: AltaComponent = fixture.debugElement.query(By.directive(AltaComponent)).componentInstance;
-    return { fixture, tela: fixture.componentInstance, alta };
+    return { fixture, tela, alta };
   };
 
   it('médico monta a receita, marca o retorno e a receita abre para imprimir', () => {
@@ -58,7 +62,7 @@ describe('Alta com continuidade', () => {
     alta.quantidade = 21;
     expect(tela.faltaNaAlta()).toContain('Falta adicionar');
     alta.adicionar();
-    expect(alta.selo(tela.consulta!.alta.receita[0])!.texto).toBe('Sem estoque hoje');
+    expect(alta.selo(tela.consulta.alta.receita[0])!.texto).toBe('Sem estoque hoje');
     alta.produtoId = 5;
     expect(alta.repetido()).toBe(true);
     alta.trocarModo();
@@ -70,7 +74,7 @@ describe('Alta com continuidade', () => {
     alta.escolherVolta('POSTO');
     http.expectOne((r) => r.url === '/api/retornos/postos').flush(pagina([{ id: 3, nome: 'Posto Central' }]));
     expect(tela.valido()).toBe(false);
-    tela.consulta!.alta.ate = hoje();
+    tela.consulta.alta.ate = hoje();
     expect(tela.valido()).toBe(true);
 
     tela.concluir(true);
@@ -103,7 +107,7 @@ describe('Alta com continuidade', () => {
     const envio = http.expectOne((r) => r.method === 'PUT');
     expect(envio.request.body).toMatchObject({ receita: [], retorno: null, transferencia: null });
     envio.flush(null);
-    expect(tela.imprimindo).toBeNull();
+    expect(fixture.componentInstance.imprimindo).toBeNull();
     fixture.destroy();
   });
 

@@ -8,6 +8,7 @@ import { AuthService } from '../../../seguranca/auth.service';
 import { FichaInternacao, NovaPrescricao } from '../../model/internacao';
 import { diaInternacao, podeAplicar, prazoTarefa, textoPrescricao } from '../../util/internacao';
 import { LimitesSinaisComponent } from '../configuracao-hospital/components/limites-sinais/limites-sinais.component';
+import { DiaInternacaoComponent } from './components/dia-internacao/dia-internacao.component';
 import { MedirSinaisComponent } from './components/medir-sinais/medir-sinais.component';
 import { PrescricaoDiaComponent } from './components/prescricao-dia/prescricao-dia.component';
 import { SaidaInternacaoComponent } from './components/saida-internacao/saida-internacao.component';
@@ -105,8 +106,8 @@ describe('Internação', () => {
     const fixture = TestBed.createComponent(InternadoComponent);
     fixture.detectChanges();
     responder('/api/internacoes/5', ficha);
-    responder('/api/internacoes/5/prescricoes', pagina([]));
     fixture.detectChanges();
+    responder('/api/internacoes/5/prescricoes', pagina([]));
     responder('/api/internacoes/5/sinais', pagina([
       { id: 1, medidoEm: daqui(-30), autorId: 2, autor: 'Enf. Rita', temperatura: 38.9, pressaoSistolica: null, pressaoDiastolica: null, batimentos: null,
         respiracao: null, saturacao: null, glicemia: null, dor: null, alterados: 'Temperatura 38,9', anotacao: null, anuladoEm: null, motivoAnulacao: null },
@@ -131,28 +132,28 @@ describe('Internação', () => {
 
   it('repete a prescrição anterior e salva o dia sem perder o que foi conferido', () => {
     const fixture = abrirFicha();
-    const c = fixture.componentInstance;
-    expect(c.diaValido()).toBe(false);
+    const c: DiaInternacaoComponent = fixture.debugElement.query(By.directive(DiaInternacaoComponent)).componentInstance;
+    expect(c.valido()).toBe(false);
     const dia: PrescricaoDiaComponent = fixture.debugElement.query(By.directive(PrescricaoDiaComponent)).componentInstance;
     dia.repetir();
     responder('/api/internacoes/5/prescricoes/repeticao', [PRESCRICAO]);
-    expect(c.dia!.prescricoes.length).toBe(1);
+    expect(c.dia().prescricoes.length).toBe(1);
     // Repetir de novo não duplica
     dia.repetir();
     responder('/api/internacoes/5/prescricoes/repeticao', [PRESCRICAO]);
-    expect(c.dia!.prescricoes.length).toBe(1);
-    c.dia!.evolucao = 'Sem febre';
+    expect(c.dia().prescricoes.length).toBe(1);
+    c.dia().evolucao = 'Sem febre';
     // Medicamento digitado e fora da lista segura o botão
     dia.dose = '1 ampola';
-    expect(c.diaValido()).toBe(false);
+    expect(c.valido()).toBe(false);
     dia.limpar();
-    expect(c.diaValido()).toBe(true);
-    c.salvarDia();
+    expect(c.valido()).toBe(true);
+    c.salvar();
     const envio = http.expectOne('/api/internacoes/5/dia');
     const { medicamento, ...enviada } = PRESCRICAO;
     expect(envio.request.body).toEqual({ evolucao: 'Sem febre', cuidados: 'Dieta leve', sinaisCadaHoras: 6, altaPrevista: null, prescricoes: [enviada] });
     envio.flush({ detail: 'Já existe dose pendente' }, { status: 400, statusText: 'x' });
-    expect(c.dia!.evolucao).toBe('Sem febre');
+    expect(c.dia().evolucao).toBe('Sem febre');
     expect(c.salvando).toBe(false);
   });
 

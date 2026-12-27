@@ -1,0 +1,111 @@
+<div class="card">
+  <div class="card-body">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h5 class="mb-0">{{ ficha().senha }} · {{ ficha().paciente.nome }}, {{ idade(ficha().paciente.dataNascimento) }}</h5>
+      <span *ngIf="risco(ficha().risco) as r">
+        <i class="bi bi-circle-fill me-1" [style.color]="r.cor" aria-hidden="true"></i>{{ r.descricao }}
+      </span>
+    </div>
+
+    <div class="alert alert-danger py-2" *ngIf="ficha().paciente.alergias">
+      <i class="bi bi-exclamation-triangle"></i>
+      Alergias: {{ ficha().paciente.alergias }}
+    </div>
+    <p class="small text-muted" *ngIf="!ficha().paciente.alergias">Alergias: não informadas.</p>
+
+    <p class="mb-1"><span class="fw-semibold">Queixa:</span> {{ ficha().queixa }}</p>
+    <div class="d-flex flex-wrap column-gap-4 small mb-3">
+      <span *ngIf="ficha().pressaoSistolica">Pressão {{ ficha().pressaoSistolica }}/{{ ficha().pressaoDiastolica }}</span>
+      <span *ngIf="ficha().batimentos !== null">Batimentos {{ ficha().batimentos }}</span>
+      <span *ngIf="ficha().respiracao !== null">Respirações {{ ficha().respiracao }}</span>
+      <span *ngIf="ficha().temperatura !== null">Temperatura {{ ficha().temperatura | number:'1.1-1' }} °C</span>
+      <span *ngIf="ficha().saturacao !== null">Saturação {{ ficha().saturacao }}%</span>
+      <span *ngIf="ficha().glicemia !== null">Glicemia {{ ficha().glicemia }}</span>
+      <span class="text-muted">Chegou {{ horaOuDia(ficha().chegadaEm) }}</span>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-xl-8">
+        <label class="form-label" for="avaliacao">Avaliação e conduta</label>
+        <textarea id="avaliacao" [appErroCampo]="campos['avaliacao']" class="form-control mb-3" rows="6" maxlength="4000" [(ngModel)]="consulta.avaliacao"></textarea>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-9">
+            <label class="form-label" for="diagnostico">Diagnóstico{{ exigeDiagnostico() ? '' : ' (pode ficar para depois)' }}</label>
+            <input id="diagnostico" [appErroCampo]="campos['diagnostico']" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="consulta.diagnostico">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="cid">CID <span class="opcional">(opcional)</span></label>
+            <input id="cid" [appErroCampo]="campos['cid']" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off" placeholder="J06.9" [(ngModel)]="consulta.cid">
+          </div>
+        </div>
+
+        <label class="form-label" for="orientacoes">Orientações ao paciente <span class="opcional">(opcional)</span></label>
+        <textarea id="orientacoes" [appErroCampo]="campos['orientacoes']" class="form-control" rows="4" maxlength="4000" [(ngModel)]="consulta.orientacoes"></textarea>
+      </div>
+
+      <div class="col-xl-4">
+        <app-historico [atendimentoId]="ficha().id"></app-historico>
+      </div>
+    </div>
+
+    <div class="mt-4" *ngIf="jaPrescrito as filtro">
+      <h6>Medicação deste atendimento</h6>
+      <app-lista-medicacao [filtro]="filtro" [comPaciente]="false" [acoes]="acoesMedicacao" vazio="Nada prescrito"></app-lista-medicacao>
+    </div>
+
+    <app-exames-atendimento #examesDaFicha class="d-block mt-4" [atendimentoId]="ficha().id" [paciente]="ficha().paciente.nome" (situacao)="exames = $event"
+      (imprimir)="imprimir.emit({ atendimentoId: ficha().id, receita: false, exames: true })"></app-exames-atendimento>
+    <app-documentos-atendimento class="d-block mt-4" [atendimentoId]="ficha().id" [paciente]="ficha().paciente.nome" [chegadaEm]="ficha().chegadaEm" [cid]="consulta.cid"
+      (imprimir)="documento.emit($event)"></app-documentos-atendimento>
+
+    <fieldset class="mt-4">
+      <legend class="form-label fs-6">Próximo passo</legend>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn" *ngFor="let op of condutas" [class.btn-primary]="consulta.conduta === op.valor"
+          [class.btn-outline-secondary]="consulta.conduta !== op.valor" [attr.aria-pressed]="consulta.conduta === op.valor" (click)="consulta.conduta = op.valor">
+          <i class="bi" [class]="op.icone" aria-hidden="true"></i>
+          {{ op.descricao }}
+        </button>
+      </div>
+      <div class="form-text">{{ ajudaConduta() }}</div>
+    </fieldset>
+
+    <app-prescricao *ngIf="consulta.conduta === 'MEDICACAO'" [itens]="consulta.medicacoes" [alergias]="ficha().paciente.alergias"></app-prescricao>
+    <app-transferencia *ngIf="consulta.conduta === 'TRANSFERENCIA'" [dados]="consulta.transferencia" [situacao]="ambulancia"></app-transferencia>
+
+    <app-obito *ngIf="consulta.conduta === 'OBITO'" [dados]="consulta.obito" [paciente]="ficha().paciente.nome" [campos]="campos"></app-obito>
+    <ng-container *ngIf="exames as situacao">
+      <app-aviso-exames *ngIf="consulta.conduta === 'ALTA' || consulta.conduta === 'TRANSFERENCIA'" [situacao]="situacao" (mudou)="examesDaFicha.carregar()"></app-aviso-exames>
+    </ng-container>
+
+    <app-alta *ngIf="consulta.conduta === 'ALTA'" [dados]="consulta.alta" [alergias]="ficha().paciente.alergias"></app-alta>
+
+    <div class="d-flex flex-wrap gap-2 mt-3" *ngIf="consulta.conduta === 'ALTA'; else outros">
+      <button *ngIf="papeisDaAlta()" class="btn btn-primary" (click)="concluir(true)" [disabled]="!valido() || salvando">
+        <i class="bi bi-printer" aria-hidden="true"></i>
+        Dar alta e imprimir {{ papeisDaAlta() }}
+      </button>
+      <button class="btn" [class.btn-primary]="!papeisDaAlta()" [class.btn-outline-primary]="papeisDaAlta()" (click)="concluir()"
+        [disabled]="!valido() || salvando">Só dar alta</button>
+    </div>
+    <div class="form-text" role="status" *ngIf="faltaNaAlta() as falta">{{ falta }}</div>
+    <ng-template #outros>
+      <button class="btn btn-primary mt-3" (click)="concluir()" [disabled]="!valido() || salvando">
+        <i class="bi bi-check-circle"></i>
+        {{ rotuloConcluir() }}
+      </button>
+    </ng-template>
+
+  </div>
+</div>
+
+<ng-template #acoesMedicacao let-m>
+  <button class="btn btn-outline-danger btn-sm" *ngIf="m.status === 'PENDENTE'" (click)="abrirSuspensao(m)"
+    [attr.aria-label]="'Suspender ' + m.medicamento">Suspender</button>
+</ng-template>
+
+<app-estorno *ngIf="suspendendo as m" titulo="Suspender medicação" acao="Suspender" rotuloMotivo="Motivo"
+  [descricao]="m.medicamento + ' sai da lista da enfermagem.'" [salvando]="salvandoSuspensao" [erro]="erroSuspensao"
+  (confirmar)="suspender($event)" (cancelar)="suspendendo = null"></app-estorno>

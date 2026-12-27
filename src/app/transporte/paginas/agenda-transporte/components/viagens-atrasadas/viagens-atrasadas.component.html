@@ -1,0 +1,15 @@
+<!-- ATRASADAS: uma linha, e as outras só se pedir -->
+<div class="alert alert-warning py-2" role="status" *ngIf="viagens().length">
+  <div class="d-flex flex-wrap align-items-center gap-2" *ngFor="let v of verTodas() ? viagens() : viagens().slice(0, 1); let primeira = first" [class.mt-2]="!primeira">
+    <span class="me-auto">
+      <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+      <strong>{{ atraso(v) }}:</strong>
+      {{ v.veiculo.modelo }} {{ formatarPlaca(v.veiculo.placa) }}, {{ v.destino }}, {{ (v.status === 'AGENDADA' ? v.saidaPrevista : v.retornoPrevisto) | date:'dd/MM HH:mm' }}
+    </span>
+    <button type="button" class="btn btn-link btn-sm p-0 alert-link" (click)="ver.emit(v)" [attr.aria-label]="'Ver na agenda a viagem para ' + v.destino">Ver na agenda</button>
+    <button type="button" class="btn btn-sm btn-success" (click)="registrar.emit(v)"
+      [attr.aria-label]="(v.status === 'AGENDADA' ? 'Registrar saída para ' : 'Registrar chegada de ') + v.destino">{{ v.status === 'AGENDADA' ? 'Registrar saída' : 'Registrar chegada' }}</button>
+  </div>
+  <button type="button" class="btn btn-link btn-sm p-0 mt-1 alert-link" *ngIf="viagens().length > 1" [attr.aria-expanded]="verTodas()"
+    (click)="verTodas.set(!verTodas())">{{ verTodas() ? 'Mostrar menos' : 'Ver todas as ' + viagens().length + ' viagens atrasadas' }}</button>
+</div>

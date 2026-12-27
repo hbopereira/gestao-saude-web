@@ -1,0 +1,29 @@
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Hoje</h5>
+    <label class="form-label" for="evolucao">Como o paciente está</label>
+    <textarea id="evolucao" class="form-control mb-3" rows="3" maxlength="4000" [(ngModel)]="dia().evolucao"></textarea>
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6">
+        <label class="form-label" for="cuidados">Dieta e cuidados</label>
+        <input id="cuidados" type="text" class="form-control" maxlength="1000" autocomplete="off" placeholder="Dieta leve, repouso" [(ngModel)]="dia().cuidados">
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="cadaHoras">Medir sinais a cada</label>
+        <select id="cadaHoras" class="form-select" [(ngModel)]="dia().sinaisCadaHoras">
+          <option *ngFor="let h of horasSinais" [ngValue]="h">{{ h }} {{ h === 1 ? 'hora' : 'horas' }}</option>
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="altaPrevista">Alta prevista <span class="opcional">(opcional)</span></label>
+        <input id="altaPrevista" type="date" class="form-control" [min]="hoje" [(ngModel)]="dia().altaPrevista" [class.is-invalid]="altaVencida()">
+        <div class="invalid-feedback">Esta data já passou. Mude ou apague.</div>
+      </div>
+    </div>
+    <app-prescricao-dia [internacaoId]="ficha().id" [itens]="dia().prescricoes"></app-prescricao-dia>
+    <button class="btn btn-primary mt-3" (click)="salvar()" [disabled]="!valido()">
+      <i class="bi bi-check-circle" aria-hidden="true"></i>
+      Salvar o dia
+    </button>
+  </div>
+</div>

@@ -1,0 +1,2 @@
+<app-estorno titulo="Cancelar viagem" [descricao]="viagem().destino + '. O veículo e o motorista ficam livres neste horário.'" rotuloMotivo="Motivo"
+  acao="Cancelar viagem" [salvando]="salvando" [erro]="erro" (confirmar)="confirmar($event)" (cancelar)="fechada.emit()"></app-estorno>

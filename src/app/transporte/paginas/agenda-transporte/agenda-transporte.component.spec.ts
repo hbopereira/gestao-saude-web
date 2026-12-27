@@ -7,6 +7,7 @@ import { provideRouter } from '@angular/router';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { AdicionarPessoaComponent } from '../viagem/components/adicionar-pessoa/adicionar-pessoa.component';
 import { AgendarViagemComponent } from '../viagem/components/agendar-viagem/agendar-viagem.component';
+import { CancelarViagemComponent } from '../viagem/components/cancelar-viagem/cancelar-viagem.component';
 import { AgendaTransporteComponent } from './agenda-transporte.component';
 
 const toast = () => TestBed.inject(ToastService).mensagens().at(-1)?.texto;
@@ -161,7 +162,7 @@ describe('AgendaTransporteComponent', () => {
     botao('Mais').click();
     botao('Cancelar viagem').click();
     tela();
-    component.cancelar('Chuva');
+    (fixture.debugElement.query(By.directive(CancelarViagemComponent)).componentInstance as CancelarViagemComponent).confirmar('Chuva');
     const envio = http.expectOne('/api/viagens/1/cancelamento');
     expect(envio.request.body).toEqual({ motivo: 'Chuva' });
     envio.flush({ ...viagem(1, carro(1)), status: 'CANCELADA' });

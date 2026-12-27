@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
 import { Medicacao } from '../../model/medicacao';
+import { FichaConsultaComponent } from '../pronto-atendimento/components/ficha-consulta/ficha-consulta.component';
 import { ConsultaComponent } from '../pronto-atendimento/consulta/consulta.component';
 import { AplicarMedicacaoComponent } from './components/aplicar-medicacao/aplicar-medicacao.component';
 import { MedicacaoComponent } from './medicacao.component';
@@ -35,6 +36,8 @@ describe('Medicação e transferência', () => {
 
   afterEach(() => http.verify());
 
+  const fichaDe = (fixture: ComponentFixture<ConsultaComponent>) =>
+    fixture.debugElement.query(By.directive(FichaConsultaComponent)).componentInstance as FichaConsultaComponent;
   const abrirConsulta = (ficha: object) => {
     const fixture = TestBed.createComponent(ConsultaComponent);
     fixture.detectChanges();
@@ -75,11 +78,11 @@ describe('Medicação e transferência', () => {
 
   it('médico só envia a prescrição com medicamento na lista', () => {
     const fixture = abrirConsulta(FICHA);
-    const tela = fixture.componentInstance;
-    tela.consulta!.conduta = 'MEDICACAO';
+    const tela = fichaDe(fixture);
+    tela.consulta.conduta = 'MEDICACAO';
     expect(tela.valido()).toBe(false);
     expect(tela.rotuloConcluir()).toBe('Enviar para a enfermagem');
-    tela.consulta!.medicacoes.push({ produtoId: 5, medicamento: 'Dipirona', dose: '1 ampola', via: 'ORAL' });
+    tela.consulta.medicacoes.push({ produtoId: 5, medicamento: 'Dipirona', dose: '1 ampola', via: 'ORAL' });
     expect(tela.valido()).toBe(true);
     tela.concluir();
     const envio = http.expectOne((r) => r.method === 'PUT');
@@ -91,9 +94,9 @@ describe('Medicação e transferência', () => {
 
   it('transferência com hora marcada exige a hora', () => {
     const fixture = abrirConsulta(FICHA);
-    const tela = fixture.componentInstance;
-    tela.consulta!.conduta = 'TRANSFERENCIA';
-    const t = tela.consulta!.transferencia;
+    const tela = fichaDe(fixture);
+    tela.consulta.conduta = 'TRANSFERENCIA';
+    const t = tela.consulta.transferencia;
     expect(tela.valido()).toBe(false);
     t.destino = 'HU Londrina';
     expect(tela.valido()).toBe(true);
@@ -110,7 +113,7 @@ describe('Medicação e transferência', () => {
     http.expectOne('/api/pronto-atendimento/1/ambulancia').flush(
       { solicitadoEm: '2026-12-24T08:40:00', agendada: true, saiu: false, saidaPrevista: '2026-12-24T09:00:00', necessidades: NECESSIDADES });
     http.expectOne((r) => r.url === '/api/medicacoes' && r.params.get('atendimentoId') === '1').flush(pagina([MEDICACAO]));
-    expect(fixture.componentInstance.consulta!.transferencia).toEqual({ ...NECESSIDADES, externa: false });
+    expect(fichaDe(fixture).consulta.transferencia).toEqual({ ...NECESSIDADES, externa: false });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Suspender');
     fixture.destroy();

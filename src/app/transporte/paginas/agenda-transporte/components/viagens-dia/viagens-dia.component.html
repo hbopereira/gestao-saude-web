@@ -1,0 +1,94 @@
+<table class="table table-bordered align-middle">
+
+  <thead class="table-light">
+    <tr>
+      <th>Veículos e viagens do dia</th>
+    </tr>
+  </thead>
+
+  <tbody>
+
+    <tr *ngFor="let l of linhas(); trackBy: porVeiculo">
+      <td>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="me-auto">
+            <strong>{{ l.veiculo.modelo }}</strong>
+            <div class="small text-muted">{{ formatarPlaca(l.veiculo.placa) }}, {{ l.veiculo.capacidade }} lugares</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary" *ngIf="l.veiculo.ativo" (click)="agendar.emit(l.veiculo)"
+            [attr.aria-label]="'Agendar viagem com ' + l.veiculo.modelo + ' ' + l.veiculo.placa">Agendar</button>
+        </div>
+        <div class="small text-success" *ngIf="!l.viagens.length && !l.ocupacao">
+          <i class="bi bi-check-circle" aria-hidden="true"></i>
+          Livre o dia todo
+        </div>
+        <div class="small fw-semibold" *ngIf="l.veiculo.ativo && l.ocupacao as o" [class.text-danger]="o.chegadaAtrasada || o.saidaAtrasada">
+          {{ o.chegadaAtrasada ? 'Aguardando chegada' : o.saidaAtrasada ? 'Aguardando saída' : 'Livre após ' + (o.livreApos | date:formatoHora(o.livreApos)) }}
+          <button type="button" class="btn btn-link btn-sm p-0 align-baseline" *ngIf="l.deOutroDia as v" (click)="ver.emit(v)">ver viagem de {{ diaNaAgenda(v) | date:'dd/MM' }}</button>
+        </div>
+        <div class="mt-3" *ngFor="let v of l.viagens; trackBy: porId">
+          <ng-container *ngIf="saiEm(v, dia()); else volta">
+            <strong class="text-nowrap">{{ v.saidaPrevista | date:'HH:mm' }}{{ v.retornoPrevisto.startsWith(dia()) ? ' às ' + (v.retornoPrevisto | date:'HH:mm') : '' }}</strong>
+            {{ v.retornoPrevisto.startsWith(dia()) ? '' : '(volta ' + (v.retornoPrevisto | date:"dd/MM 'às' HH:mm") + ')' }}
+          </ng-container>
+          <ng-template #volta>
+            <strong class="text-nowrap">Volta às {{ v.retornoPrevisto | date:'HH:mm' }}</strong>
+            (saiu {{ v.saidaEm ?? v.saidaPrevista | date:"dd/MM 'às' HH:mm" }})
+          </ng-template>
+          {{ v.destino }}
+          <span class="badge" *ngIf="!saidaAtrasada(v)" [class]="status(v.status)?.classe">{{ status(v.status)?.descricao ?? v.status }}</span>
+          <span class="badge text-bg-danger ms-1" *ngIf="atraso(v) as a">{{ a }}</span>
+          <div class="small text-muted"><strong>Motorista:</strong> {{ v.motorista.nome }}</div>
+          <div class="small text-muted"><strong>Passageiros ({{ v.passageiros }} de {{ l.veiculo.capacidade }} lugares):</strong> {{ nomes()(v) }}</div>
+          <div class="small text-muted" *ngIf="v.chegouDestinoEm"><strong>Chegou ao destino:</strong> {{ v.chegouDestinoEm | date:formatoHora(v.chegouDestinoEm) }}</div>
+          <div class="small text-muted" *ngIf="v.observacao"><strong>Obs.:</strong> {{ v.observacao }}</div>
+
+          <!-- AÇÕES: a principal muda com a situação da viagem -->
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <ng-container *ngIf="v.status === 'AGENDADA'">
+              <button type="button" class="btn btn-sm btn-success" [disabled]="!chegouODia(v)" (click)="registrar.emit(v)"
+                [attr.aria-label]="'Registrar saída para ' + v.destino">Registrar saída</button>
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="adicionarPessoa.emit(v)"
+                [attr.aria-label]="'Adicionar pessoa à viagem para ' + v.destino">
+                <i class="bi bi-person-plus" aria-hidden="true"></i>
+                Pessoa
+              </button>
+              <div class="position-relative">
+                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" [attr.aria-expanded]="maisDe === v.id"
+                  (click)="maisDe = maisDe === v.id ? null : v.id; $event.stopPropagation()" [attr.aria-label]="'Mais ações da viagem para ' + v.destino">Mais</button>
+                <div class="dropdown-menu dropdown-menu-end show end-0" *ngIf="maisDe === v.id">
+                  <button type="button" class="dropdown-item" (click)="alterar.emit(v)">Alterar viagem</button>
+                  <button type="button" class="dropdown-item" (click)="imprimirLista.emit(v)">Lista do motorista</button>
+                  <button type="button" class="dropdown-item text-danger" (click)="cancelar.emit(v)">Cancelar viagem</button>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="v.status !== 'AGENDADA'">
+              <button type="button" class="btn btn-sm btn-success" *ngIf="v.status === 'EM_ANDAMENTO'" (click)="registrar.emit(v)"
+                [attr.aria-label]="'Registrar chegada de ' + v.destino">Registrar chegada</button>
+              <a class="btn btn-sm btn-outline-secondary" *ngIf="v.status === 'EM_ANDAMENTO'" routerLink="/transporte/mapa" [queryParams]="{ viagem: v.id }"
+                [attr.aria-label]="'Ver no mapa a viagem para ' + v.destino">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                Ver no mapa
+              </a>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="imprimirLista.emit(v)"
+                [attr.aria-label]="'Lista do motorista da viagem para ' + v.destino">Lista do motorista</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="corrigir.emit(v)"
+                [attr.aria-label]="'Corrigir a viagem para ' + v.destino">Corrigir viagem</button>
+            </ng-container>
+          </div>
+          <div class="small text-muted mt-1" *ngIf="v.status === 'AGENDADA' && !chegouODia(v)">Saída liberada em {{ v.saidaPrevista | date:'dd/MM/yyyy' }}</div>
+        </div>
+      </td>
+    </tr>
+
+    <tr *ngIf="linhas().length === 0">
+      <td class="text-center">
+        <ng-container *ngIf="carregando() || erro(); else semVeiculos">{{ carregando() ? 'Carregando...' : 'Não foi possível carregar a agenda' }}</ng-container>
+        <ng-template #semVeiculos>Nenhum veículo cadastrado. <a routerLink="/transporte/veiculos">Cadastrar veículo</a></ng-template>
+      </td>
+    </tr>
+
+  </tbody>
+
+</table>

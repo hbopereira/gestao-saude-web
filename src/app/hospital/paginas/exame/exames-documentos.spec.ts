@@ -10,6 +10,7 @@ import { Exame } from '../../model/exame';
 import { DocumentosAtendimentoComponent } from '../documento/components/documentos-atendimento/documentos-atendimento.component';
 import { EmitirAtestadoComponent } from '../documento/components/emitir-atestado/emitir-atestado.component';
 import { FolhaInternacaoComponent } from '../internacao/components/folha-internacao/folha-internacao.component';
+import { FichaConsultaComponent } from '../pronto-atendimento/components/ficha-consulta/ficha-consulta.component';
 import { ConsultaComponent } from '../pronto-atendimento/consulta/consulta.component';
 import { RecepcaoComponent } from '../pronto-atendimento/recepcao/recepcao.component';
 import { InformarResultadoComponent } from './components/informar-resultado/informar-resultado.component';
@@ -158,9 +159,9 @@ describe('Exames, documentos e óbito', () => {
     http.expectOne((r) => r.params.has('anterioresA')).flush(pagina([]));
     responder('/api/exames', pagina([EXAME]));
     responder('/api/documentos', pagina([]));
-    const c = fixture.componentInstance;
+    const c = fixture.debugElement.query(By.directive(FichaConsultaComponent)).componentInstance as FichaConsultaComponent;
     const tela: HTMLElement = fixture.nativeElement;
-    c.consulta!.conduta = 'ALTA';
+    c.consulta.conduta = 'ALTA';
     desenhar(fixture);
     expect(c.papeisDaAlta()).toBe('');
     tela.querySelector<HTMLButtonElement>('[aria-label="Fazer Hemograma depois da alta"]')!.click();
@@ -170,7 +171,7 @@ describe('Exames, documentos e óbito', () => {
     expect(tela.textContent).not.toContain('será cancelado');
     expect(tela.textContent).toContain('Dar alta e imprimir pedido de exame');
 
-    c.consulta!.alta.volta = 'NAO';
+    c.consulta.alta.volta = 'NAO';
     c.concluir(true);
     http.expectOne((r) => r.method === 'PUT').flush(null);
     desenhar(fixture);
@@ -236,11 +237,11 @@ describe('Exames, documentos e óbito', () => {
     responder('/api/pronto-atendimento/1/historico', pagina([]));
     responder('/api/exames', pagina([EXAME]));
     responder('/api/documentos', pagina([]));
-    const c = fixture.componentInstance;
+    const c = fixture.debugElement.query(By.directive(FichaConsultaComponent)).componentInstance as FichaConsultaComponent;
     const tela: HTMLElement = fixture.nativeElement;
-    c.consulta!.avaliacao = 'Texto digitado';
+    c.consulta.avaliacao = 'Texto digitado';
 
-    c.documento = 4;
+    fixture.componentInstance.documento = 4;
     desenhar(fixture);
     http.expectOne('/api/documentos/4').flush(PAPEL);
     desenhar(fixture);
@@ -248,19 +249,19 @@ describe('Exames, documentos e óbito', () => {
     expect(imprimir).toHaveBeenCalled();
     expect(tela.textContent).toContain('2 dias');
     expect(tela.textContent).not.toContain('informado com a autorização');
-    c.documento = null;
+    fixture.componentInstance.documento = null;
     desenhar(fixture);
-    expect(c.consulta!.avaliacao).toBe('Texto digitado');
+    expect(c.consulta.avaliacao).toBe('Texto digitado');
 
-    c.consulta!.conduta = 'ALTA';
+    c.consulta.conduta = 'ALTA';
     desenhar(fixture);
     expect(tela.textContent).toContain('Ainda não foi feito e será cancelado');
-    c.consulta!.conduta = 'OBITO';
+    c.consulta.conduta = 'OBITO';
     desenhar(fixture);
     expect(tela.querySelector('app-obito')!.textContent).toContain('Maria da Silva');
     expect(c.rotuloConcluir()).toBe('Registrar óbito');
     expect(c.valido()).toBe(false);
-    c.consulta!.obito.em = '2026-12-24T09:30';
+    c.consulta.obito.em = '2026-12-24T09:30';
     expect(c.valido()).toBe(true);
     c.concluir();
     const envio = http.expectOne((r) => r.method === 'PUT');

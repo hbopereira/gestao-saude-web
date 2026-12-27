@@ -5,6 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 
 import { semanasDoMes } from '../../../../templates/calendario/calendario.component';
 import { AgendaTransporteComponent } from '../../agenda-transporte/agenda-transporte.component';
+import { ViagensDiaComponent } from '../../agenda-transporte/components/viagens-dia/viagens-dia.component';
 import { MotoristaComponent } from '../../motorista/motorista.component';
 import { VeiculoComponent } from '../../veiculo/veiculo.component';
 import { AgendarViagemComponent } from '../components/agendar-viagem/agendar-viagem.component';
@@ -209,8 +210,8 @@ describe('Transporte', () => {
       d.setDate(d.getDate() + dias);
       return d.toLocaleDateString('sv-SE');
     };
-    const agenda = TestBed.createComponent(AgendaTransporteComponent).componentInstance;
-    expect([1, 0, -1].map((d) => agenda.chegouODia({ ...VIAGEM, saidaPrevista: `${dia(d)}T23:59:00` }))).toEqual([false, true, true]);
+    const tabela = TestBed.createComponent(ViagensDiaComponent).componentInstance;
+    expect([1, 0, -1].map((d) => tabela.chegouODia({ ...VIAGEM, saidaPrevista: `${dia(d)}T23:59:00` }))).toEqual([false, true, true]);
 
     // Na janela, a data também não pode voltar para antes do dia marcado
     const fixture = TestBed.createComponent(RegistrarViagemComponent);
