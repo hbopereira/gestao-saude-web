@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FATURAMENTO, MEDICO, POSTO, RECEPCAO } from '../constantes/perfis';
+import { sairSemSalvarGuard } from '../templates/sair-sem-salvar/sair-sem-salvar.guard';
 
 // Sistema Hospitalar. app.routes.ts exige um perfil do hospital; aqui, só o que é mais restrito.
 // A tela da TV fica fora daqui porque não tem login
@@ -18,6 +19,7 @@ export const HOSPITAL_ROUTES: Routes = [
     loadComponent: () =>
       import('./paginas/pronto-atendimento/classificacao/classificacao.component').then((m) => m.ClassificacaoComponent),
     title: 'Classificação de risco',
+    canDeactivate: [sairSemSalvarGuard],
     data: { perfis: [ADMIN, ENFERMAGEM, MEDICO] },
   },
   {
@@ -25,6 +27,7 @@ export const HOSPITAL_ROUTES: Routes = [
     loadComponent: () =>
       import('./paginas/pronto-atendimento/consulta/consulta.component').then((m) => m.ConsultaComponent),
     title: 'Atendimento médico',
+    canDeactivate: [sairSemSalvarGuard],
     data: { perfis: [ADMIN, MEDICO] },
   },
   {
@@ -49,6 +52,7 @@ export const HOSPITAL_ROUTES: Routes = [
     path: 'internacao/:id',
     loadComponent: () => import('./paginas/internacao/internado/internado.component').then((m) => m.InternadoComponent),
     title: 'Paciente internado',
+    canDeactivate: [sairSemSalvarGuard],
     data: { perfis: [ADMIN, ENFERMAGEM, MEDICO] },
   },
   {
@@ -67,6 +71,7 @@ export const HOSPITAL_ROUTES: Routes = [
     path: 'plantao',
     loadComponent: () => import('./paginas/internacao/plantao/plantao.component').then((m) => m.PlantaoComponent),
     title: 'Passagem de plantão',
+    canDeactivate: [sairSemSalvarGuard],
     data: { perfis: [ADMIN, ENFERMAGEM] },
   },
   {
@@ -86,6 +91,7 @@ export const HOSPITAL_ROUTES: Routes = [
     loadComponent: () =>
       import('./paginas/faturamento/internacao-faturar/internacao-faturar.component').then((m) => m.InternacaoFaturarComponent),
     title: 'Internação para faturar',
+    canDeactivate: [sairSemSalvarGuard],
     data: { perfis: [ADMIN, FATURAMENTO] },
   },
   {

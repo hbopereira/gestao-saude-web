@@ -3,6 +3,7 @@ import { NgFor } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
+import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { hoje, preenchido } from '../../../../../util/validacoes';
@@ -29,6 +30,10 @@ export class DiaInternacaoComponent {
   horasSinais = [1, 2, 4, 6, 8, 12, 24];
   hoje = hoje();
   salvando = false;
+
+  constructor() {
+    avisarAoSair(() => this.mudou() || !!this.prescricaoDia()?.emEdicao());
+  }
 
   // Alta prevista que já passou: precisa de uma data nova ou de ficar vazia
   altaVencida(): boolean {

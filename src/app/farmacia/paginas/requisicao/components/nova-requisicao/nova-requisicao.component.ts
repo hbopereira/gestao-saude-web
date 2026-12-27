@@ -4,9 +4,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
+import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
-import { inteiroPositivo } from '../../../../../util/validacoes';
+import { inteiroPositivo, preenchido } from '../../../../../util/validacoes';
 import { ProdutoResumo } from '../../../../model/produto';
 import { UnidadeSaudeResumo } from '../../../../model/unidade-saude';
 import { BuscaProdutos, nomeProduto } from '../../../../util/produto';
@@ -39,6 +40,10 @@ export class NovaRequisicaoComponent {
   itens: { produto: ProdutoResumo; quantidade: number }[] = [];
   produtoId: number | null = null;
   quantidade: number | null = null;
+
+  constructor() {
+    avisarAoSair(() => this.itens.length > 0 || !!this.produtoId || preenchido(this.observacao));
+  }
 
   mesmaUnidade(): boolean {
     return !!this.solicitanteId && this.solicitanteId === this.fornecedoraId;

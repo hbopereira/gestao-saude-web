@@ -8,10 +8,12 @@ import { ADMIN, ENFERMAGEM } from '../../../../constantes/perfis';
 import { AuthService } from '../../../../seguranca/auth.service';
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { avisarAoSair } from '../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';
 import { Plantao, ResumoPlantao } from '../../../model/internacao';
 import { ListaPaginada } from '../../../../util/lista-paginada';
+import { textoMudou } from '../../../../util/validacoes';
 import { horaOuDia } from '../../../util/tempo';
 import { InternacaoService } from '../internacao.service';
 
@@ -38,6 +40,10 @@ export class PlantaoComponent implements OnInit {
   anteriores = new ListaPaginada<Plantao>((p, t) => this.internacaoService.plantoes(p, t), 10);
   horaOuDia = horaOuDia;
   linhas = (texto: string | null) => texto?.split('\n') ?? [];
+
+  constructor() {
+    avisarAoSair(() => this.podePassar() && textoMudou(this.recado, this.resumo?.plantao.recado));
+  }
 
   ngOnInit(): void {
     this.abrirAtual();

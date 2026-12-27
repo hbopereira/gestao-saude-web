@@ -10,6 +10,7 @@ import { ItemLote } from '../../model/item-lote';
 import { PacienteResumo } from '../../../model/paciente';
 import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
+import { avisarAoSair } from '../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { hoje, inteiroPositivo, preenchido } from '../../../util/validacoes';
@@ -62,6 +63,10 @@ export class DispensacaoComponent {
   private consultaRetiradas?: Subscription;
 
   salvando = false;
+
+  constructor() {
+    avisarAoSair(() => this.mudou());
+  }
 
   // Os lotes são da unidade: trocar esvazia os itens
   trocarUnidade(): void {
@@ -147,6 +152,12 @@ export class DispensacaoComponent {
       return 'Para dispensar de novo, informe o motivo na observação.';
     }
     return '';
+  }
+
+  private mudou(): boolean {
+    const r = this.receita;
+    return this.itens.length > 0 || !!this.itensLote()?.pendente || !!r.dataReceita
+      || [r.numeroReceita, r.prescritor, r.registroPrescritor, this.observacao].some((texto) => preenchido(texto));
   }
 
   formValido(): boolean {

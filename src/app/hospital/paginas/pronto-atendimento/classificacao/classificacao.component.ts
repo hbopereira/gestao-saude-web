@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { ErroCampoDirective } from '../../../../templates/erro-campo/erro-campo.directive';
+import { avisarAoSair } from '../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';
 import { preenchido } from '../../../../util/validacoes';
@@ -40,6 +41,13 @@ export class ClassificacaoComponent {
   // Paciente que o médico atendeu no papel
   noPapel: ItemFila | null = null;
 
+  // Como os dados estavam ao abrir
+  private original = '';
+
+  constructor() {
+    avisarAoSair(() => !!this.dados && JSON.stringify(this.dados) !== this.original);
+  }
+
   chamar(item: ItemFila): void {
     this.toast.limpar();
     this.atendimentoService.chamar(item.id, 'Classificação de risco').subscribe({
@@ -63,6 +71,7 @@ export class ClassificacaoComponent {
           temperatura: f.temperatura, saturacao: f.saturacao, glicemia: f.glicemia,
           peso: f.peso, acidenteTrabalho: f.acidenteTrabalho,
         };
+        this.original = JSON.stringify(this.dados);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
       error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),

@@ -6,9 +6,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
 import { MascaraDirective } from '../../../../../templates/mascara/mascara.directive';
+import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
-import { hoje } from '../../../../../util/validacoes';
+import { hoje, preenchido } from '../../../../../util/validacoes';
 import { FornecedorResumo } from '../../../../model/fornecedor';
 import { PedidoCompra, PedidoCompraItem } from '../../../../model/pedido-compra';
 import { UnidadeSaudeResumo } from '../../../../model/unidade-saude';
@@ -51,6 +52,10 @@ export class LancarNotaComponent implements OnInit {
   pedido: PedidoCompra | null = null;
   salvando = false;
 
+  constructor() {
+    avisarAoSair(() => this.mudou());
+  }
+
   ngOnInit(): void {
     const pedidoId = Number(this.rota.snapshot.queryParamMap.get('pedido'));
     if (pedidoId) {
@@ -90,6 +95,13 @@ export class LancarNotaComponent implements OnInit {
   }
 
   // ----- Conferência e envio -----
+
+  // O fornecedor e a unidade não contam: podem vir do pedido ou da nota anterior
+  private mudou(): boolean {
+    const n = this.nota;
+    return this.itens.length > 0 || !!this.itensNota()?.pendente || !!n.dataEmissao || !!n.valorTotal
+      || [n.numero, n.serie, n.observacao].some((texto) => preenchido(texto));
+  }
 
   // Positiva quando a nota vale mais que os itens; ignora diferença menor que um centavo
   diferenca(): number {

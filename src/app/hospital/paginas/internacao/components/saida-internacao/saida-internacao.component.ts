@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
+import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
@@ -51,6 +52,10 @@ export class SaidaInternacaoComponent implements OnInit {
   ambulancia: SituacaoAmbulancia | null = null;
   campos: CamposComErro = {};
   salvando = false;
+
+  constructor() {
+    avisarAoSair(() => !!this.saida.conduta);
+  }
 
   ngOnInit(): void {
     const f = this.ficha();

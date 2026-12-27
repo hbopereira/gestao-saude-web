@@ -9,12 +9,13 @@ import { InatividadeService } from './seguranca/inatividade.service';
 import { CabecalhoMotoristaComponent } from './templates/cabecalho-motorista/cabecalho-motorista.component';
 import { MenuComponent } from './templates/menu/menu.component';
 import { RodapeComponent } from './templates/rodape/rodape.component';
+import { SairSemSalvarComponent } from './templates/sair-sem-salvar/sair-sem-salvar.component';
 import { ToastComponent } from './templates/toast/toast.component';
 import { ToastService } from './templates/toast/toast.service';
 
 @Component({
   selector: 'app-root',
-  imports: [CabecalhoMotoristaComponent, MenuComponent, NgIf, RodapeComponent, RouterOutlet, ToastComponent],
+  imports: [CabecalhoMotoristaComponent, MenuComponent, NgIf, RodapeComponent, RouterOutlet, SairSemSalvarComponent, ToastComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })

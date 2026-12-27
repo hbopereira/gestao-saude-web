@@ -37,6 +37,11 @@ export function preenchido(texto: string | null | undefined): boolean {
   return !!texto && texto.trim().length > 0;
 }
 
+// Vazio, nulo e espaços nas pontas não contam como mudança
+export function textoMudou(texto: string | null | undefined, original: string | null | undefined): boolean {
+  return (texto ?? '').trim() !== (original ?? '').trim();
+}
+
 export function inteiroPositivo(numero: number | null, aceitaZero = false): boolean {
   return Number.isInteger(numero) && (aceitaZero ? numero! >= 0 : numero! > 0);
 }

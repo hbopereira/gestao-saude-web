@@ -9,6 +9,7 @@ import { BuscaSelectComponent } from '../../../../templates/busca-select/busca-s
 import { ErroCampoDirective } from '../../../../templates/erro-campo/erro-campo.directive';
 import { nomeDoMes, somarMeses } from '../../../../templates/escolha-mes/escolha-mes.component';
 import { MascaraDirective } from '../../../../templates/mascara/mascara.directive';
+import { avisarAoSair } from '../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';
 import { hoje } from '../../../../util/validacoes';
@@ -53,6 +54,13 @@ export class InternacaoFaturarComponent implements OnInit {
   nomeDoMes = nomeDoMes;
   buscarProcedimentos = (texto: string, pagina: number) => this.faturamentoService.escolherProcedimento(true, texto, pagina);
   rotuloProcedimento = (p: ProcedimentoResumo) => `${formatarProcedimento(p.codigo)} ${p.nome}`;
+
+  // Como o laudo estava ao abrir ou salvar
+  private original = '';
+
+  constructor() {
+    avisarAoSair(() => !!this.ficha && this.digitado() !== this.original);
+  }
 
   ngOnInit(): void {
     this.faturamentoService.abrir(this.id).subscribe({
@@ -159,6 +167,10 @@ export class InternacaoFaturarComponent implements OnInit {
     this.salvando = false;
   }
 
+  private digitado(): string {
+    return JSON.stringify([this.laudo, this.outroProcedimento]);
+  }
+
   private mostrar(f: FichaAih): void {
     this.ficha = f;
     this.laudo = {
@@ -167,6 +179,7 @@ export class InternacaoFaturarComponent implements OnInit {
       autorizador: f.autorizador, motivoSaida: f.motivoSaida,
     };
     this.outroProcedimento = !!f.procedimentoRealizado && f.procedimentoRealizado.id !== f.procedimentoPedido?.id;
+    this.original = this.digitado();
     this.mesesEnvio = f.encerradaEm ? [0, 1, 2, 3].map((n) => somarMeses(f.encerradaEm!.substring(0, 7), n)).filter((m) => m <= hoje().substring(0, 7)) : [];
     this.mesEnvio = this.mesesEnvio.at(-1) ?? '';
     this.carregando = false;

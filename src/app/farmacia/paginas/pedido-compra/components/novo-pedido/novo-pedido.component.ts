@@ -6,9 +6,10 @@ import { RouterLink } from '@angular/router';
 
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
 import { TabelaCartoesDirective } from '../../../../../templates/tabela-cartoes/tabela-cartoes.directive';
+import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
-import { hoje, inteiroPositivo } from '../../../../../util/validacoes';
+import { hoje, inteiroPositivo, preenchido } from '../../../../../util/validacoes';
 import { FornecedorResumo } from '../../../../model/fornecedor';
 import { ItemPedido } from '../../../../model/pedido-compra';
 import { UnidadeSaudeResumo } from '../../../../model/unidade-saude';
@@ -46,6 +47,10 @@ export class NovoPedidoComponent implements OnInit {
   produtoId: number | null = null;
   quantidade: number | null = null;
   salvando = false;
+
+  constructor() {
+    avisarAoSair(() => this.itens.length > 0 || !!this.produtoId || preenchido(this.novo.observacao));
+  }
 
   ngOnInit(): void {
     this.itens = this.pedidoCompraService.pegarRascunho();

@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
 
 import { ADMIN, DO_HOSPITAL, ENFERMAGEM, FARMACIA, FATURAMENTO, MEDICO, MOTORISTA, POSTO, RECEPCAO, TRANSPORTE } from '../../constantes/perfis';
 import { AuthService } from '../../seguranca/auth.service';
+import { SairSemSalvarService } from '../sair-sem-salvar/sair-sem-salvar.service';
 
 interface ItemMenu {
   titulo: string;
@@ -43,6 +44,7 @@ export class MenuComponent {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
+  private saida = inject(SairSemSalvarService);
   auth = inject(AuthService);
 
   // No celular
@@ -192,7 +194,7 @@ export class MenuComponent {
   }
 
   sair(): void {
-    this.auth.sair();
+    this.saida.confirmar().subscribe((pode) => pode && this.auth.sair());
   }
 
   private todosItens(menu: ModuloMenu): ItemMenu[] {

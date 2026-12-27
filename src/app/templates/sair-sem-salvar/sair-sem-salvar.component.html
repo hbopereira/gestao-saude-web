@@ -1,0 +1,7 @@
+<app-janela *ngIf="saida.perguntando()" titulo="Sair sem salvar?" icone="bi-exclamation-triangle" (fechada)="saida.responder(false)">
+  O que você digitou nesta tela ainda não foi salvo e será perdido.
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-danger" (click)="saida.responder(true)">Sair sem salvar</button>
+    <button type="button" class="btn btn-primary" (click)="saida.responder(false)">Continuar na tela</button>
+  </div>
+</app-janela>

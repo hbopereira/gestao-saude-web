@@ -5,9 +5,10 @@ import { FormsModule } from '@angular/forms';
 
 import { ErroCampoDirective } from '../../../../../templates/erro-campo/erro-campo.directive';
 import { EstornoComponent } from '../../../../../templates/estorno/estorno.component';
+import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
-import { preenchido } from '../../../../../util/validacoes';
+import { preenchido, textoMudou } from '../../../../../util/validacoes';
 import { CONDUTAS, RISCOS } from '../../../../constantes/hospital';
 import { ImpressaoAlta } from '../../../../model/alta';
 import { Consulta, FichaAtendimento, SituacaoAmbulancia } from '../../../../model/atendimento';
@@ -67,6 +68,10 @@ export class FichaConsultaComponent implements OnInit {
   salvandoSuspensao = false;
   erroSuspensao = '';
 
+  constructor() {
+    avisarAoSair(() => this.mudou());
+  }
+
   // Na reavaliação, o que já foi escrito volta preenchido; a conduta é escolhida de novo
   ngOnInit(): void {
     const ficha = this.ficha();
@@ -79,6 +84,13 @@ export class FichaConsultaComponent implements OnInit {
     if (ficha.pedidoAmbulanciaId) {
       this.carregarAmbulancia(ficha.id);
     }
+  }
+
+  private mudou(): boolean {
+    const c = this.consulta;
+    const f = this.ficha();
+    return !!c.conduta || textoMudou(c.avaliacao, f.avaliacao) || textoMudou(c.diagnostico, f.diagnostico) || textoMudou(c.cid, f.cid)
+      || textoMudou(c.orientacoes, f.orientacoes);
   }
 
   // Encerrar exige o diagnóstico; observação e medicação não

@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { sairSemSalvarGuard } from '../templates/sair-sem-salvar/sair-sem-salvar.guard';
+
 // Assistência Farmacêutica. Os endereços começam com /farmacia e o perfil é exigido em app.routes.ts
 export const FARMACIA_ROUTES: Routes = [
   {
@@ -16,6 +18,7 @@ export const FARMACIA_ROUTES: Routes = [
     path: 'notas-fiscais',
     loadComponent: () => import('./paginas/nota-fiscal/nota-fiscal.component').then((m) => m.NotaFiscalComponent),
     title: 'Notas fiscais',
+    canDeactivate: [sairSemSalvarGuard],
   },
   {
     path: 'entradas',
@@ -36,6 +39,7 @@ export const FARMACIA_ROUTES: Routes = [
     loadComponent: () =>
       import('./paginas/dispensacao/dispensacao.component').then((m) => m.DispensacaoComponent),
     title: 'Dispensação',
+    canDeactivate: [sairSemSalvarGuard],
   },
   {
     path: 'sugestao-compra',
@@ -46,11 +50,13 @@ export const FARMACIA_ROUTES: Routes = [
     path: 'pedidos-compra',
     loadComponent: () => import('./paginas/pedido-compra/pedido-compra.component').then((m) => m.PedidoCompraComponent),
     title: 'Pedidos de compra',
+    canDeactivate: [sairSemSalvarGuard],
   },
   {
     path: 'requisicoes',
     loadComponent: () => import('./paginas/requisicao/requisicao.component').then((m) => m.RequisicaoComponent),
     title: 'Requisições',
+    canDeactivate: [sairSemSalvarGuard],
   },
   {
     path: 'transferencias',
