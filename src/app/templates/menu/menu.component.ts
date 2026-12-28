@@ -158,7 +158,7 @@ export class MenuComponent {
           ],
         },
         {
-          titulo: 'Faturamento e indicadores',
+          titulo: 'Gestão',
           icone: 'bi-bar-chart',
           itens: [
             { titulo: 'Faturamento', icone: 'bi-file-earmark-medical', rota: '/hospital/faturamento', perfis: [ADMIN, FATURAMENTO] },
