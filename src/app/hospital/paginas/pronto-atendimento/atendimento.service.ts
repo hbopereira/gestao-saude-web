@@ -5,8 +5,8 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
 import {
-  AtendidoPapel, Classificacao, Consulta, EventoHistorico, FichaAtendimento, FichaImpressa, ItemFila, Medico, ResumoAtendimentos,
-  SituacaoAmbulancia, StatusAtendimento,
+  AtendidoPapel, AtendimentoAnterior, Classificacao, Consulta, EventoHistorico, FichaAtendimento, FichaImpressa, ItemFila, Medico,
+  ResumoAtendimentos, SituacaoAmbulancia, StatusAtendimento,
 } from '../../model/atendimento';
 import { ItemSaida, ReceitaImpressa } from '../../model/alta';
 import { Medicamento } from '../../model/medicacao';
@@ -45,6 +45,18 @@ export class AtendimentoService {
   // A API registra quem abriu a ficha
   ficha(id: number): Observable<FichaAtendimento> {
     return this.http.get<FichaAtendimento>(`${this.url}/${id}/ficha`);
+  }
+
+  // Só os encerrados. Sem as datas, traz todos
+  anteriores(pacienteId: number, inicio: string, fim: string, pagina: number, tamanho: number): Observable<Pagina<AtendimentoAnterior>> {
+    let params = new HttpParams().set('pacienteId', pacienteId).set('page', pagina).set('size', tamanho);
+    if (inicio) {
+      params = params.set('inicio', inicio);
+    }
+    if (fim) {
+      params = params.set('fim', fim);
+    }
+    return this.http.get<Pagina<AtendimentoAnterior>>(`${this.url}/anteriores`, { params });
   }
 
   historico(id: number, pagina: number, tamanho: number): Observable<Pagina<EventoHistorico>> {

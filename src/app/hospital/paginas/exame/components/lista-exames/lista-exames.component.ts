@@ -38,6 +38,8 @@ export class ListaExamesComponent implements OnChanges, OnInit {
   vazio = input('Nenhum exame');
   // Dentro da ficha o paciente já está escrito na tela
   comPaciente = input(true);
+  // Nos atendimentos anteriores: só o resultado e os arquivos, sem mudar nada
+  soLeitura = input(false);
   // itens: só os desta página, com os que faltam na frente
   atualizada = output<{ total: number; itens: Exame[] }>();
   // Alguém usou um botão. Esta lista já se atualiza sozinha

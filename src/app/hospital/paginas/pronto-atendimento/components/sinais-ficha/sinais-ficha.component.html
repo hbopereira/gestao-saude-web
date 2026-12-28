@@ -1,0 +1,6 @@
+<span *ngIf="sinais().pressaoSistolica">Pressão {{ sinais().pressaoSistolica }}/{{ sinais().pressaoDiastolica }}</span>
+<span *ngIf="sinais().batimentos !== null">Batimentos {{ sinais().batimentos }}</span>
+<span *ngIf="sinais().respiracao !== null">Respirações {{ sinais().respiracao }}</span>
+<span *ngIf="sinais().temperatura !== null">Temperatura {{ sinais().temperatura | number:'1.1-1' }} °C</span>
+<span *ngIf="sinais().saturacao !== null">Saturação {{ sinais().saturacao }}%</span>
+<span *ngIf="sinais().glicemia !== null">Glicemia {{ sinais().glicemia }}</span>

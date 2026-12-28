@@ -33,6 +33,8 @@ export class DocumentosAtendimentoComponent implements OnInit {
   // Nulo enquanto o paciente está no hospital
   saidaEm = input<string | null>(null);
   cid = input<string | null>(null);
+  // Nos atendimentos anteriores: só imprime de novo
+  soLeitura = input(false);
   imprimir = output<number>();
 
   documentos = new ListaPaginada<ItemDocumento>((p, t) => this.documentoService.listar(this.atendimentoId(), p, t), 5);
@@ -60,7 +62,7 @@ export class DocumentosAtendimentoComponent implements OnInit {
 
   // O que alguém assinou, só essa pessoa anula
   podeAnular(d: ItemDocumento): boolean {
-    return !d.anuladoEm && (d.tipo === 'COMPARECIMENTO' || d.emissorId === this.auth.usuario?.id);
+    return !this.soLeitura() && !d.anuladoEm && (d.tipo === 'COMPARECIMENTO' || d.emissorId === this.auth.usuario?.id);
   }
 
   abrirAnulacao(d: ItemDocumento): void {

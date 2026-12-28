@@ -164,6 +164,29 @@ export interface FichaAtendimento extends Sinais, DadosTriagem {
   pedidoAmbulanciaId: number | null;
 }
 
+// Um atendimento já encerrado, de qualquer data
+export interface AtendimentoAnterior {
+  id: number;
+  status: StatusAtendimento;
+  conduta: Conduta | null;
+  destino: string | null;
+  chegadaEm: string;
+  encerradoEm: string | null;
+  queixa: string;
+  diagnostico: string | null;
+  motivoDesistencia: string | null;
+  medico: string | null;
+  // Só quando o médico atendeu no papel
+  digitadoPor: string | null;
+  comReceita: boolean;
+  // Só de quem esteve internado
+  internacaoId: number | null;
+  // Sem os cancelados
+  exames: number;
+  // Anexados aos exames
+  arquivos: number;
+}
+
 export interface EventoHistorico {
   tipo: 'ATENDIMENTO' | 'MEDICACAO' | 'EXAME' | 'DISPENSACAO' | 'VIAGEM';
   data: string;

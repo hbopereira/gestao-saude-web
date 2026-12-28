@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, input, output, viewChild } from '@angular/core';
-import { DecimalPipe, NgFor, NgIf } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
@@ -26,13 +26,14 @@ import { AltaComponent } from '../../../../templates/alta/alta.component';
 import { HistoricoComponent } from '../../../../templates/historico/historico.component';
 import { ObitoComponent } from '../../../../templates/obito/obito.component';
 import { PrescricaoComponent } from '../prescricao/prescricao.component';
+import { SinaisFichaComponent } from '../sinais-ficha/sinais-ficha.component';
 import { TransferenciaComponent } from '../../../../templates/transferencia/transferencia.component';
 
 // O paciente que está com o médico: o que ele escreve, pede e decide até concluir
 @Component({
   selector: 'app-ficha-consulta',
-  imports: [AltaComponent, AvisoExamesComponent, DecimalPipe, DocumentosAtendimentoComponent, ErroCampoDirective, EstornoComponent, ExamesAtendimentoComponent, FormsModule,
-    HistoricoComponent, ListaMedicacaoComponent, NgFor, NgIf, ObitoComponent, PrescricaoComponent, TransferenciaComponent],
+  imports: [AltaComponent, AvisoExamesComponent, DocumentosAtendimentoComponent, ErroCampoDirective, EstornoComponent, ExamesAtendimentoComponent, FormsModule,
+    HistoricoComponent, ListaMedicacaoComponent, NgFor, NgIf, ObitoComponent, PrescricaoComponent, SinaisFichaComponent, TransferenciaComponent],
   templateUrl: './ficha-consulta.component.html',
 })
 export class FichaConsultaComponent implements OnInit {

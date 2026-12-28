@@ -1,6 +1,6 @@
 <app-janela titulo="Arquivos do exame" (fechada)="fechada.emit()">
   <p><span class="fw-semibold">{{ exame().nome }}</span>, {{ exame().pacienteNome }}</p>
-  <app-anexos-exame [exameId]="exame().id" [podeAnexar]="valendo()" (mudou)="mudou.emit()"></app-anexos-exame>
+  <app-anexos-exame [exameId]="exame().id" [podeAnexar]="!soLeitura() && valendo()" (mudou)="mudou.emit()"></app-anexos-exame>
 
   <div class="modal-footer">
     <button type="button" class="btn btn-outline-secondary" (click)="fechada.emit()">Voltar</button>

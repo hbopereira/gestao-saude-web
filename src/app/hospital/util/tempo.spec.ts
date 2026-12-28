@@ -1,4 +1,4 @@
-import { idade, minutosDesde, textoMinutos } from './tempo';
+import { horaOuDia, idade, minutosDesde, textoMinutos } from './tempo';
 
 describe('Tempo no pronto-atendimento', () => {
   const agora = new Date(2026, 11, 24, 10, 0);
@@ -15,5 +15,11 @@ describe('Tempo no pronto-atendimento', () => {
     expect(idade('2026-11-24', agora)).toBe('1 mês');
     expect(idade('2026-11-25', agora)).toBe('0 meses');
     expect(idade('1959-12-25', agora)).toBe('66 anos');
+  });
+
+  it('mostra o ano só quando não é o atual', () => {
+    expect(horaOuDia('2026-12-24T08:05:00', new Date('2026-12-24T10:00:00'))).toBe('08:05');
+    expect(horaOuDia('2026-12-04T08:05:00', new Date('2026-12-24T10:00:00'))).toBe('04/12 08:05');
+    expect(horaOuDia('2025-12-24T08:05:00', new Date('2026-12-24T10:00:00'))).toBe('24/12/2025 08:05');
   });
 });

@@ -122,6 +122,7 @@ export class MenuComponent {
         { titulo: 'Recepção', icone: 'bi-person-plus', rota: '/hospital/recepcao', perfis: [ADMIN, RECEPCAO] },
         { titulo: 'Classificação de risco', icone: 'bi-heart-pulse', rota: '/hospital/classificacao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
+        { titulo: 'Atendimentos anteriores', icone: 'bi-clock-history', rota: '/hospital/anteriores', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Medicação', icone: 'bi-capsule', rota: '/hospital/medicacao', perfis: [ADMIN, ENFERMAGEM] },
         { titulo: 'Exames', icone: 'bi-droplet', rota: '/hospital/exames', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
         { titulo: 'Leitos', icone: 'bi-grid-3x3-gap', rota: '/hospital/leitos', perfis: [ADMIN, ENFERMAGEM, MEDICO] },

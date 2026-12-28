@@ -1,0 +1,4 @@
+/* O texto do médico mantém as quebras de linha */
+.texto {
+  white-space: pre-line;
+}

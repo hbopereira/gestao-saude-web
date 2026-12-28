@@ -16,12 +16,7 @@
 
     <p class="mb-1"><span class="fw-semibold">Queixa:</span> {{ ficha().queixa }}</p>
     <div class="d-flex flex-wrap column-gap-4 small mb-3">
-      <span *ngIf="ficha().pressaoSistolica">Pressão {{ ficha().pressaoSistolica }}/{{ ficha().pressaoDiastolica }}</span>
-      <span *ngIf="ficha().batimentos !== null">Batimentos {{ ficha().batimentos }}</span>
-      <span *ngIf="ficha().respiracao !== null">Respirações {{ ficha().respiracao }}</span>
-      <span *ngIf="ficha().temperatura !== null">Temperatura {{ ficha().temperatura | number:'1.1-1' }} °C</span>
-      <span *ngIf="ficha().saturacao !== null">Saturação {{ ficha().saturacao }}%</span>
-      <span *ngIf="ficha().glicemia !== null">Glicemia {{ ficha().glicemia }}</span>
+      <app-sinais-ficha [sinais]="ficha()"></app-sinais-ficha>
       <span class="text-muted">Chegou {{ horaOuDia(ficha().chegadaEm) }}</span>
     </div>
 

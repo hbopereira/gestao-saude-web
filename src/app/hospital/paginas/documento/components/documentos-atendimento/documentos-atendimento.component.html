@@ -1,6 +1,6 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
   <h6 class="mb-0">Documentos</h6>
-  <div class="d-flex flex-wrap gap-1">
+  <div class="d-flex flex-wrap gap-1" *ngIf="!soLeitura()">
     <button type="button" class="btn btn-outline-primary btn-sm" *ngFor="let t of tipos" (click)="emitindo = t">{{ nomes(t).descricao }}</button>
   </div>
 </div>

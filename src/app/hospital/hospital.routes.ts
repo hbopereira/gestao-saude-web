@@ -31,6 +31,13 @@ export const HOSPITAL_ROUTES: Routes = [
     data: { perfis: [ADMIN, MEDICO] },
   },
   {
+    path: 'anteriores',
+    loadComponent: () =>
+      import('./paginas/pronto-atendimento/anteriores/anteriores.component').then((m) => m.AnterioresComponent),
+    title: 'Atendimentos anteriores',
+    data: { perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+  },
+  {
     path: 'medicacao',
     loadComponent: () => import('./paginas/medicacao/medicacao.component').then((m) => m.MedicacaoComponent),
     title: 'Medicação',

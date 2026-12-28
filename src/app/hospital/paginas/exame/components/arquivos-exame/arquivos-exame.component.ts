@@ -12,6 +12,7 @@ import { AnexosExameComponent } from '../anexos-exame/anexos-exame.component';
 })
 export class ArquivosExameComponent {
   exame = input.required<Exame>();
+  soLeitura = input(false);
   mudou = output<void>();
   fechada = output<void>();
 

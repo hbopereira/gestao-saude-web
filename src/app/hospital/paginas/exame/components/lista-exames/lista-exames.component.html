@@ -39,17 +39,18 @@
         </td>
         <td class="text-center">
           <div class="d-flex flex-wrap gap-1 justify-content-center">
-            <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="e.status === 'PEDIDO'" (click)="marcarFeito(e)" [disabled]="salvando"
+            <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="!soLeitura() && e.status === 'PEDIDO'" (click)="marcarFeito(e)" [disabled]="salvando"
               [attr.aria-label]="'Marcar ' + e.nome + ' de ' + e.pacienteNome + ' como feito'">Feito</button>
-            <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="pendente(e)" (click)="informando = e"
+            <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="!soLeitura() && pendente(e)" (click)="informando = e"
               [attr.aria-label]="'Informar o resultado de ' + e.nome + ' de ' + e.pacienteNome">Resultado</button>
-            <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="e.anexos || e.status === 'PRONTO'" (click)="comArquivos = e"
+            <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="e.anexos || (!soLeitura() && e.status === 'PRONTO')" (click)="comArquivos = e"
               [attr.aria-label]="'Arquivos de ' + e.nome + ' de ' + e.pacienteNome">
               <i class="bi bi-paperclip" aria-hidden="true"></i> {{ e.anexos ? 'Arquivos (' + e.anexos + ')' : 'Anexar' }}</button>
-            <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="podeCancelar && pendente(e)" (click)="abrirEncerrar(e)"
+            <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="!soLeitura() && podeCancelar && pendente(e)" (click)="abrirEncerrar(e)"
               [attr.aria-label]="'Cancelar ' + e.nome + ' de ' + e.pacienteNome">Cancelar</button>
-            <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="podeAnular(e)" (click)="abrirEncerrar(e)"
+            <button type="button" class="btn btn-outline-danger btn-sm" *ngIf="!soLeitura() && podeAnular(e)" (click)="abrirEncerrar(e)"
               [attr.aria-label]="'Anular o resultado de ' + e.nome + ' de ' + e.pacienteNome">Anular</button>
+            <span class="small text-muted" *ngIf="soLeitura() && !e.anexos">Sem arquivos</span>
           </div>
         </td>
       </tr>
@@ -67,7 +68,7 @@
 
 <app-informar-resultado *ngIf="informando as e" [exame]="e" (salvo)="resultadoSalvo()" (anexoMudou)="carregar()"
   (fechada)="informando = null"></app-informar-resultado>
-<app-arquivos-exame *ngIf="comArquivos as e" [exame]="e" (mudou)="carregar()" (fechada)="comArquivos = null"></app-arquivos-exame>
+<app-arquivos-exame *ngIf="comArquivos as e" [exame]="e" [soLeitura]="soLeitura()" (mudou)="carregar()" (fechada)="comArquivos = null"></app-arquivos-exame>
 
 <app-estorno *ngIf="encerrando as e" [titulo]="e.status === 'PRONTO' ? 'Anular resultado' : 'Cancelar exame'" rotuloMotivo="Motivo"
   [acao]="e.status === 'PRONTO' ? 'Anular' : 'Cancelar exame'"
