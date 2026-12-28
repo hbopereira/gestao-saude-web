@@ -111,7 +111,7 @@ export const CAMPOS: Record<string, string> = {
   telefone: 'Telefone',
   tipo: 'Tipo',
   trocarSenha: 'Trocar senha no próximo acesso',
-  unidadeSaudeId: 'Unidade do estoque',
+  unidadeSaudeId: 'Unidade de saúde',
   validade: 'Validade',
   validadeCnh: 'Validade da CNH',
   validadeReceitaDias: 'Validade da receita, em dias',

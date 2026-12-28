@@ -12,34 +12,35 @@ import { textoErro } from '../../../../../util/erros';
 import { hoje, inteiroPositivo, preenchido } from '../../../../../util/validacoes';
 import { FornecedorResumo } from '../../../../model/fornecedor';
 import { ItemPedido } from '../../../../model/pedido-compra';
-import { UnidadeSaudeResumo } from '../../../../model/unidade-saude';
 import { BuscaProdutos, nomeProduto } from '../../../../util/produto';
 import { FornecedorService } from '../../../fornecedor/fornecedor.service';
-import { UnidadeSaudeService } from '../../../unidade-saude/unidade-saude.service';
 import { PedidoCompraService } from '../../pedido-compra.service';
 import { totalItens } from '../../util/folha-pedido';
+import { UnidadeSelectComponent } from '../../../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../../../seguranca/auth.service';
 
 // Formulário do pedido, que pode começar com os itens escolhidos na sugestão de compra
 @Component({
   selector: 'app-novo-pedido',
-  imports: [BuscaSelectComponent, CurrencyPipe, FormsModule, NgFor, NgIf, RouterLink, TabelaCartoesDirective],
+  imports: [
+    BuscaSelectComponent, CurrencyPipe, FormsModule, NgFor, NgIf, RouterLink, TabelaCartoesDirective,
+    UnidadeSelectComponent,
+  ],
   templateUrl: './novo-pedido.component.html',
 })
 export class NovoPedidoComponent implements OnInit {
+  auth = inject(AuthService);
   private pedidoCompraService = inject(PedidoCompraService);
   private fornecedorService = inject(FornecedorService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
   registrado = output<void>();
 
   produtos = new BuscaProdutos();
   buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listarResumos(pagina, 20, texto, true);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   nomeProduto = nomeProduto;
   totalItens = totalItens;
   rotuloFornecedor = (f: FornecedorResumo) => f.razaoSocial;
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   hoje = hoje();
   novo = this.pedidoVazio();
@@ -126,7 +127,7 @@ export class NovoPedidoComponent implements OnInit {
 
   private pedidoVazio() {
     return {
-      fornecedorId: null as number | null, unidadeSaudeId: null as number | null, previsaoEntrega: '', observacao: '',
+      fornecedorId: null as number | null, unidadeSaudeId: this.auth.unidadeSaudeId, previsaoEntrega: '', observacao: '',
     };
   }
 }

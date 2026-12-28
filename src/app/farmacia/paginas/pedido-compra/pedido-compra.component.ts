@@ -42,7 +42,7 @@ export class PedidoCompraComponent implements OnInit {
   hoje = hoje();
 
   pedidos = new ListaPaginada<PedidoCompra>((pagina, tamanho) =>
-    this.pedidoCompraService.listar(pagina, tamanho, this.filtroFornecedorId, this.emAberto), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.pedidoCompraService.listar(pagina, tamanho, this.filtroFornecedorId, this.emAberto), { aoFalhar: (erro) => this.toast.erro(erro) });
   emAberto = true;
   filtroFornecedorId: number | null = null;
 

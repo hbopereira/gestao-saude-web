@@ -21,7 +21,7 @@ export class AvisosMotoristaComponent implements OnInit {
   private service = inject(AvisoViagemService);
   private toast = inject(ToastService);
 
-  avisos = new ListaPaginada<AvisoViagem>((pagina, tamanho) => this.service.listar(pagina, tamanho), 5);
+  avisos = new ListaPaginada<AvisoViagem>((pagina, tamanho) => this.service.listar(pagina, tamanho));
   salvando = new Set<number>();
   formatarPlaca = formatarPlaca;
 

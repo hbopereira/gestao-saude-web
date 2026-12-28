@@ -28,7 +28,7 @@ export class UnidadeSaudeComponent implements OnInit {
   tipos = TIPOS_UNIDADE;
 
   unidades = new ListaPaginada<UnidadeSaude>((pagina, tamanho) =>
-    this.unidadeSaudeService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.unidadeSaudeService.listar(pagina, tamanho, this.busca), { aoFalhar: (erro) => this.toast.erro(erro) });
   novaUnidade: UnidadeSaude = this.unidadeVazia();
   editandoId: number | null = null;
 

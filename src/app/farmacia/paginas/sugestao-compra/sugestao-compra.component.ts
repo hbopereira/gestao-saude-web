@@ -27,7 +27,7 @@ export class SugestaoCompraComponent implements OnInit {
   sugestoes = new ListaPaginada<SugestaoCompra>((pagina, tamanho) => {
     this.toast.limpar();
     return this.pedidoCompraService.sugerir(pagina, tamanho, this.filtro);
-  }, 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+  }, { aoFalhar: (erro) => this.toast.erro(erro) });
   // Continuam escolhidos ao mudar de página ou de busca
   escolhidos = new Map<number, ItemPedido>();
 

@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, forwardRef, inject, input } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, effect, forwardRef, inject, input, untracked } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Observable, Subject, Subscription, debounceTime } from 'rxjs';
@@ -55,6 +55,11 @@ export class BuscaSelectComponent<T extends { id?: number }> implements ControlV
     this.assinaturas.add(
       this.digitacao.pipe(debounceTime(300)).subscribe((texto) => this.carregar(texto, 0)),
     );
+    // O item conhecido pode chegar da API depois do valor
+    effect(() => {
+      this.conhecido();
+      untracked(() => this.mostrarConhecido());
+    });
   }
 
   get temMais(): boolean {
@@ -157,9 +162,16 @@ export class BuscaSelectComponent<T extends { id?: number }> implements ControlV
     if (this.valor === null) {
       this.selecionado = null;
       this.texto = '';
-    } else if (this.selecionado?.id !== this.valor && this.conhecido()?.id === this.valor) {
-      this.selecionado = this.conhecido();
-      this.texto = this.rotulo()(this.selecionado!);
+    } else {
+      this.mostrarConhecido();
+    }
+  }
+
+  private mostrarConhecido(): void {
+    const item = this.conhecido();
+    if (item && item.id === this.valor && this.selecionado?.id !== this.valor) {
+      this.selecionado = item;
+      this.texto = this.rotulo()(item);
     }
   }
 

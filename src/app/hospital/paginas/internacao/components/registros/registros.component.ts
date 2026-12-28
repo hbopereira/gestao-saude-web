@@ -31,8 +31,8 @@ export class RegistrosComponent implements OnChanges {
   horaOuDia = horaOuDia;
   porId = (_: number, item: { id: number }) => item.id;
 
-  sinais = new ListaPaginada<SinaisMedidos>((p, t) => this.internacaoService.sinais(this.internacaoId(), p, t), 5);
-  evolucoes = new ListaPaginada<Evolucao>((p, t) => this.internacaoService.evolucoes(this.internacaoId(), p, t), 5);
+  sinais = new ListaPaginada<SinaisMedidos>((p, t) => this.internacaoService.sinais(this.internacaoId(), p, t));
+  evolucoes = new ListaPaginada<Evolucao>((p, t) => this.internacaoService.evolucoes(this.internacaoId(), p, t));
 
   anulando: { id: number; sinais: boolean } | null = null;
   salvando = false;

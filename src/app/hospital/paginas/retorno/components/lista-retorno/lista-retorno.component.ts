@@ -23,7 +23,7 @@ export class ListaRetornoComponent implements OnChanges {
 
   concluidos = false;
   lista = new ListaPaginada<ItemRetorno>((pagina, tamanho) =>
-    this.retornoService.listar(this.local(), this.concluidos, this.unidadeId(), pagina, tamanho), 10);
+    this.retornoService.listar(this.local(), this.concluidos, this.unidadeId(), pagina, tamanho));
   registrando: ItemRetorno | null = null;
 
   hoje = hoje();

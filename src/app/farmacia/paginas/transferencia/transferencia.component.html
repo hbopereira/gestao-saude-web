@@ -10,14 +10,13 @@
 
       <div class="col-md-6">
         <label class="form-label" for="origem">De (origem)</label>
-        <app-busca-select inputId="origem" [(ngModel)]="origemId" (ngModelChange)="itens = []"
-          [buscar]="buscarUnidades" [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+        <app-unidade-select inputId="origem" [(unidadeId)]="origemId" (unidadeIdChange)="itens = []"
+          [movimenta]="true"></app-unidade-select>
       </div>
 
       <div class="col-md-6">
         <label class="form-label" for="destino">Para (destino)</label>
-        <app-busca-select inputId="destino" [(ngModel)]="destinoId" [buscar]="buscarUnidades"
-          [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+        <app-unidade-select inputId="destino" [(unidadeId)]="destinoId"></app-unidade-select>
         <div class="form-text text-danger" *ngIf="mesmaUnidade()">Escolha um destino diferente da origem</div>
       </div>
 
@@ -53,8 +52,8 @@
   </div>
   <div class="col-md-8 col-xl-5">
     <label class="form-label" for="filtroUnidade">Unidade (origem ou destino)</label>
-    <app-busca-select inputId="filtroUnidade" [(ngModel)]="filtroUnidadeId" (ngModelChange)="filtrar()"
-      [buscar]="buscarUnidades" [rotulo]="rotuloUnidade" placeholder="Todas"></app-busca-select>
+    <app-unidade-select inputId="filtroUnidade" [(unidadeId)]="filtroUnidadeId" (unidadeIdChange)="filtrar()"
+      placeholder="Todas"></app-unidade-select>
   </div>
 </div>
 
@@ -96,11 +95,12 @@
         <td class="text-center">
           <ng-container *ngIf="t.status === 'ENVIADA'">
             <div class="d-flex gap-1 justify-content-center" *ngIf="recebendoId !== t.id; else confirmarRecebida">
-              <button type="button" class="btn btn-sm btn-success" (click)="recebendoId = t.id">
+              <button type="button" class="btn btn-sm btn-success" *ngIf="auth.movimenta(t.destino.id)" (click)="recebendoId = t.id">
                 <i class="bi bi-box-arrow-in-down"></i>
                 Receber
               </button>
-              <button type="button" class="btn btn-sm btn-outline-danger" (click)="abrirCancelamento(t)">Cancelar</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" *ngIf="auth.movimenta(t.origem.id, t.destino.id)"
+                (click)="abrirCancelamento(t)">Cancelar</button>
             </div>
             <ng-template #confirmarRecebida>
               <div class="small mb-1">Conferiu os itens? Não dá para desfazer.</div>

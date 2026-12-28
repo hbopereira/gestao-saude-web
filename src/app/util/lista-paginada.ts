@@ -5,6 +5,8 @@ import { Observable, Subscription } from 'rxjs';
 import { Pagina } from '../model/pagina';
 import { textoErro } from './erros';
 
+// Igual em todas as telas que têm paginação
+export const REGISTROS_POR_PAGINA = 10;
 const ESPERA_DIGITAR = 300;
 
 interface Avisos {
@@ -28,7 +30,6 @@ export class ListaPaginada<T> {
 
   constructor(
     private buscar: (pagina: number, tamanho: number) => Observable<Pagina<T>>,
-    private tamanho = 10,
     private avisos: Avisos = {},
   ) {
     inject(DestroyRef).onDestroy(() => this.parar());
@@ -37,7 +38,7 @@ export class ListaPaginada<T> {
   // Repete a página atual. Se outra consulta estiver no ar, vale só a última
   carregar(): void {
     this.busca?.unsubscribe();
-    this.busca = this.buscar(this.pagina, this.tamanho).subscribe({
+    this.busca = this.buscar(this.pagina, REGISTROS_POR_PAGINA).subscribe({
       next: (r) => {
         this.itens = r.content;
         this.totalPaginas = r.page.totalPages;

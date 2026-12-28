@@ -8,7 +8,6 @@ import { EntradaEstoque, NovaEntradaEstoque } from './model/entrada-estoque';
 import { FornecedorResumo } from '../../model/fornecedor';
 import { Lote } from '../../model/lote';
 import { ProdutoResumo } from '../../model/produto';
-import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { MascaraDirective } from '../../../diretivas/mascara/mascara.directive';
@@ -19,9 +18,10 @@ import { ListaPaginada } from '../../../util/lista-paginada';
 import { cnpjValido, inteiroPositivo, limparCnpj, preenchido } from '../../../util/validacoes';
 import { FornecedorService } from '../fornecedor/fornecedor.service';
 import { ProdutoService } from '../produto/produto.service';
-import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { EntradaEstoqueService } from './entrada-estoque.service';
 import { textoErro } from '../../../util/erros';
+import { UnidadeSelectComponent } from '../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../seguranca/auth.service';
 
 interface NovaEntrada {
   produtoId: number | null;
@@ -39,27 +39,25 @@ interface NovaEntrada {
   selector: 'app-entrada-estoque',
   imports: [
     BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, MascaraDirective, NgFor, NgIf,
-    PaginacaoComponent, RouterLink, TabelaCartoesDirective,
+    PaginacaoComponent, RouterLink, TabelaCartoesDirective, UnidadeSelectComponent,
   ],
   templateUrl: './entrada-estoque.component.html',
 })
 export class EntradaEstoqueComponent implements OnInit {
+  auth = inject(AuthService);
   private entradaService = inject(EntradaEstoqueService);
   private produtoService = inject(ProdutoService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private fornecedorService = inject(FornecedorService);
   private toast = inject(ToastService);
 
   // Campos de seleção: buscam no servidor, 20 por página, só cadastros ativos
   buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto, true);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   rotuloProduto = (p: ProdutoResumo) => this.nomeProduto(p);
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
   buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listarResumos(pagina, 20, texto, true);
   rotuloFornecedor = (f: FornecedorResumo) => f.razaoSocial;
 
   entradas = new ListaPaginada<EntradaEstoque>((pagina, tamanho) =>
-    this.entradaService.listar(pagina, tamanho), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.entradaService.listar(pagina, tamanho), { aoFalhar: (erro) => this.toast.erro(erro) });
   novaEntrada: NovaEntrada = this.entradaVazia();
   hoje = new Date().toLocaleDateString('sv-SE'); // yyyy-MM-dd, para o campo de data
 
@@ -155,7 +153,7 @@ export class EntradaEstoqueComponent implements OnInit {
 
   private entradaVazia(): NovaEntrada {
     return {
-      produtoId: null, unidadeSaudeId: null, fornecedorId: null, numeroLote: '', validade: '', quantidade: null,
+      produtoId: null, unidadeSaudeId: this.auth.unidadeSaudeId, fornecedorId: null, numeroLote: '', validade: '', quantidade: null,
       valorUnitario: null, cnpjFabricante: '',
     };
   }

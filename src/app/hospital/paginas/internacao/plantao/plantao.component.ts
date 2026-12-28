@@ -37,7 +37,7 @@ export class PlantaoComponent implements OnInit {
   carregando = false;
   salvando = false;
 
-  anteriores = new ListaPaginada<Plantao>((p, t) => this.internacaoService.plantoes(p, t), 10);
+  anteriores = new ListaPaginada<Plantao>((p, t) => this.internacaoService.plantoes(p, t));
   horaOuDia = horaOuDia;
   linhas = (texto: string | null) => texto?.split('\n') ?? [];
 

@@ -36,7 +36,7 @@ export class PacienteComponent implements OnInit {
   hoje = hoje();
 
   pacientes = new ListaPaginada<ItemPaciente>((pagina, tamanho) =>
-    this.pacienteService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.pacienteService.listar(pagina, tamanho, this.busca), { aoFalhar: (erro) => this.toast.erro(erro) });
   private abrindo?: Subscription;
   novoPaciente: Paciente = this.pacienteVazio();
   editandoId: number | null = null;

@@ -42,7 +42,7 @@ export class ContagemInventarioComponent implements OnInit, OnDestroy {
   lotes = new ListaPaginada<InventarioItem>((pagina, tamanho) => {
     this.contouNaPagina = false;
     return this.inventarioService.itens(this.inventario().id, pagina, tamanho, this.situacao, this.busca);
-  }, 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+  }, { aoFalhar: (erro) => this.toast.erro(erro) });
   // Itens com a contagem sendo gravada
   gravando = new Set<number>();
   private contouNaPagina = false;

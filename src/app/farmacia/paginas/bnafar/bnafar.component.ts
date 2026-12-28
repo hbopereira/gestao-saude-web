@@ -11,6 +11,7 @@ import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.compo
 import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { baixarArquivo } from '../../../util/arquivos';
+import { REGISTROS_POR_PAGINA } from '../../../util/lista-paginada';
 import { cnpjValido, hoje, limparCnpj, ontem, preenchido } from '../../../util/validacoes';
 import { BnafarService } from './bnafar.service';
 import { textoErro } from '../../../util/erros';
@@ -29,7 +30,6 @@ export class BnafarComponent implements OnInit {
   data = ontem();
   conferencia: ConferenciaBnafar | null = null;
   pagina = 0;
-  tamanho = 20;
   private consulta?: Subscription;
 
   // Lote aberto para completar
@@ -59,7 +59,7 @@ export class BnafarComponent implements OnInit {
     this.pagina = pagina;
     this.toast.limparErros();
     this.carregando = true;
-    this.consulta = this.bnafarService.conferir(this.data, pagina, this.tamanho).subscribe({
+    this.consulta = this.bnafarService.conferir(this.data, pagina, REGISTROS_POR_PAGINA).subscribe({
       next: (conferencia) => {
         // A última pendência da página foi resolvida: volta para a última que ainda existe
         if (pagina > 0 && pagina >= conferencia.page.totalPages) {

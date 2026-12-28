@@ -34,7 +34,7 @@ export class FilaComponent implements OnInit {
   atualizada = output<void>();
 
   lista = new ListaPaginada<ItemFila>((pagina, tamanho) =>
-    this.atendimentoService.fila(this.status(), pagina, tamanho), 10, { aoCarregar: () => this.atualizada.emit() });
+    this.atendimentoService.fila(this.status(), pagina, tamanho), { aoCarregar: () => this.atualizada.emit() });
 
   horaOuDia = horaOuDia;
   // A atualização automática não recria a linha: o botão em uso não perde o clique nem o foco

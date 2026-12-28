@@ -9,7 +9,6 @@ import {
 import { Lote } from '../../model/lote';
 import { ProdutoResumo } from '../../model/produto';
 import { SaidaEstoque, NovaSaidaEstoque } from './model/saida-estoque';
-import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
@@ -19,9 +18,10 @@ import { ListaPaginada } from '../../../util/lista-paginada';
 import { inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
 import { SaldoLoteService } from '../saldo-lote/saldo-lote.service';
-import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { SaidaEstoqueService } from './saida-estoque.service';
 import { textoErro } from '../../../util/erros';
+import { UnidadeSelectComponent } from '../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../seguranca/auth.service';
 
 interface NovaSaida {
   unidadeSaudeId: number | null;
@@ -36,22 +36,20 @@ interface NovaSaida {
   selector: 'app-saida-estoque',
   imports: [
     BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, NgFor, NgIf, PaginacaoComponent,
-    TabelaCartoesDirective,
+    TabelaCartoesDirective, UnidadeSelectComponent,
   ],
   templateUrl: './saida-estoque.component.html',
 })
 export class SaidaEstoqueComponent implements OnInit {
+  auth = inject(AuthService);
   private saidaService = inject(SaidaEstoqueService);
   private saldoLoteService = inject(SaldoLoteService);
   private produtoService = inject(ProdutoService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
   // Campos de seleção: buscam no servidor, 20 por página, só cadastros ativos
   buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto, true);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   rotuloProduto = (p: ProdutoResumo) => this.nomeProduto(p);
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   tipos = TIPOS_SAIDA_MANUAL;
 
@@ -59,7 +57,7 @@ export class SaidaEstoqueComponent implements OnInit {
   lotes: Lote[] = [];
 
   saidas = new ListaPaginada<SaidaEstoque>((pagina, tamanho) =>
-    this.saidaService.listar(pagina, tamanho), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.saidaService.listar(pagina, tamanho), { aoFalhar: (erro) => this.toast.erro(erro) });
   novaSaida: NovaSaida = this.saidaVazia();
 
   carregandoLotes = false;
@@ -202,7 +200,9 @@ export class SaidaEstoqueComponent implements OnInit {
   }
 
   private saidaVazia(): NovaSaida {
-    return { unidadeSaudeId: null, produtoId: null, loteId: null, tipo: 'CONSUMO', quantidade: null, observacao: '' };
+    return {
+      unidadeSaudeId: this.auth.unidadeSaudeId, produtoId: null, loteId: null, tipo: 'CONSUMO', quantidade: null, observacao: '',
+    };
   }
 
   private mostrarErro(e: HttpErrorResponse): void {

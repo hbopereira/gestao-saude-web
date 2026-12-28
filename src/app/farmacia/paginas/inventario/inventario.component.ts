@@ -5,37 +5,33 @@ import { FormsModule } from '@angular/forms';
 
 import { STATUS_INVENTARIO } from './constantes/status-inventario';
 import { Inventario } from './model/inventario';
-import { UnidadeSaudeResumo } from '../../model/unidade-saude';
-import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { textoErro } from '../../../util/erros';
 import { ListaPaginada } from '../../../util/lista-paginada';
-import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { ContagemInventarioComponent } from './components/contagem-inventario/contagem-inventario.component';
 import { InventarioService } from './inventario.service';
+import { UnidadeSelectComponent } from '../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../seguranca/auth.service';
 
 @Component({
   selector: 'app-inventario',
   imports: [
-    BuscaSelectComponent, ContagemInventarioComponent, DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent,
-    TabelaCartoesDirective,
+    ContagemInventarioComponent, DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective,
+    UnidadeSelectComponent,
   ],
   templateUrl: './inventario.component.html',
 })
 export class InventarioComponent implements OnInit {
+  auth = inject(AuthService);
   private inventarioService = inject(InventarioService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
-  // Inclui inativas, que ainda podem ter estoque para contar
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto);
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   inventarios = new ListaPaginada<Inventario>((pagina, tamanho) =>
-    this.inventarioService.listar(pagina, tamanho), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
-  unidadeSaudeId: number | null = null;
+    this.inventarioService.listar(pagina, tamanho), { aoFalhar: (erro) => this.toast.erro(erro) });
+  unidadeSaudeId = this.auth.unidadeSaudeId;
   salvando = false;
 
   // Inventário escolhido, com a contagem na tela
@@ -54,7 +50,7 @@ export class InventarioComponent implements OnInit {
     this.inventarioService.abrir(this.unidadeSaudeId).subscribe({
       next: (inventario) => {
         this.salvando = false;
-        this.unidadeSaudeId = null;
+        this.unidadeSaudeId = this.auth.unidadeSaudeId;
         this.escolher(inventario);
       },
       error: (e: HttpErrorResponse) => {

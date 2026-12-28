@@ -36,7 +36,7 @@ export class ProdutoComponent implements OnInit {
   componentes = COMPONENTES_BNAFAR;
 
   produtos = new ListaPaginada<Produto>((pagina, tamanho) =>
-    this.produtoService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.produtoService.listar(pagina, tamanho, this.busca), { aoFalhar: (erro) => this.toast.erro(erro) });
   novoProduto: Produto = this.produtoVazio();
   editandoId: number | null = null;
 

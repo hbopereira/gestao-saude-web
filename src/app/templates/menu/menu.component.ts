@@ -80,6 +80,7 @@ export class MenuComponent {
             { titulo: 'Entradas', icone: 'bi-box-arrow-in-down', rota: '/farmacia/entradas', perfis: TODOS },
             { titulo: 'Saídas', icone: 'bi-box-arrow-up', rota: '/farmacia/saidas', perfis: TODOS },
             { titulo: 'Inventário', icone: 'bi-clipboard-check', rota: '/farmacia/inventario', perfis: TODOS },
+            { titulo: 'Importar planilha', icone: 'bi-file-earmark-spreadsheet', rota: '/farmacia/importacao', perfis: TODOS },
           ],
         },
         {

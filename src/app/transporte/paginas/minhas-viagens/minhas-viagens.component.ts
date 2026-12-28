@@ -7,6 +7,7 @@ import { Subscription, interval } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { REGISTROS_POR_PAGINA } from '../../../util/lista-paginada';
 import { textoErro } from '../../../util/erros';
 import { formatarPlaca, hoje, inteiroPositivo } from '../../../util/validacoes';
 import { Etapa, KmViagem, NovoAbastecimento, ViagemMotorista } from '../../model/minhas-viagens';
@@ -56,7 +57,6 @@ export class MinhasViagensComponent implements OnInit {
   abastecendoId: number | null = null;
 
   pagina = 0;
-  tamanho = 10;
   totalPaginas = 0;
   totalRegistros = 0;
   carregando = false;
@@ -120,7 +120,7 @@ export class MinhasViagensComponent implements OnInit {
   carregar(): void {
     this.consulta?.unsubscribe();
     this.carregando = true;
-    this.consulta = this.service.listar(this.pagina, this.tamanho).subscribe({
+    this.consulta = this.service.listar(this.pagina, REGISTROS_POR_PAGINA).subscribe({
       next: (r) => {
         this.viagens = r.content.map((v) => this.comPendentes(v));
         this.acompanhar();

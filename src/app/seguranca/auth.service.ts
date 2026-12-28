@@ -58,6 +58,16 @@ export class AuthService {
     return !!this.usuario && perfis.some((p) => this.usuario!.perfis.includes(p));
   }
 
+  // Unidade a que o usuário está ligado na farmácia; nula, cuida de todas
+  get unidadeSaudeId(): number | null {
+    return this.usuario?.unidadeSaudeId ?? null;
+  }
+
+  // Se pode mexer no estoque de alguma destas unidades. A API confere de novo
+  movimenta(...unidades: (number | undefined)[]): boolean {
+    return this.unidadeSaudeId === null || unidades.includes(this.unidadeSaudeId);
+  }
+
   // Usa só a tela do celular, sem menu, e fica conectado o dia todo
   get soMotorista(): boolean {
     return this.usuario?.perfis.length === 1 && this.temPerfil([MOTORISTA]);

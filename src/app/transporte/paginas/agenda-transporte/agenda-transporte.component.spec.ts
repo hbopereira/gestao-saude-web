@@ -99,7 +99,7 @@ describe('AgendaTransporteComponent', () => {
     component.irParaPagina(1);
     const segunda = veiculos();
     expect(segunda.request.params.get('page')).toBe('1');
-    expect(segunda.request.params.get('size')).toBe('5');
+    expect(segunda.request.params.get('size')).toBe('10');
     // A página atual continua na tela até a próxima chegar
     expect(tela().textContent).toContain('Carro 1');
     segunda.flush(pagina([carro(2)], 2));

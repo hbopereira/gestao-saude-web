@@ -17,8 +17,8 @@
   </div>
   <div class="col-md-8 col-xl-5">
     <label class="form-label" for="filtroUnidade">Unidade (pede ou atende)</label>
-    <app-busca-select inputId="filtroUnidade" [(ngModel)]="filtroUnidadeId" (ngModelChange)="requisicoes.ir(0)"
-      [buscar]="buscarUnidades" [rotulo]="rotuloUnidade" placeholder="Todas"></app-busca-select>
+    <app-unidade-select inputId="filtroUnidade" [(unidadeId)]="filtroUnidadeId"
+          (unidadeIdChange)="requisicoes.ir(0)" placeholder="Todas"></app-unidade-select>
   </div>
 </div>
 
@@ -67,9 +67,10 @@
         </td>
         <td class="text-center">
           <div class="d-flex gap-1 justify-content-center" *ngIf="r.status === 'PENDENTE'">
-            <button type="button" class="btn btn-sm btn-primary" (click)="abrirAtendimento(r)" [disabled]="salvando">Atender</button>
-            <button type="button" class="btn btn-sm btn-outline-danger" (click)="abrirCancelamento(r)"
-              [disabled]="salvando">Cancelar</button>
+            <button type="button" class="btn btn-sm btn-primary" *ngIf="auth.movimenta(r.fornecedora.id)"
+              (click)="abrirAtendimento(r)" [disabled]="salvando">Atender</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" *ngIf="auth.movimenta(r.solicitante.id, r.fornecedora.id)"
+              (click)="abrirCancelamento(r)" [disabled]="salvando">Cancelar</button>
           </div>
         </td>
       </tr>

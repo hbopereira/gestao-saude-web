@@ -25,7 +25,7 @@ export class SaidasComponent implements OnInit {
 
   acoes = input<TemplateRef<{ $implicit: ItemSaida }>>();
 
-  lista = new ListaPaginada<ItemSaida>((pagina, tamanho) => this.atendimentoService.saidas(pagina, tamanho), 5);
+  lista = new ListaPaginada<ItemSaida>((pagina, tamanho) => this.atendimentoService.saidas(pagina, tamanho));
 
   horaOuDia = horaOuDia;
   porId = (_: number, item: { id: number }) => item.id;

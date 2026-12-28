@@ -7,36 +7,38 @@ import { Subscription } from 'rxjs';
 import { RELATORIOS, TipoRelatorio } from './constantes/relatorios';
 import { ProdutoResumo } from '../../model/produto';
 import { FiltroRelatorio, Relatorio } from '../../../model/relatorio';
-import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { baixarArquivo } from '../../../util/arquivos';
+import { REGISTROS_POR_PAGINA } from '../../../util/lista-paginada';
 import { hoje } from '../../../util/validacoes';
 import { ProdutoService } from '../produto/produto.service';
-import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { RelatorioService } from './relatorio.service';
 import { textoErro } from '../../../util/erros';
+import { UnidadeSelectComponent } from '../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../seguranca/auth.service';
 
 @Component({
   selector: 'app-relatorio',
-  imports: [BuscaSelectComponent, FolhaRelatorioComponent, FormsModule, NgFor, NgIf, PaginacaoComponent],
+  imports: [
+    BuscaSelectComponent, FolhaRelatorioComponent, FormsModule, NgFor, NgIf, PaginacaoComponent,
+    UnidadeSelectComponent,
+  ],
   templateUrl: './relatorio.component.html',
 })
 export class RelatorioComponent {
+  auth = inject(AuthService);
   private injector = inject(Injector);
   private relatorioService = inject(RelatorioService);
   private produtoService = inject(ProdutoService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
   // Inclui inativos, que ainda podem ter movimento no período
   buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto);
   rotuloProduto = (p: ProdutoResumo) =>
     [p.nome, p.concentracao, p.listaControle ? `(${p.listaControle})` : ''].filter(Boolean).join(' ');
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   relatorios = RELATORIOS;
   tipo: TipoRelatorio = RELATORIOS[0];
@@ -44,12 +46,11 @@ export class RelatorioComponent {
   inicio = hoje().substring(0, 8) + '01';
   fim = hoje();
   hoje = hoje();
-  unidadeSaudeId: number | null = null;
+  unidadeSaudeId = this.auth.unidadeSaudeId;
   produtoId: number | null = null;
 
   // Página que está na tela
   relatorio: Relatorio | null = null;
-  tamanho = 50;
   // Relatório inteiro, buscado só para imprimir
   completo: Relatorio | null = null;
   // O Excel sai com os filtros do relatório que está na tela
@@ -111,7 +112,7 @@ export class RelatorioComponent {
     this.completo = null;
     this.toast.limpar();
     this.carregando = true;
-    this.consulta = this.relatorioService.pagina(this.filtroGerado!, pagina, this.tamanho).subscribe({
+    this.consulta = this.relatorioService.pagina(this.filtroGerado!, pagina, REGISTROS_POR_PAGINA).subscribe({
       next: (relatorio) => {
         this.relatorio = relatorio;
         this.carregando = false;

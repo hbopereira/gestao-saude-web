@@ -13,6 +13,7 @@ import { nomeProduto } from '../../../../util/produto';
 import { SaidaEstoqueService } from '../../../saida-estoque/saida-estoque.service';
 import { DispensacaoService } from '../../dispensacao.service';
 import { documentoPaciente } from '../../util/documento-paciente';
+import { AuthService } from '../../../../../seguranca/auth.service';
 
 // O que já foi entregue, de um paciente ou de todos, com o estorno de cada item
 @Component({
@@ -21,6 +22,7 @@ import { documentoPaciente } from '../../util/documento-paciente';
   templateUrl: './historico-dispensacoes.component.html',
 })
 export class HistoricoDispensacoesComponent implements OnChanges {
+  auth = inject(AuthService);
   private dispensacaoService = inject(DispensacaoService);
   private saidaService = inject(SaidaEstoqueService);
   private toast = inject(ToastService);
@@ -31,7 +33,7 @@ export class HistoricoDispensacoesComponent implements OnChanges {
 
   documentoPaciente = documentoPaciente;
   dispensacoes = new ListaPaginada<Dispensacao>((pagina, tamanho) =>
-    this.dispensacaoService.listar(pagina, tamanho, this.pacienteId()), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.dispensacaoService.listar(pagina, tamanho, this.pacienteId()), { aoFalhar: (erro) => this.toast.erro(erro) });
 
   estornando: ItemDispensado | null = null;
   salvandoEstorno = false;

@@ -8,14 +8,12 @@ import { Subscription, forkJoin } from 'rxjs';
 import { RetiradaRecente } from './model/dispensacao';
 import { ItemLote } from '../../model/item-lote';
 import { PacienteResumo } from '../../../model/paciente';
-import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { avisarAoSair } from '../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
 import { hoje, inteiroPositivo, preenchido } from '../../../util/validacoes';
 import { PacienteService } from '../../../paginas/paciente/paciente.service';
-import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { HistoricoDispensacoesComponent } from './components/historico-dispensacoes/historico-dispensacoes.component';
 import { QuemRetiraComponent } from './components/quem-retira/quem-retira.component';
 import { ReceitaEscolhida, ReceitasHospitalComponent } from './components/receitas-hospital/receitas-hospital.component';
@@ -23,19 +21,21 @@ import { DispensacaoService } from './dispensacao.service';
 import { documentoPaciente } from './util/documento-paciente';
 import { receitaVazia } from './util/receita-digitada';
 import { textoErro } from '../../../util/erros';
+import { UnidadeSelectComponent } from '../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../seguranca/auth.service';
 
 @Component({
   selector: 'app-dispensacao',
   imports: [
-    BuscaSelectComponent, DatePipe, FormsModule, HistoricoDispensacoesComponent, ItensLoteComponent, NgFor, NgIf,
-    QuemRetiraComponent, ReceitasHospitalComponent, RouterLink,
+    BuscaSelectComponent, DatePipe, FormsModule, HistoricoDispensacoesComponent, ItensLoteComponent, NgFor,
+    NgIf, QuemRetiraComponent, ReceitasHospitalComponent, RouterLink, UnidadeSelectComponent,
   ],
   templateUrl: './dispensacao.component.html',
 })
 export class DispensacaoComponent {
+  auth = inject(AuthService);
   private dispensacaoService = inject(DispensacaoService);
   private pacienteService = inject(PacienteService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
   private itensLote = viewChild(ItensLoteComponent);
@@ -43,14 +43,12 @@ export class DispensacaoComponent {
 
   // Campos de seleção: buscam no servidor, 20 por página, só cadastros ativos
   buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listarResumos(pagina, 20, texto, true);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   // Com o documento, para não confundir pacientes de mesmo nome
   rotuloPaciente = (p: PacienteResumo) => `${p.nome} - ${documentoPaciente(p)}`;
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   hoje = hoje();
 
-  unidadeSaudeId: number | null = null;
+  unidadeSaudeId = this.auth.unidadeSaudeId;
   pacienteId: number | null = null;
   receita = receitaVazia();
   observacao = '';

@@ -33,7 +33,7 @@ export class ProcedimentoComponent implements OnInit, OnDestroy {
   novo: Procedimento = this.vazio();
   salvando = false;
   campos: CamposComErro = {};
-  lista = new ListaPaginada<Procedimento>((pagina, tamanho) => this.faturamentoService.procedimentos(pagina, tamanho, this.busca), 20);
+  lista = new ListaPaginada<Procedimento>((pagina, tamanho) => this.faturamentoService.procedimentos(pagina, tamanho, this.busca));
 
   private espera?: ReturnType<typeof setTimeout>;
 

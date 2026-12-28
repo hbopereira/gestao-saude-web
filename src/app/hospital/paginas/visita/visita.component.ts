@@ -41,9 +41,9 @@ export class VisitaComponent implements OnInit {
   ];
   aba: Aba = 'internados';
 
-  internados = new ListaPaginada<InternadoVisita>((p, t) => this.visitaService.internados(p, t), 10);
-  presentes = new ListaPaginada<Visita>((p, t) => this.visitaService.presentes(p, t), 10);
-  sairam = new ListaPaginada<Visita>((p, t) => this.visitaService.sairam(ontem(), p, t), 10);
+  internados = new ListaPaginada<InternadoVisita>((p, t) => this.visitaService.internados(p, t));
+  presentes = new ListaPaginada<Visita>((p, t) => this.visitaService.presentes(p, t));
+  sairam = new ListaPaginada<Visita>((p, t) => this.visitaService.sairam(ontem(), p, t));
   regras: RegrasVisita | null = null;
 
   recebendo: InternadoVisita | null = null;

@@ -31,7 +31,7 @@ export class MotoristaComponent implements OnInit {
   hoje = hoje();
 
   motoristas = new ListaPaginada<Motorista>((pagina, tamanho) =>
-    this.motoristaService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.motoristaService.listar(pagina, tamanho, this.busca), { aoFalhar: (erro) => this.toast.erro(erro) });
   novo: Motorista = this.motoristaVazio();
   editandoId: number | null = null;
 

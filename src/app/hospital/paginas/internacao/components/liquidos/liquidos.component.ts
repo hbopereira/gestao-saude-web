@@ -36,7 +36,7 @@ export class LiquidosComponent implements OnInit {
   balanco: BalancoDia | null = null;
   // O dia do hospital agora: quem diz é a API, pelo horário do plantão
   hoje = '';
-  lista = new ListaPaginada<Liquido>((p, t) => this.internacaoService.liquidos(this.internacaoId(), this.balanco!.dia, p, t), 5);
+  lista = new ListaPaginada<Liquido>((p, t) => this.internacaoService.liquidos(this.internacaoId(), this.balanco!.dia, p, t));
 
   registrando = false;
   anulando: Liquido | null = null;

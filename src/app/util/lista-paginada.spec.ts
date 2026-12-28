@@ -25,7 +25,7 @@ describe('ListaPaginada', () => {
       paginas.push(pagina);
       respostas.push(nova);
       return nova;
-    }, 10, { aoCarregar: () => carregadas++, aoFalhar: (erro) => falhas.push(erro) }));
+    }, { aoCarregar: () => carregadas++, aoFalhar: (erro) => falhas.push(erro) }));
   });
 
   afterEach(() => vi.useRealTimers());

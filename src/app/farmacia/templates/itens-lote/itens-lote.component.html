@@ -1,6 +1,6 @@
 <div class="row g-3 align-items-start">
 
-  <div class="col-md-6 col-xl-4">
+  <div class="col-md-6" [class.col-xl-3]="comDias()" [class.col-xl-4]="!comDias()">
     <label class="form-label" for="itemProduto">Produto</label>
     <app-busca-select inputId="itemProduto" [(ngModel)]="produtoId" (ngModelChange)="carregarLotes()"
       [disabled]="!unidadeId()" [buscar]="buscarProdutos" [rotulo]="nomeProduto"
@@ -19,8 +19,8 @@
     </select>
   </div>
 
-  <div class="col-6 col-md-3 col-xl-1">
-    <label class="form-label" for="itemQuantidade">Qtd.</label>
+  <div class="col-6 col-md-3 col-xl-2">
+    <label class="form-label" for="itemQuantidade">Quantidade</label>
     <input id="itemQuantidade" type="number" class="form-control" [(ngModel)]="quantidade" min="1" step="1"
       [class.is-invalid]="acimaDoSaldo()">
     <div class="invalid-feedback">Maior que o saldo</div>

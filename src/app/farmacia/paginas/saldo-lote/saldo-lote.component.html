@@ -13,8 +13,8 @@
 
       <div class="col-md-5">
         <label class="form-label" for="filtroUnidade">Unidade de saúde</label>
-        <app-busca-select inputId="filtroUnidade" [(ngModel)]="filtroUnidadeId" (ngModelChange)="filtrar()"
-          [buscar]="buscarUnidades" [rotulo]="rotuloUnidade" placeholder="Todas as unidades"></app-busca-select>
+        <app-unidade-select inputId="filtroUnidade" [(unidadeId)]="filtroUnidadeId" (unidadeIdChange)="filtrar()"
+          [comInativas]="true" placeholder="Todas as unidades"></app-unidade-select>
       </div>
 
       <div class="col-md-2">

@@ -9,20 +9,20 @@ import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { inteiroPositivo, preenchido } from '../../../../../util/validacoes';
 import { ProdutoResumo } from '../../../../model/produto';
-import { UnidadeSaudeResumo } from '../../../../model/unidade-saude';
 import { BuscaProdutos, nomeProduto } from '../../../../util/produto';
-import { UnidadeSaudeService } from '../../../unidade-saude/unidade-saude.service';
 import { RequisicaoService } from '../../requisicao.service';
+import { UnidadeSelectComponent } from '../../../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../../../seguranca/auth.service';
 
 // Formulário do pedido de uma unidade para outra
 @Component({
   selector: 'app-nova-requisicao',
-  imports: [BuscaSelectComponent, FormsModule, NgFor, NgIf],
+  imports: [BuscaSelectComponent, FormsModule, NgFor, NgIf, UnidadeSelectComponent],
   templateUrl: './nova-requisicao.component.html',
 })
 export class NovaRequisicaoComponent {
+  auth = inject(AuthService);
   private requisicaoService = inject(RequisicaoService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
   // A tela trava os botões da tabela enquanto salva
@@ -30,11 +30,9 @@ export class NovaRequisicaoComponent {
   enviada = output<void>();
 
   produtos = new BuscaProdutos();
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   nomeProduto = nomeProduto;
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
-  solicitanteId: number | null = null;
+  solicitanteId = this.auth.unidadeSaudeId;
   fornecedoraId: number | null = null;
   observacao = '';
   itens: { produto: ProdutoResumo; quantidade: number }[] = [];

@@ -1,0 +1,98 @@
+<h4 class="mb-3">Importar planilha</h4>
+
+<!-- ARQUIVO -->
+<div class="card mb-4">
+  <div class="card-body">
+
+    <h6 class="card-title mb-1">Produtos e estoque de uma vez</h6>
+    <p class="form-text mt-0 mb-3">
+      Baixe o modelo, preencha no Excel e envie aqui. Nada é gravado antes de você conferir e confirmar.
+    </p>
+
+    <button type="button" class="btn btn-outline-primary mb-3" (click)="baixarModelo()" [disabled]="baixando">
+      <i class="bi bi-download"></i>
+      Baixar modelo
+    </button>
+
+    <div class="row g-3">
+
+      <div class="col-md-6 col-xl-5">
+        <label class="form-label" for="unidade">Unidade em que está o estoque</label>
+        <app-unidade-select [(unidadeId)]="unidadeSaudeId" (unidadeIdChange)="recomecar()" [movimenta]="true"
+          [comInativas]="true"></app-unidade-select>
+      </div>
+
+      <div class="col-md-6 col-xl-5">
+        <label class="form-label" for="arquivo">Planilha preenchida</label>
+        <input #campoArquivo id="arquivo" type="file" class="form-control" accept=".xlsx" [disabled]="importando"
+          (change)="escolher(campoArquivo.files)">
+        <div class="form-text">Arquivo .xlsx, com até 2.000 linhas</div>
+      </div>
+
+    </div>
+
+    <button type="button" class="btn btn-primary mt-3" (click)="conferir()" [disabled]="!arquivo || conferindo || importando">
+      <i class="bi bi-search"></i>
+      {{ conferindo ? 'Conferindo...' : 'Conferir planilha' }}
+    </button>
+
+  </div>
+</div>
+
+<!-- CONFERÊNCIA -->
+<ng-container *ngIf="conferencia as c">
+
+  <div class="card mb-4" *ngIf="c.totalErros === 0">
+    <div class="card-body">
+      <h6 class="card-title mb-3">Tudo certo com a planilha. Ao importar:</h6>
+      <ul class="mb-3">
+        <li>Produtos novos: <strong>{{ c.produtosNovos }}</strong></li>
+        <li *ngIf="c.produtosExistentes">Produtos já cadastrados, que não mudam: <strong>{{ c.produtosExistentes }}</strong></li>
+        <li>Lotes com saldo informado: <strong>{{ c.lotes }}</strong></li>
+      </ul>
+      <div class="alert alert-warning py-2" role="alert" *ngIf="c.saldosAlterados">
+        Lotes que já têm outro saldo no sistema: {{ c.saldosAlterados }}. Vai valer a quantidade da planilha.
+      </div>
+      <div class="alert alert-warning py-2" role="alert" *ngIf="c.vencidos">
+        Lotes já vencidos: {{ c.vencidos }}. Eles entram no saldo, para a baixa ser registrada depois.
+      </div>
+      <button type="button" class="btn btn-success" (click)="importar()" [disabled]="importando">
+        <i class="bi bi-check-circle"></i>
+        {{ importando ? 'Importando...' : 'Importar' }}
+      </button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="c.totalErros > 0">
+    <div class="alert alert-danger" role="alert">
+      Problemas encontrados: {{ c.totalErros }}. Corrija no Excel, salve e escolha o arquivo de novo. Nada foi gravado.
+      <span *ngIf="c.totalErros > c.erros.length">Abaixo estão os {{ c.erros.length }} primeiros.</span>
+    </div>
+    <div class="table-responsive">
+      <table appTabelaCartoes class="table table-striped table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Linha</th>
+            <th>O que corrigir</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of c.erros">
+            <td>{{ e.linha }}</td>
+            <td>{{ e.mensagem }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+</ng-container>
+
+<!-- RESULTADO -->
+<div class="alert alert-success" role="status" *ngIf="resultado as r">
+  Produtos cadastrados: {{ r.produtosNovos }}. Lotes com saldo: {{ r.lotes }}.
+  <ng-container *ngIf="r.inventarioId">
+    O estoque foi registrado no inventário nº {{ r.inventarioId }}.
+    <a routerLink="/farmacia/saldo">Ver saldo por lote</a>
+  </ng-container>
+</div>

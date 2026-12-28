@@ -26,7 +26,7 @@ export class PrescricoesValendoComponent implements OnInit {
   // A tela atualiza também as doses e os registros
   suspensa = output<void>();
 
-  prescricoes = new ListaPaginada<Prescricao>((p, t) => this.internacaoService.prescricoes(this.ficha().id, p, t), 10);
+  prescricoes = new ListaPaginada<Prescricao>((p, t) => this.internacaoService.prescricoes(this.ficha().id, p, t));
   suspendendo: Prescricao | null = null;
   salvando = false;
   erroSuspensao = '';

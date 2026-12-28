@@ -30,7 +30,7 @@ export class HistoricoComponent implements OnInit {
   descricaoValor = descricaoValor;
 
   alteracoes = new ListaPaginada<ItemHistorico>((pagina, tamanho) =>
-    this.historicoService.listar(pagina, tamanho, this.filtro), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.historicoService.listar(pagina, tamanho, this.filtro), { aoFalhar: (erro) => this.toast.erro(erro) });
   filtro: FiltroHistorico = this.semFiltro();
 
   // A API não guarda o valor da senha nem dos textos clínicos

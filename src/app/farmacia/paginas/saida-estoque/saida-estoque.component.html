@@ -10,8 +10,8 @@
 
       <div class="col-md-6 col-xl-4">
         <label class="form-label" for="unidade">Unidade de saúde</label>
-        <app-busca-select inputId="unidade" [(ngModel)]="novaSaida.unidadeSaudeId" (ngModelChange)="carregarLotes()"
-          [buscar]="buscarUnidades" [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+        <app-unidade-select [(unidadeId)]="novaSaida.unidadeSaudeId" (unidadeIdChange)="carregarLotes()"
+          [movimenta]="true"></app-unidade-select>
       </div>
 
       <div class="col-md-6 col-xl-4">
@@ -108,7 +108,8 @@
             </div>
           </ng-container>
           <ng-template #botaoEstorno>
-            <button type="button" class="btn btn-sm btn-outline-danger text-nowrap" (click)="abrirEstorno(saida)">
+            <button type="button" class="btn btn-sm btn-outline-danger text-nowrap"
+              *ngIf="auth.movimenta(saida.lote.unidadeSaude.id)" (click)="abrirEstorno(saida)">
               <i class="bi bi-arrow-counterclockwise"></i>
               Estornar
             </button>

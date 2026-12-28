@@ -12,26 +12,29 @@ import { textoErro } from '../../../../../util/erros';
 import { hoje, preenchido } from '../../../../../util/validacoes';
 import { FornecedorResumo } from '../../../../model/fornecedor';
 import { PedidoCompra, PedidoCompraItem } from '../../../../model/pedido-compra';
-import { UnidadeSaudeResumo } from '../../../../model/unidade-saude';
 import { nomeProduto } from '../../../../util/produto';
 import { FornecedorService } from '../../../fornecedor/fornecedor.service';
 import { PedidoCompraService } from '../../../pedido-compra/pedido-compra.service';
-import { UnidadeSaudeService } from '../../../unidade-saude/unidade-saude.service';
 import { NotaFiscalService } from '../../nota-fiscal.service';
 import { ItemNota, somaItens } from '../../util/itens-nota';
 import { ItensNotaComponent } from '../itens-nota/itens-nota.component';
+import { UnidadeSelectComponent } from '../../../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../../../seguranca/auth.service';
 
 // Formulário da nota nova, que pode atender um pedido de compra (?pedido= no endereço)
 @Component({
   selector: 'app-lancar-nota',
-  imports: [BuscaSelectComponent, CurrencyPipe, FormsModule, ItensNotaComponent, MascaraDirective, NgFor, NgIf],
+  imports: [
+    BuscaSelectComponent, CurrencyPipe, FormsModule, ItensNotaComponent, MascaraDirective, NgFor, NgIf,
+    UnidadeSelectComponent,
+  ],
   templateUrl: './lancar-nota.component.html',
 })
 export class LancarNotaComponent implements OnInit {
+  auth = inject(AuthService);
   private notaService = inject(NotaFiscalService);
   private fornecedorService = inject(FornecedorService);
   private pedidoCompraService = inject(PedidoCompraService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private rota = inject(ActivatedRoute);
   private router = inject(Router);
   private toast = inject(ToastService);
@@ -40,9 +43,7 @@ export class LancarNotaComponent implements OnInit {
   lancada = output<void>();
 
   buscarFornecedores = (texto: string, pagina: number) => this.fornecedorService.listarResumos(pagina, 20, texto, true);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   rotuloFornecedor = (f: FornecedorResumo) => f.razaoSocial;
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
   nomeProduto = nomeProduto;
 
   hoje = hoje();
@@ -89,7 +90,7 @@ export class LancarNotaComponent implements OnInit {
   soltarPedido(): void {
     this.pedido = null;
     this.nota.fornecedorId = null;
-    this.nota.unidadeSaudeId = null;
+    this.nota.unidadeSaudeId = this.auth.unidadeSaudeId;
     // Tira o pedido do endereço, para não voltar ao recarregar a página
     this.router.navigate([], { relativeTo: this.rota, queryParams: {} });
   }
@@ -142,7 +143,7 @@ export class LancarNotaComponent implements OnInit {
         this.toast.sucesso(`Nota ${salva.numero} lançada. Os itens entraram no estoque de ${salva.unidadeSaude.nome}.`);
         this.salvando = false;
         // Mantém a unidade, que costuma ser sempre a mesma
-        this.nota = { ...this.notaVazia(), unidadeSaudeId: this.pedido ? null : n.unidadeSaudeId };
+        this.nota = { ...this.notaVazia(), unidadeSaudeId: this.pedido ? this.auth.unidadeSaudeId : n.unidadeSaudeId };
         if (this.pedido) {
           this.soltarPedido();
         }
@@ -158,7 +159,7 @@ export class LancarNotaComponent implements OnInit {
 
   private notaVazia() {
     return {
-      fornecedorId: null as number | null, unidadeSaudeId: null as number | null, numero: '', serie: '',
+      fornecedorId: null as number | null, unidadeSaudeId: this.auth.unidadeSaudeId, numero: '', serie: '',
       dataEmissao: '', valorTotal: null as number | null, observacao: '',
     };
   }

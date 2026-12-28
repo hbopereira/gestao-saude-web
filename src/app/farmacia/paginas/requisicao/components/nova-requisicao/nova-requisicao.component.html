@@ -7,14 +7,12 @@
 
       <div class="col-md-6">
         <label class="form-label" for="solicitante">Quem pede</label>
-        <app-busca-select inputId="solicitante" [(ngModel)]="solicitanteId" [buscar]="buscarUnidades"
-          [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+        <app-unidade-select inputId="solicitante" [(unidadeId)]="solicitanteId" [movimenta]="true"></app-unidade-select>
       </div>
 
       <div class="col-md-6">
         <label class="form-label" for="fornecedora">Pedir para</label>
-        <app-busca-select inputId="fornecedora" [(ngModel)]="fornecedoraId" [buscar]="buscarUnidades"
-          [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+        <app-unidade-select inputId="fornecedora" [(unidadeId)]="fornecedoraId"></app-unidade-select>
         <div class="form-text text-danger" *ngIf="mesmaUnidade()">Escolha uma unidade diferente da que pede</div>
       </div>
 

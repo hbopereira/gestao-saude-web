@@ -31,9 +31,8 @@
 
         <div class="col-md-6">
           <label class="form-label" for="unidade">Unidade de saúde</label>
-          <app-busca-select inputId="unidade" [(ngModel)]="unidadeSaudeId" (ngModelChange)="mudarFiltro()"
-            [buscar]="buscarUnidades" [rotulo]="rotuloUnidade"
-            [placeholder]="tipo.exigeUnidade ? 'Escolha a unidade' : 'Todas as unidades'"></app-busca-select>
+          <app-unidade-select [(unidadeId)]="unidadeSaudeId" (unidadeIdChange)="mudarFiltro()" [comInativas]="true"
+          [placeholder]="tipo.exigeUnidade ? 'Escolha a unidade' : 'Todas as unidades'"></app-unidade-select>
         </div>
 
         <div class="col-md-6" *ngIf="tipo.produto !== 'NAO'">

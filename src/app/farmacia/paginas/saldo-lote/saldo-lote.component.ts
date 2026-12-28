@@ -4,42 +4,43 @@ import { FormsModule } from '@angular/forms';
 
 import { Lote } from '../../model/lote';
 import { ProdutoResumo } from '../../model/produto';
-import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ProdutoService } from '../produto/produto.service';
-import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { SaldoLoteService } from './saldo-lote.service';
 import { ListaPaginada } from '../../../util/lista-paginada';
+import { UnidadeSelectComponent } from '../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../seguranca/auth.service';
 
 // Lotes que vencem neste prazo aparecem em destaque
 const DIAS_ALERTA_VENCIMENTO = 30;
 
 @Component({
   selector: 'app-saldo-lote',
-  imports: [BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [
+    BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective,
+    UnidadeSelectComponent,
+  ],
   templateUrl: './saldo-lote.component.html',
 })
 export class SaldoLoteComponent implements OnInit {
+  auth = inject(AuthService);
   private saldoLoteService = inject(SaldoLoteService);
   private produtoService = inject(ProdutoService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
   // Filtros: buscam no servidor, 20 por página; inclui inativos, que ainda podem ter lotes
   buscarProdutos = (texto: string, pagina: number) => this.produtoService.listarResumos(pagina, 20, texto);
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto);
   rotuloProduto = (p: ProdutoResumo) => this.nomeProduto(p);
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
 
   lotes = new ListaPaginada<Lote>((pagina, tamanho) => {
     this.toast.limpar();
     return this.saldoLoteService.listar(pagina, tamanho, this.filtroProdutoId, this.filtroUnidadeId);
-  }, 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+  }, { aoFalhar: (erro) => this.toast.erro(erro) });
   filtroProdutoId: number | null = null;
-  filtroUnidadeId: number | null = null;
+  filtroUnidadeId = this.auth.unidadeSaudeId;
 
   ngOnInit(): void {
     this.lotes.carregar();

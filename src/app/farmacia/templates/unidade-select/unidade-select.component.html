@@ -1,0 +1,3 @@
+<app-busca-select [inputId]="inputId()" [ngModel]="unidadeId()" (ngModelChange)="unidadeId.set($event)" [buscar]="buscar"
+  [rotulo]="rotulo" [conhecido]="conhecida()" [disabled]="travada()" [placeholder]="placeholder()"></app-busca-select>
+<div class="form-text" *ngIf="travada()">Seu usuário movimenta só esta unidade</div>

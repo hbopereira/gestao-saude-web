@@ -25,7 +25,7 @@ export class AnterioresComponent {
   private pacienteService = inject(PacienteService);
 
   lista = new ListaPaginada<AtendimentoAnterior>((pagina, tamanho) =>
-    this.atendimentoService.anteriores(this.pacienteId!, this.inicio, this.fim, pagina, tamanho), 10);
+    this.atendimentoService.anteriores(this.pacienteId!, this.inicio, this.fim, pagina, tamanho));
 
   pacienteId: number | null = null;
   inicio = '';

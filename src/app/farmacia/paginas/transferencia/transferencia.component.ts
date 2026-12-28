@@ -7,47 +7,44 @@ import { STATUS_TRANSFERENCIA } from '../../constantes/status-transferencia';
 import { ItemLote } from '../../model/item-lote';
 import { Lote } from '../../model/lote';
 import { Transferencia } from './model/transferencia';
-import { UnidadeSaudeResumo } from '../../model/unidade-saude';
-import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ItensLoteComponent } from '../../templates/itens-lote/itens-lote.component';
-import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { TransferenciaService } from './transferencia.service';
 import { textoErro } from '../../../util/erros';
 import { ListaPaginada } from '../../../util/lista-paginada';
+import { UnidadeSelectComponent } from '../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../seguranca/auth.service';
 
 // O saldo sai da origem no envio e entra no destino só quando o recebimento é confirmado
 @Component({
   selector: 'app-transferencia',
   imports: [
-    BuscaSelectComponent, DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf,
-    PaginacaoComponent, TabelaCartoesDirective,
+    DatePipe, EstornoComponent, FormsModule, ItensLoteComponent, NgFor, NgIf, PaginacaoComponent,
+    TabelaCartoesDirective, UnidadeSelectComponent,
   ],
   templateUrl: './transferencia.component.html',
 })
 export class TransferenciaComponent implements OnInit {
+  auth = inject(AuthService);
   private transferenciaService = inject(TransferenciaService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
   private itensLote = viewChild(ItensLoteComponent);
 
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
   listaStatus = STATUS_TRANSFERENCIA;
 
-  origemId: number | null = null;
+  origemId = this.auth.unidadeSaudeId;
   destinoId: number | null = null;
   observacao = '';
   itens: ItemLote[] = [];
 
   transferencias = new ListaPaginada<Transferencia>((pagina, tamanho) =>
-    this.transferenciaService.listar(pagina, tamanho, this.filtroStatus, this.filtroUnidadeId), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.transferenciaService.listar(pagina, tamanho, this.filtroStatus, this.filtroUnidadeId), { aoFalhar: (erro) => this.toast.erro(erro) });
   filtroStatus = '';
-  filtroUnidadeId: number | null = null;
+  filtroUnidadeId = this.auth.unidadeSaudeId;
 
   salvando = false;
 

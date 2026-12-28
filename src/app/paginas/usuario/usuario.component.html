@@ -53,6 +53,13 @@
         <div class="form-text">Ele só vê as próprias viagens, pelo celular</div>
       </div>
 
+      <div class="col-md-6 col-xl-4" *ngIf="podeLimitarUnidade()">
+        <label class="form-label" for="unidade">Unidade da farmácia <span class="opcional">(opcional)</span></label>
+        <app-busca-select inputId="unidade" [(ngModel)]="novoUsuario.unidadeSaudeId" [conhecido]="unidadeConhecida"
+          [buscar]="buscarUnidades" [rotulo]="rotuloUnidade" placeholder="Todas"></app-busca-select>
+        <div class="form-text">Com uma unidade, ele só movimenta o estoque dela e consulta as outras</div>
+      </div>
+
       <div class="col-md-6 col-xl-3" *ngIf="temPerfil('MEDICO')">
         <label class="form-label" for="registroConselho">CRM</label>
         <input id="registroConselho" [appErroCampo]="campos['registroConselho']" type="text" class="form-control text-uppercase" maxlength="30"

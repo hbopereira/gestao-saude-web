@@ -42,7 +42,7 @@
                 Estornado: {{ item.motivoEstorno }} ({{ item.estornadoPor?.nome }}, {{ item.estornadoEm | date:'dd/MM/yyyy HH:mm' }})
               </span>
             </span>
-            <button *ngIf="!item.estornadoEm" type="button" class="btn btn-sm btn-outline-danger"
+            <button *ngIf="!item.estornadoEm && auth.movimenta(d.unidadeSaude.id)" type="button" class="btn btn-sm btn-outline-danger"
               (click)="abrirEstorno(item)" title="Estornar" [attr.aria-label]="'Estornar ' + descricaoItem(item)">
               <i class="bi bi-arrow-counterclockwise"></i>
             </button>

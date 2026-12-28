@@ -100,7 +100,7 @@ describe('NotaFiscalComponent', () => {
   it('deve buscar os itens só ao abrir a nota', () => {
     component.alternarItens(NOTA as never);
     desenhar();
-    http.expectOne('/api/notas-fiscais/5/itens?page=0&size=20').flush({ content: [
+    http.expectOne('/api/notas-fiscais/5/itens?page=0&size=10').flush({ content: [
       { id: 1, quantidade: 7, valorUnitario: 0.5, lote: { numero: 'A1', validade: '2090-01-01', produto: { nome: 'Gaze' } } },
     ], page: { size: 20, number: 0, totalElements: 21, totalPages: 2 } });
     desenhar();
@@ -108,7 +108,7 @@ describe('NotaFiscalComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Página 1 de 2');
     const aberta: ItensLancadosComponent = fixture.debugElement.query(By.directive(ItensLancadosComponent)).componentInstance;
     aberta.itens.ir(1);
-    http.expectOne('/api/notas-fiscais/5/itens?page=1&size=20').flush(
+    http.expectOne('/api/notas-fiscais/5/itens?page=1&size=10').flush(
       { content: [], page: { size: 20, number: 1, totalElements: 21, totalPages: 2 } });
     expect(aberta.itens.pagina).toBe(1);
     component.alternarItens(NOTA as never);

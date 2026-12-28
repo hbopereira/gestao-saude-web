@@ -23,7 +23,7 @@ export class ItensLancadosComponent implements OnInit {
 
   nomeProduto = nomeProduto;
   itens = new ListaPaginada<ItemLancado>((pagina, tamanho) =>
-    this.notaService.itens(this.notaId(), pagina, tamanho), 20, {
+    this.notaService.itens(this.notaId(), pagina, tamanho), {
     aoFalhar: (erro) => {
       this.toast.erro(erro);
       this.falhou.emit();

@@ -9,8 +9,7 @@
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label" for="unidade">Unidade a contar</label>
-          <app-busca-select inputId="unidade" [(ngModel)]="unidadeSaudeId" [buscar]="buscarUnidades"
-            [rotulo]="rotuloUnidade" placeholder="Digite o nome ou CNES"></app-busca-select>
+          <app-unidade-select [(unidadeId)]="unidadeSaudeId" [movimenta]="true" [comInativas]="true"></app-unidade-select>
           <div class="form-text">Entram na lista todos os lotes com saldo. O estoque só muda quando o inventário é concluído.</div>
         </div>
       </div>

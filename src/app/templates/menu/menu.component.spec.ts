@@ -83,7 +83,7 @@ describe('MenuComponent', () => {
     clicar(grupos()[0]);
     expect(links(elemento)).toEqual([]);
     grupos().forEach(clicar);
-    expect(links(elemento).length).toBe(16);
+    expect(links(elemento).length).toBe(17);
     clicar(modulo);
     expect(grupos().length).toBe(0);
   });

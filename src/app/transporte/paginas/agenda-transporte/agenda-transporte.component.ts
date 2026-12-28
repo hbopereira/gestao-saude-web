@@ -13,6 +13,7 @@ import { CalendarioComponent, EventoCalendario, semanasDoMes } from './component
 import { FolhaRelatorioComponent } from '../../../templates/folha-relatorio/folha-relatorio.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { REGISTROS_POR_PAGINA } from '../../../util/lista-paginada';
 import { formatarPlaca, hoje } from '../../../util/validacoes';
 import { acompanharHora } from './util/relogio';
 import { VeiculoService } from '../veiculo/veiculo.service';
@@ -62,7 +63,6 @@ export class AgendaTransporteComponent implements OnInit {
   // Carros ativos da página atual
   private veiculos: VeiculoResumo[] = [];
   pagina = 0;
-  tamanho = 5;
   totalPaginas = 0;
   totalRegistros = 0;
   // Todas as viagens das semanas mostradas, sem as canceladas
@@ -226,7 +226,7 @@ export class AgendaTransporteComponent implements OnInit {
     return this.veiculoId
       ? this.veiculoService.buscarResumo(this.veiculoId).pipe(
         tap((v) => (this.veiculoConhecido = v)), map((v) => ({ veiculos: [v], paginas: 1, registros: 1 })))
-      : this.veiculoService.listarResumos(this.pagina, this.tamanho, '', true).pipe(
+      : this.veiculoService.listarResumos(this.pagina, REGISTROS_POR_PAGINA, '', true).pipe(
         map((r) => ({ veiculos: r.content, paginas: r.page.totalPages, registros: r.page.totalElements })));
   }
 

@@ -31,7 +31,7 @@ export class ListaMedicacaoComponent implements OnInit {
   atualizada = output<number>();
 
   lista = new ListaPaginada<Medicacao>((pagina, tamanho) =>
-    this.medicacaoService.listar(pagina, tamanho, this.filtro()), 10, { aoCarregar: () => this.atualizada.emit(this.lista.totalRegistros) });
+    this.medicacaoService.listar(pagina, tamanho, this.filtro()), { aoCarregar: () => this.atualizada.emit(this.lista.totalRegistros) });
 
   horaOuDia = horaOuDia;
   // A atualização automática não recria a linha: o botão em uso não perde o clique nem o foco

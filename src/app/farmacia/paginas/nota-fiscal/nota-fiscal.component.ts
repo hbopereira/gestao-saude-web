@@ -14,6 +14,7 @@ import { EstornarNotaComponent } from './components/estornar-nota/estornar-nota.
 import { ItensLancadosComponent } from './components/itens-lancados/itens-lancados.component';
 import { LancarNotaComponent } from './components/lancar-nota/lancar-nota.component';
 import { NotaFiscalService } from './nota-fiscal.service';
+import { AuthService } from '../../../seguranca/auth.service';
 
 @Component({
   selector: 'app-nota-fiscal',
@@ -24,6 +25,7 @@ import { NotaFiscalService } from './nota-fiscal.service';
   templateUrl: './nota-fiscal.component.html',
 })
 export class NotaFiscalComponent implements OnInit {
+  auth = inject(AuthService);
   private notaService = inject(NotaFiscalService);
   private fornecedorService = inject(FornecedorService);
   private toast = inject(ToastService);
@@ -35,7 +37,7 @@ export class NotaFiscalComponent implements OnInit {
   notas = new ListaPaginada<NotaFiscal>((pagina, tamanho) => {
     this.abertaId = null;
     return this.notaService.listar(pagina, tamanho, this.filtroFornecedorId, this.filtroNumero);
-  }, 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+  }, { aoFalhar: (erro) => this.toast.erro(erro) });
   filtroFornecedorId: number | null = null;
   filtroNumero = '';
 

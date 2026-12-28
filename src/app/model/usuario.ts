@@ -5,6 +5,8 @@ export interface UsuarioLogado {
   login: string;
   perfis: string[];
   trocarSenha: boolean;
+  // A única unidade que ele movimenta na farmácia; nula, todas
+  unidadeSaudeId?: number | null;
 }
 
 // Cadastro de usuários (tela do admin)
@@ -23,6 +25,8 @@ export interface Usuario {
   cbo?: string | null;
   // Só do perfil MOTORISTA
   motoristaId?: number | null;
+  // Só do perfil FARMACIA; nula, movimenta todas
+  unidadeSaudeId?: number | null;
   ativo?: boolean;
   trocarSenha?: boolean;
 }

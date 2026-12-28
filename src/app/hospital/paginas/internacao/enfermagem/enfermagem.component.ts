@@ -35,8 +35,8 @@ export class EnfermagemComponent implements OnInit {
   private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
 
-  tarefas = new ListaPaginada<Tarefa>((p, t) => this.internacaoService.tarefas(p, t), 15);
-  sePrecisar = new ListaPaginada<Prescricao>((p, t) => this.internacaoService.seNecessario(p, t), 10);
+  tarefas = new ListaPaginada<Tarefa>((p, t) => this.internacaoService.tarefas(p, t));
+  sePrecisar = new ListaPaginada<Prescricao>((p, t) => this.internacaoService.seNecessario(p, t));
 
   aplicando: ParaAplicar | null = null;
   medindo: Tarefa | null = null;

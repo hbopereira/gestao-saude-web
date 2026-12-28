@@ -21,7 +21,7 @@ export class PedidosHospitalComponent implements OnInit {
   // Id da viagem que o hospital não precisa mais
   cancelarViagem = output<number>();
 
-  pedidos = new ListaPaginada<PedidoAmbulancia>((pagina, tamanho) => this.pedidoService.listar(pagina, tamanho), 5);
+  pedidos = new ListaPaginada<PedidoAmbulancia>((pagina, tamanho) => this.pedidoService.listar(pagina, tamanho));
   necessidades = necessidades;
 
   constructor() {

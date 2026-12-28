@@ -46,7 +46,7 @@ export class ListaExamesComponent implements OnChanges, OnInit {
   mudou = output<void>();
 
   lista = new ListaPaginada<Exame>((pagina, tamanho) =>
-    this.exameService.listar(pagina, tamanho, this.filtro()), 10, { aoCarregar: () => this.atualizada.emit({ total: this.lista.totalRegistros, itens: this.lista.itens }) });
+    this.exameService.listar(pagina, tamanho, this.filtro()), { aoCarregar: () => this.atualizada.emit({ total: this.lista.totalRegistros, itens: this.lista.itens }) });
 
   informando: Exame | null = null;
   comArquivos: Exame | null = null;

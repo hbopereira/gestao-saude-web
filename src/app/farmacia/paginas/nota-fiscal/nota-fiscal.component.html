@@ -52,7 +52,7 @@
             <div class="d-flex gap-1">
               <button type="button" class="btn btn-sm btn-outline-primary" (click)="alternarItens(n)"
                 [attr.aria-expanded]="abertaId === n.id" [attr.aria-label]="'Itens da nota ' + n.numero">Itens</button>
-              <button type="button" class="btn btn-sm btn-outline-danger" *ngIf="!n.estornadoEm"
+              <button type="button" class="btn btn-sm btn-outline-danger" *ngIf="!n.estornadoEm && auth.movimenta(n.unidadeSaude.id)"
                 (click)="abrirEstorno(n)" [attr.aria-label]="'Estornar a nota ' + n.numero">Estornar</button>
             </div>
             <ng-container *ngIf="n.estornadoEm">

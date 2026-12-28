@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Subscription, switchMap } from 'rxjs';
 
-import { GRUPOS_PERFIS, MOTORISTA, PERFIS } from '../../constantes/perfis';
+import { ADMIN, FARMACIA, GRUPOS_PERFIS, MOTORISTA, PERFIS } from '../../constantes/perfis';
 import { ItemUsuario, Usuario } from '../../model/usuario';
 import { AuthService } from '../../seguranca/auth.service';
 import { BuscaSelectComponent } from '../../templates/busca-select/busca-select.component';
@@ -12,6 +12,8 @@ import { MascaraDirective } from '../../diretivas/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../templates/toast/toast.service';
+import { UnidadeSaudeResumo } from '../../farmacia/model/unidade-saude';
+import { UnidadeSaudeService } from '../../farmacia/paginas/unidade-saude/unidade-saude.service';
 import { MotoristaResumo } from '../../transporte/model/transporte';
 import { MotoristaService } from '../../transporte/paginas/motorista/motorista.service';
 import { ListaPaginada } from '../../util/lista-paginada';
@@ -30,6 +32,7 @@ import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../..
 export class UsuarioComponent implements OnInit {
   private usuarioService = inject(UsuarioService);
   private motoristaService = inject(MotoristaService);
+  private unidadeSaudeService = inject(UnidadeSaudeService);
   auth = inject(AuthService);
   private toast = inject(ToastService);
 
@@ -37,7 +40,7 @@ export class UsuarioComponent implements OnInit {
   gruposPerfis = GRUPOS_PERFIS;
 
   usuarios = new ListaPaginada<ItemUsuario>((pagina, tamanho) =>
-    this.usuarioService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.usuarioService.listar(pagina, tamanho, this.busca), { aoFalhar: (erro) => this.toast.erro(erro) });
   private abrindo?: Subscription;
   novoUsuario: Usuario = this.usuarioVazio();
   editandoId: number | null = null;
@@ -49,6 +52,10 @@ export class UsuarioComponent implements OnInit {
   rotuloMotorista = (m: MotoristaResumo) => m.nome;
   // Para o campo mostrar o nome ao editar
   motoristaConhecido: MotoristaResumo | null = null;
+
+  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
+  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
+  unidadeConhecida: UnidadeSaudeResumo | null = null;
 
   busca = '';
 
@@ -66,6 +73,14 @@ export class UsuarioComponent implements OnInit {
     if (perfil === MOTORISTA) {
       this.novoUsuario.motoristaId = null;
     }
+    if (!this.podeLimitarUnidade()) {
+      this.novoUsuario.unidadeSaudeId = null;
+    }
+  }
+
+  // O administrador cuida de todas
+  podeLimitarUnidade(): boolean {
+    return this.temPerfil(FARMACIA) && !this.temPerfil(ADMIN);
   }
 
   loginValido(): boolean {
@@ -135,6 +150,7 @@ export class UsuarioComponent implements OnInit {
     this.campos = {};
     this.novoUsuario = { ...usuario, perfis: [...usuario.perfis], senha: '', cns: formatarCns(usuario.cns), cbo: (usuario.cbo ?? '').replace(/^(\d{4})(\d{2})$/, '$1-$2') };
     this.carregarMotorista(usuario);
+    this.carregarUnidade(usuario);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -153,6 +169,17 @@ export class UsuarioComponent implements OnInit {
       },
       error: (e: HttpErrorResponse) => this.mostrarErro(e),
     });
+  }
+
+  // O id fica no cadastro mesmo sem o nome: perdê-lo daria acesso a todas as unidades
+  private carregarUnidade(usuario: Usuario): void {
+    this.unidadeConhecida = null;
+    if (usuario.unidadeSaudeId) {
+      this.unidadeSaudeService.buscarResumo(usuario.unidadeSaudeId).subscribe({
+        next: (unidade) => (this.unidadeConhecida = unidade),
+        error: (e: HttpErrorResponse) => this.mostrarErro(e),
+      });
+    }
   }
 
   novoUsuarioForm(): void {

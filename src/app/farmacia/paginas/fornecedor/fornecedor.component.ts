@@ -28,7 +28,7 @@ export class FornecedorComponent implements OnInit {
   formatarTelefone = formatarTelefone;
 
   fornecedores = new ListaPaginada<Fornecedor>((pagina, tamanho) =>
-    this.fornecedorService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.fornecedorService.listar(pagina, tamanho, this.busca), { aoFalhar: (erro) => this.toast.erro(erro) });
   novoFornecedor: Fornecedor = this.fornecedorVazio();
   editandoId: number | null = null;
 

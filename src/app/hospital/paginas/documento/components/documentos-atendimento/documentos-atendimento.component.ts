@@ -37,7 +37,7 @@ export class DocumentosAtendimentoComponent implements OnInit {
   soLeitura = input(false);
   imprimir = output<number>();
 
-  documentos = new ListaPaginada<ItemDocumento>((p, t) => this.documentoService.listar(this.atendimentoId(), p, t), 5);
+  documentos = new ListaPaginada<ItemDocumento>((p, t) => this.documentoService.listar(this.atendimentoId(), p, t));
   tipos: TipoDocumento[] = ['ATESTADO', 'COMPARECIMENTO', 'ENCAMINHAMENTO'];
   nomes = (tipo: TipoDocumento) => DOCUMENTOS[tipo];
   emitindo: TipoDocumento | null = null;

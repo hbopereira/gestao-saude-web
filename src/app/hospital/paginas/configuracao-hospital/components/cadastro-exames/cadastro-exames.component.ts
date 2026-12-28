@@ -23,7 +23,7 @@ export class CadastroExamesComponent implements OnInit {
   private exameService = inject(ExameService);
   private toast = inject(ToastService);
 
-  tipos = new ListaPaginada<TipoExame>((p, t) => this.exameService.tipos(p, t), 10);
+  tipos = new ListaPaginada<TipoExame>((p, t) => this.exameService.tipos(p, t));
   tipo: TipoExame = { nome: '' };
   campos: CamposComErro = {};
   salvando = false;

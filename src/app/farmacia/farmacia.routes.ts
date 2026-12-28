@@ -70,6 +70,11 @@ export const FARMACIA_ROUTES: Routes = [
     title: 'Inventário',
   },
   {
+    path: 'importacao',
+    loadComponent: () => import('./paginas/importacao/importacao.component').then((m) => m.ImportacaoComponent),
+    title: 'Importar planilha',
+  },
+  {
     path: 'relatorios',
     loadComponent: () => import('./paginas/relatorio/relatorio.component').then((m) => m.RelatorioComponent),
     title: 'Relatórios',

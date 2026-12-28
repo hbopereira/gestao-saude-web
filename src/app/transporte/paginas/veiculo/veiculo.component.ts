@@ -30,7 +30,7 @@ export class VeiculoComponent implements OnInit {
   nomeTipo = (valor: string) => this.tipos.find((t) => t.valor === valor)?.descricao ?? valor;
 
   veiculos = new ListaPaginada<Veiculo>((pagina, tamanho) =>
-    this.veiculoService.listar(pagina, tamanho, this.busca), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.veiculoService.listar(pagina, tamanho, this.busca), { aoFalhar: (erro) => this.toast.erro(erro) });
   novo: Veiculo = this.veiculoVazio();
   editandoId: number | null = null;
 

@@ -6,42 +6,39 @@ import { RouterLink } from '@angular/router';
 import { STATUS_REQUISICAO } from './constantes/status-requisicao';
 import { STATUS_TRANSFERENCIA } from '../../constantes/status-transferencia';
 import { Requisicao } from './model/requisicao';
-import { UnidadeSaudeResumo } from '../../model/unidade-saude';
-import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
 import { ListaPaginada } from '../../../util/lista-paginada';
 import { nomeProduto } from '../../util/produto';
-import { UnidadeSaudeService } from '../unidade-saude/unidade-saude.service';
 import { AtenderRequisicaoComponent } from './components/atender-requisicao/atender-requisicao.component';
 import { CancelarRequisicaoComponent } from './components/cancelar-requisicao/cancelar-requisicao.component';
 import { NovaRequisicaoComponent } from './components/nova-requisicao/nova-requisicao.component';
 import { RequisicaoService } from './requisicao.service';
+import { UnidadeSelectComponent } from '../../templates/unidade-select/unidade-select.component';
+import { AuthService } from '../../../seguranca/auth.service';
 
 // Uma unidade pede e a outra atende. O pedido não mexe no estoque: atender gera a transferência
 @Component({
   selector: 'app-requisicao',
   imports: [
-    AtenderRequisicaoComponent, BuscaSelectComponent, CancelarRequisicaoComponent, DatePipe, FormsModule, NgFor, NgIf,
-    NovaRequisicaoComponent, PaginacaoComponent, RouterLink, TabelaCartoesDirective,
+    AtenderRequisicaoComponent, CancelarRequisicaoComponent, DatePipe, FormsModule, NgFor, NgIf,
+    NovaRequisicaoComponent, PaginacaoComponent, RouterLink, TabelaCartoesDirective, UnidadeSelectComponent,
   ],
   templateUrl: './requisicao.component.html',
 })
 export class RequisicaoComponent implements OnInit {
+  auth = inject(AuthService);
   private requisicaoService = inject(RequisicaoService);
-  private unidadeSaudeService = inject(UnidadeSaudeService);
   private toast = inject(ToastService);
 
-  buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
   nomeProduto = nomeProduto;
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
   listaStatus = STATUS_REQUISICAO;
 
   requisicoes = new ListaPaginada<Requisicao>((pagina, tamanho) =>
-    this.requisicaoService.listar(pagina, tamanho, this.filtroStatus, this.filtroUnidadeId), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.requisicaoService.listar(pagina, tamanho, this.filtroStatus, this.filtroUnidadeId), { aoFalhar: (erro) => this.toast.erro(erro) });
   filtroStatus = 'PENDENTE';
-  filtroUnidadeId: number | null = null;
+  filtroUnidadeId = this.auth.unidadeSaudeId;
 
   atendendo: Requisicao | null = null;
   cancelando: Requisicao | null = null;

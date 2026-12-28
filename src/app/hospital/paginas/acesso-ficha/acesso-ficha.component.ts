@@ -24,7 +24,7 @@ export class AcessoFichaComponent implements OnInit {
   private toast = inject(ToastService);
 
   acessos = new ListaPaginada<AcessoFicha>((pagina, tamanho) =>
-    this.acessoService.listar(pagina, tamanho, this.pacienteId), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.acessoService.listar(pagina, tamanho, this.pacienteId), { aoFalhar: (erro) => this.toast.erro(erro) });
   pacienteId: number | null = null;
 
   buscarPacientes = (texto: string, pagina: number) => this.pacienteService.listarResumos(pagina, 20, texto);

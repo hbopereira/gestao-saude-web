@@ -22,7 +22,7 @@ export class CadastroLeitosComponent implements OnInit {
   private configuracaoService = inject(ConfiguracaoInternacaoService);
   private toast = inject(ToastService);
 
-  leitos = new ListaPaginada<Leito>((p, t) => this.configuracaoService.leitos(p, t), 10);
+  leitos = new ListaPaginada<Leito>((p, t) => this.configuracaoService.leitos(p, t));
   leito: Leito = { setor: '', nome: '' };
   campos: CamposComErro = {};
   salvando = false;

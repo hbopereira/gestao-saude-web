@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, shareReplay, tap } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
@@ -19,6 +19,24 @@ export class UnidadeSaudeService {
   // Para as listas de escolha das outras telas
   listarResumos(pagina: number, tamanho: number, busca = '', ativo?: boolean): Observable<Pagina<UnidadeSaudeResumo>> {
     return this.buscarPagina(`${this.url}/resumos`, pagina, tamanho, busca, ativo);
+  }
+
+  private propria?: { id: number; consulta: Observable<UnidadeSaudeResumo> };
+
+  // Com o nome, para mostrar. Quase toda tela precisa da unidade do usuário: pede uma vez só
+  buscarPropria(id: number): Observable<UnidadeSaudeResumo> {
+    if (this.propria?.id !== id) {
+      this.propria = { id, consulta: this.buscarResumo(id).pipe(
+        // Se falhar, a próxima tela tenta de novo
+        tap({ error: () => (this.propria = undefined) }),
+        shareReplay(1),
+      ) };
+    }
+    return this.propria.consulta;
+  }
+
+  buscarResumo(id: number): Observable<UnidadeSaudeResumo> {
+    return this.http.get<UnidadeSaudeResumo>(`${this.url}/${id}`);
   }
 
   salvar(unidade: UnidadeSaude): Observable<UnidadeSaude> {

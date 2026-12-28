@@ -47,7 +47,7 @@ export class HistoricoViagensComponent implements OnInit {
   folha: Relatorio | null = null;
 
   viagens = new ListaPaginada<Viagem>((pagina, tamanho) =>
-    this.viagemService.listar(pagina, tamanho, this.filtro), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
+    this.viagemService.listar(pagina, tamanho, this.filtro), { aoFalhar: (erro) => this.toast.erro(erro) });
   // O painel abre direto nas que estão em aberto
   filtro: FiltroViagem = { inicio: '', fim: '', emAberto: this.rota.snapshot.queryParamMap.has('abertas'), veiculoId: null };
 

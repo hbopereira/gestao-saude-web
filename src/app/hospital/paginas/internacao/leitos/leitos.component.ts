@@ -43,7 +43,7 @@ export class LeitosComponent implements OnInit {
   liberando = false;
   escolhendo: ItemEspera | null = null;
 
-  espera = new ListaPaginada<ItemEspera>((p, t) => this.internacaoService.aguardandoLeito(p, t), 5);
+  espera = new ListaPaginada<ItemEspera>((p, t) => this.internacaoService.aguardandoLeito(p, t));
 
   hoje = hoje;
   idade = idade;
