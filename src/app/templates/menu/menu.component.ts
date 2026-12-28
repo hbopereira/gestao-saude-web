@@ -21,7 +21,7 @@ interface GrupoMenu {
   itens: ItemMenu[];
 }
 
-// Com muitas telas, o módulo as divide em grupos; com poucas, lista direto
+// Com muitas telas, o módulo as divide em grupos; com poucas, lista direto. O título do grupo não se repete entre os módulos
 interface ModuloMenu {
   titulo: string;
   icone: string;
@@ -30,6 +30,8 @@ interface ModuloMenu {
 }
 
 const CHAVE_ESCONDIDO = 'gestao-saude.menu-escondido';
+// Quem vê até este número de itens no módulo não precisa abrir grupos
+const MAXIMO_SEM_GRUPOS = 7;
 
 const TODOS = [ADMIN, FARMACIA];
 const DO_TRANSPORTE = [ADMIN, TRANSPORTE];
@@ -118,24 +120,60 @@ export class MenuComponent {
     {
       titulo: 'Sistema Hospitalar',
       icone: 'bi-hospital',
-      itens: [
-        { titulo: 'Recepção', icone: 'bi-person-plus', rota: '/hospital/recepcao', perfis: [ADMIN, RECEPCAO] },
-        { titulo: 'Classificação de risco', icone: 'bi-heart-pulse', rota: '/hospital/classificacao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
-        { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
-        { titulo: 'Atendimentos anteriores', icone: 'bi-clock-history', rota: '/hospital/anteriores', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
-        { titulo: 'Medicação', icone: 'bi-capsule', rota: '/hospital/medicacao', perfis: [ADMIN, ENFERMAGEM] },
-        { titulo: 'Exames', icone: 'bi-droplet', rota: '/hospital/exames', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
-        { titulo: 'Leitos', icone: 'bi-grid-3x3-gap', rota: '/hospital/leitos', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
-        { titulo: 'Internados', icone: 'bi-list-check', rota: '/hospital/enfermagem', perfis: [ADMIN, ENFERMAGEM] },
-        { titulo: 'Visitas', icone: 'bi-people', rota: '/hospital/visitas', perfis: DO_HOSPITAL },
-        { titulo: 'Passagem de plantão', icone: 'bi-arrow-left-right', rota: '/hospital/plantao', perfis: [ADMIN, ENFERMAGEM] },
-        { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: [ADMIN, RECEPCAO, ENFERMAGEM] },
-        { titulo: 'Para acompanhar', icone: 'bi-person-check', rota: '/hospital/acompanhamento', perfis: [ADMIN, POSTO] },
-        { titulo: 'Faturamento', icone: 'bi-file-earmark-medical', rota: '/hospital/faturamento', perfis: [ADMIN, FATURAMENTO] },
-        { titulo: 'Procedimentos do SUS', icone: 'bi-card-list', rota: '/hospital/procedimentos', perfis: [ADMIN, FATURAMENTO] },
-        { titulo: 'Indicadores', icone: 'bi-bar-chart', rota: '/hospital/indicadores', perfis: [ADMIN, ENFERMAGEM, MEDICO, FATURAMENTO] },
-        { titulo: 'Acessos às fichas', icone: 'bi-shield-check', rota: '/hospital/acessos', perfis: [ADMIN] },
-        { titulo: 'Configurações', icone: 'bi-sliders', rota: '/hospital/configuracoes', perfis: [ADMIN] },
+      grupos: [
+        {
+          titulo: 'Pronto atendimento',
+          icone: 'bi-heart-pulse',
+          itens: [
+            { titulo: 'Recepção', icone: 'bi-person-plus', rota: '/hospital/recepcao', perfis: [ADMIN, RECEPCAO] },
+            { titulo: 'Classificação de risco', icone: 'bi-heart-pulse', rota: '/hospital/classificacao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+            { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
+          ],
+        },
+        {
+          titulo: 'Internação',
+          icone: 'bi-grid-3x3-gap',
+          itens: [
+            { titulo: 'Leitos', icone: 'bi-grid-3x3-gap', rota: '/hospital/leitos', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+            { titulo: 'Internados', icone: 'bi-list-check', rota: '/hospital/enfermagem', perfis: [ADMIN, ENFERMAGEM] },
+            { titulo: 'Passagem de plantão', icone: 'bi-arrow-left-right', rota: '/hospital/plantao', perfis: [ADMIN, ENFERMAGEM] },
+            { titulo: 'Visitas', icone: 'bi-people', rota: '/hospital/visitas', perfis: DO_HOSPITAL },
+          ],
+        },
+        {
+          titulo: 'Exames e medicação',
+          icone: 'bi-droplet',
+          itens: [
+            { titulo: 'Exames', icone: 'bi-droplet', rota: '/hospital/exames', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+            { titulo: 'Medicação', icone: 'bi-capsule', rota: '/hospital/medicacao', perfis: [ADMIN, ENFERMAGEM] },
+          ],
+        },
+        {
+          titulo: 'Pacientes e histórico',
+          icone: 'bi-person-vcard',
+          itens: [
+            { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: [ADMIN, RECEPCAO, ENFERMAGEM] },
+            { titulo: 'Atendimentos anteriores', icone: 'bi-clock-history', rota: '/hospital/anteriores', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+            { titulo: 'Para acompanhar', icone: 'bi-person-check', rota: '/hospital/acompanhamento', perfis: [ADMIN, POSTO] },
+          ],
+        },
+        {
+          titulo: 'Faturamento e indicadores',
+          icone: 'bi-bar-chart',
+          itens: [
+            { titulo: 'Faturamento', icone: 'bi-file-earmark-medical', rota: '/hospital/faturamento', perfis: [ADMIN, FATURAMENTO] },
+            { titulo: 'Procedimentos do SUS', icone: 'bi-card-list', rota: '/hospital/procedimentos', perfis: [ADMIN, FATURAMENTO] },
+            { titulo: 'Indicadores', icone: 'bi-bar-chart', rota: '/hospital/indicadores', perfis: [ADMIN, ENFERMAGEM, MEDICO, FATURAMENTO] },
+          ],
+        },
+        {
+          titulo: 'Controle do hospital',
+          icone: 'bi-sliders',
+          itens: [
+            { titulo: 'Acessos às fichas', icone: 'bi-shield-check', rota: '/hospital/acessos', perfis: [ADMIN] },
+            { titulo: 'Configurações', icone: 'bi-sliders', rota: '/hospital/configuracoes', perfis: [ADMIN] },
+          ],
+        },
       ],
     },
     {
@@ -178,6 +216,10 @@ export class MenuComponent {
     return this.todosItens(menu).some((i) => this.podeVer(i));
   }
 
+  usaGrupos(modulo: ModuloMenu): boolean {
+    return !!modulo.grupos && this.todosItens(modulo).filter((i) => this.podeVer(i)).length > MAXIMO_SEM_GRUPOS;
+  }
+
   alternar(titulo: string): void {
     if (this.abertos.has(titulo)) {
       this.abertos.delete(titulo);
@@ -198,7 +240,7 @@ export class MenuComponent {
     this.saida.confirmar().subscribe((pode) => pode && this.auth.sair());
   }
 
-  private todosItens(menu: ModuloMenu): ItemMenu[] {
+  todosItens(menu: ModuloMenu): ItemMenu[] {
     return [...(menu.itens ?? []), ...(menu.grupos ?? []).flatMap((g) => g.itens)];
   }
 

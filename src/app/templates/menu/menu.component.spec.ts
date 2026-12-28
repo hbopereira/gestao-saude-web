@@ -88,6 +88,42 @@ describe('MenuComponent', () => {
     expect(grupos().length).toBe(0);
   });
 
+  const abrirHospital = (perfis: string[]) => {
+    const fixture = criarMenu(perfis);
+    const elemento = fixture.nativeElement as HTMLElement;
+    const botao = [...elemento.querySelectorAll<HTMLButtonElement>('.botao-modulo')].find((b) => b.textContent!.includes('Hospitalar'))!;
+    botao.click();
+    fixture.detectChanges();
+    const grupos = [...elemento.querySelectorAll<HTMLButtonElement>('.botao-grupo')];
+    const nomes = grupos.map((g) => g.textContent?.trim());
+    grupos.forEach((g) => g.click());
+    fixture.detectChanges();
+    return { nomes, links: links(elemento) };
+  };
+
+  it('o hospital divide em grupos só para quem vê muitos itens', () => {
+    const admin = abrirHospital(['ADMIN']);
+    expect(admin.nomes).toEqual(['Pronto atendimento', 'Internação', 'Exames e medicação', 'Pacientes e histórico',
+      'Faturamento e indicadores', 'Controle do hospital']);
+    expect(admin.links.length).toBe(17);
+    const enfermagem = abrirHospital(['ENFERMAGEM']);
+    expect(enfermagem.nomes).toEqual(['Pronto atendimento', 'Internação', 'Exames e medicação', 'Pacientes e histórico',
+      'Faturamento e indicadores']);
+    expect(enfermagem.links.length).toBe(10);
+  });
+
+  it('quem vê poucos itens do hospital tem a lista direta', () => {
+    expect(abrirHospital(['RECEPCAO'])).toEqual({ nomes: [], links: ['Recepção', 'Visitas', 'Pacientes'] });
+    expect(abrirHospital(['MEDICO'])).toEqual({ nomes: [], links: ['Classificação de risco', 'Atendimento médico', 'Leitos', 'Visitas', 'Exames',
+      'Atendimentos anteriores', 'Indicadores'] });
+    expect(abrirHospital(['POSTO']).links).toEqual(['Para acompanhar']);
+  });
+
+  it('os títulos dos grupos não se repetem, senão abririam juntos', () => {
+    const nomes = criarMenu(['ADMIN']).componentInstance.modulos.flatMap((m) => [m.titulo, ...(m.grupos ?? []).map((g) => g.titulo)]);
+    expect(new Set(nomes).size).toBe(nomes.length);
+  });
+
   it('deve abrir o módulo e o grupo da tela atual', async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
