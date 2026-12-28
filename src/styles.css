@@ -142,6 +142,44 @@
   }
 }
 
+/* Tabela em coluna estreita, ao lado de outro conteúdo: cada linha empilha as informações, sem o cabeçalho */
+@media screen and (min-width: 1200px) {
+  .table.tabela-compacta,
+  .tabela-compacta > tbody,
+  .tabela-compacta > tbody > tr,
+  .tabela-compacta > tbody > tr > td {
+    display: block;
+  }
+
+  .tabela-compacta > thead {
+    display: none;
+  }
+
+  .tabela-compacta > tbody > tr {
+    padding: 0.4rem 0;
+  }
+
+  .tabela-compacta > tbody > tr + tr {
+    border-top: 1px solid #dbe3ed;
+  }
+
+  main .tabela-compacta.table:not(.table-sm, .calendario) > tbody > tr > td {
+    padding: 0.2rem 0.75rem;
+    border: 0;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+  }
+
+  .tabela-compacta > tbody > tr > td .justify-content-center {
+    justify-content: flex-start !important;
+  }
+}
+
+/* Na consulta, o campo que recebe o foco pelo teclado não fica atrás da faixa do paciente nem da barra de concluir */
+html:has(.faixa-paciente) {
+  scroll-padding: 9rem 0 5rem;
+}
+
 /* Campo recusado pela API (appErroCampo), igual aos campos inválidos do Bootstrap */
 .campo-recusado,
 .campo-recusado:focus {

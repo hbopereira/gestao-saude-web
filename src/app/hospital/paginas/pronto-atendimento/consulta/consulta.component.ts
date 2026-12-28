@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, viewChild } from '@angular/core';
-import { NgIf } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -9,7 +9,7 @@ import { ToastService } from '../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../util/erros';
 import { preenchido } from '../../../../util/validacoes';
 import { ImpressaoAlta, ItemSaida } from '../../../model/alta';
-import { FichaAtendimento, ItemFila, StatusAtendimento } from '../../../model/atendimento';
+import { FichaAtendimento, ItemFila, ResumoAtendimentos, StatusAtendimento } from '../../../model/atendimento';
 import { DocumentoImpressoComponent } from '../../documento/components/documento-impresso/documento-impresso.component';
 import { DocumentosAtendimentoComponent } from '../../documento/components/documentos-atendimento/documentos-atendimento.component';
 import { AtendimentoService } from '../atendimento.service';
@@ -20,13 +20,15 @@ import { FilaComponent } from '../components/fila/fila.component';
 import { ImpressosAltaComponent } from '../../../templates/impressos-alta/impressos-alta.component';
 import { SaidasComponent } from '../components/saidas/saidas.component';
 
+type Aba = 'esperando' | 'observacao' | 'outro' | 'saidas';
+
 const CHAVE_LOCAL = 'gestao-saude.local-consulta';
 
 // As filas do médico e, quando há um paciente com ele, a ficha do atendimento
 @Component({
   selector: 'app-consulta',
   imports: [AssumirComponent, DeclaracaoObitoComponent, DocumentoImpressoComponent, DocumentosAtendimentoComponent, FichaConsultaComponent, FilaComponent, FormsModule,
-    ImpressosAltaComponent, NgIf, RouterLink, SaidasComponent],
+    ImpressosAltaComponent, NgFor, NgIf, RouterLink, SaidasComponent],
   templateUrl: './consulta.component.html',
 })
 export class ConsultaComponent implements OnInit {
@@ -38,6 +40,15 @@ export class ConsultaComponent implements OnInit {
   esperando: StatusAtendimento[] = ['AGUARDANDO_MEDICO'];
   atendendo: StatusAtendimento[] = ['EM_ATENDIMENTO'];
   observando: StatusAtendimento[] = ['EM_OBSERVACAO', 'AGUARDANDO_AMBULANCIA'];
+
+  abas: { valor: Aba; descricao: string; total?: (r: ResumoAtendimentos) => number }[] = [
+    { valor: 'esperando', descricao: 'Esperando médico', total: (r) => r.aguardandoMedico },
+    { valor: 'observacao', descricao: 'Observação e ambulância', total: (r) => r.emObservacao + r.aguardandoAmbulancia },
+    { valor: 'outro', descricao: 'Com outro médico', total: (r) => r.emAtendimento },
+    { valor: 'saidas', descricao: 'Saídas desde ontem' },
+  ];
+  aba: Aba = 'esperando';
+  resumo: ResumoAtendimentos | null = null;
 
   // Aparece na TV; o navegador lembra a sala deste computador
   local = localStorage.getItem(CHAVE_LOCAL) ?? 'Consultório 1';
@@ -69,6 +80,11 @@ export class ConsultaComponent implements OnInit {
         this.carregando = false;
       },
     });
+  }
+
+  // Sem os totais as listas funcionam
+  carregarResumo(): void {
+    this.atendimentoService.resumo().subscribe({ next: (resumo) => (this.resumo = resumo), error: () => {} });
   }
 
   chamarProximo(): void {
@@ -143,5 +159,6 @@ export class ConsultaComponent implements OnInit {
   private abrir(ficha: FichaAtendimento | null): void {
     this.ficha = ficha;
     this.documentosDe = null;
+    this.aba = 'esperando';
   }
 }

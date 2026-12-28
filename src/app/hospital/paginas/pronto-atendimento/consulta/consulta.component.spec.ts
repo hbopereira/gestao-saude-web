@@ -95,7 +95,7 @@ describe('ConsultaComponent: exames, documentos e óbito', () => {
     });
     responder('/api/prazos-risco', []);
     responder('/api/pronto-atendimento', pagina([]));
-    responder('/api/pronto-atendimento/saidas', pagina([]));
+    responder('/api/pronto-atendimento/resumo', null);
     desenhar(fixture);
     TestBed.tick();
     expect(tela.querySelector('app-folha-pedido-exame')!.textContent).toContain('Fazer em Ivaiporã, até 24/02/2027');
@@ -152,9 +152,13 @@ describe('ConsultaComponent: exames, documentos e óbito', () => {
     desenhar(fixture);
     responder('/api/prazos-risco', []);
     responder('/api/pronto-atendimento', pagina([]));
+    responder('/api/pronto-atendimento/resumo', null);
+    const tela: HTMLElement = fixture.nativeElement;
+    http.expectNone('/api/pronto-atendimento/saidas');
+    [...tela.querySelectorAll<HTMLButtonElement>('.nav-link')].find((b) => b.textContent!.includes('Saídas'))!.click();
+    desenhar(fixture);
     responder('/api/pronto-atendimento/saidas', pagina([SAIDA]));
     desenhar(fixture);
-    const tela: HTMLElement = fixture.nativeElement;
     expect(tela.querySelector<HTMLAnchorElement>('[aria-label="Abrir a internação de Maria da Silva"]')!.getAttribute('href')).toBe('/hospital/internacao/5');
     expect(tela.querySelector('[aria-label^="Imprimir a receita"]')).toBeNull();
     tela.querySelector<HTMLButtonElement>('[aria-label^="Informar o número"]')!.click();
@@ -208,14 +212,14 @@ describe('ConsultaComponent: alta com continuidade', () => {
     const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {});
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const { fixture, tela, alta } = abrirAlta();
-    expect(tela.faltaNaAlta()).toContain('precisa voltar');
+    expect(tela.falta()).toContain('precisa voltar');
 
     alta.buscar('dip', 0).subscribe();
     http.expectOne((r) => r.url === '/api/pronto-atendimento/consulta/medicamentos').flush(pagina([{ id: 5, nome: 'Dipirona', saldo: 0, controlado: false }]));
     alta.produtoId = 5;
     alta.comoUsar = '1 de 8 em 8 horas';
     alta.quantidade = 21;
-    expect(tela.faltaNaAlta()).toContain('Falta adicionar');
+    expect(tela.falta()).toContain('Falta adicionar');
     alta.adicionar();
     expect(alta.selo(tela.consulta.alta.receita[0])!.texto).toBe('Sem estoque hoje');
     alta.produtoId = 5;
@@ -310,6 +314,7 @@ describe('ConsultaComponent: medicação e transferência', () => {
     const tela = fichaDe(fixture);
     tela.consulta.conduta = 'MEDICACAO';
     expect(tela.valido()).toBe(false);
+    expect(tela.falta()).toBe('Adicione o medicamento.');
     expect(tela.rotuloConcluir()).toBe('Enviar para a enfermagem');
     tela.consulta.medicacoes.push({ produtoId: 5, medicamento: 'Dipirona', dose: '1 ampola', via: 'ORAL' });
     expect(tela.valido()).toBe(true);
@@ -326,11 +331,11 @@ describe('ConsultaComponent: medicação e transferência', () => {
     const tela = fichaDe(fixture);
     tela.consulta.conduta = 'TRANSFERENCIA';
     const t = tela.consulta.transferencia;
-    expect(tela.valido()).toBe(false);
+    expect(tela.falta()).toBe('Informe para onde o paciente vai.');
     t.destino = 'HU Londrina';
     expect(tela.valido()).toBe(true);
     t.urgente = false;
-    expect(tela.valido()).toBe(false);
+    expect(tela.falta()).toBe('Informe o dia e a hora da saída.');
     t.externa = true;
     expect(tela.valido()).toBe(true);
     expect(tela.rotuloConcluir()).toBe('Concluir');
@@ -409,13 +414,24 @@ describe('ConsultaComponent: fila e atendimento', () => {
     expect(fixture.nativeElement.textContent).toContain('Losartana 50 mg');
 
     const ficha = fixture.debugElement.query(By.directive(FichaConsultaComponent)).componentInstance as FichaConsultaComponent;
+    const redesenhar = () => { fixture.changeDetectorRef.markForCheck(); fixture.detectChanges(); };
+    const orientacoes = () => fixture.nativeElement.querySelector('#orientacoes');
+    expect(ficha.falta()).toBe('Escolha o próximo passo do paciente.');
+    expect(orientacoes()).toBeNull();
+    ficha.consulta.conduta = 'ALTA';
+    redesenhar();
+    expect(orientacoes()).not.toBeNull();
+    ficha.consulta.orientacoes = 'Repouso';
+    ficha.consulta.conduta = 'OBSERVACAO';
+    redesenhar();
+    expect(orientacoes()).not.toBeNull();
     ficha.consulta.avaliacao = 'Estável';
     ficha.consulta.conduta = 'OBSERVACAO';
     expect(ficha.valido()).toBe(true);
     ficha.consulta.conduta = 'ALTA';
     expect(ficha.valido()).toBe(false);
     ficha.consulta.diagnostico = 'Gastrite';
-    expect(ficha.faltaNaAlta()).toContain('precisa voltar');
+    expect(ficha.falta()).toContain('precisa voltar');
     ficha.consulta.alta.volta = 'NAO';
     ficha.concluir();
     http.expectOne((r) => r.method === 'PUT').flush(null);
@@ -429,11 +445,20 @@ describe('ConsultaComponent: fila e atendimento', () => {
     http.expectOne('/api/pronto-atendimento/consulta').flush(null);
     const desenhar = () => { fixture.changeDetectorRef.markForCheck(); fixture.detectChanges(); };
     desenhar();
+    const tela = fixture.nativeElement as HTMLElement;
+    http.expectOne((r) => r.params.get('status') === 'EM_OBSERVACAO,AGUARDANDO_AMBULANCIA')
+      .flush(pagina([item({ id: 2, status: 'EM_OBSERVACAO', exames: 1, examesProntos: 1 })]));
+    responderFila([]);
+    responderFila([]);
+    desenhar();
+    const abas = [...tela.querySelectorAll<HTMLButtonElement>('.nav-link')].map((b) => b.textContent!.replace(/\s+/g, ' ').trim());
+    expect(abas).toEqual(['Esperando médico 2', 'Observação e ambulância 0 Exame pronto', 'Com outro médico 0', 'Saídas desde ontem']);
+    tela.querySelectorAll<HTMLButtonElement>('.nav-link')[2].click();
+    desenhar();
     http.expectOne((r) => r.url === '/api/pronto-atendimento' && r.params.get('status') === 'EM_ATENDIMENTO')
       .flush(pagina([item({ status: 'EM_ATENDIMENTO', medicoId: 7, medicoNome: 'Dr. Teste' })]));
     responderFila([]);
     desenhar();
-    const tela = fixture.nativeElement as HTMLElement;
     tela.querySelector<HTMLButtonElement>('[aria-label="Assumir Maria da Silva"]')!.click();
     desenhar();
     const janela = tela.querySelector('app-assumir')!;

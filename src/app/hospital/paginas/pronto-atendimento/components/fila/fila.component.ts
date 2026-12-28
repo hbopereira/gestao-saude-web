@@ -59,6 +59,11 @@ export class FilaComponent implements OnInit {
     this.lista.carregar();
   }
 
+  // Para a aba avisar mesmo com a lista escondida
+  comExamesProntos(): boolean {
+    return this.lista.itens.some((i) => i.exames > 0 && i.exames === i.examesProntos);
+  }
+
   textoExames(item: ItemFila): string {
     return item.exames === 1 ? (item.examesProntos ? 'Exame pronto' : 'Esperando exame') : `${item.examesProntos} de ${item.exames} exames prontos`;
   }

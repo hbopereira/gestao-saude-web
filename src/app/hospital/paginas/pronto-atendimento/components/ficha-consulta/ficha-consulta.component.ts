@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, input, output, viewChild } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
@@ -33,8 +33,9 @@ import { TransferenciaComponent } from '../../../../templates/transferencia/tran
 @Component({
   selector: 'app-ficha-consulta',
   imports: [AltaComponent, AvisoExamesComponent, DocumentosAtendimentoComponent, ErroCampoDirective, EstornoComponent, ExamesAtendimentoComponent, FormsModule,
-    HistoricoComponent, ListaMedicacaoComponent, NgFor, NgIf, ObitoComponent, PrescricaoComponent, SinaisFichaComponent, TransferenciaComponent],
+    HistoricoComponent, ListaMedicacaoComponent, NgFor, NgIf, NgTemplateOutlet, ObitoComponent, PrescricaoComponent, SinaisFichaComponent, TransferenciaComponent],
   templateUrl: './ficha-consulta.component.html',
+  styleUrl: './ficha-consulta.component.css',
 })
 export class FichaConsultaComponent implements OnInit {
   private atendimentoService = inject(AtendimentoService);
@@ -104,17 +105,34 @@ export class FichaConsultaComponent implements OnInit {
       && (c.conduta !== 'ALTA' || (altaValida(c.alta) && !this.alta()?.emEdicao()));
   }
 
-  // O que ainda impede a alta, para o botão desligado não ficar sem explicação
-  faltaNaAlta(): string {
+  // O que ainda impede concluir, para o botão desligado não ficar sem explicação
+  falta(): string {
     const c = this.consulta;
-    if (c.conduta !== 'ALTA' || this.valido()) {
+    if (this.valido()) {
       return '';
     }
-    const a = c.alta;
-    return !preenchido(c.avaliacao) ? 'Falta a avaliação.' : !preenchido(c.diagnostico) ? 'Falta o diagnóstico.'
-      : this.alta()?.emEdicao() ? 'Falta adicionar à receita o medicamento que está nos campos.'
-        : !a.volta ? 'Responda se o paciente precisa voltar.'
-          : a.volta === 'POSTO' && !a.unidadeSaudeId ? 'Escolha o posto.' : 'Informe até quando o paciente deve voltar.';
+    if (!c.conduta) {
+      return 'Escolha o próximo passo do paciente.';
+    }
+    if (!preenchido(c.avaliacao)) {
+      return 'Falta a avaliação.';
+    }
+    if (this.exigeDiagnostico() && !preenchido(c.diagnostico)) {
+      return 'Falta o diagnóstico.';
+    }
+    switch (c.conduta) {
+      case 'MEDICACAO': return this.prescricao()?.emEdicao() ? 'Falta adicionar o medicamento que está nos campos.' : 'Adicione o medicamento.';
+      case 'TRANSFERENCIA': return preenchido(c.transferencia.destino) ? 'Informe o dia e a hora da saída.' : 'Informe para onde o paciente vai.';
+      case 'OBITO': return 'Informe a data e a hora do óbito.';
+      default: return this.faltaNaAlta();
+    }
+  }
+
+  private faltaNaAlta(): string {
+    const a = this.consulta.alta;
+    return this.alta()?.emEdicao() ? 'Falta adicionar à receita o medicamento que está nos campos.'
+      : !a.volta ? 'Responda se o paciente precisa voltar.'
+        : a.volta === 'POSTO' && !a.unidadeSaudeId ? 'Escolha o posto.' : 'Informe até quando o paciente deve voltar.';
   }
 
   exigeDiagnostico(): boolean {
@@ -171,7 +189,7 @@ export class FichaConsultaComponent implements OnInit {
   }
 
   ajudaConduta(): string {
-    return CONDUTAS.find((c) => c.valor === this.consulta.conduta)?.ajuda ?? 'Escolha o próximo passo do paciente';
+    return CONDUTAS.find((c) => c.valor === this.consulta.conduta)?.ajuda ?? '';
   }
 
   concluir(imprimir = false): void {

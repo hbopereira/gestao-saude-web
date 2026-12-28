@@ -11,12 +11,12 @@
     </button>
   </div>
 </div>
-<app-lista-exames [filtro]="filtro" [comPaciente]="false" vazio="Nenhum exame pedido" (atualizada)="atualizou($event.itens)"></app-lista-exames>
+<app-lista-exames [filtro]="filtro" [comPaciente]="false" [compacta]="compacta()" vazio="Nenhum exame pedido" (atualizada)="atualizou($event.itens)"></app-lista-exames>
 
 <!-- O que ele fez depois da última alta aparece aqui no retorno -->
 <div [hidden]="!temAnteriores">
   <h6 class="mt-3">Exames de atendimentos anteriores</h6>
-  <app-lista-exames [filtro]="anteriores" [comPaciente]="false" (atualizada)="temAnteriores = $event.total > 0"></app-lista-exames>
+  <app-lista-exames [filtro]="anteriores" [comPaciente]="false" [compacta]="compacta()" (atualizada)="temAnteriores = $event.total > 0"></app-lista-exames>
 </div>
 
 <app-pedir-exame *ngIf="pedindo" [atendimentoId]="atendimentoId()" [paciente]="paciente()" (pedido)="pedido()" (fechada)="pedindo = false"></app-pedir-exame>

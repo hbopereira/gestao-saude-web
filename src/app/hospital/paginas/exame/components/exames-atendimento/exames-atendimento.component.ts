@@ -21,6 +21,8 @@ export class ExamesAtendimentoComponent implements OnInit {
   paciente = input.required<string>();
   // Depois da saída a lista continua, sem novos pedidos
   aberto = input(true);
+  // Na coluna lateral da consulta: uma informação embaixo da outra
+  compacta = input(false);
   // O que está sem resultado: a tela avisa antes da alta
   situacao = output<SituacaoExames>();
   // O pedido do exame para depois da alta

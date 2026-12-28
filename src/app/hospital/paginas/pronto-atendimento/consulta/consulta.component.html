@@ -13,16 +13,17 @@
       <i class="bi bi-megaphone"></i>
       Chamar o próximo
     </button>
-    <button *ngIf="ficha" class="btn btn-outline-secondary" (click)="chamarDeNovo()" [disabled]="!localValido()">
-      <i class="bi bi-megaphone"></i>
-      Chamar de novo
-    </button>
   </div>
 </div>
 
 <!-- ATENDIMENTO -->
 <app-ficha-consulta *ngIf="ficha as f" class="d-block" [ficha]="f" (imprimir)="imprimindo = $event" (documento)="documento = $event"
-  (concluida)="concluiu($event)"></app-ficha-consulta>
+  (concluida)="concluiu($event)">
+  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="chamarDeNovo()" [disabled]="!localValido()">
+    <i class="bi bi-megaphone" aria-hidden="true"></i>
+    Chamar de novo
+  </button>
+</app-ficha-consulta>
 
 <!-- FILAS -->
 <ng-container *ngIf="!ficha && !carregando && !imprimindo">
@@ -37,14 +38,21 @@
     </div>
   </div>
 
-  <h6>Esperando médico</h6>
-  <app-fila [status]="esperando" [acoes]="acoes" vazio="Ninguém esperando o médico"></app-fila>
-  <h6 class="mt-4">Em atendimento com outro médico</h6>
-  <app-fila [status]="atendendo" [acoes]="acaoAssumir" vazio="Ninguém com outro médico"></app-fila>
-  <h6 class="mt-4">Em observação ou esperando ambulância</h6>
-  <app-fila [status]="observando" [acoes]="acoes" vazio="Ninguém em observação"></app-fila>
-  <h6 class="mt-4">Altas e transferências desde ontem</h6>
-  <app-saidas [acoes]="acoesSaida"></app-saidas>
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item" *ngFor="let a of abas">
+      <button type="button" class="nav-link" [class.active]="aba === a.valor" [attr.aria-current]="aba === a.valor ? 'true' : null" (click)="aba = a.valor">
+        {{ a.descricao }}
+        <span class="badge rounded-pill text-bg-light border ms-1" *ngIf="resumo && a.total">{{ a.total(resumo) }}</span>&ngsp;
+        <span class="badge text-bg-success ms-1" *ngIf="a.valor === 'observacao' && emObservacao.comExamesProntos()">Exame pronto</span>
+      </button>
+    </li>
+  </ul>
+
+  <!-- Estas duas ficam montadas nas outras abas: a primeira atualiza os totais, a segunda avisa do exame pronto -->
+  <app-fila [hidden]="aba !== 'esperando'" [status]="esperando" [acoes]="acoes" vazio="Ninguém esperando o médico" (atualizada)="carregarResumo()"></app-fila>
+  <app-fila #emObservacao [hidden]="aba !== 'observacao'" [status]="observando" [acoes]="acoes" vazio="Ninguém em observação"></app-fila>
+  <app-fila *ngIf="aba === 'outro'" [status]="atendendo" [acoes]="acaoAssumir" vazio="Ninguém com outro médico"></app-fila>
+  <app-saidas *ngIf="aba === 'saidas'" [acoes]="acoesSaida"></app-saidas>
 </ng-container>
 </div>
 
