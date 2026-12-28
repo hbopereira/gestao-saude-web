@@ -1,4 +1,4 @@
-// Uma linha do histórico de alterações dos cadastros
+// Uma linha do histórico de alterações
 export interface ItemHistorico {
   id: number;
   alteradoEm: string;
@@ -10,6 +10,7 @@ export interface ItemHistorico {
   registro: string | null;
   acao: 'CRIOU' | 'ALTEROU';
   campo: string | null;
+  // Os dois nulos quando o valor não pode ser mostrado
   anterior: string | null;
   novo: string | null;
 }

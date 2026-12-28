@@ -13,7 +13,7 @@ import { ListaPaginada } from '../../util/lista-paginada';
 import { UsuarioService } from '../usuario/usuario.service';
 import { HistoricoService } from './historico.service';
 
-// Quem mudou o quê nos cadastros, do mais novo para o mais antigo; só o administrador vê
+// Quem mudou o quê nos cadastros, viagens, atendimentos e configurações, do mais novo para o mais antigo; só o administrador vê
 @Component({
   selector: 'app-historico',
   imports: [BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
@@ -32,6 +32,9 @@ export class HistoricoComponent implements OnInit {
   alteracoes = new ListaPaginada<ItemHistorico>((pagina, tamanho) =>
     this.historicoService.listar(pagina, tamanho, this.filtro), 20, { aoFalhar: (erro) => this.toast.erro(erro) });
   filtro: FiltroHistorico = this.semFiltro();
+
+  // A API não guarda o valor da senha nem dos textos clínicos
+  semValor = (i: ItemHistorico) => i.anterior === null && i.novo === null;
 
   buscarUsuarios = (texto: string, pagina: number) => this.usuarioService.listar(pagina, 20, texto);
   rotuloUsuario = (u: ItemUsuario) => u.nome;

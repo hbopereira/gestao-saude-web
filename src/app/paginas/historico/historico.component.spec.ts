@@ -25,6 +25,8 @@ describe('HistoricoComponent', () => {
       { ...BASE, campo: 'dataNascimento', anterior: '1960-01-02', novo: '1961-01-02' },
       { ...BASE, usuario: null, registro: null, acao: 'CRIOU', campo: null, anterior: null, novo: null },
       { ...BASE, cadastro: 'Usuario', campo: 'senha', anterior: null, novo: null },
+      { ...BASE, cadastro: 'Viagem', registro: 'Ivaiporã, 27/12/2026', campo: 'kmRetorno', anterior: '45300', novo: '45200' },
+      { ...BASE, cadastro: 'Atendimento', campo: 'avaliacao', anterior: null, novo: null },
     ]));
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
@@ -35,6 +37,9 @@ describe('HistoricoComponent', () => {
     expect(linhas[1]).toContain('Cadastro criado');
     expect(linhas[2]).toContain('Senha alterada');
     expect(linhas[2]).not.toContain('vazio');
+    expect(linhas[3]).toContain('Ivaiporã, 27/12/2026Km final: 45.300 para 45.200');
+    expect(linhas[4]).toContain('Avaliação médica: mudou');
+    expect(linhas[4]).not.toContain('vazio');
   });
 
   it('envia só os filtros preenchidos e fica com a última consulta', () => {
@@ -56,5 +61,12 @@ describe('HistoricoComponent', () => {
     expect(descricaoValor('formaFarmaceutica', 'SOLUCAO_ORAL')).toBe('Solução oral');
     expect(descricaoValor('tipo', 'MEDICAMENTO')).toBe('Medicamento');
     expect(descricaoValor('telefone', null)).toBe('vazio');
+    expect(descricaoValor('saidaEm', '2026-12-27T06:05')).toBe('27/12/2026 06:05');
+    expect(descricaoValor('altaPrevista', '2026-12-29')).toBe('29/12/2026');
+    expect(descricaoValor('enviadaEm', '2026-11-01')).toBe('11/2026');
+    expect(descricaoValor('plantaoDia', '07:00')).toBe('07:00');
+    expect(descricaoValor('risco', 'AMARELO')).toBe('Amarelo');
+    expect(descricaoValor('motivoSaida', 'ALTA_A_PEDIDO')).toBe('Alta a pedido');
+    expect(descricaoValor('minimo', '35.5')).toBe('35,5');
   });
 });
