@@ -8,6 +8,7 @@ import { BuscaSelectComponent } from '../../../../../templates/busca-select/busc
 import { preenchido } from '../../../../../util/validacoes';
 import { VIAS, descricaoVia } from '../../../../constantes/medicacao';
 import { Medicamento, Prescricao, ViaMedicacao } from '../../../../model/medicacao';
+import { textoSaldo } from '../../../../util/saldo';
 import { MedicacaoService } from '../../../medicacao/medicacao.service';
 
 // O que o médico manda aplicar no hospital. Sem estoque ele prescreve do mesmo jeito, só é avisado
@@ -25,6 +26,7 @@ export class PrescricaoComponent {
 
   vias = VIAS;
   descricaoVia = descricaoVia;
+  textoSaldo = textoSaldo;
 
   private vistos = new Map<number, Medicamento>();
   buscar = (texto: string, pagina: number): Observable<Pagina<Medicamento>> => this.medicacaoService.medicamentos(texto, pagina)

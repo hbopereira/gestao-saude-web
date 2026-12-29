@@ -17,6 +17,7 @@ import { UnidadeSaudeService } from '../../farmacia/paginas/unidade-saude/unidad
 import { MotoristaResumo } from '../../transporte/model/transporte';
 import { MotoristaService } from '../../transporte/paginas/motorista/motorista.service';
 import { ListaPaginada } from '../../util/lista-paginada';
+import { nomeUnidade } from '../../util/unidade';
 import { cnsValido, formatarCns, preenchido } from '../../util/validacoes';
 import { SENHA_MAXIMO, SENHA_MINIMO } from '../trocar-senha/trocar-senha.component';
 import { UsuarioService } from './usuario.service';
@@ -54,7 +55,7 @@ export class UsuarioComponent implements OnInit {
   motoristaConhecido: MotoristaResumo | null = null;
 
   buscarUnidades = (texto: string, pagina: number) => this.unidadeSaudeService.listarResumos(pagina, 20, texto, true);
-  rotuloUnidade = (u: UnidadeSaudeResumo) => u.nome;
+  rotuloUnidade = (u: UnidadeSaudeResumo) => nomeUnidade(u);
   unidadeConhecida: UnidadeSaudeResumo | null = null;
 
   busca = '';

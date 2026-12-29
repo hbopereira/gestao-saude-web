@@ -16,12 +16,13 @@ import { HorariosPlantaoComponent } from './components/horarios-plantao/horarios
 import { LimitesSinaisComponent } from './components/limites-sinais/limites-sinais.component';
 import { PrazoExameComponent } from './components/prazo-exame/prazo-exame.component';
 import { RegrasVisitaComponent } from './components/regras-visita/regras-visita.component';
+import { SatelitePadraoComponent } from './components/satelite-padrao/satelite-padrao.component';
 import { ConfiguracaoHospitalService, UnidadeEstoque } from './configuracao-hospital.service';
 
 @Component({
   selector: 'app-configuracao-hospital',
   imports: [BuscaSelectComponent, CadastroExamesComponent, CadastroLeitosComponent, FormsModule, HorariosPlantaoComponent, LimitesSinaisComponent, NgFor, NgIf,
-    PrazoExameComponent, RegrasVisitaComponent],
+    PrazoExameComponent, RegrasVisitaComponent, SatelitePadraoComponent],
   templateUrl: './configuracao-hospital.component.html',
 })
 export class ConfiguracaoHospitalComponent implements OnInit {
@@ -37,6 +38,7 @@ export class ConfiguracaoHospitalComponent implements OnInit {
   unidadeId: number | null = null;
   unidadeConhecida: UnidadeEstoque | null = null;
   unidadeCarregada = false;
+  unidadeSalva: number | null = null;
   buscarUnidades = (texto: string, pagina: number) => this.configuracaoService.buscarUnidades(texto, pagina);
   rotuloUnidade = (u: UnidadeEstoque) => u.nome;
 
@@ -47,6 +49,7 @@ export class ConfiguracaoHospitalComponent implements OnInit {
       next: (unidade) => {
         this.unidadeConhecida = unidade;
         this.unidadeId = unidade?.id ?? null;
+        this.unidadeSalva = this.unidadeId;
         this.unidadeCarregada = true;
       },
       error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
@@ -71,8 +74,10 @@ export class ConfiguracaoHospitalComponent implements OnInit {
     }
     this.salvando = true;
     this.toast.limpar();
-    this.configuracaoService.escolherUnidade(this.unidadeId).subscribe({
+    const unidadeId = this.unidadeId;
+    this.configuracaoService.escolherUnidade(unidadeId).subscribe({
       next: () => {
+        this.unidadeSalva = unidadeId;
         this.toast.sucesso('Estoque do hospital atualizado.');
         this.salvando = false;
       },

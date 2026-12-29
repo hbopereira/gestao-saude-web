@@ -101,6 +101,8 @@ export const CAMPOS: Record<string, string> = {
   retornoEm: 'Voltou em',
   retornoPrevisto: 'Retorno previsto',
   risco: 'Classificação de risco',
+  principal: 'Unidade em que fica',
+  satelitePadraoId: 'Farmácia satélite que já vem escolhida',
   saidaEm: 'Saiu em',
   saidaPrevista: 'Saída prevista',
   senha: 'Senha',
@@ -132,6 +134,7 @@ const DE_OPCOES = ['carater', 'componenteBnafar', 'formaFarmaceutica', 'motivoSa
 // Só os que perdem o acento ou são siglas; os demais bastam em minúsculas
 const OPCOES: Record<string, string> = {
   ACIDENTE_TRAJETO: 'Acidente no trajeto',
+  SATELITE: 'Farmácia satélite',
   AIH: 'AIH',
   AMBULANCIA: 'Ambulância',
   BASICO: 'Básico',

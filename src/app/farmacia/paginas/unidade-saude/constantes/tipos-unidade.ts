@@ -4,5 +4,6 @@ export const TIPOS_UNIDADE = [
   { valor: 'HOSPITAL', descricao: 'Hospital' },
   { valor: 'FARMACIA', descricao: 'Farmácia' },
   { valor: 'ALMOXARIFADO', descricao: 'Almoxarifado' },
+  { valor: 'SATELITE', descricao: 'Farmácia satélite' },
   { valor: 'OUTRA', descricao: 'Outra' },
 ];

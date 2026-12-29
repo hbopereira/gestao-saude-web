@@ -39,6 +39,17 @@ describe('UnidadeSaudeComponent', () => {
     expect(component.formValido()).toBe(true);
   });
 
+  it('farmácia satélite exige a unidade em que fica e vai sem CNES', () => {
+    component.novaUnidade = { nome: 'Postinho', cnes: '1234567', tipo: 'SATELITE', endereco: 'Rua A, 1' };
+    expect(component.formValido()).toBe(false);
+    component.novaUnidade.principalId = 3;
+    component.salvarUnidade();
+    const envio = http.expectOne({ method: 'POST', url: '/api/unidades-saude' });
+    expect(envio.request.body).toMatchObject({ principalId: 3, cnes: null });
+    envio.flush({});
+    http.expectOne((r) => r.method === 'GET').flush(LISTA_VAZIA);
+  });
+
   it('deve enviar CNES vazio como nulo', () => {
     component.novaUnidade = { nome: 'Almoxarifado', cnes: ' ', tipo: 'ALMOXARIFADO', endereco: 'Rua A, 1' };
     component.salvarUnidade();

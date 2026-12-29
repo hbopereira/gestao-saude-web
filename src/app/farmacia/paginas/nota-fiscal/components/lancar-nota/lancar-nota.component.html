@@ -29,7 +29,7 @@
 
       <div class="col-md-6" *ngIf="!pedido">
         <label class="form-label" for="unidade">Unidade que recebeu</label>
-        <app-unidade-select [(unidadeId)]="nota.unidadeSaudeId" [movimenta]="true"></app-unidade-select>
+        <app-unidade-select [(unidadeId)]="nota.unidadeSaudeId" [movimenta]="true" [satelites]="false"></app-unidade-select>
       </div>
 
       <div class="col-8 col-md-3">

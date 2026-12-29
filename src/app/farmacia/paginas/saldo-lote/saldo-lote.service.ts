@@ -13,13 +13,16 @@ export class SaldoLoteService {
   private url = `${API_URL}/lotes`;
 
   listar(pagina: number, tamanho: number, produtoId: number | null, unidadeSaudeId: number | null,
-    comSaldo = false): Observable<Pagina<Lote>> {
+    comSaldo = false, comSatelites = false): Observable<Pagina<Lote>> {
     let params = new HttpParams().set('page', pagina).set('size', tamanho).set('sort', 'validade,asc');
     if (produtoId) {
       params = params.set('produtoId', produtoId);
     }
     if (unidadeSaudeId) {
       params = params.set('unidadeSaudeId', unidadeSaudeId);
+      if (comSatelites) {
+        params = params.set('comSatelites', true);
+      }
     }
     if (comSaldo) {
       params = params.set('comSaldo', true);

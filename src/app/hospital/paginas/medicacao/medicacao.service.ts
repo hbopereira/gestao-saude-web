@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { LoteDisponivel, Medicacao, Medicamento, StatusMedicacao } from '../../model/medicacao';
+import { LocalMedicacao, LoteDisponivel, Medicacao, Medicamento, StatusMedicacao } from '../../model/medicacao';
 
 export interface FiltroMedicacao {
   atendimentoId?: number;
@@ -37,9 +37,14 @@ export class MedicacaoService {
     return this.http.get<Pagina<Medicamento>>(`${this.url}/medicamentos`, { params });
   }
 
-  // O que vence primeiro vem antes. sePrecisar: o id é da prescrição do internado
-  lotes(id: number, pagina: number, sePrecisar = false): Observable<Pagina<LoteDisponivel>> {
-    const params = new HttpParams().set('page', pagina).set('size', 10);
+  // De onde pode sair, com o saldo do medicamento. sePrecisar: o id é da prescrição do internado
+  locais(id: number, sePrecisar = false): Observable<LocalMedicacao[]> {
+    return this.http.get<LocalMedicacao[]>(`${this.alvo(id, sePrecisar)}/locais`);
+  }
+
+  // O que vence primeiro vem antes
+  lotes(id: number, localId: number, pagina: number, sePrecisar = false): Observable<Pagina<LoteDisponivel>> {
+    const params = new HttpParams().set('localId', localId).set('page', pagina).set('size', 10);
     return this.http.get<Pagina<LoteDisponivel>>(`${this.alvo(id, sePrecisar)}/lotes`, { params });
   }
 

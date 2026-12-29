@@ -18,7 +18,7 @@
       <label class="form-label" for="medicamento">Medicamento</label>
       <app-busca-select inputId="medicamento" [(ngModel)]="produtoId" [buscar]="buscar" [rotulo]="rotulo" placeholder="Digite o nome"></app-busca-select>
       <div class="form-text" *ngIf="escolhido() as m" [class.text-danger]="m.saldo === 0">
-        {{ m.saldo === 0 ? 'O hospital está sem estoque. Dá para prescrever, mas combine com a enfermagem.' : 'No hospital: ' + m.saldo }}
+        {{ textoSaldo(m) }}
       </div>
     </div>
     <div class="col-sm-6 col-lg-3">

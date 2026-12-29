@@ -34,8 +34,18 @@ export class ConfiguracaoHospitalService {
   }
 
   buscarUnidades(busca: string, pagina: number): Observable<Pagina<UnidadeEstoque>> {
-    const params = new HttpParams().set('page', pagina).set('size', 20).set('sort', 'nome,asc').set('ativo', true).set('busca', busca.trim());
+    const params = new HttpParams().set('page', pagina).set('size', 20).set('sort', 'nome,asc').set('ativo', true)
+      .set('satelites', false).set('busca', busca.trim());
     return this.http.get<Pagina<UnidadeEstoque>>(`${API_URL}/unidades-saude/resumos`, { params });
+  }
+
+  // As farmácias satélites do hospital e a que já vem escolhida ao aplicar
+  satelites(): Observable<{ padraoId: number | null; satelites: UnidadeEstoque[] }> {
+    return this.http.get<{ padraoId: number | null; satelites: UnidadeEstoque[] }>(`${API_URL}/configuracao-hospital/satelites`);
+  }
+
+  escolherSatelitePadrao(sateliteId: number): Observable<void> {
+    return this.http.put<void>(`${API_URL}/configuracao-hospital/satelite-padrao`, { sateliteId });
   }
 
   // Por quantos dias a farmácia aceita a receita da alta

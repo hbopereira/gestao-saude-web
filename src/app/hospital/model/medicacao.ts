@@ -2,11 +2,13 @@ export type ViaMedicacao = 'ORAL' | 'INTRAVENOSA' | 'INTRAMUSCULAR' | 'SUBCUTANE
 
 export type StatusMedicacao = 'PENDENTE' | 'APLICADA' | 'NAO_APLICADA' | 'SUSPENSA';
 
-// Saldo só do que não venceu no estoque do hospital
+// Saldo só do que não venceu, onde a enfermagem tira
 export interface Medicamento {
   id: number;
   nome: string;
   saldo: number;
+  // Nulo quando o hospital não tem farmácia satélite, porque o saldo já é o dela
+  naPrincipal?: number | null;
   controlado: boolean;
 }
 
@@ -49,8 +51,19 @@ export interface Medicacao {
   motivo: string | null;
   quantidade: number | null;
   lote: string | null;
+  // De qual estoque saiu
+  localEstoque?: string | null;
   // Só do internado
   previstoPara?: string | null;
+}
+
+export interface LocalMedicacao {
+  id: number;
+  nome: string;
+  saldo: number;
+  // Falso na farmácia principal, que só abastece os outros
+  aplica: boolean;
+  padrao: boolean;
 }
 
 export interface LoteDisponivel {

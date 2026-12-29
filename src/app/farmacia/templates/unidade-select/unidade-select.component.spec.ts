@@ -6,12 +6,15 @@ import { AuthService } from '../../../seguranca/auth.service';
 import { UnidadeSelectComponent } from './unidade-select.component';
 
 describe('UnidadeSelectComponent', () => {
-  const abrir = async (unidadeDoUsuario: number | null, unidadeId: number | null, movimenta: boolean) => {
+  const abrir = async (unidadeDoUsuario: number | null, unidadeId: number | null, movimenta: boolean,
+    satelites: number[] = [], aceitaSatelites = true) => {
     TestBed.configureTestingModule({ imports: [UnidadeSelectComponent], providers: [provideHttpClient(), provideHttpClientTesting()] });
     vi.spyOn(TestBed.inject(AuthService), 'unidadeSaudeId', 'get').mockReturnValue(unidadeDoUsuario);
+    vi.spyOn(TestBed.inject(AuthService), 'satelites', 'get').mockReturnValue(satelites);
     const fixture = TestBed.createComponent(UnidadeSelectComponent);
     fixture.componentRef.setInput('unidadeId', unidadeId);
     fixture.componentRef.setInput('movimenta', movimenta);
+    fixture.componentRef.setInput('satelites', aceitaSatelites);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController).match((r) => r.url.endsWith('/unidades-saude/43'))
       .forEach((r) => r.flush({ id: 43, nome: 'Posto da Vila' }));
@@ -25,6 +28,12 @@ describe('UnidadeSelectComponent', () => {
     const campo = await abrir(43, 43, true);
     expect(campo.value).toBe('Posto da Vila');
     expect(campo.disabled).toBe(true);
+  });
+
+  it('deixa escolher a satélite da própria unidade, menos na compra e na dispensação', async () => {
+    expect((await abrir(43, 43, true, [50])).disabled).toBe(false);
+    TestBed.resetTestingModule();
+    expect((await abrir(43, 43, true, [50], false)).disabled).toBe(true);
   });
 
   it('deixa trocar a unidade no filtro de consulta', async () => {

@@ -4,7 +4,7 @@ import { Observable, shareReplay, tap } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { UnidadeSaude, UnidadeSaudeResumo } from '../../model/unidade-saude';
+import { FiltroUnidade, UnidadeSaude, UnidadeSaudeResumo } from '../../model/unidade-saude';
 
 @Injectable({ providedIn: 'root' })
 export class UnidadeSaudeService {
@@ -17,8 +17,8 @@ export class UnidadeSaudeService {
   }
 
   // Para as listas de escolha das outras telas
-  listarResumos(pagina: number, tamanho: number, busca = '', ativo?: boolean): Observable<Pagina<UnidadeSaudeResumo>> {
-    return this.buscarPagina(`${this.url}/resumos`, pagina, tamanho, busca, ativo);
+  listarResumos(pagina: number, tamanho: number, busca = '', ativo?: boolean, filtro: FiltroUnidade = {}): Observable<Pagina<UnidadeSaudeResumo>> {
+    return this.buscarPagina(`${this.url}/resumos`, pagina, tamanho, busca, ativo, filtro);
   }
 
   private propria?: { id: number; consulta: Observable<UnidadeSaudeResumo> };
@@ -52,13 +52,20 @@ export class UnidadeSaudeService {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
 
-  private buscarPagina<T>(url: string, pagina: number, tamanho: number, busca: string, ativo?: boolean): Observable<Pagina<T>> {
+  private buscarPagina<T>(url: string, pagina: number, tamanho: number, busca: string, ativo?: boolean,
+    filtro: FiltroUnidade = {}): Observable<Pagina<T>> {
     let params = new HttpParams().set('page', pagina).set('size', tamanho).set('sort', 'nome,asc');
     if (busca.trim()) {
       params = params.set('busca', busca.trim());
     }
     if (ativo !== undefined) {
       params = params.set('ativo', ativo);
+    }
+    if (filtro.satelites !== undefined) {
+      params = params.set('satelites', filtro.satelites);
+    }
+    if (filtro.daUnidade !== undefined) {
+      params = params.set('daUnidade', filtro.daUnidade);
     }
     return this.http.get<Pagina<T>>(url, { params });
   }

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 
 import { AuthService } from '../../../seguranca/auth.service';
 import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
+import { nomeUnidade } from '../../../util/unidade';
 import { UnidadeSaudeResumo } from '../../model/unidade-saude';
 import { UnidadeSaudeService } from '../../paginas/unidade-saude/unidade-saude.service';
 
@@ -24,13 +25,20 @@ export class UnidadeSelectComponent {
   comInativas = input(false);
   // A tela mexe no estoque desta unidade: quem é de uma só não escolhe outra
   movimenta = input(false);
+  // Falso em compra e dispensação, que a farmácia satélite não faz
+  satelites = input(true);
 
-  travada = computed(() => this.movimenta() && this.unidadeId() !== null && this.unidadeId() === this.auth.unidadeSaudeId);
+  // Quem tem satélites na própria unidade ainda escolhe entre ela e as satélites
+  private soUma = computed(() => !this.satelites() || !this.auth.satelites.length);
+  travada = computed(() => this.movimenta() && this.soUma() && this.unidadeId() !== null && this.unidadeId() === this.auth.unidadeSaudeId);
   conhecida = signal<UnidadeSaudeResumo | null>(null);
 
   buscar = (texto: string, pagina: number) =>
-    this.unidadeSaudeService.listarResumos(pagina, 20, texto, this.comInativas() ? undefined : true);
-  rotulo = (u: UnidadeSaudeResumo) => u.nome;
+    this.unidadeSaudeService.listarResumos(pagina, 20, texto, this.comInativas() ? undefined : true, {
+      ...(!this.satelites() && { satelites: false }),
+      ...(this.movimenta() && this.auth.unidadeSaudeId !== null && { daUnidade: this.auth.unidadeSaudeId }),
+    });
+  rotulo = (u: UnidadeSaudeResumo) => nomeUnidade(u);
 
   constructor() {
     // A do usuário já vem escolhida pela tela, sem passar pela busca: falta o nome dela

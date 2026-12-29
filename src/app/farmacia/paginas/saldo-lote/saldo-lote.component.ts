@@ -37,10 +37,11 @@ export class SaldoLoteComponent implements OnInit {
 
   lotes = new ListaPaginada<Lote>((pagina, tamanho) => {
     this.toast.limpar();
-    return this.saldoLoteService.listar(pagina, tamanho, this.filtroProdutoId, this.filtroUnidadeId);
+    return this.saldoLoteService.listar(pagina, tamanho, this.filtroProdutoId, this.filtroUnidadeId, false, this.comSatelites);
   }, { aoFalhar: (erro) => this.toast.erro(erro) });
   filtroProdutoId: number | null = null;
   filtroUnidadeId = this.auth.unidadeSaudeId;
+  comSatelites = false;
 
   ngOnInit(): void {
     this.lotes.carregar();
@@ -53,6 +54,7 @@ export class SaldoLoteComponent implements OnInit {
   limparFiltros(): void {
     this.filtroProdutoId = null;
     this.filtroUnidadeId = null;
+    this.comSatelites = false;
     this.filtrar();
   }
 

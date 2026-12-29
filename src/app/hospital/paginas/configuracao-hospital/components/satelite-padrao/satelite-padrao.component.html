@@ -1,0 +1,25 @@
+<div class="mt-3" *ngIf="satelites.length; else nenhuma">
+  <p class="text-muted small mb-2">
+    A enfermagem tira só destas farmácias satélites: {{ nomes() }}. A unidade acima apenas abastece, por transferência.
+  </p>
+  <div class="d-flex flex-wrap align-items-end gap-2">
+    <div class="flex-grow-1" style="max-width: 30rem">
+      <label class="form-label" for="satelitePadrao">Já vem escolhida ao aplicar</label>
+      <select id="satelitePadrao" class="form-select" [(ngModel)]="padraoId">
+        <option [ngValue]="null" disabled>Selecione...</option>
+        <option *ngFor="let s of satelites" [ngValue]="s.id">{{ s.nome }}</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" (click)="salvar()" [disabled]="!padraoId || salvando">
+      <i class="bi bi-check-circle" aria-hidden="true"></i>
+      Salvar satélite
+    </button>
+  </div>
+</div>
+
+<ng-template #nenhuma>
+  <p class="text-muted small mt-3 mb-0" *ngIf="carregada">
+    Sem farmácia satélite, a medicação sai direto desta unidade. Para separar o postinho e o carrinho de emergência, cadastre-os em
+    Unidades de saúde, com o tipo Farmácia satélite. Assim que houver uma, a medicação passa a sair só dela.
+  </p>
+</ng-template>

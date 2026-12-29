@@ -7,6 +7,8 @@ export interface UsuarioLogado {
   trocarSenha: boolean;
   // A única unidade que ele movimenta na farmácia; nula, todas
   unidadeSaudeId?: number | null;
+  // As farmácias satélites dela, que ele também movimenta
+  satelites?: number[];
 }
 
 // Cadastro de usuários (tela do admin)

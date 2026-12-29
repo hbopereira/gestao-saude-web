@@ -4,7 +4,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { TIPOS_UNIDADE } from './constantes/tipos-unidade';
-import { UnidadeSaude } from '../../model/unidade-saude';
+import { UnidadeSaude, UnidadeSaudeResumo } from '../../model/unidade-saude';
+import { BuscaSelectComponent } from '../../../templates/busca-select/busca-select.component';
 import { MascaraDirective } from '../../../diretivas/mascara/mascara.directive';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
@@ -17,7 +18,7 @@ import { CamposComErro, alteradoPorOutro, camposComErro, textoErro } from '../..
 
 @Component({
   selector: 'app-unidade-saude',
-  imports: [ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
+  imports: [BuscaSelectComponent, ErroCampoDirective, FormsModule, MascaraDirective, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './unidade-saude.component.html',
   styleUrl: './unidade-saude.component.css',
 })
@@ -26,6 +27,12 @@ export class UnidadeSaudeComponent implements OnInit {
   private toast = inject(ToastService);
 
   tipos = TIPOS_UNIDADE;
+
+  // Uma satélite não fica dentro de outra
+  buscarPrincipais = (texto: string, pagina: number) =>
+    this.unidadeSaudeService.listarResumos(pagina, 20, texto, true, { satelites: false });
+  rotuloPrincipal = (u: UnidadeSaudeResumo) => u.nome;
+  principalConhecida: UnidadeSaudeResumo | null = null;
 
   unidades = new ListaPaginada<UnidadeSaude>((pagina, tamanho) =>
     this.unidadeSaudeService.listar(pagina, tamanho, this.busca), { aoFalhar: (erro) => this.toast.erro(erro) });
@@ -41,6 +48,10 @@ export class UnidadeSaudeComponent implements OnInit {
     this.unidades.carregar();
   }
 
+  satelite(): boolean {
+    return this.novaUnidade.tipo === 'SATELITE';
+  }
+
   // CNES é opcional, mas se informado precisa ter 7 dígitos
   cnesValido(): boolean {
     const cnes = this.novaUnidade.cnes?.trim();
@@ -49,7 +60,8 @@ export class UnidadeSaudeComponent implements OnInit {
 
   formValido(): boolean {
     const u = this.novaUnidade;
-    return preenchido(u.nome) && !!u.tipo && preenchido(u.endereco) && this.cnesValido();
+    return preenchido(u.nome) && !!u.tipo && preenchido(u.endereco)
+      && (this.satelite() ? !!u.principalId : this.cnesValido());
   }
 
   salvarUnidade(): void {
@@ -60,7 +72,12 @@ export class UnidadeSaudeComponent implements OnInit {
     this.campos = {};
     this.toast.limpar();
 
-    const unidade = { ...this.novaUnidade, cnes: this.novaUnidade.cnes?.trim() || null };
+    // A satélite usa o CNES da unidade em que fica
+    const unidade = {
+      ...this.novaUnidade,
+      cnes: this.satelite() ? null : this.novaUnidade.cnes?.trim() || null,
+      principalId: this.satelite() ? this.novaUnidade.principalId : null,
+    };
 
     const requisicao = this.editandoId !== null
       ? this.unidadeSaudeService.atualizar(this.editandoId, unidade)
@@ -86,6 +103,7 @@ export class UnidadeSaudeComponent implements OnInit {
     this.editandoId = unidade.id!;
     this.campos = {};
     this.novaUnidade = { ...unidade, cnes: unidade.cnes ?? '' };
+    this.principalConhecida = unidade.principalId ? { id: unidade.principalId, nome: unidade.principalNome ?? '' } : null;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -122,7 +140,7 @@ export class UnidadeSaudeComponent implements OnInit {
   }
 
   private unidadeVazia(): UnidadeSaude {
-    return { nome: '', cnes: '', tipo: '', endereco: '' };
+    return { nome: '', cnes: '', tipo: '', endereco: '', principalId: null };
   }
 
   private mostrarErro(e: HttpErrorResponse): void {

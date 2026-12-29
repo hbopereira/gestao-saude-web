@@ -37,6 +37,10 @@ describe('MedicacaoComponent', () => {
 
     fixture.nativeElement.querySelector('tbody .btn-primary').click();
     fixture.detectChanges();
+    http.expectOne('/api/medicacoes/7/locais').flush([{ id: 1, nome: 'Hospital', saldo: 11, aplica: true, padrao: true }]);
+    fixture.detectChanges();
+    // Sem farmácia satélite não há o que escolher
+    expect(fixture.nativeElement.querySelector('#local')).toBeNull();
     http.expectOne((r) => r.url === '/api/medicacoes/7/lotes').flush(pagina([
       { id: 3, numero: 'A', validade: '2027-01-01', quantidade: 2 }, { id: 4, numero: 'B', validade: '2028-01-01', quantidade: 9 }]));
     const janela: AplicarMedicacaoComponent = fixture.debugElement.query(By.directive(AplicarMedicacaoComponent)).componentInstance;
@@ -51,5 +55,43 @@ describe('MedicacaoComponent', () => {
     expect(fixture.componentInstance.aplicando).toBeNull();
     http.match((r) => r.url === '/api/medicacoes').forEach((r) => r.flush(pagina([])));
     fixture.destroy();
+  });
+
+  it('sai do postinho, e na emergência a enfermagem troca para o carrinho', () => {
+    const fixture = TestBed.createComponent(AplicarMedicacaoComponent);
+    fixture.componentRef.setInput('medicacao', MEDICACAO);
+    fixture.detectChanges();
+    const lotesDe = (local: string) => http.expectOne((r) => r.url === '/api/medicacoes/7/lotes' && r.params.get('localId') === local);
+    http.expectOne('/api/medicacoes/7/locais').flush([
+      { id: 2, nome: 'Postinho', saldo: 0, aplica: true, padrao: true }, { id: 3, nome: 'Carrinho', saldo: 5, aplica: true, padrao: false },
+      { id: 1, nome: 'Farmácia principal', saldo: 120, aplica: false, padrao: false }]);
+    lotesDe('2').flush(pagina([]));
+    fixture.detectChanges();
+    const tela: HTMLElement = fixture.nativeElement;
+    // A principal não pode ser escolhida, mas aparece como lugar que tem
+    expect(tela.querySelector('#local')!.textContent).not.toContain('Farmácia principal');
+    expect(tela.textContent).toContain('Sem saldo aqui. Tem em Carrinho: 5; Farmácia principal: 120 (peça à farmácia).');
+
+    const janela = fixture.componentInstance;
+    janela.trocarLocal(3);
+    lotesDe('3').flush(pagina([{ id: 9, numero: 'C', validade: '2027-01-01', quantidade: 5 }]));
+    expect(janela.loteId).toBe(9);
+    // A resposta atrasada do postinho não pode trocar os lotes do carrinho
+    janela.trocarLocal(2);
+    const atrasada = lotesDe('2');
+    janela.trocarLocal(3);
+    expect(atrasada.cancelled).toBe(true);
+    lotesDe('3').flush(pagina([{ id: 9, numero: 'C', validade: '2027-01-01', quantidade: 5 }]));
+    expect(janela.loteId).toBe(9);
+  });
+
+  it('sem um local padrão, espera a escolha antes de buscar os lotes', () => {
+    const fixture = TestBed.createComponent(AplicarMedicacaoComponent);
+    fixture.componentRef.setInput('medicacao', MEDICACAO);
+    fixture.detectChanges();
+    http.expectOne('/api/medicacoes/7/locais').flush([
+      { id: 2, nome: 'Postinho', saldo: 1, aplica: true, padrao: false }, { id: 3, nome: 'Carrinho', saldo: 5, aplica: true, padrao: false }]);
+    expect(fixture.componentInstance.valido()).toBe(false);
+    http.expectNone((r) => r.url.endsWith('/lotes'));
   });
 });

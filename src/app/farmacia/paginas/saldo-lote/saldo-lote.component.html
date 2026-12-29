@@ -24,6 +24,13 @@
         </button>
       </div>
 
+      <div class="col-12" *ngIf="filtroUnidadeId">
+        <div class="form-check">
+          <input id="comSatelites" type="checkbox" class="form-check-input" [(ngModel)]="comSatelites" (ngModelChange)="filtrar()">
+          <label class="form-check-label" for="comSatelites">Mostrar também as farmácias satélites desta unidade</label>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>

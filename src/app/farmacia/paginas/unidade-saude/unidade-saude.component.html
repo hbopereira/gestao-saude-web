@@ -21,7 +21,14 @@
         </select>
       </div>
 
-      <div class="col-md-4 col-xl-2">
+      <div class="col-md-8 col-xl-5" *ngIf="satelite()">
+        <label class="form-label" for="principal">Fica em</label>
+        <app-busca-select inputId="principal" [(ngModel)]="novaUnidade.principalId" [conhecido]="principalConhecida"
+          [buscar]="buscarPrincipais" [rotulo]="rotuloPrincipal" placeholder="Digite o nome da unidade"></app-busca-select>
+        <div class="form-text">Tem estoque próprio, abastecido por transferência. Não compra nem entrega para levar para casa.</div>
+      </div>
+
+      <div class="col-md-4 col-xl-2" *ngIf="!satelite()">
         <label class="form-label" for="cnes">CNES <span class="opcional">(opcional)</span></label>
         <input id="cnes" [appErroCampo]="campos['cnes']" appMascara="cnes" type="text" class="form-control" [(ngModel)]="novaUnidade.cnes" maxlength="7" placeholder="1234567" [class.is-invalid]="!cnesValido()">
         <div class="invalid-feedback">O CNES tem 7 dígitos</div>
@@ -84,7 +91,10 @@
 
       <tr *ngFor="let unidade of unidades.itens">
         <td>{{ unidade.nome }}</td>
-        <td>{{ descricaoTipo(unidade.tipo) }}</td>
+        <td>
+          {{ descricaoTipo(unidade.tipo) }}
+          <div class="small text-muted" *ngIf="unidade.principalNome">em {{ unidade.principalNome }}</div>
+        </td>
         <td>{{ unidade.cnes || '-' }}</td>
         <td>{{ unidade.endereco }}</td>
         <td>

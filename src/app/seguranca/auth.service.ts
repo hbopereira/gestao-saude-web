@@ -63,9 +63,14 @@ export class AuthService {
     return this.usuario?.unidadeSaudeId ?? null;
   }
 
+  get satelites(): number[] {
+    return this.usuario?.satelites ?? [];
+  }
+
   // Se pode mexer no estoque de alguma destas unidades. A API confere de novo
   movimenta(...unidades: (number | undefined)[]): boolean {
-    return this.unidadeSaudeId === null || unidades.includes(this.unidadeSaudeId);
+    return this.unidadeSaudeId === null
+      || unidades.some((id) => id !== undefined && (id === this.unidadeSaudeId || this.satelites.includes(id)));
   }
 
   // Usa só a tela do celular, sem menu, e fica conectado o dia todo

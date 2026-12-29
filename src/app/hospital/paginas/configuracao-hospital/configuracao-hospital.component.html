@@ -7,7 +7,7 @@
     <div class="card">
       <div class="card-body">
         <h6 class="card-title">Estoque usado no hospital</h6>
-        <p class="text-muted small">O medicamento aplicado pela enfermagem sai desta unidade. A farmácia abastece por transferência.</p>
+        <p class="text-muted small">O medicamento aplicado pela enfermagem sai desta unidade ou das farmácias satélites dela.</p>
         <div class="d-flex flex-wrap align-items-end gap-2" *ngIf="unidadeCarregada">
           <div class="flex-grow-1" style="max-width: 30rem">
             <label class="form-label" for="unidadeEstoque">Unidade de saúde</label>
@@ -19,6 +19,7 @@
             Salvar unidade
           </button>
         </div>
+        <app-satelite-padrao *ngIf="unidadeSalva" [unidadeId]="unidadeSalva"></app-satelite-padrao>
       </div>
     </div>
   </div>

@@ -12,6 +12,7 @@ import { agora, preenchido } from '../../../../../util/validacoes';
 import { VIAS } from '../../../../constantes/medicacao';
 import { NovaPrescricao } from '../../../../model/internacao';
 import { Medicamento, ViaMedicacao } from '../../../../model/medicacao';
+import { textoSaldo } from '../../../../util/saldo';
 import { textoPrescricao } from '../../util/internacao';
 import { MedicacaoService } from '../../../medicacao/medicacao.service';
 import { InternacaoService } from '../../internacao.service';
@@ -36,6 +37,7 @@ export class PrescricaoDiaComponent {
 
   vias = VIAS;
   textoPrescricao = textoPrescricao;
+  textoSaldo = textoSaldo;
   frequencias = [
     { valor: 4, descricao: 'De 4 em 4 horas' }, { valor: 6, descricao: 'De 6 em 6 horas' }, { valor: 8, descricao: 'De 8 em 8 horas' },
     { valor: 12, descricao: 'De 12 em 12 horas' }, { valor: 24, descricao: 'Uma vez por dia' }, { valor: DOSE_UNICA, descricao: 'Dose única' },

@@ -7,11 +7,19 @@
       Alergias: {{ m.alergias }}. Confira antes de aplicar.
     </div>
 
+    <div class="mb-3" *ngIf="!semBaixa && locais.length > 1">
+      <label class="form-label" for="local">Saindo de</label>
+      <select id="local" class="form-select" [ngModel]="localId" (ngModelChange)="trocarLocal($event)">
+        <option [ngValue]="null" disabled>Selecione...</option>
+        <option *ngFor="let l of paraAplicar()" [ngValue]="l.id">{{ l.nome }} ({{ l.saldo }})</option>
+      </select>
+    </div>
+
     <div class="row g-3" *ngIf="!semBaixa">
       <div class="col-sm-8">
         <label class="form-label" for="lote">Lote</label>
         <select id="lote" class="form-select" [(ngModel)]="loteId" [disabled]="!lotes.length">
-          <option *ngIf="!lotes.length" [ngValue]="null">{{ carregando ? 'Carregando...' : 'Sem lote no hospital' }}</option>
+          <option *ngIf="!lotes.length" [ngValue]="null">{{ carregando ? 'Carregando...' : localId || !locais.length ? 'Sem lote' : 'Escolha de onde sai' }}</option>
           <option *ngFor="let l of lotes" [ngValue]="l.id">{{ l.numero }}, vence {{ l.validade | date:'dd/MM/yyyy' }} ({{ l.quantidade }})</option>
         </select>
         <button type="button" class="btn btn-link btn-sm p-0" *ngIf="temMais && !carregando" (click)="carregarMais()">Ver mais lotes</button>
@@ -22,8 +30,8 @@
         <div class="invalid-feedback">O lote tem {{ saldo() }}</div>
       </div>
     </div>
-    <p class="small text-danger mt-2 mb-0" *ngIf="!carregando && !lotes.length && !semBaixa && !erro">
-      O hospital está sem estoque deste medicamento. Peça à farmácia ou avise o médico.
+    <p class="small text-danger mt-2 mb-0" *ngIf="!carregando && localId && !lotes.length && !semBaixa && !erro">
+      {{ semSaldo() }}
     </p>
 
     <div class="form-check mt-3">
