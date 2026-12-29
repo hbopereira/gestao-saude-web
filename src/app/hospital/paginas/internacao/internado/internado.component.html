@@ -61,7 +61,12 @@
     [chegadaEm]="f.pedidaEm" [cid]="f.cid" (imprimir)="documento = $event"></app-documentos-atendimento>
 
   <h6>Doses</h6>
-  <app-lista-medicacao [filtro]="filtroDoses" [comPaciente]="false" vazio="Nenhuma dose ainda"></app-lista-medicacao>
+  <app-lista-medicacao [filtro]="filtroDoses" [comPaciente]="false" [acoes]="ehEnfermagem && aberta() ? acoesDose : undefined" vazio="Nenhuma dose ainda"></app-lista-medicacao>
+  <ng-template #acoesDose let-m>
+    <button class="btn btn-outline-danger btn-sm" *ngIf="m.podeDesfazer" (click)="desfazendo = m"
+      [attr.aria-label]="'Desfazer a aplicação de ' + m.medicamento + ' em ' + m.pacienteNome">Desfazer</button>
+  </ng-template>
+  <app-desfazer-aplicacao *ngIf="desfazendo as m" [medicacao]="m" (desfeita)="doseDesfeita()" (fechada)="desfazendo = null"></app-desfazer-aplicacao>
 
   <div class="mt-4" *ngIf="aberta()"><app-historico [atendimentoId]="f.atendimentoId"></app-historico></div>
 

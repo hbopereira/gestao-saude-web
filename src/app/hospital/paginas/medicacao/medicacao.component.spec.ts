@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
+import { EstornoComponent } from '../../../templates/estorno/estorno.component';
 import { Medicacao } from '../../model/medicacao';
 import { AplicarMedicacaoComponent } from './components/aplicar-medicacao/aplicar-medicacao.component';
 import { MedicacaoComponent } from './medicacao.component';
@@ -54,6 +55,35 @@ describe('MedicacaoComponent', () => {
     envio.flush(null);
     expect(fixture.componentInstance.aplicando).toBeNull();
     http.match((r) => r.url === '/api/medicacoes').forEach((r) => r.flush(pagina([])));
+    fixture.destroy();
+  });
+
+  it('desfaz a aplicação lançada errado e atualiza as listas', () => {
+    const fixture = TestBed.createComponent(MedicacaoComponent);
+    fixture.detectChanges();
+    const listas = http.match((r) => r.url === '/api/medicacoes');
+    expect(listas[1].request.params.get('status')).toContain('DESFEITA');
+    listas[0].flush(pagina([]));
+    const aplicada = { ...MEDICACAO, status: 'APLICADA', concluidoEm: '2026-12-24T09:00:00', concluidoPor: 'Ana', quantidade: 2, lote: 'A', localEstoque: 'Postinho' };
+    listas[1].flush(pagina([{ ...aplicada, podeDesfazer: true },
+      { ...aplicada, id: 8, status: 'DESFEITA', motivo: 'Paciente errado', desfeitaEm: '2026-12-24T09:05:00', desfeitaPor: 'Bia', podeDesfazer: false }]));
+    fixture.detectChanges();
+    const tela: HTMLElement = fixture.nativeElement;
+    expect(tela.textContent).toContain('Bia: Paciente errado');
+    const botoes = tela.querySelectorAll<HTMLButtonElement>('tbody .btn-outline-danger');
+    expect(botoes.length).toBe(1);
+
+    botoes[0].click();
+    fixture.detectChanges();
+    expect(tela.textContent).toContain('Volta ao estoque: 2 do lote A, Postinho.');
+    fixture.debugElement.query(By.directive(EstornoComponent)).componentInstance.confirmar.emit('Lote errado');
+    const envio = http.expectOne('/api/medicacoes/7/desfazer-aplicacao');
+    expect(envio.request.body).toEqual({ motivo: 'Lote errado' });
+    envio.flush({ voltouParaLista: true });
+    expect(fixture.componentInstance.desfazendo).toBeNull();
+    const atualizadas = http.match((r) => r.url === '/api/medicacoes');
+    expect(atualizadas.length).toBe(2);
+    atualizadas.forEach((r) => r.flush(pagina([])));
     fixture.destroy();
   });
 

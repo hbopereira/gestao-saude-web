@@ -4,7 +4,7 @@
 <app-lista-medicacao [filtro]="pendentes" [acoes]="acoes" vazio="Nada para aplicar"></app-lista-medicacao>
 
 <h6 class="mt-4">Concluídas desde ontem</h6>
-<app-lista-medicacao [filtro]="concluidas" vazio="Nada concluído ainda"></app-lista-medicacao>
+<app-lista-medicacao [filtro]="concluidas" [acoes]="acoesConcluida" vazio="Nada concluído ainda"></app-lista-medicacao>
 
 <ng-template #acoes let-m>
   <button class="btn btn-primary btn-sm" (click)="aplicando = m" [attr.aria-label]="'Aplicar ' + m.medicamento + ' em ' + m.pacienteNome">
@@ -16,7 +16,13 @@
   </button>
 </ng-template>
 
+<ng-template #acoesConcluida let-m>
+  <button class="btn btn-outline-danger btn-sm" *ngIf="m.podeDesfazer" (click)="desfazendo = m"
+    [attr.aria-label]="'Desfazer a aplicação de ' + m.medicamento + ' em ' + m.pacienteNome">Desfazer</button>
+</ng-template>
+
 <app-aplicar-medicacao *ngIf="aplicando as m" [medicacao]="m" (aplicada)="aplicada()" (fechada)="aplicando = null"></app-aplicar-medicacao>
+<app-desfazer-aplicacao *ngIf="desfazendo as m" [medicacao]="m" (desfeita)="desfeita()" (fechada)="desfazendo = null"></app-desfazer-aplicacao>
 
 <app-estorno *ngIf="recusando as m" titulo="Medicação não aplicada" acao="Registrar" rotuloMotivo="Por que não foi aplicada"
   [descricao]="m.medicamento + ', ' + m.pacienteNome + '. O estoque não muda.'" [salvando]="salvando" [erro]="erro"

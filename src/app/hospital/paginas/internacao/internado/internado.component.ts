@@ -11,12 +11,14 @@ import { textoErro } from '../../../../util/erros';
 import { ImpressaoAlta } from '../../../model/alta';
 import { SituacaoExames } from '../../../model/exame';
 import { Dia, FichaInternacao } from '../../../model/internacao';
+import { Medicacao } from '../../../model/medicacao';
 import { TipoFolha } from '../model/impresso';
 import { diaInternacao } from '../util/internacao';
 import { horaOuDia, idade } from '../../../util/tempo';
 import { DocumentoImpressoComponent } from '../../documento/components/documento-impresso/documento-impresso.component';
 import { DocumentosAtendimentoComponent } from '../../documento/components/documentos-atendimento/documentos-atendimento.component';
 import { ExamesAtendimentoComponent } from '../../exame/components/exames-atendimento/exames-atendimento.component';
+import { DesfazerAplicacaoComponent } from '../../medicacao/components/desfazer-aplicacao/desfazer-aplicacao.component';
 import { ListaMedicacaoComponent } from '../../medicacao/components/lista-medicacao/lista-medicacao.component';
 import { FiltroMedicacao } from '../../medicacao/medicacao.service';
 import { HistoricoComponent } from '../../../templates/historico/historico.component';
@@ -34,7 +36,7 @@ import { InternacaoService } from '../internacao.service';
 // A ficha do internado: o médico registra o dia e prescreve; a enfermagem mede e troca de leito
 @Component({
   selector: 'app-internado',
-  imports: [DiaInternacaoComponent, DocumentoImpressoComponent, DocumentosAtendimentoComponent, EscolherLeitoComponent, ExamesAtendimentoComponent, FolhaInternacaoComponent,
+  imports: [DesfazerAplicacaoComponent, DiaInternacaoComponent, DocumentoImpressoComponent, DocumentosAtendimentoComponent, EscolherLeitoComponent, ExamesAtendimentoComponent, FolhaInternacaoComponent,
     HistoricoComponent, ImpressosAltaComponent, LiquidosComponent, ListaMedicacaoComponent, MedirSinaisComponent, NgIf, PrescricoesValendoComponent, RegistrosComponent, RouterLink,
     SaidaInternacaoComponent],
   templateUrl: './internado.component.html',
@@ -59,6 +61,7 @@ export class InternadoComponent implements OnInit {
   carregando = true;
   salvando = false;
 
+  desfazendo: Medicacao | null = null;
   medindo = false;
   trocandoLeito = false;
   saindo = false;
@@ -119,6 +122,11 @@ export class InternadoComponent implements OnInit {
     this.medindo = false;
     this.carregar();
     this.registros()?.carregar();
+  }
+
+  doseDesfeita(): void {
+    this.desfazendo = null;
+    this.atualizarListas();
   }
 
   leitoEscolhido(leito: string): void {

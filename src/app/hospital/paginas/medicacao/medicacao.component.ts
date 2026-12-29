@@ -8,13 +8,14 @@ import { textoErro } from '../../../util/erros';
 import { hoje } from '../../../util/validacoes';
 import { Medicacao } from '../../model/medicacao';
 import { AplicarMedicacaoComponent } from './components/aplicar-medicacao/aplicar-medicacao.component';
+import { DesfazerAplicacaoComponent } from './components/desfazer-aplicacao/desfazer-aplicacao.component';
 import { ListaMedicacaoComponent } from './components/lista-medicacao/lista-medicacao.component';
 import { FiltroMedicacao, MedicacaoService } from './medicacao.service';
 
 // Tela da enfermagem: o que falta aplicar e o que já foi feito
 @Component({
   selector: 'app-medicacao',
-  imports: [AplicarMedicacaoComponent, EstornoComponent, ListaMedicacaoComponent, NgIf],
+  imports: [AplicarMedicacaoComponent, DesfazerAplicacaoComponent, EstornoComponent, ListaMedicacaoComponent, NgIf],
   templateUrl: './medicacao.component.html',
 })
 export class MedicacaoComponent {
@@ -25,16 +26,22 @@ export class MedicacaoComponent {
 
   pendentes: FiltroMedicacao = { status: ['PENDENTE'] };
   // Desde ontem, para o plantão da noite não perder a lista à meia-noite
-  concluidas: FiltroMedicacao = { status: ['APLICADA', 'NAO_APLICADA', 'SUSPENSA'], desde: ontem() };
+  concluidas: FiltroMedicacao = { status: ['APLICADA', 'NAO_APLICADA', 'SUSPENSA', 'DESFEITA'], desde: ontem() };
 
   aplicando: Medicacao | null = null;
   recusando: Medicacao | null = null;
+  desfazendo: Medicacao | null = null;
   salvando = false;
   erro = '';
 
   aplicada(): void {
     this.toast.sucesso(`${this.aplicando!.medicamento} aplicado em ${this.aplicando!.pacienteNome}.`);
     this.aplicando = null;
+    this.atualizar();
+  }
+
+  desfeita(): void {
+    this.desfazendo = null;
     this.atualizar();
   }
 

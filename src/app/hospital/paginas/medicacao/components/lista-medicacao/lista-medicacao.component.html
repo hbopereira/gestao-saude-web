@@ -30,9 +30,10 @@
           <span class="badge" [class]="status(m.status)?.classe">{{ status(m.status)?.descricao ?? m.status }}</span>
           <div class="small text-muted fw-normal">
             <ng-container *ngIf="m.concluidoEm as quando; else pedido">
-              {{ horaOuDia(quando) }}, {{ m.concluidoPor }}<span *ngIf="m.lote">. Lote {{ m.lote }}, quantidade {{ m.quantidade }}<ng-container *ngIf="m.localEstoque">, {{ m.localEstoque }}</ng-container></span>
+              <ng-container *ngIf="m.desfeitaEm">Lançada </ng-container>{{ horaOuDia(quando) }}, {{ m.concluidoPor }}<span *ngIf="m.lote">. Lote {{ m.lote }}, quantidade {{ m.quantidade }}<ng-container *ngIf="m.localEstoque">, {{ m.localEstoque }}</ng-container></span>
               <span *ngIf="m.status === 'APLICADA' && !m.lote">. Sem baixa no estoque</span>
-              <div *ngIf="m.motivo">{{ m.motivo }}</div>
+              <div *ngIf="m.desfeitaEm as quando; else motivo">Desfeita {{ horaOuDia(quando) }}, {{ m.desfeitaPor }}: {{ m.motivo }}</div>
+              <ng-template #motivo><div *ngIf="m.motivo">{{ m.motivo }}</div></ng-template>
             </ng-container>
             <ng-template #pedido><span *ngIf="m.previstoPara as hora">Para {{ horaOuDia(hora) }}. </span>Pedido {{ horaOuDia(m.prescritoEm) }}, {{ m.prescritoPor }}</ng-template>
           </div>

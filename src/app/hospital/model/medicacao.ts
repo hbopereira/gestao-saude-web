@@ -1,6 +1,6 @@
 export type ViaMedicacao = 'ORAL' | 'INTRAVENOSA' | 'INTRAMUSCULAR' | 'SUBCUTANEA' | 'INALATORIA' | 'OUTRA';
 
-export type StatusMedicacao = 'PENDENTE' | 'APLICADA' | 'NAO_APLICADA' | 'SUSPENSA';
+export type StatusMedicacao = 'PENDENTE' | 'APLICADA' | 'NAO_APLICADA' | 'SUSPENSA' | 'DESFEITA';
 
 // Saldo só do que não venceu, onde a enfermagem tira
 export interface Medicamento {
@@ -55,6 +55,10 @@ export interface Medicacao {
   localEstoque?: string | null;
   // Só do internado
   previstoPara?: string | null;
+  // Lançada como aplicada por engano; o motivo é de quem desfez
+  desfeitaEm?: string | null;
+  desfeitaPor?: string | null;
+  podeDesfazer?: boolean;
 }
 
 export interface LocalMedicacao {

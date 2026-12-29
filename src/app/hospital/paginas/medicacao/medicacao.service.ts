@@ -57,6 +57,11 @@ export class MedicacaoService {
     return sePrecisar ? `${API_URL}/internacoes/prescricoes/${id}` : `${this.url}/${id}`;
   }
 
+  // voltouParaLista: falso na dose "se precisar" e na que o médico suspendeu
+  desfazer(id: number, motivo: string): Observable<{ voltouParaLista: boolean }> {
+    return this.http.post<{ voltouParaLista: boolean }>(`${this.url}/${id}/desfazer-aplicacao`, { motivo });
+  }
+
   naoAplicar(id: number, motivo: string): Observable<void> {
     return this.http.post<void>(`${this.url}/${id}/nao-aplicada`, { motivo });
   }

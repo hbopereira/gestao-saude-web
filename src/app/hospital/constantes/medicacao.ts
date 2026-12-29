@@ -14,6 +14,7 @@ export const STATUS_MEDICACAO: { valor: StatusMedicacao; descricao: string; clas
   { valor: 'APLICADA', descricao: 'Aplicada', classe: 'text-bg-success' },
   { valor: 'NAO_APLICADA', descricao: 'Não aplicada', classe: 'text-bg-secondary' },
   { valor: 'SUSPENSA', descricao: 'Suspensa', classe: 'text-bg-secondary' },
+  { valor: 'DESFEITA', descricao: 'Aplicação desfeita', classe: 'text-bg-secondary' },
 ];
 
 export function descricaoVia(via: ViaMedicacao): string {
