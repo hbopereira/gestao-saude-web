@@ -17,7 +17,7 @@
           <input id="diaClassificado" type="date" class="form-control" [min]="diaChegada" [max]="hoje" [(ngModel)]="diaClassificado">
         </div>
         <div class="col-6">
-          <label class="form-label" for="horaClassificado">Hora na ficha</label>
+          <label class="form-label" for="horaClassificado">Hora dos sinais</label>
           <input id="horaClassificado" [appErroCampo]="campos['classificadoEm']" type="time" class="form-control" [(ngModel)]="horaClassificado">
         </div>
       </div>
@@ -26,6 +26,10 @@
         <button type="button" class="btn btn-outline-primary" (click)="salvarSinais()" [disabled]="!classificacaoCompleta() || salvando">
           <i class="bi bi-check-circle" aria-hidden="true"></i>
           Salvar só os sinais
+        </button>
+        <button type="button" class="btn btn-outline-primary" (click)="salvarSinais(true)" [disabled]="!classificacaoCompleta() || salvando">
+          <i class="bi bi-printer" aria-hidden="true"></i>
+          Salvar sinais e imprimir ficha
         </button>
         <button type="button" class="btn btn-outline-secondary" *ngIf="f.risco" (click)="classificacao = null" [disabled]="salvando">Cancelar</button>
       </div>

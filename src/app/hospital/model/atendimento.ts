@@ -121,8 +121,8 @@ export interface Consulta {
   obito: Obito;
 }
 
-// O que sai preenchido na ficha de papel; os sinais e a cor são anotados à mão
-export interface FichaImpressa {
+// O que sai preenchido na ficha de papel
+export interface FichaImpressa extends Sinais, DadosTriagem {
   senha: string;
   chegadaEm: string;
   nome: string;
@@ -135,6 +135,9 @@ export interface FichaImpressa {
   uf: string | null;
   queixa: string;
   alergias: string | null;
+  // Nulo na ficha impressa pela recepção
+  risco: Risco | null;
+  classificadoPor: string | null;
 }
 
 export interface Medico {

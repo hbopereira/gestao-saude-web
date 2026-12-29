@@ -104,6 +104,44 @@ describe('FichasComponent', () => {
     responderFila([]);
   });
 
+  it('salva os sinais e imprime a ficha com eles, para levar ao médico', () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    responderFila([item({})]);
+    const digitando = digitar();
+    digitando.classificacao!.risco = 'AMARELO';
+    digitando.horaClassificado = '22:50';
+    desenhar();
+    [...tela.querySelectorAll('button')].find((b) => b.textContent!.includes('imprimir ficha'))!.click();
+    http.expectOne('/api/pronto-atendimento/1/classificacao').flush(null);
+    desenhar();
+    responderFila([item({ risco: 'AMARELO' })]);
+    const impressa = {
+      ...ficha({ risco: 'AMARELO', temperatura: 38.2, peso: 62.5, acidenteTrabalho: false }), nome: 'Maria da Silva', cns: null, dataNascimento: '1959-01-01',
+      nomeMae: 'Ana', endereco: null, telefone: null, municipio: null, uf: null, alergias: 'dipirona', classificadoPor: 'Enfermeira',
+    };
+    http.expectOne('/api/pronto-atendimento/1/ficha-impressa').flush(impressa);
+    desenhar();
+    TestBed.tick();
+    const texto = tela.querySelector('.ficha')!.textContent!;
+    expect(texto).toContain('38,2 °C');
+    expect(texto).toContain('X3. Urgente');
+    expect(texto).toContain('XNão');
+    // O que não foi medido fica para anotar à mão; maior de idade não leva o nome da mãe
+    expect(texto).toContain('____ irpm');
+    expect(texto).not.toContain('Ana');
+    expect(print).toHaveBeenCalledTimes(1);
+
+    // Volta para a lista, de onde também imprime
+    [...tela.querySelectorAll('button')].find((b) => b.textContent!.includes('Voltar'))!.click();
+    desenhar();
+    tela.querySelector<HTMLButtonElement>('[aria-label="Imprimir a ficha de Maria da Silva"]')!.click();
+    desenhar();
+    http.expectOne('/api/pronto-atendimento/1/ficha-impressa').flush(impressa);
+    desenhar();
+    print.mockRestore();
+  });
+
   it('salvar os sinais não perde o que já foi digitado do médico', () => {
     responderFila([item({})]);
     const digitando = digitar();

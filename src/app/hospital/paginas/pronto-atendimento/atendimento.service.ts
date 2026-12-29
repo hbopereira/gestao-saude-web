@@ -72,6 +72,11 @@ export class AtendimentoService {
     return this.http.post<void>(`${this.url}/${id}/classificacao`, dados);
   }
 
+  // Com os sinais que a enfermagem já digitou
+  fichaImpressa(id: number): Observable<FichaImpressa> {
+    return this.http.get<FichaImpressa>(`${this.url}/${id}/ficha-impressa`);
+  }
+
   // Sem os sinais vitais e sem a cor, para anotar à mão
   fichaRecepcao(id: number): Observable<FichaImpressa> {
     return this.http.get<FichaImpressa>(`${this.url}/${id}/ficha-recepcao`);

@@ -165,7 +165,8 @@ describe('RecepcaoComponent: fila', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const ficha = {
       senha: 'A004', chegadaEm: ha(0), nome: 'Maria da Silva', cns: null, dataNascimento: '1959-01-01', nomeMae: null, endereco: null,
-      telefone: null, municipio: null, uf: null, queixa: 'Febre', alergias: null,
+      telefone: null, municipio: null, uf: null, queixa: 'Febre', alergias: null, risco: null, classificadoPor: null, peso: null, acidenteTrabalho: null,
+      pressaoSistolica: null, pressaoDiastolica: null, batimentos: null, respiracao: null, temperatura: null, saturacao: null, glicemia: null,
     };
     const fixture = TestBed.createComponent(RecepcaoComponent);
     fixture.detectChanges();

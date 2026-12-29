@@ -36,6 +36,7 @@ export class DigitarFichaComponent implements OnInit {
   private prescricao = viewChild(PrescricaoComponent);
 
   item = input.required<ItemFila>();
+  imprimir = output<void>();
   fechada = output<void>();
 
   ficha: FichaAtendimento | null = null;
@@ -138,13 +139,19 @@ export class DigitarFichaComponent implements OnInit {
     return this.conduta === 'TRANSFERENCIA' && !transferenciaValida(this.transferencia) ? 'Complete os dados da transferência.' : '';
   }
 
-  salvarSinais(): void {
+  // Impressa, a folha vai para o médico com os sinais já preenchidos
+  salvarSinais(imprimir = false): void {
     if (!this.classificacaoCompleta() || this.salvando) {
       return;
     }
     this.enviar(this.atendimentoService.classificar(this.item().id, this.sinais()!), `Sinais da senha ${this.item().senha} salvos.`,
       // O que já foi digitado do médico não se perde
-      () => this.medicoComecado() ? this.abrir() : this.fechada.emit());
+      () => {
+        if (imprimir) {
+          this.imprimir.emit();
+        }
+        this.medicoComecado() ? this.abrir() : this.fechada.emit();
+      });
   }
 
   salvar(): void {

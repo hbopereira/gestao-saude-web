@@ -1,15 +1,24 @@
+<app-ficha-impressa *ngIf="imprimindo as id" [atendimentoId]="id" (fechada)="imprimindo = null"></app-ficha-impressa>
+
+<!-- Fica montada enquanto imprime: o que já foi digitado do médico não se perde -->
+<div [hidden]="imprimindo">
 <h4 class="mb-3">Fichas para digitar</h4>
 
-<app-digitar-ficha *ngIf="digitando as item; else lista" [item]="item" (fechada)="digitando = null"></app-digitar-ficha>
+<app-digitar-ficha *ngIf="digitando as item; else lista" [item]="item" (imprimir)="imprimindo = item.id" (fechada)="digitando = null"></app-digitar-ficha>
 
 <ng-template #lista>
   <app-fila [status]="naEspera" [noPapel]="true" [acoes]="acoes" vazio="Nenhuma ficha para digitar"></app-fila>
 </ng-template>
+</div>
 
 <ng-template #acoes let-item>
   <button type="button" class="btn btn-primary btn-sm" (click)="abrir(item)" [attr.aria-label]="'Digitar a ficha de ' + item.pacienteNome">
     <i class="bi bi-pencil-square" aria-hidden="true"></i>
     Digitar ficha
+  </button>
+  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="imprimindo = item.id" [attr.aria-label]="'Imprimir a ficha de ' + item.pacienteNome">
+    <i class="bi bi-printer" aria-hidden="true"></i>
+    Ficha
   </button>
   <button type="button" class="btn btn-outline-primary btn-sm" (click)="passarParaSistema(item)" [disabled]="passando"
     [attr.aria-label]="'Passar ' + item.pacienteNome + ' para o sistema'">

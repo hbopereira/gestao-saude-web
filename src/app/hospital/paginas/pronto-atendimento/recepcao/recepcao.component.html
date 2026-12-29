@@ -1,6 +1,6 @@
 <app-documento-impresso *ngIf="documento as id" [documentoId]="id" [soComparecimento]="true" (fechada)="documento = null"></app-documento-impresso>
 
-<app-ficha-impressa *ngIf="imprimindo as id" [atendimentoId]="id" (fechada)="imprimindo = null"></app-ficha-impressa>
+<app-ficha-impressa *ngIf="imprimindo as id" [atendimentoId]="id" [daRecepcao]="true" (fechada)="imprimindo = null"></app-ficha-impressa>
 
 <div [hidden]="documento || imprimindo">
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">

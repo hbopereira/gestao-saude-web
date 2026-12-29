@@ -13,7 +13,7 @@ import { AtendimentoService } from '../../atendimento.service';
 
 const MAIORIDADE = 18;
 
-// Ficha de urgência no papel, para quando o médico não usa o computador. A recepção imprime, e a triagem e o médico escrevem
+// Ficha de urgência no papel, para quando o médico não usa o computador. Metade preenchida, metade para ele escrever
 @Component({
   selector: 'app-ficha-impressa',
   imports: [DatePipe, NgFor, NgIf],
@@ -26,6 +26,8 @@ export class FichaImpressaComponent implements OnInit {
   private toast = inject(ToastService);
 
   atendimentoId = input.required<number>();
+  // Impressa pela recepção: o que é da triagem sai em branco
+  daRecepcao = input(false);
   fechada = output<void>();
 
   dados: FichaImpressa | null = null;
@@ -40,7 +42,8 @@ export class FichaImpressaComponent implements OnInit {
   formatarTelefone = formatarTelefone;
 
   ngOnInit(): void {
-    this.atendimentoService.fichaRecepcao(this.atendimentoId()).subscribe({
+    const id = this.atendimentoId();
+    (this.daRecepcao() ? this.atendimentoService.fichaRecepcao(id) : this.atendimentoService.fichaImpressa(id)).subscribe({
       next: (dados) => {
         this.dados = dados;
         this.alergico = temAlergia(dados.alergias);
