@@ -1,0 +1,14 @@
+.ficha,
+.medico {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+/* Na tela larga, os sinais ao lado do que o médico escreveu, na ordem da folha */
+@media (min-width: 1200px) {
+  .com-sinais {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+    align-items: start;
+  }
+}

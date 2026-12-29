@@ -11,24 +11,23 @@ import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { hoje, preenchido } from '../../../../../util/validacoes';
 import { ENCAMINHAMENTOS_PAPEL } from '../../constantes/encaminhamentos-papel';
-import { RISCOS } from '../../../../constantes/hospital';
 import { Classificacao, Conduta, FichaAtendimento, ItemFila, Medico } from '../../../../model/atendimento';
 import { MedicamentoPapel } from '../../../../model/medicacao';
 import { novaTransferencia, transferenciaValida } from '../../../../util/conduta';
-import { horaOuDia, idade } from '../../../../util/tempo';
 import { AtendimentoService } from '../../atendimento.service';
 import { TransferenciaComponent } from '../../../../templates/transferencia/transferencia.component';
 import { classificacaoDaFicha, classificacaoValida } from '../../util/classificacao';
 import { CamposClassificacaoComponent } from '../campos-classificacao/campos-classificacao.component';
+import { FaixaPacienteComponent } from '../faixa-paciente/faixa-paciente.component';
 import { PrescricaoComponent } from '../prescricao/prescricao.component';
-import { SinaisFichaComponent } from '../sinais-ficha/sinais-ficha.component';
 
 // O médico atendeu na folha: a enfermagem copia a ficha, de uma vez ou primeiro só os sinais
 @Component({
   selector: 'app-digitar-ficha',
-  imports: [BuscaSelectComponent, CamposClassificacaoComponent, ErroCampoDirective, FormsModule, NgFor, NgIf, PrescricaoComponent,
-    SinaisFichaComponent, TransferenciaComponent],
+  imports: [BuscaSelectComponent, CamposClassificacaoComponent, ErroCampoDirective, FaixaPacienteComponent, FormsModule, NgFor, NgIf,
+    PrescricaoComponent, TransferenciaComponent],
   templateUrl: './digitar-ficha.component.html',
+  styleUrls: ['../barra-concluir.css', './digitar-ficha.component.css'],
 })
 export class DigitarFichaComponent implements OnInit {
   private atendimentoService = inject(AtendimentoService);
@@ -61,8 +60,6 @@ export class DigitarFichaComponent implements OnInit {
   encaminhamentos = ENCAMINHAMENTOS_PAPEL;
   hoje = hoje();
   diaChegada = '';
-  horaOuDia = horaOuDia;
-  idade = idade;
   buscarMedicos = (texto: string, pagina: number) => this.atendimentoService.medicos(texto, pagina);
   rotuloMedico = (m: Medico) => m.registroConselho ? `${m.nome} (${m.registroConselho})` : m.nome;
 
@@ -111,10 +108,6 @@ export class DigitarFichaComponent implements OnInit {
 
   get ajuda(): string {
     return this.encaminhamentos.find((e) => e.valor === this.conduta)?.ajuda ?? '';
-  }
-
-  risco() {
-    return RISCOS.find((r) => r.valor === this.ficha?.risco);
   }
 
   corrigirSinais(): void {

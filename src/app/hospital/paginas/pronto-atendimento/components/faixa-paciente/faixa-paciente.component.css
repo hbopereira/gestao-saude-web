@@ -1,0 +1,23 @@
+/* Sem caixa própria: a faixa acompanha a rolagem da tela inteira */
+:host {
+  display: contents;
+}
+
+/* Abaixo das janelas e acima das listas de busca */
+.faixa-paciente {
+  position: sticky;
+  z-index: 1010;
+  top: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+  border-left-width: 0.4rem;
+}
+
+.alergia {
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--bs-border-radius);
+  color: #fff;
+  background-color: var(--bs-danger);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

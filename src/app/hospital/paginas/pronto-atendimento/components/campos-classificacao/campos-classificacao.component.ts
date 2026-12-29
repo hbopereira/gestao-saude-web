@@ -17,6 +17,8 @@ export class CamposClassificacaoComponent {
   // Os dados da tela: os campos alteram o próprio
   dados = input.required<Classificacao>();
   campos = input<CamposComErro>({});
+  // Na tela larga, dentro de uma coluna estreita
+  coluna = input(false);
 
   riscos = RISCOS;
 }

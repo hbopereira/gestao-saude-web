@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, input, output, viewChild } from '@angular/core';
-import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
@@ -9,13 +9,12 @@ import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { preenchido, textoMudou } from '../../../../../util/validacoes';
-import { CONDUTAS, RISCOS } from '../../../../constantes/hospital';
+import { CONDUTAS } from '../../../../constantes/hospital';
 import { ImpressaoAlta } from '../../../../model/alta';
 import { Consulta, FichaAtendimento, SituacaoAmbulancia } from '../../../../model/atendimento';
 import { SituacaoExames } from '../../../../model/exame';
 import { Medicacao } from '../../../../model/medicacao';
 import { altaValida, novaAlta, novaTransferencia, novoObito, transferenciaValida } from '../../../../util/conduta';
-import { horaOuDia, idade } from '../../../../util/tempo';
 import { DocumentosAtendimentoComponent } from '../../../documento/components/documentos-atendimento/documentos-atendimento.component';
 import { AvisoExamesComponent } from '../../../exame/components/aviso-exames/aviso-exames.component';
 import { ExamesAtendimentoComponent } from '../../../exame/components/exames-atendimento/exames-atendimento.component';
@@ -26,16 +25,16 @@ import { AltaComponent } from '../../../../templates/alta/alta.component';
 import { HistoricoComponent } from '../../../../templates/historico/historico.component';
 import { ObitoComponent } from '../../../../templates/obito/obito.component';
 import { PrescricaoComponent } from '../prescricao/prescricao.component';
-import { SinaisFichaComponent } from '../sinais-ficha/sinais-ficha.component';
+import { FaixaPacienteComponent } from '../faixa-paciente/faixa-paciente.component';
 import { TransferenciaComponent } from '../../../../templates/transferencia/transferencia.component';
 
 // O paciente que está com o médico: o que ele escreve, pede e decide até concluir
 @Component({
   selector: 'app-ficha-consulta',
-  imports: [AltaComponent, AvisoExamesComponent, DocumentosAtendimentoComponent, ErroCampoDirective, EstornoComponent, ExamesAtendimentoComponent, FormsModule,
-    HistoricoComponent, ListaMedicacaoComponent, NgFor, NgIf, NgTemplateOutlet, ObitoComponent, PrescricaoComponent, SinaisFichaComponent, TransferenciaComponent],
+  imports: [AltaComponent, AvisoExamesComponent, DocumentosAtendimentoComponent, ErroCampoDirective, EstornoComponent, ExamesAtendimentoComponent, FaixaPacienteComponent, FormsModule,
+    HistoricoComponent, ListaMedicacaoComponent, NgFor, NgIf, ObitoComponent, PrescricaoComponent, TransferenciaComponent],
   templateUrl: './ficha-consulta.component.html',
-  styleUrl: './ficha-consulta.component.css',
+  styleUrls: ['../barra-concluir.css', './ficha-consulta.component.css'],
 })
 export class FichaConsultaComponent implements OnInit {
   private atendimentoService = inject(AtendimentoService);
@@ -54,9 +53,6 @@ export class FichaConsultaComponent implements OnInit {
   concluida = output<ImpressaoAlta | null>();
 
   condutas = CONDUTAS;
-  idade = idade;
-  horaOuDia = horaOuDia;
-  risco = (valor: string | null) => RISCOS.find((r) => r.valor === valor);
 
   consulta!: Consulta;
   campos: CamposComErro = {};

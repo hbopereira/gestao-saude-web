@@ -1,0 +1,6 @@
+/* O botão de concluir acompanha a rolagem. Fica abaixo das janelas e acima das listas de busca */
+.barra-concluir {
+  position: sticky;
+  z-index: 1010;
+  bottom: 0;
+}
