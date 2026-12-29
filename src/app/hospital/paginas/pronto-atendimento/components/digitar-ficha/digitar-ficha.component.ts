@@ -161,7 +161,7 @@ export class DigitarFichaComponent implements OnInit {
 
   private sinais(): Classificacao | null {
     return this.classificacao && {
-      ...this.classificacao, noPapel: true, classificadoEm: `${this.diaClassificado}T${this.horaClassificado}`,
+      ...this.classificacao, classificadoEm: `${this.diaClassificado}T${this.horaClassificado}`,
     };
   }
 

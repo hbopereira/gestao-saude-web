@@ -1,6 +1,6 @@
 <app-documento-impresso *ngIf="documento as id" [documentoId]="id" [soComparecimento]="true" (fechada)="documento = null"></app-documento-impresso>
 
-<app-ficha-impressa *ngIf="imprimindo as id" [atendimentoId]="id" [daRecepcao]="true" (fechada)="imprimindo = null"></app-ficha-impressa>
+<app-ficha-impressa *ngIf="imprimindo as id" [atendimentoId]="id" (fechada)="imprimindo = null"></app-ficha-impressa>
 
 <div [hidden]="documento || imprimindo">
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -38,16 +38,18 @@
           <div class="form-check">
             <input id="noPapel" type="checkbox" class="form-check-input" [(ngModel)]="noPapel" aria-describedby="ajudaNoPapel">
             <label class="form-check-label" for="noPapel">O atendimento será no papel</label>
-            <div id="ajudaNoPapel" class="form-text mt-0">Não aparece na tela do médico nem na TV. Fica em Fichas para digitar.</div>
+            <div id="ajudaNoPapel" class="form-text mt-0">Não aparece na classificação, na tela do médico nem na TV. Fica em Fichas para digitar.</div>
           </div>
         </div>
       </div>
       <div class="d-flex flex-wrap gap-2 mt-3">
-        <button class="btn btn-primary" (click)="receber()" [disabled]="!valido() || salvando">
+        <button class="btn" [class.btn-primary]="!noPapel" [class.btn-outline-primary]="noPapel" (click)="receber()"
+          [disabled]="noPapel || !valido() || salvando">
           <i class="bi bi-plus-circle"></i>
           Gerar senha
         </button>
-        <button class="btn btn-outline-primary" (click)="receber(true)" [disabled]="!valido() || salvando">
+        <button class="btn" [class.btn-primary]="noPapel" [class.btn-outline-primary]="!noPapel" (click)="receber()"
+          [disabled]="!noPapel || !valido() || salvando">
           <i class="bi bi-printer" aria-hidden="true"></i>
           Gerar senha e imprimir ficha
         </button>
@@ -103,14 +105,18 @@
 </ng-template>
 
 <ng-template #acoes let-item>
-  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="imprimindo = item.id"
+  <button *ngIf="!item.noPapel && naEspera(item)" type="button" class="btn btn-outline-primary btn-sm" (click)="passarParaPapel(item)" [disabled]="passando"
+    [attr.aria-label]="'Passar ' + item.pacienteNome + ' para o papel'">
+    Passar para o papel
+  </button>
+  <button *ngIf="item.noPapel" type="button" class="btn btn-outline-secondary btn-sm" (click)="imprimindo = item.id"
     [attr.aria-label]="'Imprimir a ficha de ' + item.pacienteNome">
     <i class="bi bi-printer" aria-hidden="true"></i>
     Ficha
   </button>
   <button type="button" class="btn btn-outline-secondary btn-sm" (click)="abrirComparecimento(item)"
     [attr.aria-label]="'Declaração de comparecimento de ' + item.pacienteNome">Comparecimento</button>
-  <button *ngIf="podeDesistir(item)" class="btn btn-outline-danger btn-sm" (click)="abrirDesistencia(item)"
+  <button *ngIf="naEspera(item)" class="btn btn-outline-danger btn-sm" (click)="abrirDesistencia(item)"
     [attr.aria-label]="'Registrar que ' + item.pacienteNome + ' foi embora'">
     Foi embora
   </button>

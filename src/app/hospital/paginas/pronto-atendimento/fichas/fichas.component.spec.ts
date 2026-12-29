@@ -98,7 +98,7 @@ describe('FichasComponent', () => {
     digitando.horaClassificado = '22:50';
     digitando.salvarSinais();
     const envio = http.expectOne('/api/pronto-atendimento/1/classificacao');
-    expect(envio.request.body).toMatchObject({ risco: 'AMARELO', noPapel: true, classificadoEm: `${ontem().slice(0, 10)}T22:50` });
+    expect(envio.request.body).toMatchObject({ risco: 'AMARELO', classificadoEm: `${ontem().slice(0, 10)}T22:50` });
     envio.flush(null);
     desenhar();
     responderFila([]);
@@ -127,6 +127,9 @@ describe('FichasComponent', () => {
     digitando.classificacao!.risco = 'AMARELO';
     digitando.horaClassificado = '22:50';
     medico(digitando);
+    digitando.conduta = 'TRANSFERENCIA';
+    expect(digitando.falta()).toContain('transferência');
+    digitando.conduta = 'ALTA';
 
     const prescricao: PrescricaoComponent = fixture.debugElement.query(By.directive(PrescricaoComponent)).componentInstance;
     prescricao.buscar('dip', 0).subscribe();

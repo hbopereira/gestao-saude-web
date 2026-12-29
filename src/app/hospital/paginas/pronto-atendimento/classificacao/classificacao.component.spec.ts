@@ -1,12 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { ItemFila } from '../../../model/atendimento';
-import { DigitarFichaComponent } from '../components/digitar-ficha/digitar-ficha.component';
 import { ClassificacaoComponent } from './classificacao.component';
 
 const PRAZOS = [{ risco: 'VERMELHO', minutos: 0 }, { risco: 'LARANJA', minutos: 10 }, { risco: 'VERDE', minutos: 120 }];
@@ -68,92 +66,32 @@ describe('ClassificacaoComponent', () => {
     fixture.destroy();
   });
 
-  it('salva e abre a ficha de papel para imprimir', () => {
-    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
-    const fixture = TestBed.createComponent(ClassificacaoComponent);
-    fixture.detectChanges();
-    responderFila([item({})]);
-    const tela = fixture.componentInstance;
-    tela.abrir(item({}));
-    http.expectOne('/api/pronto-atendimento/1/ficha').flush({ ...FICHA, peso: null, acidenteTrabalho: null });
-    tela.dados!.peso = 62.5;
-    tela.salvar(true);
-    const envio = http.expectOne('/api/pronto-atendimento/1/classificacao');
-    expect(envio.request.body.peso).toBe(62.5);
-    envio.flush(null);
-    fixture.detectChanges();
-    http.expectOne('/api/pronto-atendimento/1/ficha-impressa').flush({
-      ...FICHA, nome: 'Maria da Silva', cns: null, dataNascimento: '1959-01-01', nomeMae: 'Ana', endereco: null, telefone: null,
-      municipio: null, uf: null, alergias: 'dipirona', peso: 62.5, acidenteTrabalho: false, classificadoPor: 'Enfermeira',
-    });
-    fixture.detectChanges();
-    TestBed.tick();
-    const texto = fixture.nativeElement.querySelector('.ficha').textContent as string;
-    expect(texto).toContain('62,5 kg');
-    expect(texto).toContain('X2. Muito urgente');
-    expect(texto).toContain('XNão');
-    // Maior de idade não leva o nome da mãe; o que não foi medido fica para preencher à mão
-    expect(texto).not.toContain('Ana');
-    expect(texto).toContain('____ irpm');
-    expect(print).toHaveBeenCalled();
-    print.mockRestore();
-    fixture.destroy();
-  });
-
-  it('marcado no papel, avisa que não vai para o médico', () => {
+  it('salvar põe na fila do médico, e nada do papel aparece', () => {
     const fixture = TestBed.createComponent(ClassificacaoComponent);
     fixture.detectChanges();
     const filas = http.match((r) => r.url === '/api/pronto-atendimento');
     expect(filas[0].request.params.get('noPapel')).toBe('false');
-    filas.forEach((r) => r.flush(pagina([])));
+    filas.forEach((r) => r.flush(pagina([item({})])));
     responderFila([]);
+    fixture.detectChanges();
+    const botoes = () => [...fixture.nativeElement.querySelectorAll('button')].map((b: HTMLElement) => b.textContent!.trim());
+    expect(botoes().filter((b) => /chamar|classificar/i.test(b))).toEqual(['Chamar', 'Reclassificar']);
+    expect(botoes().join()).not.toMatch(/ficha|papel/i);
     const tela = fixture.componentInstance;
     tela.abrir(item({}));
-    http.expectOne('/api/pronto-atendimento/1/ficha').flush(FICHA);
-    tela.dados!.noPapel = true;
+    http.expectOne('/api/pronto-atendimento/1/ficha').flush({ ...FICHA, peso: null, acidenteTrabalho: null });
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).not.toContain('pôr na fila');
+    expect(botoes().join()).not.toMatch(/imprimir/i);
+    expect(fixture.nativeElement.textContent).not.toContain('no papel');
+    tela.dados!.peso = 62.5;
     tela.salvar();
     const envio = http.expectOne('/api/pronto-atendimento/1/classificacao');
-    expect(envio.request.body.noPapel).toBe(true);
+    expect(envio.request.body.peso).toBe(62.5);
     envio.flush(null);
-    expect(TestBed.inject(ToastService).mensagens()[0].texto).toContain('Fichas para digitar');
+    expect(TestBed.inject(ToastService).mensagens()[0].texto).toContain('na fila do médico');
     fixture.detectChanges();
     responderFila([]);
-    fixture.destroy();
-  });
-
-  it('atendido no papel só registra completo e volta para a fila', () => {
-    const fixture = TestBed.createComponent(ClassificacaoComponent);
-    fixture.detectChanges();
-    responderFila([item({})]);
-    fixture.componentInstance.noPapel = item({});
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    const tela = fixture.debugElement.query(By.directive(DigitarFichaComponent)).componentInstance as DigitarFichaComponent;
-    http.expectOne('/api/pronto-atendimento/1/ficha').flush(FICHA);
-    fixture.detectChanges();
-    tela.medicoId = 5;
-    tela.dia = '2026-12-20';
-    tela.diagnostico = ' Gripe ';
-    tela.conduta = 'ALTA';
-    expect(tela.falta()).toContain('a hora');
-    tela.hora = '10:30';
-    expect(tela.falta()).toBe('');
-    tela.conduta = 'TRANSFERENCIA';
-    expect(tela.falta()).toContain('transferência');
-    tela.conduta = 'ALTA';
-    tela.salvar();
-    const envio = http.expectOne('/api/pronto-atendimento/1/papel');
-    expect(envio.request.body).toEqual({
-      medicoId: 5, atendidoEm: '2026-12-20T10:30', avaliacao: null, diagnostico: 'Gripe', cid: null, conduta: 'ALTA', transferencia: null,
-      classificacao: null, medicamentos: [],
-    });
-    envio.flush(null);
-    fixture.detectChanges();
-    responderFila([]);
-    expect(fixture.componentInstance.noPapel).toBeNull();
     fixture.destroy();
   });
 });

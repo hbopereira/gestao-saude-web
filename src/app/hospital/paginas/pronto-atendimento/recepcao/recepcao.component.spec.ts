@@ -165,13 +165,12 @@ describe('RecepcaoComponent: fila', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const ficha = {
       senha: 'A004', chegadaEm: ha(0), nome: 'Maria da Silva', cns: null, dataNascimento: '1959-01-01', nomeMae: null, endereco: null,
-      telefone: null, municipio: null, uf: null, queixa: 'Febre', alergias: null, risco: null, classificadoPor: null, peso: null, acidenteTrabalho: null,
-      pressaoSistolica: null, pressaoDiastolica: null, batimentos: null, respiracao: null, temperatura: null, saturacao: null, glicemia: null,
+      telefone: null, municipio: null, uf: null, queixa: 'Febre', alergias: null,
     };
     const fixture = TestBed.createComponent(RecepcaoComponent);
     fixture.detectChanges();
     http.expectOne('/api/tv/chave').flush({ chave: 'abc' });
-    responderFila([item({})]);
+    responderFila([item({ noPapel: true })]);
     const desenhar = () => {
       fixture.changeDetectorRef.markForCheck();
       fixture.detectChanges();
@@ -181,9 +180,15 @@ describe('RecepcaoComponent: fila', () => {
     fixture.componentInstance.pacienteId = 9;
     fixture.componentInstance.queixa = 'Febre';
     desenhar();
-    [...raiz.querySelectorAll('button')].find((b) => b.textContent!.includes('imprimir ficha'))!.click();
+    // Cada opção libera um botão só
+    const gerar = () => [...raiz.querySelectorAll<HTMLButtonElement>('button')].filter((b) => b.textContent!.includes('Gerar senha'));
+    expect(gerar().map((b) => b.disabled)).toEqual([false, true]);
+    fixture.componentInstance.noPapel = true;
+    desenhar();
+    expect(gerar().map((b) => b.disabled)).toEqual([true, false]);
+    gerar()[1].click();
     http.expectOne((r) => r.method === 'POST').flush({ id: 4, senha: 'A004' });
-    responderFila([item({})]);
+    responderFila([item({ noPapel: true })]);
     desenhar();
     http.expectOne('/api/pronto-atendimento/4/ficha-recepcao').flush(ficha);
     desenhar();
@@ -203,6 +208,31 @@ describe('RecepcaoComponent: fila', () => {
     desenhar();
     expect(print).toHaveBeenCalledTimes(2);
     print.mockRestore();
+    fixture.destroy();
+  });
+
+  it('passa para o papel só quem ainda espera, e já imprime a ficha', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const fixture = TestBed.createComponent(RecepcaoComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/tv/chave').flush({ chave: 'abc' });
+    const fila = [item({}), item({ id: 2, status: 'EM_ATENDIMENTO' }), item({ id: 3, noPapel: true })];
+    responderFila(fila);
+    fixture.detectChanges();
+    const linhas = [...fixture.nativeElement.querySelectorAll('tbody tr')] as HTMLElement[];
+    const tem = (texto: string) => linhas.map((l) => [...l.querySelectorAll('button')].some((b) => b.textContent!.trim() === texto));
+    expect(tem('Passar para o papel')).toEqual([true, false, false]);
+    expect(tem('Ficha')).toEqual([false, false, true]);
+
+    const tela = fixture.componentInstance;
+    tela.passarParaPapel(fila[0]);
+    http.expectOne('/api/pronto-atendimento/1/passar-para-papel').flush({ detail: 'mudou' }, { status: 409, statusText: 'x' });
+    responderFila(fila);
+    expect(tela.imprimindo).toBeNull();
+    linhas[0].querySelector<HTMLButtonElement>('[aria-label="Passar Maria da Silva para o papel"]')!.click();
+    http.expectOne('/api/pronto-atendimento/1/passar-para-papel').flush(null);
+    responderFila([]);
+    expect(tela.imprimindo).toBe(1);
     fixture.destroy();
   });
 });

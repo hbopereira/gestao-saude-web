@@ -1,11 +1,5 @@
-<app-ficha-impressa *ngIf="imprimindo as id" [atendimentoId]="id" (fechada)="imprimindo = null"></app-ficha-impressa>
-
-<ng-container *ngIf="!imprimindo">
 <h4 class="mb-3">Classificação de risco</h4>
 
-<app-digitar-ficha *ngIf="noPapel as item" [item]="item" (fechada)="noPapel = null"></app-digitar-ficha>
-
-<ng-container *ngIf="!noPapel">
 <!-- FICHA -->
 <div class="card mb-4" *ngIf="ficha && dados as d; else lista">
   <div class="card-body">
@@ -14,20 +8,10 @@
 
     <app-campos-classificacao [dados]="d" [campos]="campos"></app-campos-classificacao>
 
-    <div class="form-check mt-3">
-      <input id="noPapel" type="checkbox" class="form-check-input" [(ngModel)]="d.noPapel" aria-describedby="ajudaNoPapel">
-      <label class="form-check-label" for="noPapel">O atendimento será no papel</label>
-      <div id="ajudaNoPapel" class="form-text mt-0">Não aparece na tela do médico nem na TV. Fica em Fichas para digitar.</div>
-    </div>
-
     <div class="d-flex flex-wrap gap-2 mt-4">
       <button class="btn btn-primary" (click)="salvar()" [disabled]="!valido() || salvando">
         <i class="bi bi-check-circle"></i>
-        {{ d.noPapel ? 'Salvar' : 'Salvar e pôr na fila' }}
-      </button>
-      <button class="btn btn-outline-primary" (click)="salvar(true)" [disabled]="!valido() || salvando">
-        <i class="bi bi-printer" aria-hidden="true"></i>
-        Salvar e imprimir ficha
+        Salvar e pôr na fila
       </button>
       <button class="btn btn-outline-secondary" (click)="fechar()" [disabled]="salvando">Voltar</button>
     </div>
@@ -45,20 +29,8 @@
     <i class="bi bi-megaphone"></i>
     Chamar
   </button>
-  <ng-container *ngIf="item.risco">
-    <button class="btn btn-outline-secondary btn-sm" (click)="imprimindo = item.id" [attr.aria-label]="'Imprimir a ficha de ' + item.pacienteNome">
-      <i class="bi bi-printer" aria-hidden="true"></i>
-      Ficha
-    </button>
-    <button class="btn btn-outline-primary btn-sm" (click)="noPapel = item" [attr.aria-label]="'Registrar que ' + item.pacienteNome + ' foi atendido no papel'">
-      <i class="bi bi-pencil-square" aria-hidden="true"></i>
-      Atendido no papel
-    </button>
-  </ng-container>
   <button class="btn btn-sm" [class.btn-primary]="!item.risco" [class.btn-outline-primary]="item.risco" (click)="abrir(item)"
     [attr.aria-label]="(item.risco ? 'Reclassificar ' : 'Classificar ') + item.pacienteNome">
     {{ item.risco ? 'Reclassificar' : 'Classificar' }}
   </button>
 </ng-template>
-</ng-container>
-</ng-container>

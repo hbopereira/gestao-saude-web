@@ -1,7 +1,6 @@
 import { Component, inject, viewChild } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
 
 import { avisarAoSair } from '../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../templates/toast/toast.service';
@@ -10,14 +9,12 @@ import { Classificacao, FichaAtendimento, ItemFila, StatusAtendimento } from '..
 import { idade } from '../../../util/tempo';
 import { AtendimentoService } from '../atendimento.service';
 import { CamposClassificacaoComponent } from '../components/campos-classificacao/campos-classificacao.component';
-import { DigitarFichaComponent } from '../components/digitar-ficha/digitar-ficha.component';
-import { FichaImpressaComponent } from '../components/ficha-impressa/ficha-impressa.component';
 import { FilaComponent } from '../components/fila/fila.component';
 import { classificacaoDaFicha, classificacaoValida } from '../util/classificacao';
 
 @Component({
   selector: 'app-classificacao',
-  imports: [CamposClassificacaoComponent, DigitarFichaComponent, FichaImpressaComponent, FilaComponent, FormsModule, NgIf],
+  imports: [CamposClassificacaoComponent, FilaComponent, NgIf],
   templateUrl: './classificacao.component.html',
 })
 export class ClassificacaoComponent {
@@ -34,10 +31,6 @@ export class ClassificacaoComponent {
   dados: Classificacao | null = null;
   campos: CamposComErro = {};
   salvando = false;
-  // Atendimento com a ficha de papel aberta para imprimir
-  imprimindo: number | null = null;
-  // Paciente que o médico atendeu no papel
-  noPapel: ItemFila | null = null;
 
   // Como os dados estavam ao abrir
   private original = '';
@@ -63,7 +56,7 @@ export class ClassificacaoComponent {
       next: (f) => {
         this.ficha = f;
         this.campos = {};
-        this.dados = { ...classificacaoDaFicha(f), noPapel: false };
+        this.dados = classificacaoDaFicha(f);
         this.original = JSON.stringify(this.dados);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
@@ -75,7 +68,7 @@ export class ClassificacaoComponent {
     return classificacaoValida(this.dados);
   }
 
-  salvar(imprimir = false): void {
+  salvar(): void {
     if (!this.valido() || this.salvando) {
       return;
     }
@@ -84,10 +77,8 @@ export class ClassificacaoComponent {
     this.toast.limpar();
     this.atendimentoService.classificar(this.ficha!.id, this.dados!).subscribe({
       next: () => {
-        this.toast.sucesso(this.dados!.noPapel ? `Sinais da senha ${this.ficha!.senha} salvos. A ficha está em Fichas para digitar.`
-          : `Senha ${this.ficha!.senha} na fila do médico.`);
+        this.toast.sucesso(`Senha ${this.ficha!.senha} na fila do médico.`);
         this.salvando = false;
-        this.imprimindo = imprimir ? this.ficha!.id : null;
         this.fechar();
       },
       error: (e: HttpErrorResponse) => {

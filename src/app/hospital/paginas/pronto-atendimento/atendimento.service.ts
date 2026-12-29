@@ -72,10 +72,6 @@ export class AtendimentoService {
     return this.http.post<void>(`${this.url}/${id}/classificacao`, dados);
   }
 
-  fichaImpressa(id: number): Observable<FichaImpressa> {
-    return this.http.get<FichaImpressa>(`${this.url}/${id}/ficha-impressa`);
-  }
-
   // Sem os sinais vitais e sem a cor, para anotar à mão
   fichaRecepcao(id: number): Observable<FichaImpressa> {
     return this.http.get<FichaImpressa>(`${this.url}/${id}/ficha-recepcao`);
@@ -88,6 +84,11 @@ export class AtendimentoService {
 
   registrarPapel(id: number, dados: AtendidoPapel): Observable<void> {
     return this.http.post<void>(`${this.url}/${id}/papel`, dados);
+  }
+
+  // Quem já tinha entrado no sistema vai ser atendido na folha
+  passarParaPapel(id: number): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/passar-para-papel`, null);
   }
 
   // O médico que entrou no plantão usa o sistema

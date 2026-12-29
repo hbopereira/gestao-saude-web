@@ -55,6 +55,7 @@ export class RecepcaoComponent implements OnInit {
   // O médico do plantão atende na folha
   noPapel = false;
   salvando = false;
+  passando = false;
 
   // Declaração de comparecimento: de quem é, e a que está na tela para imprimir
   declarando: { id: number; pacienteNome: string; chegadaEm: string; encerradoEm: string | null } | null = null;
@@ -92,7 +93,8 @@ export class RecepcaoComponent implements OnInit {
     return !!this.pacienteId && preenchido(this.queixa);
   }
 
-  receber(imprimir = false): void {
+  // Quem vai ser atendido no papel já sai com a ficha impressa
+  receber(): void {
     if (!this.valido() || this.salvando) {
       return;
     }
@@ -107,9 +109,9 @@ export class RecepcaoComponent implements OnInit {
         this.pacienteId = null;
         this.pacienteNovo = null;
         this.queixa = '';
+        this.imprimindo = this.noPapel ? criado.id : null;
         this.noPapel = false;
         this.salvando = false;
-        this.imprimindo = imprimir ? criado.id : null;
         this.fila().carregar();
       },
       error: (e: HttpErrorResponse) => {
@@ -131,7 +133,26 @@ export class RecepcaoComponent implements OnInit {
     this.documento = id;
   }
 
-  podeDesistir(item: ItemFila): boolean {
+  passarParaPapel(item: ItemFila): void {
+    this.passando = true;
+    this.toast.limpar();
+    this.atendimentoService.passarParaPapel(item.id).subscribe({
+      next: () => {
+        this.toast.sucesso(`Senha ${item.senha} no papel. A ficha ficou em Fichas para digitar.`);
+        this.passando = false;
+        this.imprimindo = item.id;
+        this.fila().carregar();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.toast.erro(textoErro(e));
+        this.passando = false;
+        // O médico pode ter chamado enquanto a lista estava na tela
+        this.fila().carregar();
+      },
+    });
+  }
+
+  naEspera(item: ItemFila): boolean {
     return item.status === 'AGUARDANDO_CLASSIFICACAO' || item.status === 'AGUARDANDO_MEDICO';
   }
 

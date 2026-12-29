@@ -99,7 +99,6 @@ export interface Classificacao extends Sinais, DadosTriagem {
   queixa: string;
   risco: Risco | null;
   alergias: string | null;
-  noPapel?: boolean;
   // Só ao copiar da folha: a hora que está nela
   classificadoEm?: string | null;
 }
@@ -122,8 +121,8 @@ export interface Consulta {
   obito: Obito;
 }
 
-// O que sai preenchido na ficha de papel
-export interface FichaImpressa extends Sinais, DadosTriagem {
+// O que sai preenchido na ficha de papel; os sinais e a cor são anotados à mão
+export interface FichaImpressa {
   senha: string;
   chegadaEm: string;
   nome: string;
@@ -136,9 +135,6 @@ export interface FichaImpressa extends Sinais, DadosTriagem {
   uf: string | null;
   queixa: string;
   alergias: string | null;
-  // Nulo na ficha impressa pela recepção
-  risco: Risco | null;
-  classificadoPor: string | null;
 }
 
 export interface Medico {

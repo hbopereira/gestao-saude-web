@@ -14,7 +14,7 @@
 <div class="rolagem" *ngIf="dados as d">
   <section class="folha ficha">
 
-    <!-- Preenchido pelo sistema -->
+    <!-- Preenchido pelo sistema, menos o que é da triagem -->
     <div class="lado">
       <div class="linha titulo">
         <div class="campo sus">SUS</div>
@@ -57,18 +57,18 @@
         <div class="campo"><small>Data</small>{{ d.chegadaEm | date:'dd/MM/yyyy' }}</div>
         <div class="campo"><small>Hora</small>{{ d.chegadaEm | date:'HH:mm' }}</div>
         <div class="campo cresce"><small>Acidente de trabalho</small>
-          <span class="opcao"><span class="caixa">{{ d.acidenteTrabalho === true ? 'X' : '' }}</span>Sim</span>
-          <span class="opcao"><span class="caixa">{{ d.acidenteTrabalho === false ? 'X' : '' }}</span>Não</span>
+          <span class="opcao"><span class="caixa"></span>Sim</span>
+          <span class="opcao"><span class="caixa"></span>Não</span>
         </div>
       </div>
       <div class="linha sinais">
-        <div class="campo sinal"><small>PA</small>{{ d.pressaoSistolica ?? '___' }}/{{ d.pressaoDiastolica ?? '___' }}</div>
-        <div class="campo sinal"><small>T</small>{{ (d.temperatura === null ? null : d.temperatura.toLocaleString('pt-BR')) ?? '____' }} °C</div>
-        <div class="campo sinal"><small>FC</small>{{ d.batimentos ?? '____' }} bpm</div>
-        <div class="campo sinal"><small>FR</small>{{ d.respiracao ?? '____' }} irpm</div>
-        <div class="campo sinal"><small>ST</small>{{ d.saturacao ?? '____' }} %</div>
-        <div class="campo sinal"><small>HGT</small>{{ d.glicemia ?? '____' }} </div>
-        <div class="campo sinal"><small>Peso</small>{{ (d.peso === null ? null : d.peso.toLocaleString('pt-BR')) ?? '____' }} kg</div>
+        <div class="campo sinal"><small>PA</small>___/___</div>
+        <div class="campo sinal"><small>T</small>____ °C</div>
+        <div class="campo sinal"><small>FC</small>____ bpm</div>
+        <div class="campo sinal"><small>FR</small>____ irpm</div>
+        <div class="campo sinal"><small>ST</small>____ %</div>
+        <div class="campo sinal"><small>HGT</small>____ </div>
+        <div class="campo sinal"><small>Peso</small>____ kg</div>
       </div>
       <div class="linha espaco">
         <div class="campo cresce escrever"><small>Motivo do atendimento e exame clínico</small>
@@ -78,7 +78,7 @@
       </div>
       <div class="linha">
         <div class="campo cresce"><small>Caráter do atendimento</small>
-          <span class="opcao" *ngFor="let c of carater; let i = index"><span class="caixa">{{ c.risco === d.risco ? 'X' : '' }}</span>{{ i + 1 }}. {{ c.descricao }}</span>
+          <span class="opcao" *ngFor="let c of carater; let i = index"><span class="caixa"></span>{{ i + 1 }}. {{ c }}</span>
         </div>
       </div>
       <div class="linha">
@@ -89,7 +89,7 @@
         </div>
       </div>
       <div class="linha">
-        <div class="campo cresce"><small>Classificado por</small>{{ d.classificadoPor }}</div>
+        <div class="campo cresce"><small>Classificado por</small></div>
       </div>
     </div>
 
