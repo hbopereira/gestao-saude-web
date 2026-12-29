@@ -128,6 +128,53 @@ describe('RecepcaoComponent: fila', () => {
     envio.flush({ id: 4, senha: 'A004' });
     responderFila([]);
     expect(tela.pacienteId).toBeNull();
+    expect(tela.imprimindo).toBeNull();
+    fixture.destroy();
+  });
+
+  it('gera a senha e imprime a ficha com os sinais em branco', () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const ficha = {
+      senha: 'A004', chegadaEm: ha(0), nome: 'Maria da Silva', cns: null, dataNascimento: '1959-01-01', nomeMae: null, endereco: null,
+      telefone: null, municipio: null, uf: null, queixa: 'Febre', alergias: null, risco: null, classificadoPor: null, peso: null, acidenteTrabalho: null,
+      pressaoSistolica: null, pressaoDiastolica: null, batimentos: null, respiracao: null, temperatura: null, saturacao: null, glicemia: null,
+    };
+    const fixture = TestBed.createComponent(RecepcaoComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/tv/chave').flush({ chave: 'abc' });
+    responderFila([item({})]);
+    const desenhar = () => {
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    const raiz: HTMLElement = fixture.nativeElement;
+    fixture.componentInstance.pacienteId = 9;
+    fixture.componentInstance.queixa = 'Febre';
+    desenhar();
+    [...raiz.querySelectorAll('button')].find((b) => b.textContent!.includes('imprimir ficha'))!.click();
+    http.expectOne((r) => r.method === 'POST').flush({ id: 4, senha: 'A004' });
+    responderFila([item({})]);
+    desenhar();
+    http.expectOne('/api/pronto-atendimento/4/ficha-recepcao').flush(ficha);
+    desenhar();
+    const texto = raiz.querySelector('.ficha')!.textContent!;
+    expect(texto).toContain('A004');
+    expect(texto).toContain('___/___');
+    expect([...raiz.querySelectorAll('.ficha .caixa')].every((c) => c.textContent === '')).toBe(true);
+    expect(print).toHaveBeenCalledTimes(1);
+
+    // Volta para a recepção e imprime de novo pela fila
+    [...raiz.querySelectorAll('button')].find((b) => b.textContent!.includes('Voltar'))!.click();
+    desenhar();
+    expect(raiz.querySelector('.ficha')).toBeNull();
+    raiz.querySelector<HTMLButtonElement>('[aria-label="Imprimir a ficha de Maria da Silva"]')!.click();
+    desenhar();
+    http.expectOne('/api/pronto-atendimento/1/ficha-recepcao').flush(ficha);
+    desenhar();
+    expect(print).toHaveBeenCalledTimes(2);
+    print.mockRestore();
     fixture.destroy();
   });
 });

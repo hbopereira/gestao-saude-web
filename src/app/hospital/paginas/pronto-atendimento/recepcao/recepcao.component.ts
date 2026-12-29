@@ -17,14 +17,15 @@ import { DocumentoImpressoComponent } from '../../documento/components/documento
 import { EmitirComparecimentoComponent } from '../../documento/components/emitir-comparecimento/emitir-comparecimento.component';
 import { ListaRetornoComponent } from '../../retorno/components/lista-retorno/lista-retorno.component';
 import { AtendimentoService } from '../atendimento.service';
+import { FichaImpressaComponent } from '../components/ficha-impressa/ficha-impressa.component';
 import { FilaComponent } from '../components/fila/fila.component';
 import { SaidasComponent } from '../components/saidas/saidas.component';
 import { NovoPacienteComponent } from '../components/novo-paciente/novo-paciente.component';
 
 @Component({
   selector: 'app-recepcao',
-  imports: [BuscaSelectComponent, DocumentoImpressoComponent, EmitirComparecimentoComponent, EstornoComponent, FilaComponent, FormsModule,
-    ListaRetornoComponent, NgFor, NgIf, NovoPacienteComponent, SaidasComponent],
+  imports: [BuscaSelectComponent, DocumentoImpressoComponent, EmitirComparecimentoComponent, EstornoComponent, FichaImpressaComponent, FilaComponent,
+    FormsModule, ListaRetornoComponent, NgFor, NgIf, NovoPacienteComponent, SaidasComponent],
   templateUrl: './recepcao.component.html',
 })
 export class RecepcaoComponent implements OnInit {
@@ -56,6 +57,8 @@ export class RecepcaoComponent implements OnInit {
   // Declaração de comparecimento: de quem é, e a que está na tela para imprimir
   declarando: { id: number; pacienteNome: string; chegadaEm: string; encerradoEm: string | null } | null = null;
   documento: number | null = null;
+  // Atendimento com a ficha de papel aberta para imprimir
+  imprimindo: number | null = null;
 
   desistindo: ItemFila | null = null;
   salvandoDesistencia = false;
@@ -87,7 +90,7 @@ export class RecepcaoComponent implements OnInit {
     return !!this.pacienteId && preenchido(this.queixa);
   }
 
-  receber(): void {
+  receber(imprimir = false): void {
     if (!this.valido() || this.salvando) {
       return;
     }
@@ -100,6 +103,7 @@ export class RecepcaoComponent implements OnInit {
         this.pacienteNovo = null;
         this.queixa = '';
         this.salvando = false;
+        this.imprimindo = imprimir ? criado.id : null;
         this.fila().carregar();
       },
       error: (e: HttpErrorResponse) => {

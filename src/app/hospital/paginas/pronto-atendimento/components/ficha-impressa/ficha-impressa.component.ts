@@ -26,6 +26,8 @@ export class FichaImpressaComponent implements OnInit {
   private toast = inject(ToastService);
 
   atendimentoId = input.required<number>();
+  // Impressa pela recepção: o que é da triagem sai em branco
+  daRecepcao = input(false);
   fechada = output<void>();
 
   dados: FichaImpressa | null = null;
@@ -40,7 +42,8 @@ export class FichaImpressaComponent implements OnInit {
   formatarTelefone = formatarTelefone;
 
   ngOnInit(): void {
-    this.atendimentoService.fichaImpressa(this.atendimentoId()).subscribe({
+    const id = this.atendimentoId();
+    (this.daRecepcao() ? this.atendimentoService.fichaRecepcao(id) : this.atendimentoService.fichaImpressa(id)).subscribe({
       next: (dados) => {
         this.dados = dados;
         this.alergico = temAlergia(dados.alergias);

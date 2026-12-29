@@ -8,7 +8,7 @@ import { ErroCampoDirective } from '../../../../../diretivas/erro-campo/erro-cam
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
 import { hoje, preenchido } from '../../../../../util/validacoes';
-import { ENCAMINHAMENTOS_PAPEL } from '../../constantes/ficha-papel';
+import { ENCAMINHAMENTOS_PAPEL } from '../../constantes/encaminhamentos-papel';
 import { Conduta, ItemFila, Medico } from '../../../../model/atendimento';
 import { novaTransferencia, transferenciaValida } from '../../../../util/conduta';
 import { horaOuDia } from '../../../../util/tempo';

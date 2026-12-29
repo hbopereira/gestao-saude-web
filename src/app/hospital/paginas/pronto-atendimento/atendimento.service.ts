@@ -72,6 +72,11 @@ export class AtendimentoService {
     return this.http.get<FichaImpressa>(`${this.url}/${id}/ficha-impressa`);
   }
 
+  // Sem os sinais vitais e sem a cor, para anotar à mão
+  fichaRecepcao(id: number): Observable<FichaImpressa> {
+    return this.http.get<FichaImpressa>(`${this.url}/${id}/ficha-recepcao`);
+  }
+
   medicos(busca: string, pagina: number): Observable<Pagina<Medico>> {
     const params = new HttpParams().set('page', pagina).set('size', 20).set('busca', busca.trim());
     return this.http.get<Pagina<Medico>>(`${this.url}/medicos`, { params });

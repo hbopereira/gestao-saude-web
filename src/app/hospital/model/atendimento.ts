@@ -122,7 +122,8 @@ export interface FichaImpressa extends Sinais, DadosTriagem {
   uf: string | null;
   queixa: string;
   alergias: string | null;
-  risco: Risco;
+  // Nulo na ficha impressa pela recepção
+  risco: Risco | null;
   classificadoPor: string | null;
 }
 

@@ -1,6 +1,8 @@
 <app-documento-impresso *ngIf="documento as id" [documentoId]="id" [soComparecimento]="true" (fechada)="documento = null"></app-documento-impresso>
 
-<div [hidden]="documento">
+<app-ficha-impressa *ngIf="imprimindo as id" [atendimentoId]="id" [daRecepcao]="true" (fechada)="imprimindo = null"></app-ficha-impressa>
+
+<div [hidden]="documento || imprimindo">
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h4 class="mb-0">Recepção</h4>
   <a class="btn btn-outline-secondary btn-sm" *ngIf="enderecoTv" [href]="enderecoTv" target="_blank" rel="noopener">
@@ -33,10 +35,16 @@
             placeholder="Ex.: dor no peito" (keydown.enter)="receber()">
         </div>
       </div>
-      <button class="btn btn-primary mt-3" (click)="receber()" [disabled]="!valido() || salvando">
-        <i class="bi bi-plus-circle"></i>
-        Gerar senha
-      </button>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button class="btn btn-primary" (click)="receber()" [disabled]="!valido() || salvando">
+          <i class="bi bi-plus-circle"></i>
+          Gerar senha
+        </button>
+        <button class="btn btn-outline-primary" (click)="receber(true)" [disabled]="!valido() || salvando">
+          <i class="bi bi-printer" aria-hidden="true"></i>
+          Gerar senha e imprimir ficha
+        </button>
+      </div>
     </ng-template>
   </div>
 </div>
@@ -84,6 +92,11 @@
 </ng-template>
 
 <ng-template #acoes let-item>
+  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="imprimindo = item.id"
+    [attr.aria-label]="'Imprimir a ficha de ' + item.pacienteNome">
+    <i class="bi bi-printer" aria-hidden="true"></i>
+    Ficha
+  </button>
   <button type="button" class="btn btn-outline-secondary btn-sm" (click)="abrirComparecimento(item)"
     [attr.aria-label]="'Declaração de comparecimento de ' + item.pacienteNome">Comparecimento</button>
   <button *ngIf="podeDesistir(item)" class="btn btn-outline-danger btn-sm" (click)="abrirDesistencia(item)"
