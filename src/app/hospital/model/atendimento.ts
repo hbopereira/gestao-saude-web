@@ -1,5 +1,5 @@
 import { Alta } from './alta';
-import { Prescricao } from './medicacao';
+import { MedicamentoPapel, Prescricao } from './medicacao';
 
 export type Risco = 'VERMELHO' | 'LARANJA' | 'AMARELO' | 'VERDE' | 'AZUL';
 
@@ -57,6 +57,15 @@ export interface ItemFila {
   examesProntos: number;
   // Só de quem espera a transferência
   ambulancia: SituacaoAmbulancia | null;
+  // O médico atende na folha e a ficha ainda não foi digitada
+  noPapel: boolean;
+}
+
+export interface SenhaGerada {
+  id: number;
+  senha: string;
+  // Senha anterior do paciente, atendida no papel, que ainda não foi digitada
+  fichaPendente: string | null;
 }
 
 export interface ResumoAtendimentos {
@@ -65,6 +74,8 @@ export interface ResumoAtendimentos {
   emAtendimento: number;
   emObservacao: number;
   aguardandoAmbulancia: number;
+  // Não entram nos totais de espera
+  noPapel: number;
   encerradosHoje: number;
 }
 
@@ -88,6 +99,9 @@ export interface Classificacao extends Sinais, DadosTriagem {
   queixa: string;
   risco: Risco | null;
   alergias: string | null;
+  noPapel?: boolean;
+  // Só ao copiar da folha: a hora que está nela
+  classificadoEm?: string | null;
 }
 
 // O número da declaração pode ficar para depois
@@ -142,6 +156,9 @@ export interface AtendidoPapel {
   cid: string | null;
   conduta: Conduta | null;
   transferencia: Transferencia | null;
+  // Quando os sinais ainda não tinham sido digitados
+  classificacao: Classificacao | null;
+  medicamentos: MedicamentoPapel[];
 }
 
 export interface FichaAtendimento extends Sinais, DadosTriagem {
@@ -163,6 +180,7 @@ export interface FichaAtendimento extends Sinais, DadosTriagem {
   conduta: Conduta | null;
   transferenciaDestino: string | null;
   pedidoAmbulanciaId: number | null;
+  classificadoEm: string | null;
 }
 
 // Um atendimento já encerrado, de qualquer data

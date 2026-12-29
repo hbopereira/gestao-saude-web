@@ -25,6 +25,8 @@ export class PainelHospitalComponent implements OnInit {
   telaClassificacao = this.auth.temPerfil([ADMIN, ENFERMAGEM, MEDICO]) ? '/hospital/classificacao' : '/hospital/recepcao';
   telaMedico = this.auth.temPerfil([ADMIN, MEDICO]) ? '/hospital/consulta' : this.telaClassificacao;
 
+  telaPapel = this.auth.temPerfil([ADMIN, ENFERMAGEM]) ? '/hospital/fichas' : this.telaClassificacao;
+
   resumo: ResumoAtendimentos | null = null;
   erro = '';
 

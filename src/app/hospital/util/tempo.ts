@@ -33,3 +33,13 @@ export function horaOuDia(data: string, agora = new Date()): string {
       day: '2-digit', month: '2-digit', ...(d.getFullYear() !== agora.getFullYear() && { year: 'numeric' }),
     })} ${hora}`;
 }
+
+export function outroDia(data: string, agora = new Date()): boolean {
+  return new Date(data).toDateString() !== agora.toDateString();
+}
+
+// Ontem, 22:40; antes disso, com o dia
+export function textoOutroDia(data: string, agora = new Date()): string {
+  const ontem = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 1);
+  return outroDia(data, ontem) ? horaOuDia(data, agora) : `Ontem, ${horaOuDia(data, ontem)}`;
+}

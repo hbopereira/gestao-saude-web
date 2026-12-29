@@ -1,0 +1,18 @@
+<h4 class="mb-3">Fichas para digitar</h4>
+
+<app-digitar-ficha *ngIf="digitando as item; else lista" [item]="item" (fechada)="digitando = null"></app-digitar-ficha>
+
+<ng-template #lista>
+  <app-fila [status]="naEspera" [noPapel]="true" [acoes]="acoes" vazio="Nenhuma ficha para digitar"></app-fila>
+</ng-template>
+
+<ng-template #acoes let-item>
+  <button type="button" class="btn btn-primary btn-sm" (click)="abrir(item)" [attr.aria-label]="'Digitar a ficha de ' + item.pacienteNome">
+    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+    Digitar ficha
+  </button>
+  <button type="button" class="btn btn-outline-primary btn-sm" (click)="passarParaSistema(item)" [disabled]="passando"
+    [attr.aria-label]="'Passar ' + item.pacienteNome + ' para o sistema'">
+    Passar para o sistema
+  </button>
+</ng-template>

@@ -45,10 +45,11 @@ describe('MedicacaoComponent', () => {
     http.expectOne((r) => r.url === '/api/medicacoes/7/lotes').flush(pagina([
       { id: 3, numero: 'A', validade: '2027-01-01', quantidade: 2 }, { id: 4, numero: 'B', validade: '2028-01-01', quantidade: 9 }]));
     const janela: AplicarMedicacaoComponent = fixture.debugElement.query(By.directive(AplicarMedicacaoComponent)).componentInstance;
-    expect(janela.loteId).toBe(3);
-    janela.quantidade = 3;
+    const escolha = janela.escolha()!;
+    expect(escolha.loteId).toBe(3);
+    escolha.quantidade = 3;
     expect(janela.valido()).toBe(false);
-    janela.quantidade = 2;
+    escolha.quantidade = 2;
     janela.confirmar();
     const envio = http.expectOne('/api/medicacoes/7/aplicacao');
     expect(envio.request.body).toEqual({ loteId: 3, quantidade: 2 });
@@ -102,7 +103,7 @@ describe('MedicacaoComponent', () => {
     expect(tela.querySelector('#local')!.textContent).not.toContain('Farmácia principal');
     expect(tela.textContent).toContain('Sem saldo aqui. Tem em Carrinho: 5; Farmácia principal: 120 (peça à farmácia).');
 
-    const janela = fixture.componentInstance;
+    const janela = fixture.componentInstance.escolha()!;
     janela.trocarLocal(3);
     lotesDe('3').flush(pagina([{ id: 9, numero: 'C', validade: '2027-01-01', quantidade: 5 }]));
     expect(janela.loteId).toBe(9);

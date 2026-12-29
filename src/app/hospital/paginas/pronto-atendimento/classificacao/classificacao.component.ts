@@ -1,24 +1,23 @@
 import { Component, inject, viewChild } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { ErroCampoDirective } from '../../../../diretivas/erro-campo/erro-campo.directive';
 import { avisarAoSair } from '../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../util/erros';
-import { preenchido } from '../../../../util/validacoes';
-import { RISCOS } from '../../../constantes/hospital';
-import { Classificacao, FichaAtendimento, ItemFila, Risco, StatusAtendimento } from '../../../model/atendimento';
+import { Classificacao, FichaAtendimento, ItemFila, StatusAtendimento } from '../../../model/atendimento';
 import { idade } from '../../../util/tempo';
 import { AtendimentoService } from '../atendimento.service';
-import { AtendidoPapelComponent } from '../components/atendido-papel/atendido-papel.component';
+import { CamposClassificacaoComponent } from '../components/campos-classificacao/campos-classificacao.component';
+import { DigitarFichaComponent } from '../components/digitar-ficha/digitar-ficha.component';
 import { FichaImpressaComponent } from '../components/ficha-impressa/ficha-impressa.component';
 import { FilaComponent } from '../components/fila/fila.component';
+import { classificacaoDaFicha, classificacaoValida } from '../util/classificacao';
 
 @Component({
   selector: 'app-classificacao',
-  imports: [AtendidoPapelComponent, ErroCampoDirective, FichaImpressaComponent, FilaComponent, FormsModule, NgFor, NgIf],
+  imports: [CamposClassificacaoComponent, DigitarFichaComponent, FichaImpressaComponent, FilaComponent, FormsModule, NgIf],
   templateUrl: './classificacao.component.html',
 })
 export class ClassificacaoComponent {
@@ -29,7 +28,6 @@ export class ClassificacaoComponent {
 
   // Quem já tem cor também aparece, para reclassificar se piorar
   naEspera: StatusAtendimento[] = ['AGUARDANDO_CLASSIFICACAO', 'AGUARDANDO_MEDICO'];
-  riscos = RISCOS;
   idade = idade;
 
   ficha: FichaAtendimento | null = null;
@@ -65,12 +63,7 @@ export class ClassificacaoComponent {
       next: (f) => {
         this.ficha = f;
         this.campos = {};
-        this.dados = {
-          queixa: f.queixa, risco: f.risco, alergias: f.paciente.alergias, pressaoSistolica: f.pressaoSistolica,
-          pressaoDiastolica: f.pressaoDiastolica, batimentos: f.batimentos, respiracao: f.respiracao,
-          temperatura: f.temperatura, saturacao: f.saturacao, glicemia: f.glicemia,
-          peso: f.peso, acidenteTrabalho: f.acidenteTrabalho,
-        };
+        this.dados = { ...classificacaoDaFicha(f), noPapel: false };
         this.original = JSON.stringify(this.dados);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
@@ -78,12 +71,8 @@ export class ClassificacaoComponent {
     });
   }
 
-  escolher(risco: Risco): void {
-    this.dados!.risco = risco;
-  }
-
   valido(): boolean {
-    return !!this.dados?.risco && preenchido(this.dados.queixa);
+    return classificacaoValida(this.dados);
   }
 
   salvar(imprimir = false): void {
@@ -95,7 +84,8 @@ export class ClassificacaoComponent {
     this.toast.limpar();
     this.atendimentoService.classificar(this.ficha!.id, this.dados!).subscribe({
       next: () => {
-        this.toast.sucesso(`Senha ${this.ficha!.senha} na fila do médico.`);
+        this.toast.sucesso(this.dados!.noPapel ? `Sinais da senha ${this.ficha!.senha} salvos. A ficha está em Fichas para digitar.`
+          : `Senha ${this.ficha!.senha} na fila do médico.`);
         this.salvando = false;
         this.imprimindo = imprimir ? this.ficha!.id : null;
         this.fechar();

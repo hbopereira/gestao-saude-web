@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
-import { LocalMedicacao, LoteDisponivel, Medicacao, Medicamento, StatusMedicacao } from '../../model/medicacao';
+import { AlvoMedicacao, LocalMedicacao, LoteDisponivel, Medicacao, Medicamento, SaidaLote, StatusMedicacao } from '../../model/medicacao';
 
 export interface FiltroMedicacao {
   atendimentoId?: number;
@@ -37,24 +37,24 @@ export class MedicacaoService {
     return this.http.get<Pagina<Medicamento>>(`${this.url}/medicamentos`, { params });
   }
 
-  // De onde pode sair, com o saldo do medicamento. sePrecisar: o id é da prescrição do internado
-  locais(id: number, sePrecisar = false): Observable<LocalMedicacao[]> {
-    return this.http.get<LocalMedicacao[]>(`${this.alvo(id, sePrecisar)}/locais`);
+  // De onde pode sair, com o saldo do medicamento
+  locais(alvo: AlvoMedicacao): Observable<LocalMedicacao[]> {
+    return this.http.get<LocalMedicacao[]>(`${this.endereco(alvo)}/locais`);
   }
 
   // O que vence primeiro vem antes
-  lotes(id: number, localId: number, pagina: number, sePrecisar = false): Observable<Pagina<LoteDisponivel>> {
+  lotes(alvo: AlvoMedicacao, localId: number, pagina: number): Observable<Pagina<LoteDisponivel>> {
     const params = new HttpParams().set('localId', localId).set('page', pagina).set('size', 10);
-    return this.http.get<Pagina<LoteDisponivel>>(`${this.alvo(id, sePrecisar)}/lotes`, { params });
+    return this.http.get<Pagina<LoteDisponivel>>(`${this.endereco(alvo)}/lotes`, { params });
   }
 
   // Quantidade zero: saiu de um frasco já aberto, sem baixa no estoque
-  aplicar(id: number, loteId: number | null, quantidade: number, sePrecisar = false): Observable<void> {
-    return this.http.post<void>(`${this.alvo(id, sePrecisar)}/aplicacao`, { loteId, quantidade });
+  aplicar(alvo: AlvoMedicacao, saida: SaidaLote): Observable<void> {
+    return this.http.post<void>(`${this.endereco(alvo)}/aplicacao`, { loteId: saida.loteId, quantidade: saida.quantidade });
   }
 
-  private alvo(id: number, sePrecisar: boolean): string {
-    return sePrecisar ? `${API_URL}/internacoes/prescricoes/${id}` : `${this.url}/${id}`;
+  private endereco({ id, sePrecisar, produtoId }: AlvoMedicacao): string {
+    return produtoId ? `${this.url}/produtos/${produtoId}` : sePrecisar ? `${API_URL}/internacoes/prescricoes/${id}` : `${this.url}/${id}`;
   }
 
   // voltouParaLista: falso na dose "se precisar" e na que o médico suspendeu

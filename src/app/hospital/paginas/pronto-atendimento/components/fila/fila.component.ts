@@ -9,7 +9,7 @@ import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { SITUACOES, RISCOS } from '../../../../constantes/hospital';
 import { ItemFila, StatusAtendimento } from '../../../../model/atendimento';
 import { textoAmbulancia } from '../../../../util/ambulancia';
-import { horaOuDia, minutosDesde, textoMinutos } from '../../../../util/tempo';
+import { horaOuDia, minutosDesde, outroDia, textoMinutos, textoOutroDia } from '../../../../util/tempo';
 import { ConfiguracaoHospitalService } from '../../../configuracao-hospital/configuracao-hospital.service';
 import { AtendimentoService } from '../../atendimento.service';
 
@@ -28,15 +28,19 @@ export class FilaComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   status = input.required<StatusAtendimento[]>();
+  // Nulo traz os do papel e os do sistema. No papel não há espera a contar: mostra o que falta digitar
+  noPapel = input<boolean | null>(null);
   vazio = input('Ninguém no momento');
   acoes = input<TemplateRef<{ $implicit: ItemFila }>>();
   // A tela atualiza os totais junto com a lista
   atualizada = output<void>();
 
   lista = new ListaPaginada<ItemFila>((pagina, tamanho) =>
-    this.atendimentoService.fila(this.status(), pagina, tamanho), { aoCarregar: () => this.atualizada.emit() });
+    this.atendimentoService.fila(this.status(), this.noPapel(), pagina, tamanho), { aoCarregar: () => this.atualizada.emit() });
 
   horaOuDia = horaOuDia;
+  outroDia = outroDia;
+  textoOutroDia = textoOutroDia;
   // A atualização automática não recria a linha: o botão em uso não perde o clique nem o foco
   porId = (_: number, item: { id: number }) => item.id;
   textoAmbulancia = textoAmbulancia;

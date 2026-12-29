@@ -20,6 +20,25 @@ export interface Prescricao {
   via: ViaMedicacao;
 }
 
+// De qual lote saiu. Quantidade zero, sem lote: frasco que já estava aberto
+export interface SaidaLote {
+  loteId: number | null;
+  quantidade: number;
+}
+
+// Copiado da folha: o que o médico escreveu e o lote usado
+export interface MedicamentoPapel extends Prescricao, SaidaLote {
+  // Só para mostrar na lista
+  lote: string;
+}
+
+// De quem é a consulta de saldo: a dose, a prescrição do internado (sePrecisar) ou só o produto
+export interface AlvoMedicacao {
+  id?: number;
+  sePrecisar?: boolean;
+  produtoId?: number;
+}
+
 // O que a janela de aplicação precisa saber
 export interface ParaAplicar {
   id: number;

@@ -52,7 +52,7 @@ describe('EnfermagemComponent', () => {
     http.expectOne('/api/internacoes/prescricoes/9/locais').flush([{ id: 1, nome: 'Hospital', saldo: 2, aplica: true, padrao: true }]);
     responder('/api/internacoes/prescricoes/9/lotes', pagina([{ id: 3, numero: 'A', validade: '2027-01-01', quantidade: 2 }]));
     const janela = fixture.debugElement.query(By.css('app-aplicar-medicacao')).componentInstance;
-    janela.quantidade = 1;
+    janela.escolha().quantidade = 1;
     janela.confirmar();
     http.expectOne('/api/internacoes/prescricoes/9/aplicacao').flush(null);
     responder('/api/internacoes/tarefas', pagina([]));

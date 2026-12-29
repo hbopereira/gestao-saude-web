@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { AuthService } from '../../../../seguranca/auth.service';
+import { ToastService } from '../../../../templates/toast/toast.service';
 import { ItemSaida } from '../../../model/alta';
 import { ItemFila } from '../../../model/atendimento';
 import { RecepcaoComponent } from './recepcao.component';
@@ -78,7 +79,7 @@ describe('RecepcaoComponent: fila', () => {
   const ha = (minutos: number) => new Date(Date.now() - minutos * 60_000 - 5_000).toLocaleString('sv-SE').replace(' ', 'T');
   const item = (dados: Partial<ItemFila>): ItemFila => ({
     id: 1, senha: 'A001', pacienteId: 9, pacienteNome: 'Maria da Silva', status: 'AGUARDANDO_MEDICO', risco: 'LARANJA',
-    queixa: 'Dor no peito', chegadaEm: ha(14), medicoId: null, medicoNome: null, chamadoEm: null, exames: 0, examesProntos: 0, ambulancia: null, ...dados,
+    queixa: 'Dor no peito', chegadaEm: ha(14), medicoId: null, medicoNome: null, chamadoEm: null, exames: 0, examesProntos: 0, ambulancia: null, noPapel: false, ...dados,
   });
   const pagina = (content: object[]) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } });
 
@@ -102,7 +103,7 @@ describe('RecepcaoComponent: fila', () => {
     http.match((r) => r.url === '/api/pronto-atendimento' && r.method === 'GET').forEach((r) => r.flush(pagina(itens)));
     http.match((r) => r.url === '/api/pronto-atendimento/saidas').forEach((r) => r.flush({ content: [], page: { size: 5, number: 0, totalElements: 0, totalPages: 0 } }));
     http.match('/api/pronto-atendimento/resumo').forEach((r) => r.flush({
-      aguardandoClassificacao: 1, aguardandoMedico: 2, emAtendimento: 0, emObservacao: 0, aguardandoAmbulancia: 0, encerradosHoje: 0,
+      aguardandoClassificacao: 1, aguardandoMedico: 2, emAtendimento: 0, emObservacao: 0, aguardandoAmbulancia: 0, noPapel: 0, encerradosHoje: 0,
     }));
   };
 
@@ -124,11 +125,38 @@ describe('RecepcaoComponent: fila', () => {
     tela.queixa = ' Febre ';
     tela.receber();
     const envio = http.expectOne((r) => r.method === 'POST');
-    expect(envio.request.body).toEqual({ pacienteId: 9, queixa: 'Febre' });
+    expect(envio.request.body).toEqual({ pacienteId: 9, queixa: 'Febre', noPapel: false });
     envio.flush({ id: 4, senha: 'A004' });
     responderFila([]);
     expect(tela.pacienteId).toBeNull();
     expect(tela.imprimindo).toBeNull();
+    fixture.destroy();
+  });
+
+  it('no papel, diz onde a ficha ficou e avisa da antiga que ninguém digitou', () => {
+    const fixture = TestBed.createComponent(RecepcaoComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/tv/chave').flush({ chave: 'abc' });
+    responderFila([item({ noPapel: true })]);
+    fixture.detectChanges();
+    const linha = fixture.nativeElement.querySelector('tbody tr').textContent as string;
+    expect(linha).toContain('No papel');
+    expect(linha).not.toContain('atrasado');
+
+    const tela = fixture.componentInstance;
+    tela.pacienteId = 9;
+    tela.queixa = 'Febre';
+    tela.noPapel = true;
+    tela.receber();
+    const envio = http.expectOne((r) => r.method === 'POST');
+    expect(envio.request.body.noPapel).toBe(true);
+    envio.flush({ id: 4, senha: 'A004', fichaPendente: 'A001' });
+    responderFila([]);
+    const mensagens = TestBed.inject(ToastService).mensagens().map((m) => m.texto).join(' ');
+    expect(mensagens).toContain('Fichas para digitar');
+    expect(mensagens).toContain('senha A001, ainda não foi digitada');
+    // A próxima pessoa pode não ser no papel
+    expect(tela.noPapel).toBe(false);
     fixture.destroy();
   });
 

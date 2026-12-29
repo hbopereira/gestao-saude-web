@@ -1,4 +1,4 @@
-import { horaOuDia, idade, minutosDesde, textoMinutos } from './tempo';
+import { horaOuDia, idade, minutosDesde, outroDia, textoMinutos, textoOutroDia } from './tempo';
 
 describe('Tempo no pronto-atendimento', () => {
   const agora = new Date(2026, 11, 24, 10, 0);
@@ -21,5 +21,12 @@ describe('Tempo no pronto-atendimento', () => {
     expect(horaOuDia('2026-12-24T08:05:00', new Date('2026-12-24T10:00:00'))).toBe('08:05');
     expect(horaOuDia('2026-12-04T08:05:00', new Date('2026-12-24T10:00:00'))).toBe('04/12 08:05');
     expect(horaOuDia('2025-12-24T08:05:00', new Date('2026-12-24T10:00:00'))).toBe('24/12/2025 08:05');
+  });
+
+  it('diz ontem e, antes disso, o dia', () => {
+    expect(outroDia('2026-12-24T00:10:00', agora)).toBe(false);
+    expect(outroDia('2026-12-23T22:40:00', agora)).toBe(true);
+    expect(textoOutroDia('2026-12-23T22:40:00', agora)).toBe('Ontem, 22:40');
+    expect(textoOutroDia('2026-12-22T22:40:00', agora)).toBe('22/12 22:40');
   });
 });

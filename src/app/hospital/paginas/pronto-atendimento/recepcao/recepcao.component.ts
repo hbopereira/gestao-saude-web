@@ -52,6 +52,8 @@ export class RecepcaoComponent implements OnInit {
   pacienteNovo: PacienteResumo | null = null;
   cadastrando = false;
   queixa = '';
+  // O médico do plantão atende na folha
+  noPapel = false;
   salvando = false;
 
   // Declaração de comparecimento: de quem é, e a que está na tela para imprimir
@@ -96,12 +98,16 @@ export class RecepcaoComponent implements OnInit {
     }
     this.salvando = true;
     this.toast.limpar();
-    this.atendimentoService.receber(this.pacienteId!, this.queixa.trim()).subscribe({
+    this.atendimentoService.receber(this.pacienteId!, this.queixa.trim(), this.noPapel).subscribe({
       next: (criado) => {
-        this.toast.sucesso(`Senha ${criado.senha}. Paciente enviado para a classificação.`);
+        this.toast.sucesso(`Senha ${criado.senha}. ${this.noPapel ? 'A ficha ficou em Fichas para digitar.' : 'Paciente enviado para a classificação.'}`);
+        if (criado.fichaPendente) {
+          this.toast.erro(`A ficha de papel anterior deste paciente, senha ${criado.fichaPendente}, ainda não foi digitada. Avise a enfermagem.`);
+        }
         this.pacienteId = null;
         this.pacienteNovo = null;
         this.queixa = '';
+        this.noPapel = false;
         this.salvando = false;
         this.imprimindo = imprimir ? criado.id : null;
         this.fila().carregar();

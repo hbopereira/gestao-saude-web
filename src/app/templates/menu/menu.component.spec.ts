@@ -105,11 +105,11 @@ describe('MenuComponent', () => {
     const admin = abrirHospital(['ADMIN']);
     expect(admin.nomes).toEqual(['Pronto atendimento', 'Internação', 'Exames e medicação', 'Pacientes e histórico',
       'Gestão', 'Controle do hospital']);
-    expect(admin.links.length).toBe(17);
+    expect(admin.links.length).toBe(18);
     const enfermagem = abrirHospital(['ENFERMAGEM']);
     expect(enfermagem.nomes).toEqual(['Pronto atendimento', 'Internação', 'Exames e medicação', 'Pacientes e histórico',
       'Gestão']);
-    expect(enfermagem.links.length).toBe(10);
+    expect(enfermagem.links.length).toBe(11);
   });
 
   it('quem vê poucos itens do hospital tem a lista direta', () => {

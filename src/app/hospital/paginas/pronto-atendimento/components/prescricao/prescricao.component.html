@@ -6,7 +6,7 @@
 
   <ul class="list-group mb-3" *ngIf="itens().length">
     <li class="list-group-item d-flex justify-content-between align-items-center gap-2" *ngFor="let p of itens(); let i = index">
-      <span><span class="fw-semibold">{{ p.medicamento }}</span>. {{ p.dose }}, {{ descricaoVia(p.via).toLowerCase() }}</span>
+      <span><span class="fw-semibold">{{ p.medicamento }}</span>. {{ p.dose }}, {{ descricaoVia(p.via).toLowerCase() }}{{ textoSaida(p) }}</span>
       <button type="button" class="btn btn-outline-danger btn-sm" (click)="remover(i)" [attr.aria-label]="'Tirar ' + p.medicamento + ' da lista'">
         <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
@@ -17,7 +17,7 @@
     <div class="col-lg-6">
       <label class="form-label" for="medicamento">Medicamento</label>
       <app-busca-select inputId="medicamento" [(ngModel)]="produtoId" [buscar]="buscar" [rotulo]="rotulo" placeholder="Digite o nome"></app-busca-select>
-      <div class="form-text" *ngIf="escolhido() as m" [class.text-danger]="m.saldo === 0">
+      <div class="form-text" *ngIf="!comBaixa() && escolhido() as m" [class.text-danger]="m.saldo === 0">
         {{ textoSaldo(m) }}
       </div>
     </div>
@@ -33,6 +33,10 @@
       </select>
     </div>
   </div>
+  <!-- Um por medicamento: ao trocar, a escolha do lote recomeça -->
+  <ng-container *ngIf="comBaixa()">
+    <app-escolher-lote class="d-block mt-3" *ngFor="let id of produtoId ? [produtoId] : []" [alvo]="{ produtoId: id }"></app-escolher-lote>
+  </ng-container>
   <button type="button" class="btn btn-outline-primary mt-3" (click)="adicionar()" [disabled]="!valido()">
     <i class="bi bi-plus-lg" aria-hidden="true"></i>
     Adicionar à lista

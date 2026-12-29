@@ -6,7 +6,7 @@ import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
 import {
   AtendidoPapel, AtendimentoAnterior, Classificacao, Consulta, EventoHistorico, FichaAtendimento, FichaImpressa, ItemFila, Medico,
-  ResumoAtendimentos, SituacaoAmbulancia, StatusAtendimento,
+  ResumoAtendimentos, SenhaGerada, SituacaoAmbulancia, StatusAtendimento,
 } from '../../model/atendimento';
 import { ItemSaida, ReceitaImpressa } from '../../model/alta';
 import { Medicamento } from '../../model/medicacao';
@@ -17,11 +17,15 @@ export class AtendimentoService {
   private http = inject(HttpClient);
   private url = `${API_URL}/pronto-atendimento`;
 
-  // Já vem do mais grave para o menos grave; sem status, traz todos os que estão no hospital
-  fila(status: StatusAtendimento[], pagina: number, tamanho: number): Observable<Pagina<ItemFila>> {
+  // Já vem do mais grave para o menos grave; sem status, traz todos os que estão no hospital.
+  // noPapel nulo traz os do papel e os do sistema
+  fila(status: StatusAtendimento[], noPapel: boolean | null, pagina: number, tamanho: number): Observable<Pagina<ItemFila>> {
     let params = new HttpParams().set('page', pagina).set('size', tamanho);
     if (status.length) {
       params = params.set('status', status.join(','));
+    }
+    if (noPapel !== null) {
+      params = params.set('noPapel', noPapel);
     }
     return this.http.get<Pagina<ItemFila>>(this.url, { params });
   }
@@ -30,8 +34,8 @@ export class AtendimentoService {
     return this.http.get<ResumoAtendimentos>(`${this.url}/resumo`);
   }
 
-  receber(pacienteId: number, queixa: string): Observable<{ id: number; senha: string }> {
-    return this.http.post<{ id: number; senha: string }>(this.url, { pacienteId, queixa });
+  receber(pacienteId: number, queixa: string, noPapel: boolean): Observable<SenhaGerada> {
+    return this.http.post<SenhaGerada>(this.url, { pacienteId, queixa, noPapel });
   }
 
   chamar(id: number, destino: string): Observable<void> {
@@ -84,6 +88,11 @@ export class AtendimentoService {
 
   registrarPapel(id: number, dados: AtendidoPapel): Observable<void> {
     return this.http.post<void>(`${this.url}/${id}/papel`, dados);
+  }
+
+  // O médico que entrou no plantão usa o sistema
+  passarParaSistema(id: number): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/passar-para-sistema`, null);
   }
 
   // Nulo quando o médico não está com ninguém

@@ -128,6 +128,7 @@ export class MenuComponent {
           itens: [
             { titulo: 'Recepção', icone: 'bi-person-plus', rota: '/hospital/recepcao', perfis: [ADMIN, RECEPCAO] },
             { titulo: 'Classificação de risco', icone: 'bi-heart-pulse', rota: '/hospital/classificacao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+            { titulo: 'Fichas para digitar', icone: 'bi-pencil-square', rota: '/hospital/fichas', perfis: [ADMIN, ENFERMAGEM] },
             { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
           ],
         },

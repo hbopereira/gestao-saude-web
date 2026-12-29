@@ -49,7 +49,7 @@
   </ul>
 
   <!-- Estas duas ficam montadas nas outras abas: a primeira atualiza os totais, a segunda avisa do exame pronto -->
-  <app-fila [hidden]="aba !== 'esperando'" [status]="esperando" [acoes]="acoes" vazio="Ninguém esperando o médico" (atualizada)="carregarResumo()"></app-fila>
+  <app-fila [hidden]="aba !== 'esperando'" [status]="esperando" [noPapel]="false" [acoes]="acoes" vazio="Ninguém esperando o médico" (atualizada)="carregarResumo()"></app-fila>
   <app-fila #emObservacao [hidden]="aba !== 'observacao'" [status]="observando" [acoes]="acoes" vazio="Ninguém em observação"></app-fila>
   <app-fila *ngIf="aba === 'outro'" [status]="atendendo" [acoes]="acaoAssumir" vazio="Ninguém com outro médico"></app-fila>
   <app-saidas *ngIf="aba === 'saidas'" [acoes]="acoesSaida"></app-saidas>

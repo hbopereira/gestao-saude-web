@@ -23,6 +23,13 @@ export const HOSPITAL_ROUTES: Routes = [
     data: { perfis: [ADMIN, ENFERMAGEM, MEDICO] },
   },
   {
+    path: 'fichas',
+    loadComponent: () => import('./paginas/pronto-atendimento/fichas/fichas.component').then((m) => m.FichasComponent),
+    title: 'Fichas para digitar',
+    canDeactivate: [sairSemSalvarGuard],
+    data: { perfis: [ADMIN, ENFERMAGEM] },
+  },
+  {
     path: 'consulta',
     loadComponent: () =>
       import('./paginas/pronto-atendimento/consulta/consulta.component').then((m) => m.ConsultaComponent),
