@@ -26,6 +26,8 @@ export class PrescricaoComponent {
   itens = input.required<(Prescricao | MedicamentoPapel)[]>();
   alergias = input<string | null>(null);
   comBaixa = input(false);
+  // Na tela larga, dentro de meia tela
+  coluna = input(false);
 
   private escolhaLote = viewChild(EscolherLoteComponent);
 

@@ -14,18 +14,18 @@
   </ul>
 
   <div class="row g-3">
-    <div class="col-lg-6">
+    <div class="col-lg-6" [class.col-xl-12]="coluna()">
       <label class="form-label" for="medicamento">Medicamento</label>
       <app-busca-select inputId="medicamento" [(ngModel)]="produtoId" [buscar]="buscar" [rotulo]="rotulo" placeholder="Digite o nome"></app-busca-select>
       <div class="form-text" *ngIf="!comBaixa() && escolhido() as m" [class.text-danger]="m.saldo === 0">
         {{ textoSaldo(m) }}
       </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
+    <div class="col-sm-6 col-lg-3" [class.col-xl-6]="coluna()">
       <label class="form-label" for="dose">Dose</label>
       <input id="dose" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="1 ampola" [(ngModel)]="dose" (keydown.enter)="adicionar()">
     </div>
-    <div class="col-sm-6 col-lg-3">
+    <div class="col-sm-6 col-lg-3" [class.col-xl-6]="coluna()">
       <label class="form-label" for="via">Via</label>
       <select id="via" class="form-select" [(ngModel)]="via">
         <option [ngValue]="null">Escolha</option>

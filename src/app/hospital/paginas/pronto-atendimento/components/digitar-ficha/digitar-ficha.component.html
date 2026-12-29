@@ -38,25 +38,25 @@
       <div class="card-body">
         <h5 class="card-title">O que o médico escreveu</h5>
         <div class="row g-3">
-          <div class="col-lg-6">
+          <div class="col-lg-6" [class.col-xl-12]="classificacao">
             <label class="form-label" for="medico">Médico que atendeu</label>
             <app-busca-select inputId="medico" [(ngModel)]="medicoId" [buscar]="buscarMedicos" [rotulo]="rotuloMedico"
               placeholder="Escolha o médico"></app-busca-select>
             <div class="form-text">Se não aparecer, peça ao administrador para cadastrar</div>
           </div>
-          <div class="col-6 col-lg-3">
+          <div class="col-6 col-lg-3" [class.col-xl-6]="classificacao">
             <label class="form-label" for="diaAtendido">Dia</label>
             <input id="diaAtendido" type="date" class="form-control" [min]="diaChegada" [max]="hoje" [(ngModel)]="dia">
           </div>
-          <div class="col-6 col-lg-3">
+          <div class="col-6 col-lg-3" [class.col-xl-6]="classificacao">
             <label class="form-label" for="horaAtendido">Hora do atendimento</label>
             <input id="horaAtendido" [appErroCampo]="campos['atendidoEm']" type="time" class="form-control" [(ngModel)]="hora">
           </div>
-          <div class="col-md-9">
+          <div class="col-md-9" [class.col-xl-8]="classificacao">
             <label class="form-label" for="diagnosticoPapel">Diagnóstico</label>
             <input id="diagnosticoPapel" [appErroCampo]="campos['diagnostico']" type="text" class="form-control" maxlength="255" autocomplete="off" [(ngModel)]="diagnostico">
           </div>
-          <div class="col-md-3">
+          <div class="col-md-3" [class.col-xl-4]="classificacao">
             <label class="form-label" for="cidPapel">CID <span class="opcional">(opcional)</span></label>
             <input id="cidPapel" [appErroCampo]="campos['cid']" type="text" class="form-control text-uppercase" maxlength="5" autocomplete="off" placeholder="J06.9" [(ngModel)]="cid">
           </div>
@@ -72,7 +72,7 @@
       <div class="card-body">
         <h5 class="card-title">Medicamentos aplicados <span class="opcional ms-1">(opcional)</span></h5>
         <p class="text-muted small mb-0">Saem do estoque ao registrar o atendimento.</p>
-        <app-prescricao [itens]="medicamentos" [comBaixa]="true"></app-prescricao>
+        <app-prescricao [itens]="medicamentos" [comBaixa]="true" [coluna]="!!classificacao"></app-prescricao>
       </div>
     </section>
 
