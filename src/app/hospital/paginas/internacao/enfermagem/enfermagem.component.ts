@@ -1,14 +1,13 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { interval } from 'rxjs';
 
 import { EstornoComponent } from '../../../../templates/estorno/estorno.component';
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../../templates/toast/toast.service';
+import { atualizarSempre } from '../../../../util/atualizacao';
 import { textoErro } from '../../../../util/erros';
 import { descricaoVia } from '../../../constantes/medicacao';
 import { Prescricao, Tarefa } from '../../../model/internacao';
@@ -55,7 +54,7 @@ export class EnfermagemComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
-    interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
+    atualizarSempre(ATUALIZAR_A_CADA, this.destroyRef, () => this.carregar());
   }
 
   carregar(): void {

@@ -1,10 +1,9 @@
 import { Component, DestroyRef, OnInit, TemplateRef, inject, input, output } from '@angular/core';
 import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { interval } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
+import { atualizarSempre } from '../../../../../util/atualizacao';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { STATUS_MEDICACAO, descricaoVia } from '../../../../constantes/medicacao';
 import { Medicacao } from '../../../../model/medicacao';
@@ -29,6 +28,8 @@ export class ListaMedicacaoComponent implements OnInit {
   comPaciente = input(true);
   // Sem nada para mostrar, só o texto no lugar da tabela
   compacta = input(false);
+  // Nos atendimentos anteriores: nada muda mais, e a lista não se atualiza sozinha
+  soLeitura = input(false);
   acoes = input<TemplateRef<{ $implicit: Medicacao }>>();
   atualizada = output<number>();
 
@@ -43,7 +44,9 @@ export class ListaMedicacaoComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
-    interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
+    if (!this.soLeitura()) {
+      atualizarSempre(ATUALIZAR_A_CADA, this.destroyRef, () => this.carregar());
+    }
   }
 
   carregar(): void {

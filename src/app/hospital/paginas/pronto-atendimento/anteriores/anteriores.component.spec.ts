@@ -135,6 +135,18 @@ describe('AnterioresComponent', () => {
     expect(linhas[2]).not.toContain('Rui em');
   });
 
+  it('o atendimento aberto não fica consultando a API', () => {
+    vi.useFakeTimers();
+    try {
+      abrir();
+      http.match(() => true);
+      vi.advanceTimersByTime(120_000);
+      http.expectNone(() => true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a enfermagem vê os exames, mas não a receita nem os documentos', () => {
     perfis = ['ENFERMAGEM'];
     abrir();

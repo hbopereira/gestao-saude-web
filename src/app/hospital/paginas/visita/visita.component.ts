@@ -1,14 +1,13 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { interval } from 'rxjs';
 
 import { ADMIN, ENFERMAGEM, MEDICO } from '../../../constantes/perfis';
 import { AuthService } from '../../../seguranca/auth.service';
 import { PaginacaoComponent } from '../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../templates/toast/toast.service';
+import { atualizarSempre } from '../../../util/atualizacao';
 import { textoErro } from '../../../util/erros';
 import { ontem } from '../../../util/validacoes';
 import { InternadoVisita, RegrasVisita, Visita } from './model/visita';
@@ -68,7 +67,7 @@ export class VisitaComponent implements OnInit {
       error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
     });
     this.carregar();
-    interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
+    atualizarSempre(ATUALIZAR_A_CADA, this.destroyRef, () => this.carregar());
   }
 
   // Quem está no hospital é sempre buscado, para o total da aba

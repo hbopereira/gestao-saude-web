@@ -1,8 +1,7 @@
 import { Component, DestroyRef, OnChanges, OnInit, SimpleChanges, inject, input, output } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, interval } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { ADMIN, MEDICO } from '../../../../../constantes/perfis';
 import { AuthService } from '../../../../../seguranca/auth.service';
@@ -10,6 +9,7 @@ import { EstornoComponent } from '../../../../../templates/estorno/estorno.compo
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
 import { ToastService } from '../../../../../templates/toast/toast.service';
+import { atualizarSempre } from '../../../../../util/atualizacao';
 import { textoErro } from '../../../../../util/erros';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { hoje } from '../../../../../util/validacoes';
@@ -40,7 +40,7 @@ export class ListaExamesComponent implements OnChanges, OnInit {
   comPaciente = input(true);
   // Na coluna estreita: sem cabeçalho, uma informação embaixo da outra
   compacta = input(false);
-  // Nos atendimentos anteriores: só o resultado e os arquivos, sem mudar nada
+  // Nos atendimentos anteriores: só o resultado e os arquivos, sem mudar nada nem se atualizar sozinha
   soLeitura = input(false);
   // itens: só os desta página, com os que faltam na frente
   atualizada = output<{ total: number; itens: Exame[] }>();
@@ -64,7 +64,9 @@ export class ListaExamesComponent implements OnChanges, OnInit {
 
   ngOnInit(): void {
     this.carregar();
-    interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
+    if (!this.soLeitura()) {
+      atualizarSempre(ATUALIZAR_A_CADA, this.destroyRef, () => this.carregar());
+    }
   }
 
   // Mudou a busca: começa da primeira página

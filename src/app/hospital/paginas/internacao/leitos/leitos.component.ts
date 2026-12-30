@@ -1,14 +1,14 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { Subscription, interval } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 import { ADMIN, ENFERMAGEM } from '../../../../constantes/perfis';
 import { AuthService } from '../../../../seguranca/auth.service';
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
 import { ToastService } from '../../../../templates/toast/toast.service';
+import { atualizarSempre } from '../../../../util/atualizacao';
 import { textoErro } from '../../../../util/erros';
 import { hoje } from '../../../../util/validacoes';
 import { ItemEspera, ItemLeito } from '../../../model/internacao';
@@ -57,7 +57,7 @@ export class LeitosComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
-    interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
+    atualizarSempre(ATUALIZAR_A_CADA, this.destroyRef, () => this.carregar());
     this.destroyRef.onDestroy(() => this.busca?.unsubscribe());
   }
 

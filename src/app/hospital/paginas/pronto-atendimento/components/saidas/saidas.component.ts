@@ -1,10 +1,9 @@
 import { Component, DestroyRef, OnInit, TemplateRef, inject, input } from '@angular/core';
 import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { interval } from 'rxjs';
 
 import { PaginacaoComponent } from '../../../../../templates/paginacao/paginacao.component';
 import { TabelaCartoesDirective } from '../../../../../diretivas/tabela-cartoes/tabela-cartoes.directive';
+import { atualizarSempre } from '../../../../../util/atualizacao';
 import { ListaPaginada } from '../../../../../util/lista-paginada';
 import { ItemSaida } from '../../../../model/alta';
 import { horaOuDia } from '../../../../util/tempo';
@@ -32,7 +31,7 @@ export class SaidasComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
-    interval(ATUALIZAR_A_CADA).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.carregar());
+    atualizarSempre(ATUALIZAR_A_CADA, this.destroyRef, () => this.carregar());
   }
 
   carregar(): void {
