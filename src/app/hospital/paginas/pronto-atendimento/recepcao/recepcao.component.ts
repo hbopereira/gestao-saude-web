@@ -112,7 +112,7 @@ export class RecepcaoComponent implements OnInit {
         this.imprimindo = this.noPapel ? criado.id : null;
         this.noPapel = false;
         this.salvando = false;
-        this.fila().carregar();
+        this.fila().mostrarInicio();
       },
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));

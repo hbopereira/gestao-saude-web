@@ -19,13 +19,16 @@ export class AtendimentoService {
 
   // Já vem do mais grave para o menos grave; sem status, traz todos os que estão no hospital.
   // noPapel nulo traz os do papel e os do sistema
-  fila(status: StatusAtendimento[], noPapel: boolean | null, pagina: number, tamanho: number): Observable<Pagina<ItemFila>> {
+  fila(status: StatusAtendimento[], noPapel: boolean | null, recentes: boolean, pagina: number, tamanho: number): Observable<Pagina<ItemFila>> {
     let params = new HttpParams().set('page', pagina).set('size', tamanho);
     if (status.length) {
       params = params.set('status', status.join(','));
     }
     if (noPapel !== null) {
       params = params.set('noPapel', noPapel);
+    }
+    if (recentes) {
+      params = params.set('recentes', true);
     }
     return this.http.get<Pagina<ItemFila>>(this.url, { params });
   }
@@ -52,8 +55,12 @@ export class AtendimentoService {
   }
 
   // Só os encerrados. Sem as datas, traz todos
-  anteriores(pacienteId: number, inicio: string, fim: string, pagina: number, tamanho: number): Observable<Pagina<AtendimentoAnterior>> {
-    let params = new HttpParams().set('pacienteId', pacienteId).set('page', pagina).set('size', tamanho);
+  // Sem paciente, a API exige as duas datas
+  anteriores(pacienteId: number | null, inicio: string, fim: string, pagina: number, tamanho: number): Observable<Pagina<AtendimentoAnterior>> {
+    let params = new HttpParams().set('page', pagina).set('size', tamanho);
+    if (pacienteId) {
+      params = params.set('pacienteId', pacienteId);
+    }
     if (inicio) {
       params = params.set('inicio', inicio);
     }

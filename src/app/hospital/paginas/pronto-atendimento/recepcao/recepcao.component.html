@@ -96,7 +96,7 @@
 <app-lista-retorno *ngIf="aba === 'retornos'" local="HOSPITAL"></app-lista-retorno>
 
 <!-- A fila fica montada nas outras abas: é ela que atualiza os totais -->
-<app-fila [hidden]="aba !== 'fila'" [status]="todos" [acoes]="acoes" vazio="Ninguém no pronto-atendimento" (atualizada)="carregarResumo()"></app-fila>
+<app-fila [hidden]="aba !== 'fila'" [status]="todos" [recentes]="true" [acoes]="acoes" vazio="Ninguém no pronto-atendimento" (atualizada)="carregarResumo()"></app-fila>
 </div>
 
 <ng-template #comparecimento let-item>

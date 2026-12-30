@@ -8,6 +8,7 @@ import { AuthService } from '../../../../seguranca/auth.service';
 import { ToastService } from '../../../../templates/toast/toast.service';
 import { ItemSaida } from '../../../model/alta';
 import { ItemFila } from '../../../model/atendimento';
+import { FilaComponent } from '../components/fila/fila.component';
 import { RecepcaoComponent } from './recepcao.component';
 
 describe('RecepcaoComponent: comparecimento', () => {
@@ -111,6 +112,8 @@ describe('RecepcaoComponent: fila', () => {
     const fixture = TestBed.createComponent(RecepcaoComponent);
     fixture.detectChanges();
     http.expectOne('/api/tv/chave').flush({ chave: 'abc' });
+    // O último que chegou vem no topo
+    expect(http.match((r) => r.url === '/api/pronto-atendimento' && r.params.get('recentes') !== 'true')).toEqual([]);
     responderFila([item({}), item({ id: 2, senha: 'A002', risco: 'VERDE' }), item({ id: 3, senha: 'A003', risco: null, status: 'AGUARDANDO_CLASSIFICACAO' })]);
     fixture.detectChanges();
     const linhas = [...fixture.nativeElement.querySelectorAll('tbody tr')].map((l: any) => l.textContent as string);
@@ -126,7 +129,10 @@ describe('RecepcaoComponent: fila', () => {
     tela.receber();
     const envio = http.expectOne((r) => r.method === 'POST');
     expect(envio.request.body).toEqual({ pacienteId: 9, queixa: 'Febre', noPapel: false });
+    const fila = fixture.debugElement.query(By.directive(FilaComponent)).componentInstance as FilaComponent;
+    fila.lista.pagina = 1;
     envio.flush({ id: 4, senha: 'A004' });
+    expect(fila.lista.pagina).toBe(0);
     responderFila([]);
     expect(tela.pacienteId).toBeNull();
     expect(tela.imprimindo).toBeNull();

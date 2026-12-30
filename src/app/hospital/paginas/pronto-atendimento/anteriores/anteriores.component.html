@@ -11,25 +11,26 @@
         [buscar]="buscarPacientes" [rotulo]="rotuloPaciente" placeholder="Nome, CPF ou cartão do SUS"></app-busca-select>
     </div>
     <div class="col-sm-6 col-xl-3">
-      <label class="form-label" for="inicio">De <span class="opcional">(opcional)</span></label>
+      <label class="form-label" for="inicio">De</label>
       <input id="inicio" type="date" class="form-control" [max]="hoje" [(ngModel)]="inicio" (ngModelChange)="pesquisar()">
     </div>
     <div class="col-sm-6 col-xl-3">
-      <label class="form-label" for="fim">Até <span class="opcional">(opcional)</span></label>
+      <label class="form-label" for="fim">Até</label>
       <input id="fim" type="date" class="form-control" [max]="hoje" [(ngModel)]="fim" (ngModelChange)="pesquisar()">
     </div>
   </div>
 
-  <div class="alert alert-info" *ngIf="!pacienteId">Escolha o paciente para ver os atendimentos dele, de qualquer data. A consulta fica registrada com o seu nome.</div>
+  <div class="alert alert-info" *ngIf="!filtrou()">Escolha o paciente, para ver os atendimentos dele de qualquer data, ou informe De e Até, para ver todos os pacientes do período. A consulta fica registrada com o seu nome.</div>
   <div class="alert alert-warning" role="alert" *ngIf="!periodoValido()">A data inicial está depois da final.</div>
   <div class="alert alert-danger" role="alert" *ngIf="lista.erro">{{ lista.erro }}</div>
 
-  <ng-container *ngIf="pacienteId && periodoValido()">
+  <ng-container *ngIf="podeListar()">
     <div class="table-responsive">
       <table appTabelaCartoes class="table table-striped table-bordered align-middle">
         <thead class="table-light">
           <tr>
             <th>Chegada</th>
+            <th *ngIf="!pacienteId">Paciente</th>
             <th>Atendimento</th>
             <th>Médico</th>
             <th>Saída</th>
@@ -40,6 +41,7 @@
         <tbody>
           <tr *ngFor="let a of lista.itens">
             <td>{{ a.chegadaEm | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td *ngIf="!pacienteId" class="fw-semibold">{{ a.pacienteNome }}</td>
             <td>
               <div>{{ a.queixa }} <span class="badge text-bg-secondary" *ngIf="a.digitadoPor">No papel</span></div>
               <div class="small text-muted" *ngIf="a.diagnostico">{{ a.diagnostico }}</div>
@@ -59,11 +61,11 @@
             </td>
             <td class="text-center">
               <button type="button" class="btn btn-outline-primary btn-sm" (click)="aberto = a"
-                [attr.aria-label]="'Abrir o atendimento de ' + (a.chegadaEm | date:'dd/MM/yyyy')">Abrir</button>
+                [attr.aria-label]="'Abrir o atendimento de ' + (pacienteId ? '' : a.pacienteNome + ' em ') + (a.chegadaEm | date:'dd/MM/yyyy')">Abrir</button>
             </td>
           </tr>
           <tr *ngIf="lista.itens.length === 0">
-            <td colspan="6" class="text-center">{{ lista.carregando ? 'Carregando...' : 'Nenhum atendimento encerrado' }}</td>
+            <td [attr.colspan]="pacienteId ? 6 : 7" class="text-center">{{ lista.carregando ? 'Carregando...' : 'Nenhum atendimento encerrado' }}</td>
           </tr>
         </tbody>
       </table>

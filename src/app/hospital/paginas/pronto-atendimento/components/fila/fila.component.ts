@@ -29,13 +29,15 @@ export class FilaComponent implements OnInit {
   status = input.required<StatusAtendimento[]>();
   // Nulo traz os do papel e os do sistema. No papel não há espera a contar: mostra o que falta digitar
   noPapel = input<boolean | null>(null);
+  // O último que chegou no topo, em vez do mais grave
+  recentes = input(false);
   vazio = input('Ninguém no momento');
   acoes = input<TemplateRef<{ $implicit: ItemFila }>>();
   // A tela atualiza os totais junto com a lista
   atualizada = output<void>();
 
   lista = new ListaPaginada<ItemFila>((pagina, tamanho) =>
-    this.atendimentoService.fila(this.status(), this.noPapel(), pagina, tamanho), { aoCarregar: () => this.atualizada.emit() });
+    this.atendimentoService.fila(this.status(), this.noPapel(), this.recentes(), pagina, tamanho), { aoCarregar: () => this.atualizada.emit() });
 
   horaOuDia = horaOuDia;
   outroDia = outroDia;
@@ -60,6 +62,11 @@ export class FilaComponent implements OnInit {
 
   carregar(): void {
     this.lista.carregar();
+  }
+
+  // Volta à primeira página, onde está quem acabou de chegar
+  mostrarInicio(): void {
+    this.lista.ir(0);
   }
 
   // Para a aba avisar mesmo com a lista escondida

@@ -9,7 +9,7 @@ import { AnterioresComponent } from './anteriores.component';
 
 const pagina = (content: object[]) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } });
 const ANTERIOR: AtendimentoAnterior = {
-  id: 7, status: 'FINALIZADO', conduta: 'ALTA', destino: null, chegadaEm: '2026-12-08T09:00:00', encerradoEm: '2026-12-08T11:00:00', queixa: 'Tosse',
+  id: 7, pacienteId: 1, pacienteNome: 'Maria da Silva', status: 'FINALIZADO', conduta: 'ALTA', destino: null, chegadaEm: '2026-12-08T09:00:00', encerradoEm: '2026-12-08T11:00:00', queixa: 'Tosse',
   diagnostico: 'Pneumonia', motivoDesistencia: null, medico: 'Dra. Ana', digitadoPor: null, digitadoEm: null, comReceita: true, internacaoId: null, exames: 1, arquivos: 1,
 };
 const FICHA = {
@@ -92,6 +92,30 @@ describe('AnterioresComponent', () => {
     c.pacienteId = null;
     desenhar();
     expect(tela.textContent).toContain('A data inicial está depois da final');
+  });
+
+  it('sem paciente, mostra todos do período, com o nome de cada um', () => {
+    criar();
+    const c = fixture.componentInstance;
+    // Só uma data, ou o ano ainda pela metade: não consulta
+    c.inicio = '2026-12-01';
+    c.pesquisar();
+    c.fim = '0002-12-10';
+    c.pesquisar();
+    c.inicio = '0002-12-01';
+    c.pesquisar();
+    http.expectNone((r) => r.url.endsWith('/anteriores'));
+    c.inicio = '2026-12-01';
+    c.fim = '2026-12-10';
+    c.pesquisar();
+    const pedido = lista();
+    expect(pedido.request.params.has('pacienteId')).toBe(false);
+    pedido.flush(pagina([ANTERIOR, { ...ANTERIOR, id: 8, pacienteId: 2, pacienteNome: 'João Souza' }]));
+    desenhar();
+    const linhas = [...tela.querySelectorAll('tbody tr')].map((l) => l.textContent!);
+    expect(linhas[0]).toContain('Maria da Silva');
+    expect(linhas[1]).toContain('João Souza');
+    expect(tela.querySelector('[aria-label="Abrir o atendimento de João Souza em 08/12/2026"]')).not.toBeNull();
   });
 
   it('o médico vê o atendimento, abre o arquivo do exame e imprime de novo, sem mudar nada', () => {

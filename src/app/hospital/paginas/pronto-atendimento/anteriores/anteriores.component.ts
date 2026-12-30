@@ -14,7 +14,10 @@ import { AtendimentoService } from '../atendimento.service';
 import { AtendimentoAnteriorComponent } from '../components/atendimento-anterior/atendimento-anterior.component';
 import { situacaoAnterior } from '../util/situacao-anterior';
 
-// Os atendimentos encerrados de um paciente, de qualquer data. A API registra quem consultou
+// Enquanto o ano é digitado, o campo já informa datas como 0002-12-30
+const completa = (data: string) => !data || data >= '1900';
+
+// Os atendimentos encerrados de um paciente, de qualquer data, ou de todos em um período. A API registra quem consultou
 @Component({
   selector: 'app-anteriores',
   imports: [AtendimentoAnteriorComponent, BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
@@ -25,7 +28,7 @@ export class AnterioresComponent {
   private pacienteService = inject(PacienteService);
 
   lista = new ListaPaginada<AtendimentoAnterior>((pagina, tamanho) =>
-    this.atendimentoService.anteriores(this.pacienteId!, this.inicio, this.fim, pagina, tamanho));
+    this.atendimentoService.anteriores(this.pacienteId, this.inicio, this.fim, pagina, tamanho));
 
   pacienteId: number | null = null;
   inicio = '';
@@ -40,9 +43,18 @@ export class AnterioresComponent {
   // Limpa antes, para nunca mostrar os atendimentos de outro paciente
   pesquisar(): void {
     this.lista.limpar();
-    if (this.pacienteId && this.periodoValido()) {
+    if (this.podeListar()) {
       this.lista.ir(0);
     }
+  }
+
+  // O paciente ou o período inteiro: sem paciente, uma data só traria atendimentos demais
+  filtrou(): boolean {
+    return !!this.pacienteId || (!!this.inicio && !!this.fim);
+  }
+
+  podeListar(): boolean {
+    return this.filtrou() && this.periodoValido() && completa(this.inicio) && completa(this.fim);
   }
 
   periodoValido(): boolean {

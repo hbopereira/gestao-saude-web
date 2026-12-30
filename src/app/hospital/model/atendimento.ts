@@ -185,6 +185,8 @@ export interface FichaAtendimento extends Sinais, DadosTriagem {
 // Um atendimento já encerrado, de qualquer data
 export interface AtendimentoAnterior {
   id: number;
+  pacienteId: number;
+  pacienteNome: string;
   status: StatusAtendimento;
   conduta: Conduta | null;
   destino: string | null;
