@@ -41,7 +41,7 @@ export const HOSPITAL_ROUTES: Routes = [
     path: 'anteriores',
     loadComponent: () =>
       import('./paginas/pronto-atendimento/anteriores/anteriores.component').then((m) => m.AnterioresComponent),
-    title: 'Atendimentos anteriores',
+    title: 'Histórico clínico',
     data: { perfis: [ADMIN, ENFERMAGEM, MEDICO] },
   },
   {

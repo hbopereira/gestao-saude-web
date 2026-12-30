@@ -4,7 +4,7 @@
 
 <div [hidden]="receita || documento || resumo">
   <button type="button" class="btn btn-link px-0 mb-2" (click)="fechado.emit()">
-    <i class="bi bi-arrow-left" aria-hidden="true"></i> Atendimentos anteriores</button>
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> Histórico clínico</button>
 
   <div class="alert alert-danger" role="alert" *ngIf="erro">{{ erro }}</div>
   <p class="text-muted" *ngIf="!ficha && !erro">Carregando...</p>

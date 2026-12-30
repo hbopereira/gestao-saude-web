@@ -144,7 +144,7 @@ describe('AnterioresComponent', () => {
     expect(tela.textContent).not.toContain('Receita');
 
     // Ao voltar, a busca continua
-    Array.from(tela.querySelectorAll('button')).find((b) => b.textContent!.includes('Atendimentos anteriores'))!.click();
+    Array.from(tela.querySelectorAll('button')).find((b) => b.textContent!.includes('Histórico clínico'))!.click();
     desenhar();
     expect(tela.querySelector('[aria-label^="Abrir o atendimento"]')).not.toBeNull();
   });

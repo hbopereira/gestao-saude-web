@@ -115,7 +115,7 @@ describe('MenuComponent', () => {
   it('quem vê poucos itens do hospital tem a lista direta', () => {
     expect(abrirHospital(['RECEPCAO'])).toEqual({ nomes: [], links: ['Recepção', 'Visitas', 'Pacientes'] });
     expect(abrirHospital(['MEDICO'])).toEqual({ nomes: [], links: ['Classificação de risco', 'Atendimento médico', 'Leitos', 'Visitas', 'Exames',
-      'Atendimentos anteriores', 'Indicadores'] });
+      'Histórico clínico', 'Indicadores'] });
     expect(abrirHospital(['POSTO']).links).toEqual(['Para acompanhar']);
   });
 
