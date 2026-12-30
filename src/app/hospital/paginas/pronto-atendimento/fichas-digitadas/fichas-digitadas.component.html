@@ -6,29 +6,30 @@
 
   <div class="row g-3 mb-3">
     <div class="col-md-6 col-xl-4">
-      <label class="form-label" for="paciente">Paciente <span class="opcional">(opcional)</span></label>
+      <label class="form-label" for="paciente">Paciente</label>
       <app-busca-select inputId="paciente" [(ngModel)]="pacienteId" (ngModelChange)="pesquisar()"
         [buscar]="buscarPacientes" [rotulo]="rotuloPaciente" placeholder="Nome, CPF ou cartão do SUS"></app-busca-select>
     </div>
     <div class="col-md-6 col-xl-4">
-      <label class="form-label" for="medico">Médico <span class="opcional">(opcional)</span></label>
+      <label class="form-label" for="medico">Médico</label>
       <app-busca-select inputId="medico" [(ngModel)]="medicoId" (ngModelChange)="pesquisar()"
-        [buscar]="buscarMedicos" [rotulo]="rotuloMedico" placeholder="Todos os médicos"></app-busca-select>
+        [buscar]="buscarMedicos" [rotulo]="rotuloMedico" placeholder="Nome do médico"></app-busca-select>
     </div>
     <div class="col-sm-6 col-xl-2">
-      <label class="form-label" for="inicio">De <span class="opcional">(opcional)</span></label>
+      <label class="form-label" for="inicio">De</label>
       <input id="inicio" type="date" class="form-control" [max]="hoje" [(ngModel)]="inicio" (ngModelChange)="pesquisar()">
     </div>
     <div class="col-sm-6 col-xl-2">
-      <label class="form-label" for="fim">Até <span class="opcional">(opcional)</span></label>
+      <label class="form-label" for="fim">Até</label>
       <input id="fim" type="date" class="form-control" [max]="hoje" [(ngModel)]="fim" (ngModelChange)="pesquisar()">
     </div>
   </div>
 
+  <div class="alert alert-info" *ngIf="!filtrou()">Escolha o paciente, o médico ou o período para ver as fichas digitadas.</div>
   <div class="alert alert-warning" role="alert" *ngIf="!periodoValido()">A data inicial está depois da final.</div>
   <div class="alert alert-danger" role="alert" *ngIf="lista.erro">{{ lista.erro }}</div>
 
-  <ng-container *ngIf="periodoValido()">
+  <ng-container *ngIf="filtrou() && periodoValido()">
     <div class="table-responsive">
       <table appTabelaCartoes class="table table-striped table-bordered align-middle">
         <thead class="table-light">

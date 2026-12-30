@@ -4,7 +4,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { AuthService } from '../../../../seguranca/auth.service';
-import { hoje, somarDias } from '../../../../util/validacoes';
 import { FichaDigitada } from '../../../model/atendimento';
 import { FichasDigitadasComponent } from './fichas-digitadas.component';
 
@@ -39,14 +38,26 @@ describe('FichasDigitadasComponent', () => {
     fixture.detectChanges();
   };
 
-  it('abre com os últimos 30 dias, de todos os pacientes, e filtra', () => {
-    const primeiro = http.expectOne((r) => r.url === ROTA);
-    expect(primeiro.request.params.get('inicio')).toBe(somarDias(hoje(), -30));
-    expect(primeiro.request.params.get('size')).toBe('10');
-    expect(primeiro.request.params.keys().sort()).toEqual(['inicio', 'page', 'size']);
-    primeiro.flush(pagina([]));
-
+  it('só busca depois de escolher um filtro, e volta a ficar vazia sem nenhum', () => {
     const c = fixture.componentInstance;
+    http.expectNone((r) => r.url === ROTA);
+    expect(tela.textContent).toContain('Escolha o paciente, o médico ou o período');
+    expect(tela.querySelector('table')).toBeNull();
+
+    c.inicio = '2026-12-01';
+    c.pesquisar();
+    const primeiro = http.expectOne((r) => r.url === ROTA);
+    expect(primeiro.request.params.keys().sort()).toEqual(['inicio', 'page', 'size']);
+    expect(primeiro.request.params.get('size')).toBe('10');
+    primeiro.flush(pagina([ficha()]));
+    desenhar();
+    expect(tela.querySelector('table')).not.toBeNull();
+    c.inicio = '';
+    c.pesquisar();
+    desenhar();
+    expect(tela.querySelector('table')).toBeNull();
+
+    c.inicio = '2026-12-01';
     c.medicoId = 5;
     c.pacienteId = 9;
     c.pesquisar();
@@ -62,6 +73,8 @@ describe('FichasDigitadasComponent', () => {
   });
 
   it('mostra quem digitou e quando, também de quem ficou internado, e abre a ficha', () => {
+    fixture.componentInstance.medicoId = 5;
+    fixture.componentInstance.pesquisar();
     http.expectOne((r) => r.url === ROTA).flush(pagina([
       ficha(), ficha({ id: 8, status: 'INTERNADO', conduta: 'INTERNACAO', encerradoEm: null, digitadoEm: null })]));
     desenhar();

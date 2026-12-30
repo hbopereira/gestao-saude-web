@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DatePipe, NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -8,13 +8,11 @@ import { PacienteService } from '../../../../paginas/paciente/paciente.service';
 import { BuscaSelectComponent } from '../../../../templates/busca-select/busca-select.component';
 import { PaginacaoComponent } from '../../../../templates/paginacao/paginacao.component';
 import { ListaPaginada } from '../../../../util/lista-paginada';
-import { formatarCns, formatarCpf, hoje, somarDias } from '../../../../util/validacoes';
+import { formatarCns, formatarCpf, hoje } from '../../../../util/validacoes';
 import { FichaDigitada, Medico } from '../../../model/atendimento';
 import { AtendimentoService } from '../atendimento.service';
 import { AtendimentoAnteriorComponent } from '../components/atendimento-anterior/atendimento-anterior.component';
 import { situacaoAnterior } from '../util/situacao-anterior';
-
-const DIAS = 30;
 
 // O histórico do que o médico atendeu no papel. O diagnóstico só aparece ao abrir, e a API registra quem abriu
 @Component({
@@ -22,7 +20,7 @@ const DIAS = 30;
   imports: [AtendimentoAnteriorComponent, BuscaSelectComponent, DatePipe, FormsModule, NgFor, NgIf, PaginacaoComponent, TabelaCartoesDirective],
   templateUrl: './fichas-digitadas.component.html',
 })
-export class FichasDigitadasComponent implements OnInit {
+export class FichasDigitadasComponent {
   private atendimentoService = inject(AtendimentoService);
   private pacienteService = inject(PacienteService);
 
@@ -32,7 +30,7 @@ export class FichasDigitadasComponent implements OnInit {
   hoje = hoje();
   pacienteId: number | null = null;
   medicoId: number | null = null;
-  inicio = somarDias(this.hoje, -DIAS);
+  inicio = '';
   fim = '';
   aberta: FichaDigitada | null = null;
 
@@ -43,15 +41,16 @@ export class FichasDigitadasComponent implements OnInit {
   buscarMedicos = (texto: string, pagina: number) => this.atendimentoService.medicos(texto, pagina);
   rotuloMedico = (m: Medico) => m.registroConselho ? `${m.nome} (${m.registroConselho})` : m.nome;
 
-  ngOnInit(): void {
-    this.pesquisar();
-  }
-
   pesquisar(): void {
     this.lista.limpar();
-    if (this.periodoValido()) {
+    if (this.filtrou() && this.periodoValido()) {
       this.lista.ir(0);
     }
+  }
+
+  // Nada aparece antes de escolher ao menos um filtro
+  filtrou(): boolean {
+    return !!(this.pacienteId || this.medicoId || this.inicio || this.fim);
   }
 
   periodoValido(): boolean {
