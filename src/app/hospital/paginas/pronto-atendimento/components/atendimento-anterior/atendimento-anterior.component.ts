@@ -7,7 +7,7 @@ import { ADMIN, MEDICO } from '../../../../../constantes/perfis';
 import { AuthService } from '../../../../../seguranca/auth.service';
 import { textoErro } from '../../../../../util/erros';
 import { RISCOS } from '../../../../constantes/hospital';
-import { AtendimentoAnterior, FichaAtendimento, Risco } from '../../../../model/atendimento';
+import { AtendimentoPassado, FichaAtendimento, Risco } from '../../../../model/atendimento';
 import { ImpressosAltaComponent } from '../../../../templates/impressos-alta/impressos-alta.component';
 import { idade } from '../../../../util/tempo';
 import { DocumentoImpressoComponent } from '../../../documento/components/documento-impresso/documento-impresso.component';
@@ -19,7 +19,7 @@ import { AtendimentoService } from '../../atendimento.service';
 import { situacaoAnterior } from '../../util/situacao-anterior';
 import { SinaisFichaComponent } from '../sinais-ficha/sinais-ficha.component';
 
-// Um atendimento já encerrado, só para ver e imprimir de novo. Receita e documentos são só do médico
+// Um atendimento que já passou, só para ver e imprimir de novo. Receita e documentos são só do médico
 @Component({
   selector: 'app-atendimento-anterior',
   imports: [DatePipe, DocumentoImpressoComponent, DocumentosAtendimentoComponent, FolhaInternacaoComponent, ImpressosAltaComponent, ListaExamesComponent,
@@ -30,7 +30,9 @@ import { SinaisFichaComponent } from '../sinais-ficha/sinais-ficha.component';
 export class AtendimentoAnteriorComponent implements OnInit {
   private atendimentoService = inject(AtendimentoService);
 
-  item = input.required<AtendimentoAnterior>();
+  item = input.required<AtendimentoPassado>();
+  // Nome da lista para onde volta
+  origem = input('Atendimentos anteriores');
   fechado = output<void>();
 
   ehMedico = inject(AuthService).temPerfil([ADMIN, MEDICO]);
