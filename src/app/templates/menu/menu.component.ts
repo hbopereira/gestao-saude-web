@@ -164,7 +164,7 @@ export class MenuComponent {
           icone: 'bi-bar-chart',
           itens: [
             { titulo: 'Faturamento', icone: 'bi-file-earmark-medical', rota: '/hospital/faturamento', perfis: [ADMIN, FATURAMENTO] },
-            { titulo: 'Procedimentos do SUS', icone: 'bi-card-list', rota: '/hospital/procedimentos', perfis: [ADMIN, FATURAMENTO] },
+            { titulo: 'Procedimentos SUS', icone: 'bi-card-list', rota: '/hospital/procedimentos', perfis: [ADMIN, FATURAMENTO] },
             { titulo: 'Indicadores', icone: 'bi-bar-chart', rota: '/hospital/indicadores', perfis: [ADMIN, ENFERMAGEM, MEDICO, FATURAMENTO] },
           ],
         },

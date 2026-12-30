@@ -1,52 +1,14 @@
 <h4 class="mb-3">Configurações do hospital</h4>
 
-<div class="row g-4">
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item" *ngFor="let a of abas">
+    <button type="button" class="nav-link" [class.active]="aba === a.valor" [attr.aria-current]="aba === a.valor ? 'true' : null" (click)="abrir(a.valor)">{{ a.descricao }}</button>
+  </li>
+</ul>
 
-  <!-- ESTOQUE -->
-  <div class="col-12">
-    <div class="card">
-      <div class="card-body">
-        <h6 class="card-title">Estoque usado no hospital</h6>
-        <p class="text-muted small">O medicamento aplicado pela enfermagem sai desta unidade ou das farmácias satélites dela.</p>
-        <div class="d-flex flex-wrap align-items-end gap-2" *ngIf="unidadeCarregada">
-          <div class="flex-grow-1" style="max-width: 30rem">
-            <label class="form-label" for="unidadeEstoque">Unidade de saúde</label>
-            <app-busca-select inputId="unidadeEstoque" [(ngModel)]="unidadeId" [conhecido]="unidadeConhecida" [buscar]="buscarUnidades"
-              [rotulo]="rotuloUnidade" placeholder="Digite o nome"></app-busca-select>
-          </div>
-          <button class="btn btn-primary" (click)="salvarUnidade()" [disabled]="!unidadeId || salvando">
-            <i class="bi bi-check-circle"></i>
-            Salvar unidade
-          </button>
-        </div>
-        <app-satelite-padrao *ngIf="unidadeSalva" [unidadeId]="unidadeSalva"></app-satelite-padrao>
-      </div>
-    </div>
-  </div>
-
-  <!-- RECEITA -->
-  <div class="col-12">
-    <div class="card">
-      <div class="card-body">
-        <h6 class="card-title">Validade da receita da alta</h6>
-        <p class="text-muted small">Por quantos dias a farmácia aceita a receita que o médico faz na alta.</p>
-        <div class="d-flex flex-wrap align-items-end gap-2">
-          <div style="max-width: 10rem">
-            <label class="form-label" for="diasReceita">Dias (1 a 180)</label>
-            <input id="diasReceita" type="number" class="form-control" min="1" max="180" step="1" [(ngModel)]="diasReceita">
-          </div>
-          <button class="btn btn-primary" (click)="salvarDias()" [disabled]="!diasValidos() || salvando">
-            <i class="bi bi-check-circle"></i>
-            Salvar validade
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PRAZOS -->
+<div class="row g-4 align-items-start" [hidden]="aba !== 'pronto'">
   <div class="col-xl-6">
-    <div class="card h-100">
+    <div class="card">
       <div class="card-body">
         <h6 class="card-title">Prazo para o atendimento médico</h6>
         <p class="text-muted small">Em minutos, contados da chegada. O responsável clínico deve confirmar os valores.</p>
@@ -68,10 +30,8 @@
       </div>
     </div>
   </div>
-
-  <!-- TV -->
   <div class="col-xl-6">
-    <div class="card h-100">
+    <div class="card">
       <div class="card-body">
         <h6 class="card-title">TV da sala de espera</h6>
         <p class="text-muted small">
@@ -93,14 +53,59 @@
       </div>
     </div>
   </div>
-
-  <div class="col-12"><app-cadastro-exames></app-cadastro-exames></div>
-  <div class="col-12"><app-prazo-exame></app-prazo-exame></div>
-
-  <!-- INTERNAÇÃO -->
-  <div class="col-12"><app-cadastro-leitos></app-cadastro-leitos></div>
-  <div class="col-12"><app-horarios-plantao></app-horarios-plantao></div>
-  <div class="col-12"><app-regras-visita></app-regras-visita></div>
-  <div class="col-12"><app-limites-sinais></app-limites-sinais></div>
-
 </div>
+
+<div class="row g-4 align-items-start" [hidden]="aba !== 'estoque'">
+  <div class="col-xl-6">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-title">Estoque usado no hospital</h6>
+        <p class="text-muted small">O medicamento aplicado pela enfermagem sai desta unidade ou das farmácias satélites dela.</p>
+        <div class="d-flex flex-wrap align-items-end gap-2" *ngIf="unidadeCarregada">
+          <div class="flex-grow-1" style="max-width: 30rem">
+            <label class="form-label" for="unidadeEstoque">Unidade de saúde</label>
+            <app-busca-select inputId="unidadeEstoque" [(ngModel)]="unidadeId" [conhecido]="unidadeConhecida" [buscar]="buscarUnidades"
+              [rotulo]="rotuloUnidade" placeholder="Digite o nome"></app-busca-select>
+          </div>
+          <button class="btn btn-primary" (click)="salvarUnidade()" [disabled]="!unidadeId || salvando">
+            <i class="bi bi-check-circle"></i>
+            Salvar unidade
+          </button>
+        </div>
+        <app-satelite-padrao *ngIf="unidadeSalva" [unidadeId]="unidadeSalva"></app-satelite-padrao>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-title">Validade da receita da alta</h6>
+        <p class="text-muted small">Por quantos dias a farmácia aceita a receita que o médico faz na alta.</p>
+        <div class="d-flex flex-wrap align-items-end gap-2">
+          <div style="max-width: 10rem">
+            <label class="form-label" for="diasReceita">Dias (1 a 180)</label>
+            <input id="diasReceita" type="number" class="form-control" min="1" max="180" step="1" [(ngModel)]="diasReceita">
+          </div>
+          <button class="btn btn-primary" (click)="salvarDias()" [disabled]="!diasValidos() || salvando">
+            <i class="bi bi-check-circle"></i>
+            Salvar validade
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 align-items-start" *ngIf="abertas.has('exames')" [hidden]="aba !== 'exames'">
+  <div class="col-xl-8"><app-cadastro-exames></app-cadastro-exames></div>
+  <div class="col-xl-4"><app-prazo-exame></app-prazo-exame></div>
+</div>
+
+<app-cadastro-leitos *ngIf="abertas.has('leitos')" [hidden]="aba !== 'leitos'"></app-cadastro-leitos>
+
+<div class="row g-4 align-items-start" *ngIf="abertas.has('plantao')" [hidden]="aba !== 'plantao'">
+  <div class="col-xl-6"><app-horarios-plantao></app-horarios-plantao></div>
+  <div class="col-xl-6"><app-regras-visita></app-regras-visita></div>
+</div>
+
+<app-limites-sinais *ngIf="abertas.has('sinais')" [hidden]="aba !== 'sinais'"></app-limites-sinais>

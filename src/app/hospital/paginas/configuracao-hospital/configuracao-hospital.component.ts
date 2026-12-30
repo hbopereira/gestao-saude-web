@@ -19,6 +19,8 @@ import { RegrasVisitaComponent } from './components/regras-visita/regras-visita.
 import { SatelitePadraoComponent } from './components/satelite-padrao/satelite-padrao.component';
 import { ConfiguracaoHospitalService, UnidadeEstoque } from './configuracao-hospital.service';
 
+type Aba = 'pronto' | 'estoque' | 'exames' | 'leitos' | 'plantao' | 'sinais';
+
 @Component({
   selector: 'app-configuracao-hospital',
   imports: [BuscaSelectComponent, CadastroExamesComponent, CadastroLeitosComponent, FormsModule, HorariosPlantaoComponent, LimitesSinaisComponent, NgFor, NgIf,
@@ -28,6 +30,18 @@ import { ConfiguracaoHospitalService, UnidadeEstoque } from './configuracao-hosp
 export class ConfiguracaoHospitalComponent implements OnInit {
   private configuracaoService = inject(ConfiguracaoHospitalService);
   private toast = inject(ToastService);
+
+  abas: { valor: Aba; descricao: string }[] = [
+    { valor: 'pronto', descricao: 'Pronto atendimento' },
+    { valor: 'estoque', descricao: 'Estoque e receita' },
+    { valor: 'exames', descricao: 'Exames' },
+    { valor: 'leitos', descricao: 'Leitos' },
+    { valor: 'plantao', descricao: 'Plantão e visitas' },
+    { valor: 'sinais', descricao: 'Limites dos sinais' },
+  ];
+  aba: Aba = 'pronto';
+  // Cada aba só carrega ao ser aberta, e continua montada depois: o que foi digitado não se perde ao trocar
+  abertas = new Set<Aba>([this.aba]);
 
   prazos: PrazoRisco[] = [];
   salvando = false;
@@ -66,6 +80,11 @@ export class ConfiguracaoHospitalComponent implements OnInit {
       next: (endereco) => this.mostrarEndereco(endereco),
       error: (e: HttpErrorResponse) => this.toast.erro(textoErro(e)),
     });
+  }
+
+  abrir(aba: Aba): void {
+    this.aba = aba;
+    this.abertas.add(aba);
   }
 
   salvarUnidade(): void {
