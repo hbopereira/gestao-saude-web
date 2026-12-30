@@ -2,6 +2,9 @@
   {{ lista.erro }} A lista pode estar desatualizada.
 </div>
 
+<p class="small text-muted mb-0" *ngIf="compacta() && !lista.itens.length; else tabela">{{ lista.carregando ? 'Carregando...' : vazio() }}</p>
+
+<ng-template #tabela>
 <div class="table-responsive">
   <table appTabelaCartoes class="table table-bordered align-middle">
 
@@ -52,6 +55,7 @@
 
   </table>
 </div>
+</ng-template>
 
 <app-paginacao *ngIf="lista.totalPaginas > 1" [pagina]="lista.pagina" [totalPaginas]="lista.totalPaginas" [totalRegistros]="lista.totalRegistros"
   descricao="medicações" (mudarPagina)="lista.ir($event)"></app-paginacao>

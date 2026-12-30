@@ -9,56 +9,58 @@
   <div class="alert alert-danger" role="alert" *ngIf="erro">{{ erro }}</div>
   <p class="text-muted" *ngIf="!ficha && !erro">Carregando...</p>
 
-  <div class="card" *ngIf="ficha as f">
-    <div class="card-body">
+  <ng-container *ngIf="ficha as f">
+    <app-faixa-paciente [ficha]="f" [anterior]="true">
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="ehMedico && item().comReceita" (click)="receita = true">
+          <i class="bi bi-printer" aria-hidden="true"></i> Receita</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="item().internacaoId" (click)="resumo = true">
+          <i class="bi bi-printer" aria-hidden="true"></i> Resumo de alta</button>
+        <a class="btn btn-outline-primary btn-sm" *ngIf="item().internacaoId as id" [routerLink]="['/hospital/internacao', id]">Ver internação</a>
+      </div>
+    </app-faixa-paciente>
 
-      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-        <div>
-          <h5 class="mb-1">{{ f.paciente.nome }}, {{ idade(f.paciente.dataNascimento, chegada()) }} na época</h5>
-          <div>Chegou em {{ f.chegadaEm | date:'dd/MM/yyyy HH:mm' }}<span *ngIf="item().encerradoEm">, saiu em {{ item().encerradoEm | date:'dd/MM/yyyy HH:mm' }}</span></div>
-          <div class="small text-muted">{{ situacao(item()) }}<span *ngIf="item().medico">. Atendido por {{ item().medico }}</span>
-            <span *ngIf="item().digitadoPor"> no papel, digitado por {{ item().digitadoPor }}<span *ngIf="item().digitadoEm"> em {{ item().digitadoEm | date:'dd/MM/yyyy HH:mm' }}</span></span></div>
-          <div class="small text-muted" *ngIf="item().motivoDesistencia">Motivo: {{ item().motivoDesistencia }}</div>
+    <div class="ficha">
+      <section class="card">
+        <div class="card-body">
+          <h5 class="card-title">Consulta</h5>
+          <p class="text-muted mb-0" *ngIf="!item().medico">Não passou pelo médico.</p>
+          <dl class="mb-0" *ngIf="item().medico">
+            <dt>Avaliação e conduta</dt>
+            <dd class="texto">{{ f.avaliacao || 'Não informada' }}</dd>
+            <dt>Diagnóstico</dt>
+            <dd>{{ f.diagnostico || 'Não informado' }}<span *ngIf="f.cid"> (CID {{ f.cid }})</span></dd>
+            <ng-container *ngIf="f.orientacoes">
+              <dt>Orientações ao paciente</dt>
+              <dd class="texto">{{ f.orientacoes }}</dd>
+            </ng-container>
+          </dl>
+
+          <h6 class="mt-4">Medicação</h6>
+          <app-lista-medicacao [filtro]="filtro" [comPaciente]="false" [compacta]="true" vazio="Nada prescrito"></app-lista-medicacao>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="ehMedico && item().comReceita" (click)="receita = true">
-            <i class="bi bi-printer" aria-hidden="true"></i> Receita</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="item().internacaoId" (click)="resumo = true">
-            <i class="bi bi-printer" aria-hidden="true"></i> Resumo de alta</button>
-          <a class="btn btn-outline-primary btn-sm" *ngIf="item().internacaoId as id" [routerLink]="['/hospital/internacao', id]">Ver internação</a>
-        </div>
+      </section>
+
+      <div class="apoio">
+        <div class="card"><div class="card-body">
+          <h6>Exames e arquivos</h6>
+          <app-lista-exames [filtro]="filtro" [comPaciente]="false" [compacta]="true" [soLeitura]="true" vazio="Nenhum exame pedido"></app-lista-exames>
+        </div></div>
+        <div class="card" *ngIf="ehMedico"><div class="card-body">
+          <app-documentos-atendimento [atendimentoId]="f.id" [paciente]="f.paciente.nome" [chegadaEm]="f.chegadaEm"
+            [soLeitura]="true" (imprimir)="documento = $event"></app-documentos-atendimento>
+        </div></div>
       </div>
 
-      <div class="alert alert-danger py-2" *ngIf="f.paciente.alergias">
-        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Alergias: {{ f.paciente.alergias }}</div>
-
-      <h6>Classificação de risco</h6>
-      <p class="mb-1"><span class="fw-semibold">Queixa:</span> {{ f.queixa }}</p>
-      <div class="mb-1" *ngIf="risco(f.risco) as r"><i class="bi bi-circle-fill me-1" [style.color]="r.cor" aria-hidden="true"></i>{{ r.descricao }}</div>
-      <app-sinais-ficha class="small mb-4" [sinais]="f"></app-sinais-ficha>
-
-      <h6>Atendimento médico</h6>
-      <p class="text-muted" *ngIf="!item().medico">Não passou pelo médico.</p>
-      <dl class="mb-4" *ngIf="item().medico">
-        <dt>Avaliação e conduta</dt>
-        <dd class="texto">{{ f.avaliacao || 'Não informada' }}</dd>
-        <dt>Diagnóstico</dt>
-        <dd>{{ f.diagnostico || 'Não informado' }}<span *ngIf="f.cid"> (CID {{ f.cid }})</span></dd>
-        <ng-container *ngIf="f.orientacoes">
-          <dt>Orientações ao paciente</dt>
-          <dd class="texto">{{ f.orientacoes }}</dd>
-        </ng-container>
-      </dl>
-
-      <h6>Exames e arquivos</h6>
-      <app-lista-exames class="d-block mb-4" [filtro]="filtro" [comPaciente]="false" [soLeitura]="true" vazio="Nenhum exame pedido"></app-lista-exames>
-
-      <h6>Medicação</h6>
-      <app-lista-medicacao class="d-block mb-4" [filtro]="filtro" [comPaciente]="false" vazio="Nada prescrito"></app-lista-medicacao>
-
-      <app-documentos-atendimento class="d-block" *ngIf="ehMedico" [atendimentoId]="f.id" [paciente]="f.paciente.nome" [chegadaEm]="f.chegadaEm"
-        [soLeitura]="true" (imprimir)="documento = $event"></app-documentos-atendimento>
-
+      <section class="card">
+        <div class="card-body">
+          <h5 class="card-title">Saída</h5>
+          <div>{{ situacao(item()) }}<span *ngIf="item().encerradoEm">, em {{ item().encerradoEm | date:'dd/MM/yyyy HH:mm' }}</span></div>
+          <div *ngIf="item().motivoDesistencia">Motivo: {{ item().motivoDesistencia }}</div>
+          <div class="small text-muted" *ngIf="item().medico">Atendido por {{ item().medico }}<span *ngIf="item().digitadoPor"> no papel,
+            digitado por {{ item().digitadoPor }}<span *ngIf="item().digitadoEm"> em {{ item().digitadoEm | date:'dd/MM/yyyy HH:mm' }}</span></span></div>
+        </div>
+      </section>
     </div>
-  </div>
+  </ng-container>
 </div>

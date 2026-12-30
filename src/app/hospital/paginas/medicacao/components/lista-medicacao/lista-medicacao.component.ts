@@ -27,6 +27,8 @@ export class ListaMedicacaoComponent implements OnInit {
   vazio = input('Nenhuma medicação');
   // Dentro da consulta o paciente já está escrito na tela
   comPaciente = input(true);
+  // Sem nada para mostrar, só o texto no lugar da tabela
+  compacta = input(false);
   acoes = input<TemplateRef<{ $implicit: Medicacao }>>();
   atualizada = output<number>();
 

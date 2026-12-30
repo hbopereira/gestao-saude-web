@@ -34,7 +34,7 @@ import { TransferenciaComponent } from '../../../../templates/transferencia/tran
   imports: [AltaComponent, AvisoExamesComponent, DocumentosAtendimentoComponent, ErroCampoDirective, EstornoComponent, ExamesAtendimentoComponent, FaixaPacienteComponent, FormsModule,
     HistoricoComponent, ListaMedicacaoComponent, NgFor, NgIf, ObitoComponent, PrescricaoComponent, TransferenciaComponent],
   templateUrl: './ficha-consulta.component.html',
-  styleUrls: ['../barra-concluir.css', './ficha-consulta.component.css'],
+  styleUrls: ['../barra-concluir.css', '../grade-ficha.css'],
 })
 export class FichaConsultaComponent implements OnInit {
   private atendimentoService = inject(AtendimentoService);
