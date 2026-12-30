@@ -21,7 +21,7 @@
     Ficha
   </button>
   <button type="button" class="btn btn-outline-primary btn-sm" (click)="passarParaSistema(item)" [disabled]="passando"
-    [attr.aria-label]="'Passar ' + item.pacienteNome + ' para o sistema'">
-    Passar para o sistema
+    [attr.aria-label]="'Passar ' + item.pacienteNome + (item.risco ? ' para o médico' : ' para classificação')">
+    {{ item.risco ? 'Passar para o médico' : 'Passar para classificação' }}
   </button>
 </ng-template>

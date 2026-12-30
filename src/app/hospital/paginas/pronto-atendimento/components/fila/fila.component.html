@@ -65,5 +65,5 @@
   </table>
 </div>
 
-<app-paginacao *ngIf="lista.totalPaginas > 1" [pagina]="lista.pagina" [totalPaginas]="lista.totalPaginas" [totalRegistros]="lista.totalRegistros"
-  descricao="pacientes" (mudarPagina)="lista.ir($event)"></app-paginacao>
+<app-paginacao [pagina]="lista.pagina" [totalPaginas]="lista.totalPaginas" [totalRegistros]="lista.totalRegistros"
+  [descricao]="noPapel() ? 'fichas' : 'pacientes'" (mudarPagina)="lista.ir($event)"></app-paginacao>

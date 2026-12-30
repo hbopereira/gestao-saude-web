@@ -77,6 +77,11 @@ describe('FichasComponent', () => {
     expect(linhas[0].querySelector('.text-bg-danger')!.textContent).toBe('Ontem, 22:40');
     expect(linhas[1].textContent).toContain('Falta a parte do médico');
     expect(linhas[1].querySelector('.text-bg-danger')).toBeNull();
+    // Quem já tem os sinais vai direto para a fila do médico
+    expect(linhas[0].textContent).toContain('Passar para classificação');
+    expect(linhas[1].textContent).toContain('Passar para o médico');
+    expect(tela.querySelector('app-paginacao')!.textContent).toContain('Total de fichas: 2');
+    expect(tela.querySelector('app-paginacao')!.textContent).toContain('Página 1 de 1');
   });
 
   it('passa para o sistema quando troca o plantão', () => {
