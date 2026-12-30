@@ -31,7 +31,7 @@ interface ModuloMenu {
 
 const CHAVE_ESCONDIDO = 'gestao-saude.menu-escondido';
 // Quem vê até este número de itens no módulo não precisa abrir grupos
-const MAXIMO_SEM_GRUPOS = 8;
+const MAXIMO_SEM_GRUPOS = 7;
 
 const TODOS = [ADMIN, FARMACIA];
 const DO_TRANSPORTE = [ADMIN, TRANSPORTE];
@@ -156,7 +156,6 @@ export class MenuComponent {
           itens: [
             { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: [ADMIN, RECEPCAO, ENFERMAGEM] },
             { titulo: 'Atendimentos anteriores', icone: 'bi-clock-history', rota: '/hospital/anteriores', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
-            { titulo: 'Fichas digitadas', icone: 'bi-file-earmark-text', rota: '/hospital/historico-fichas', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
             { titulo: 'Para acompanhar', icone: 'bi-person-check', rota: '/hospital/acompanhamento', perfis: [ADMIN, POSTO] },
           ],
         },

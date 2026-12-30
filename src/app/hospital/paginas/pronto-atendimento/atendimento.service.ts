@@ -5,8 +5,8 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../../../constantes/api';
 import { Pagina } from '../../../model/pagina';
 import {
-  AtendidoPapel, AtendimentoAnterior, Classificacao, Consulta, EventoHistorico, FichaAtendimento, FichaDigitada, FichaImpressa, ItemFila,
-  Medico, ResumoAtendimentos, SenhaGerada, SituacaoAmbulancia, StatusAtendimento,
+  AtendidoPapel, AtendimentoAnterior, Classificacao, Consulta, EventoHistorico, FichaAtendimento, FichaImpressa, ItemFila, Medico,
+  ResumoAtendimentos, SenhaGerada, SituacaoAmbulancia, StatusAtendimento,
 } from '../../model/atendimento';
 import { ItemSaida, ReceitaImpressa } from '../../model/alta';
 import { Medicamento } from '../../model/medicacao';
@@ -61,18 +61,6 @@ export class AtendimentoService {
       params = params.set('fim', fim);
     }
     return this.http.get<Pagina<AtendimentoAnterior>>(`${this.url}/anteriores`, { params });
-  }
-
-  // Os atendidos no papel. Sem o paciente e o médico, traz os de todos
-  fichasDigitadas(filtro: { pacienteId: number | null; medicoId: number | null; inicio: string; fim: string }, pagina: number,
-    tamanho: number): Observable<Pagina<FichaDigitada>> {
-    let params = new HttpParams().set('page', pagina).set('size', tamanho);
-    for (const [nome, valor] of Object.entries(filtro)) {
-      if (valor) {
-        params = params.set(nome, valor);
-      }
-    }
-    return this.http.get<Pagina<FichaDigitada>>(`${this.url}/fichas-digitadas`, { params });
   }
 
   historico(id: number, pagina: number, tamanho: number): Observable<Pagina<EventoHistorico>> {

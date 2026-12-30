@@ -182,8 +182,8 @@ export interface FichaAtendimento extends Sinais, DadosTriagem {
   classificadoEm: string | null;
 }
 
-// O que as listas de atendimentos passados têm em comum, e que a tela que abre cada um usa
-export interface AtendimentoPassado {
+// Um atendimento já encerrado, de qualquer data
+export interface AtendimentoAnterior {
   id: number;
   status: StatusAtendimento;
   conduta: Conduta | null;
@@ -191,25 +191,15 @@ export interface AtendimentoPassado {
   chegadaEm: string;
   encerradoEm: string | null;
   queixa: string;
-  motivoDesistencia?: string | null;
+  diagnostico: string | null;
+  motivoDesistencia: string | null;
   medico: string | null;
-  // Só quando o médico atendeu no papel
+  // Só quando o médico atendeu no papel; a data é nula nas fichas de antes de ela ser guardada
   digitadoPor: string | null;
+  digitadoEm: string | null;
   comReceita: boolean;
   // Só de quem esteve internado
   internacaoId: number | null;
-}
-
-// Atendido no papel e já copiado para o sistema
-export interface FichaDigitada extends AtendimentoPassado {
-  pacienteNome: string;
-  // Nulo nas fichas de antes de a data ser guardada
-  digitadoEm: string | null;
-}
-
-// Um atendimento já encerrado de um paciente, de qualquer data
-export interface AtendimentoAnterior extends AtendimentoPassado {
-  diagnostico: string | null;
   // Sem os cancelados
   exames: number;
   // Anexados aos exames

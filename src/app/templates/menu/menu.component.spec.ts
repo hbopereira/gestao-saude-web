@@ -105,17 +105,17 @@ describe('MenuComponent', () => {
     const admin = abrirHospital(['ADMIN']);
     expect(admin.nomes).toEqual(['Pronto atendimento', 'Internação', 'Exames e medicação', 'Pacientes e histórico',
       'Gestão', 'Controle do hospital']);
-    expect(admin.links.length).toBe(19);
+    expect(admin.links.length).toBe(18);
     const enfermagem = abrirHospital(['ENFERMAGEM']);
     expect(enfermagem.nomes).toEqual(['Pronto atendimento', 'Internação', 'Exames e medicação', 'Pacientes e histórico',
       'Gestão']);
-    expect(enfermagem.links.length).toBe(12);
+    expect(enfermagem.links.length).toBe(11);
   });
 
   it('quem vê poucos itens do hospital tem a lista direta', () => {
     expect(abrirHospital(['RECEPCAO'])).toEqual({ nomes: [], links: ['Recepção', 'Visitas', 'Pacientes'] });
     expect(abrirHospital(['MEDICO'])).toEqual({ nomes: [], links: ['Classificação de risco', 'Atendimento médico', 'Leitos', 'Visitas', 'Exames',
-      'Atendimentos anteriores', 'Fichas digitadas', 'Indicadores'] });
+      'Atendimentos anteriores', 'Indicadores'] });
     expect(abrirHospital(['POSTO']).links).toEqual(['Para acompanhar']);
   });
 

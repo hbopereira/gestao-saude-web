@@ -10,7 +10,7 @@ import { AnterioresComponent } from './anteriores.component';
 const pagina = (content: object[]) => ({ content, page: { size: 10, number: 0, totalElements: content.length, totalPages: 1 } });
 const ANTERIOR: AtendimentoAnterior = {
   id: 7, status: 'FINALIZADO', conduta: 'ALTA', destino: null, chegadaEm: '2026-12-08T09:00:00', encerradoEm: '2026-12-08T11:00:00', queixa: 'Tosse',
-  diagnostico: 'Pneumonia', motivoDesistencia: null, medico: 'Dra. Ana', digitadoPor: null, comReceita: true, internacaoId: null, exames: 1, arquivos: 1,
+  diagnostico: 'Pneumonia', motivoDesistencia: null, medico: 'Dra. Ana', digitadoPor: null, digitadoEm: null, comReceita: true, internacaoId: null, exames: 1, arquivos: 1,
 };
 const FICHA = {
   id: 7, senha: 'A001', status: 'FINALIZADO', chegadaEm: ANTERIOR.chegadaEm, queixa: 'Tosse', risco: 'AMARELO', pressaoSistolica: 120, pressaoDiastolica: 80,
@@ -117,6 +117,22 @@ describe('AnterioresComponent', () => {
     expect(document.querySelector('[aria-label="Abrir torax.pdf"]')).not.toBeNull();
     expect(document.querySelector('[aria-label="Anular torax.pdf"]')).toBeNull();
     expect(document.querySelector('#arquivoExame')).toBeNull();
+  });
+
+  it('marca o que foi atendido no papel, com quem digitou e quando', () => {
+    criar();
+    fixture.componentInstance.pacienteId = 1;
+    fixture.componentInstance.pesquisar();
+    lista().flush(pagina([ANTERIOR, { ...ANTERIOR, id: 8, digitadoPor: 'Enf. Rui', digitadoEm: '2026-12-08T14:30:00' },
+      { ...ANTERIOR, id: 9, digitadoPor: 'Enf. Rui' }]));
+    desenhar();
+    http.match((r) => r.url.includes('/pacientes/resumos')).forEach((r) => r.flush({ id: 1, nome: 'Maria da Silva', cpf: null, cns: null }));
+    const linhas = [...tela.querySelectorAll('tbody tr')].map((l) => l.textContent!);
+    expect(linhas[0]).not.toContain('No papel');
+    expect(linhas[1]).toContain('No papel');
+    expect(linhas[1]).toContain('Digitado por Enf. Rui em 08/12/2026 14:30');
+    expect(linhas[2]).toContain('Digitado por Enf. Rui');
+    expect(linhas[2]).not.toContain('Rui em');
   });
 
   it('a enfermagem vê os exames, mas não a receita nem os documentos', () => {

@@ -41,10 +41,13 @@
           <tr *ngFor="let a of lista.itens">
             <td>{{ a.chegadaEm | date:'dd/MM/yyyy HH:mm' }}</td>
             <td>
-              <div>{{ a.queixa }}</div>
+              <div>{{ a.queixa }} <span class="badge text-bg-secondary" *ngIf="a.digitadoPor">No papel</span></div>
               <div class="small text-muted" *ngIf="a.diagnostico">{{ a.diagnostico }}</div>
             </td>
-            <td>{{ a.medico || '-' }}</td>
+            <td>
+              <div>{{ a.medico || '-' }}</div>
+              <div class="small text-muted" *ngIf="a.digitadoPor">Digitado por {{ a.digitadoPor }}<span *ngIf="a.digitadoEm"> em {{ a.digitadoEm | date:'dd/MM/yyyy HH:mm' }}</span></div>
+            </td>
             <td>
               {{ situacao(a) }}
               <span class="badge text-bg-info ms-1" *ngIf="a.internacaoId">Internação</span>
