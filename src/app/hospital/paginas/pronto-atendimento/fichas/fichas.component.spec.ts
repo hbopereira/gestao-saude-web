@@ -104,6 +104,20 @@ describe('FichasComponent', () => {
     expect(tela.textContent).toContain('Nenhuma ficha para digitar');
   });
 
+  it('começa os sinais com a data e a hora do sistema', () => {
+    responderFila([item({})]);
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 31, 14, 5) });
+    const digitando = digitar();
+    vi.useRealTimers();
+    expect([digitando.diaClassificado, digitando.horaClassificado]).toEqual(['2026-12-31', '14:05']);
+    // O que o sistema preencheu não conta como digitado
+    expect(TestBed.inject(SairSemSalvarService).temAlteracao()).toBe(false);
+    // Já salvos, continua a hora deles
+    digitando.ficha!.classificadoEm = '2026-12-30T22:50:00';
+    digitando.corrigirSinais();
+    expect([digitando.diaClassificado, digitando.horaClassificado]).toEqual(['2026-12-30', '22:50']);
+  });
+
   it('salva só os sinais, na hora que está na ficha', () => {
     responderFila([item({})]);
     const digitando = digitar();
@@ -111,7 +125,8 @@ describe('FichasComponent', () => {
     expect(TestBed.inject(SairSemSalvarService).temAlteracao()).toBe(false);
     digitando.classificacao!.risco = 'AMARELO';
     expect(TestBed.inject(SairSemSalvarService).temAlteracao()).toBe(true);
-    expect(digitando.classificacaoCompleta()).toBe(false);
+    expect(digitando.classificacaoCompleta()).toBe(true);
+    digitando.diaClassificado = ontem().slice(0, 10);
     digitando.horaClassificado = '22:50';
     digitando.salvarSinais();
     const envio = http.expectOne('/api/pronto-atendimento/1/classificacao');
@@ -215,6 +230,32 @@ describe('FichasComponent', () => {
     expect(digitando.campos['temperatura']).toBe('inválida');
     digitando.salvar();
     http.expectOne('/api/pronto-atendimento/1/papel').flush([]);
+    await esperar();
+    desenhar();
+    responderFila([]);
+  });
+
+  it('registra sem cor quem foi direto ao médico', async () => {
+    responderFila([item({})]);
+    const digitando = digitar();
+    medico(digitando);
+    digitando.classificacao!.risco = 'VERDE';
+    tela.querySelector<HTMLInputElement>('#diretoAoMedico')!.click();
+    desenhar();
+    expect(TestBed.inject(SairSemSalvarService).temAlteracao()).toBe(true);
+    // Sem a cor, a hora nem o salvar só os sinais; a queixa e a alergia continuam
+    expect(tela.textContent).not.toContain('Classificação escolhida pela enfermagem');
+    expect(tela.textContent).not.toContain('Salvar só os sinais');
+    expect(tela.querySelector('#horaClassificado')).toBeNull();
+    expect(tela.querySelector('#alergias')).not.toBeNull();
+    digitando.classificacao!.queixa = ' ';
+    expect(digitando.falta()).toBe('Falta a queixa.');
+    digitando.classificacao!.queixa = 'Corte na mão';
+    expect(digitando.falta()).toBe('');
+    digitando.salvar();
+    const envio = http.expectOne('/api/pronto-atendimento/1/papel');
+    expect(envio.request.body).toMatchObject({ diretoAoMedico: true, classificacao: { queixa: 'Corte na mão', risco: null, classificadoEm: null } });
+    envio.flush([]);
     await esperar();
     desenhar();
     responderFila([]);

@@ -158,6 +158,8 @@ export interface AtendidoPapel {
   transferencia: Transferencia | null;
   // Quando os sinais ainda não tinham sido digitados
   classificacao: Classificacao | null;
+  // Não passou pela enfermagem: a classificação vai sem a cor
+  diretoAoMedico: boolean;
   medicamentos: MedicamentoPapel[];
   exames: ExamePapel[];
 }

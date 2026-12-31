@@ -20,7 +20,7 @@
     grid-template-rows: 1fr auto;
   }
 
-  .com-sinais #avaliacaoPapel {
-    min-height: 12.5rem;
+  .com-sinais:not(.direto) #avaliacaoPapel {
+    min-height: 16.5rem;
   }
 }

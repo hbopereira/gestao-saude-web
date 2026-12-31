@@ -6,12 +6,25 @@
   </div>
 </app-faixa-paciente>
 
-<div class="ficha" [class.com-sinais]="classificacao">
+<div class="ficha" [class.com-sinais]="classificacao" [class.direto]="diretoAoMedico">
   <!-- Depois de digitados, os sinais ficam só na faixa do paciente -->
   <section class="card" *ngIf="classificacao as c">
     <div class="card-body">
       <h5 class="card-title">Classificação</h5>
-      <div class="row g-3 mb-3">
+      <!-- Já classificado, passou -->
+      <fieldset class="mb-3" *ngIf="!f.risco">
+        <legend class="form-label fs-6">Passou pela enfermagem?</legend>
+        <div class="form-check form-check-inline">
+          <input id="passouEnfermagem" type="radio" class="form-check-input" name="diretoAoMedico" [value]="false" [(ngModel)]="diretoAoMedico">
+          <label class="form-check-label" for="passouEnfermagem">Sim</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input id="diretoAoMedico" type="radio" class="form-check-input" name="diretoAoMedico" [value]="true" [(ngModel)]="diretoAoMedico">
+          <label class="form-check-label" for="diretoAoMedico">Não, foi direto ao médico</label>
+        </div>
+        <div class="form-text" *ngIf="diretoAoMedico">Fica registrado sem cor. Os sinais são opcionais: preencha os que foram medidos.</div>
+      </fieldset>
+      <div class="row g-3 mb-3" *ngIf="!diretoAoMedico">
         <div class="col-6">
           <label class="form-label" for="diaClassificado">Dia</label>
           <input id="diaClassificado" type="date" class="form-control" [min]="diaChegada" [max]="hoje" [(ngModel)]="diaClassificado">
@@ -21,7 +34,8 @@
           <input id="horaClassificado" [appErroCampo]="campos['classificadoEm']" type="time" class="form-control" [(ngModel)]="horaClassificado">
         </div>
       </div>
-      <app-campos-classificacao [dados]="c" [campos]="campos" [coluna]="true"></app-campos-classificacao>
+      <app-campos-classificacao [dados]="c" [campos]="campos" [coluna]="true" [comCor]="!diretoAoMedico"></app-campos-classificacao>
+      <ng-container *ngIf="!diretoAoMedico">
       <div class="d-flex flex-wrap gap-2 mt-3">
         <button type="button" class="btn btn-outline-primary" (click)="salvarSinais()" [disabled]="!classificacaoCompleta() || salvando">
           <i class="bi bi-check-circle" aria-hidden="true"></i>
@@ -34,6 +48,7 @@
         <button type="button" class="btn btn-outline-secondary" *ngIf="f.risco" (click)="classificacao = null" [disabled]="salvando">Cancelar</button>
       </div>
       <div class="form-text">A ficha continua na lista, para a parte do médico. O médico não recebe nada no sistema.</div>
+      </ng-container>
     </div>
   </section>
 

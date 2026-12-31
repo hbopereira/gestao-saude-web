@@ -17,9 +17,15 @@ export class FaixaPacienteComponent {
   ficha = input.required<FichaAtendimento>();
   // Atendimento que já passou: a idade é a daquele dia, e a chegada vai com a data inteira
   anterior = input(false);
+  // O que dizer no lugar da cor, quando não há
+  semCor = input('');
 
   idade = idade;
   horaOuDia = horaOuDia;
   dia = () => this.anterior() ? new Date(this.ficha().chegadaEm) : undefined;
+  temSinais = () => {
+    const f = this.ficha();
+    return [f.pressaoSistolica, f.batimentos, f.respiracao, f.temperatura, f.saturacao, f.glicemia].some((s) => s !== null);
+  };
   risco = (valor: string | null) => RISCOS.find((r) => r.valor === valor);
 }

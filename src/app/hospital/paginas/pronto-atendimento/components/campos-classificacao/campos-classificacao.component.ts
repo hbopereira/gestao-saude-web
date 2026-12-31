@@ -19,6 +19,7 @@ export class CamposClassificacaoComponent {
   campos = input<CamposComErro>({});
   // Na tela larga, dentro de meia tela
   coluna = input(false);
+  comCor = input(true);
 
   riscos = RISCOS;
 }

@@ -30,7 +30,7 @@
           <ng-container *ngIf="risco(item) as r; else semRisco">
             <i class="bi bi-circle-fill me-1" [style.color]="r.cor" aria-hidden="true"></i>{{ r.descricao }}
           </ng-container>
-          <ng-template #semRisco><span class="text-muted">A classificar</span></ng-template>
+          <ng-template #semRisco><span class="text-muted">{{ item.status === 'AGUARDANDO_CLASSIFICACAO' ? 'A classificar' : 'Sem classificação' }}</span></ng-template>
         </td>
         <td>{{ item.queixa }}</td>
         <td>

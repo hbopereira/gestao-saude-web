@@ -9,7 +9,7 @@ import { ErroCampoDirective } from '../../../../../diretivas/erro-campo/erro-cam
 import { avisarAoSair } from '../../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { CamposComErro, camposComErro, textoErro } from '../../../../../util/erros';
-import { hoje, preenchido } from '../../../../../util/validacoes';
+import { agora, hoje, preenchido } from '../../../../../util/validacoes';
 import { ENCAMINHAMENTOS_PAPEL } from '../../constantes/encaminhamentos-papel';
 import { Classificacao, Conduta, FichaAtendimento, ItemFila, Medico } from '../../../../model/atendimento';
 import { ExameFicha } from '../../../../model/exame';
@@ -49,6 +49,8 @@ export class DigitarFichaComponent implements OnInit {
   classificacao: Classificacao | null = null;
   diaClassificado = '';
   horaClassificado = '';
+  // Da recepção direto ao médico: não há cor para copiar
+  diretoAoMedico = false;
 
   medicoId: number | null = null;
   dia = '';
@@ -93,6 +95,7 @@ export class DigitarFichaComponent implements OnInit {
       next: (f) => {
         this.ficha = f;
         this.classificacao = null;
+        this.diretoAoMedico = false;
         this.salvando = false;
         if (!f.risco) {
           this.corrigirSinais();
@@ -104,7 +107,7 @@ export class DigitarFichaComponent implements OnInit {
   }
 
   private sinaisDigitados(): string {
-    return JSON.stringify(this.classificacao && [this.classificacao, this.diaClassificado, this.horaClassificado]);
+    return JSON.stringify(this.classificacao && [this.classificacao, this.diaClassificado, this.horaClassificado, this.diretoAoMedico]);
   }
 
   private parteDoMedico(): string {
@@ -125,8 +128,9 @@ export class DigitarFichaComponent implements OnInit {
   }
 
   corrigirSinais(): void {
-    const quando = this.ficha!.classificadoEm ?? '';
-    this.diaClassificado = quando.slice(0, 10) || this.diaChegada;
+    // Sinais novos: a hora do sistema, que pode ser trocada pela que está na folha
+    const quando = this.ficha!.classificadoEm ?? agora();
+    this.diaClassificado = quando.slice(0, 10);
     this.horaClassificado = quando.slice(11, 16);
     this.classificacao = classificacaoDaFicha(this.ficha!);
   }
@@ -137,7 +141,10 @@ export class DigitarFichaComponent implements OnInit {
 
   // Diz o que falta para registrar; vazio quando está completo
   falta(): string {
-    if (this.classificacao && !this.classificacaoCompleta()) {
+    if (this.diretoAoMedico && !preenchido(this.classificacao?.queixa)) {
+      return 'Falta a queixa.';
+    }
+    if (!this.diretoAoMedico && this.classificacao && !this.classificacaoCompleta()) {
       return 'Falta a cor ou a hora da classificação.';
     }
     if (!this.medicoId || !this.dia || !this.hora || !preenchido(this.diagnostico)) {
@@ -178,7 +185,7 @@ export class DigitarFichaComponent implements OnInit {
       medicoId: this.medicoId, atendidoEm: `${this.dia}T${this.hora}`, avaliacao: this.avaliacao.trim() || null,
       diagnostico: this.diagnostico.trim(), cid: this.cid.trim() || null, conduta: this.conduta,
       transferencia: this.conduta === 'TRANSFERENCIA' ? this.transferencia : null,
-      classificacao: this.sinais(), medicamentos: this.medicamentos,
+      classificacao: this.sinais(), diretoAoMedico: this.diretoAoMedico, medicamentos: this.medicamentos,
       exames: this.exames.map((e) => ({
         nome: e.nome, resultado: e.arquivos.length ? null : e.resultado, comArquivo: e.arquivos.length > 0,
         depoisDaAlta: e.situacao === 'DEPOIS', ondeFazer: e.ondeFazer,
@@ -211,6 +218,9 @@ export class DigitarFichaComponent implements OnInit {
   }
 
   private sinais(): Classificacao | null {
+    if (this.classificacao && this.diretoAoMedico) {
+      return { ...this.classificacao, risco: null, classificadoEm: null };
+    }
     return this.classificacao && {
       ...this.classificacao, classificadoEm: `${this.diaClassificado}T${this.horaClassificado}`,
     };
