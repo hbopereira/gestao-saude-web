@@ -104,17 +104,18 @@ describe('MenuComponent', () => {
 
   it('o hospital divide em grupos só para quem vê muitos itens', () => {
     const admin = abrirHospital(['ADMIN']);
-    expect(admin.nomes).toEqual(['Pronto atendimento', 'Internação', 'Histórico', 'Gestão', 'Controle do hospital']);
-    expect(admin.diretos).toEqual(['Exames', 'Medicação', 'Pacientes']);
+    expect(admin.nomes).toEqual(['Pronto atendimento', 'Internação', 'Cuidados ao paciente', 'Histórico', 'Gestão',
+      'Controle do hospital']);
+    expect(admin.diretos).toEqual([]);
     expect(admin.links.length).toBe(18);
     const enfermagem = abrirHospital(['ENFERMAGEM']);
-    expect(enfermagem.nomes).toEqual(['Pronto atendimento', 'Internação']);
-    expect(enfermagem.diretos).toEqual(['Exames', 'Medicação', 'Pacientes', 'Histórico clínico', 'Indicadores']);
+    expect(enfermagem.nomes).toEqual(['Pronto atendimento', 'Internação', 'Cuidados ao paciente']);
+    expect(enfermagem.diretos).toEqual(['Histórico clínico', 'Indicadores']);
     expect(enfermagem.links.length).toBe(11);
   });
 
   it('quem vê poucos itens do hospital tem a lista direta', () => {
-    expect(abrirHospital(['RECEPCAO'])).toMatchObject({ nomes: [], links: ['Recepção', 'Visitas', 'Pacientes'] });
+    expect(abrirHospital(['RECEPCAO'])).toMatchObject({ nomes: [], links: ['Recepção', 'Pacientes', 'Visitas'] });
     expect(abrirHospital(['MEDICO'])).toMatchObject({ nomes: [], links: ['Classificação de risco', 'Atendimento médico', 'Leitos', 'Visitas', 'Exames',
       'Histórico clínico', 'Indicadores'] });
     expect(abrirHospital(['POSTO']).links).toEqual(['Para acompanhar']);

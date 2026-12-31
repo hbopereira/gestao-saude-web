@@ -128,6 +128,7 @@ export class MenuComponent {
           icone: 'bi-heart-pulse',
           itens: [
             { titulo: 'Recepção', icone: 'bi-person-plus', rota: '/hospital/recepcao', perfis: [ADMIN, RECEPCAO] },
+            { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: [ADMIN, RECEPCAO, ENFERMAGEM] },
             { titulo: 'Classificação de risco', icone: 'bi-heart-pulse', rota: '/hospital/classificacao', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
             { titulo: 'Fichas para digitar', icone: 'bi-pencil-square', rota: '/hospital/fichas', perfis: [ADMIN, ENFERMAGEM] },
             { titulo: 'Atendimento médico', icone: 'bi-clipboard2-pulse', rota: '/hospital/consulta', perfis: [ADMIN, MEDICO] },
@@ -144,24 +145,11 @@ export class MenuComponent {
           ],
         },
         {
-          titulo: 'Exames',
-          icone: 'bi-droplet',
+          titulo: 'Cuidados ao paciente',
+          icone: 'bi-bandaid',
           itens: [
             { titulo: 'Exames', icone: 'bi-droplet', rota: '/hospital/exames', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
-          ],
-        },
-        {
-          titulo: 'Medicação',
-          icone: 'bi-capsule',
-          itens: [
             { titulo: 'Medicação', icone: 'bi-capsule', rota: '/hospital/medicacao', perfis: [ADMIN, ENFERMAGEM] },
-          ],
-        },
-        {
-          titulo: 'Pacientes',
-          icone: 'bi-person-vcard',
-          itens: [
-            { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: [ADMIN, RECEPCAO, ENFERMAGEM] },
           ],
         },
         {
