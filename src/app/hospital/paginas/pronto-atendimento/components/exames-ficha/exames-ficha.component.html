@@ -1,3 +1,10 @@
+<!-- O que ele trouxe pronto entra no pedido antigo, e não de novo nesta ficha -->
+<div class="mt-3" [hidden]="!temPendentes">
+  <h6>Exames pendentes de atendimentos anteriores</h6>
+  <p class="text-muted small">Se o paciente trouxe o resultado, informe aqui, sem repetir o exame abaixo.</p>
+  <app-lista-exames [filtro]="pendentes" [comPaciente]="false" [compacta]="true" (atualizada)="temPendentes = $event.total > 0"></app-lista-exames>
+</div>
+
 <div class="border rounded p-3 mt-3">
   <ul class="list-group mb-3" *ngIf="itens().length">
     <li class="list-group-item d-flex justify-content-between align-items-center gap-2" *ngFor="let e of itens(); let i = index">
@@ -8,35 +15,43 @@
     </li>
   </ul>
 
-  <app-busca-exame [(texto)]="nome" [marcados]="[nome]" (escolheu)="nome = $event"></app-busca-exame>
-
-  <fieldset class="mb-3">
-    <legend class="form-label fs-6">Situação</legend>
-    <div class="form-check" *ngFor="let s of situacoes">
-      <input [id]="'situacaoExame-' + s.valor" type="radio" class="form-check-input" name="situacaoExame" [value]="s.valor" [(ngModel)]="situacao">
-      <label class="form-check-label" [for]="'situacaoExame-' + s.valor">{{ s.descricao }}</label>
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <app-busca-exame [(texto)]="nome" [marcados]="[nome]" (escolheu)="nome = $event"></app-busca-exame>
     </div>
-  </fieldset>
 
-  <ng-container *ngIf="situacao === 'RESULTADO'">
-    <label class="form-label" for="resultadoExame">Resultado <span class="opcional" *ngIf="arquivos.length">(opcional, já há arquivo)</span></label>
-    <textarea id="resultadoExame" class="form-control mb-3" rows="3" maxlength="4000" [(ngModel)]="resultado"></textarea>
-    <label class="form-label" for="arquivosExame">Arquivos <span class="opcional">(PDF ou foto)</span></label>
-    <ul class="list-group mb-2" *ngIf="arquivos.length">
-      <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-1" *ngFor="let a of arquivos; let i = index">
-        <span class="text-break">{{ a.name }} <span class="small text-muted">{{ tamanho(a.size) }}</span></span>
-        <button type="button" class="btn-close" [attr.aria-label]="'Tirar ' + a.name" (click)="arquivos.splice(i, 1)"></button>
-      </li>
-    </ul>
-    <input #campo id="arquivosExame" type="file" class="form-control" multiple [accept]="aceitos" [disabled]="preparando" (change)="escolherArquivos(campo.files)">
-    <div class="form-text">{{ preparando ? 'Aguarde...' : 'Até 5 arquivos de 5 MB. Confira se o nome no papel é o do paciente.' }}</div>
-    <div class="alert alert-danger py-2 mt-2 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
-  </ng-container>
+    <fieldset class="col-lg-5">
+      <legend class="form-label fs-6">Situação</legend>
+      <div class="form-check" *ngFor="let s of situacoes">
+        <input [id]="'situacaoExame-' + s.valor" type="radio" class="form-check-input" name="situacaoExame" [value]="s.valor" [(ngModel)]="situacao">
+        <label class="form-check-label" [for]="'situacaoExame-' + s.valor">{{ s.descricao }}</label>
+      </div>
+    </fieldset>
 
-  <ng-container *ngIf="situacao === 'DEPOIS'">
-    <label class="form-label" for="ondeFazerExame">Onde vai fazer <span class="opcional">(opcional)</span></label>
-    <input id="ondeFazerExame" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="Ivaiporã" [(ngModel)]="ondeFazer">
-  </ng-container>
+    <ng-container *ngIf="situacao === 'RESULTADO'">
+      <div class="col-lg-7">
+        <label class="form-label" for="resultadoExame">Resultado <span class="opcional" *ngIf="arquivos.length">(opcional, já há arquivo)</span></label>
+        <textarea id="resultadoExame" class="form-control" rows="3" maxlength="4000" [(ngModel)]="resultado"></textarea>
+      </div>
+      <div class="col-lg-5">
+        <label class="form-label" for="arquivosExame">Arquivos <span class="opcional">(PDF ou foto)</span></label>
+        <ul class="list-group mb-2" *ngIf="arquivos.length">
+          <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-1" *ngFor="let a of arquivos; let i = index">
+            <span class="text-break">{{ a.name }} <span class="small text-muted">{{ tamanho(a.size) }}</span></span>
+            <button type="button" class="btn-close" [attr.aria-label]="'Tirar ' + a.name" (click)="arquivos.splice(i, 1)"></button>
+          </li>
+        </ul>
+        <input #campo id="arquivosExame" type="file" class="form-control" multiple [accept]="aceitos" [disabled]="preparando" (change)="escolherArquivos(campo.files)">
+        <div class="form-text">{{ preparando ? 'Aguarde...' : 'Até 5 arquivos de 5 MB. Confira se o nome no papel é o do paciente.' }}</div>
+        <div class="alert alert-danger py-2 mt-2 mb-0" role="alert" *ngIf="erro">{{ erro }}</div>
+      </div>
+    </ng-container>
+
+    <div class="col-lg-7" *ngIf="situacao === 'DEPOIS'">
+      <label class="form-label" for="ondeFazerExame">Onde vai fazer <span class="opcional">(opcional)</span></label>
+      <input id="ondeFazerExame" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="Ivaiporã" [(ngModel)]="ondeFazer">
+    </div>
+  </div>
 
   <button type="button" class="btn btn-outline-primary mt-3" (click)="adicionar()" [disabled]="!valido()">
     <i class="bi bi-plus-lg" aria-hidden="true"></i>

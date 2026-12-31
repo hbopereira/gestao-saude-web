@@ -5,10 +5,22 @@
   gap: 1rem;
 }
 
-/* Na tela larga, metade para os sinais e metade para o que o médico escreveu */
+/* Na tela larga, metade para os sinais e metade para o que o médico escreveu; os exames e o encaminhamento, na linha toda */
 @media (min-width: 1200px) {
   .com-sinais {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+  }
+
+  .com-sinais > .card:not(:first-child) {
+    grid-column: 1 / -1;
+  }
+
+  /* As duas metades terminam na mesma altura */
+  .com-sinais > .medico {
+    grid-template-rows: 1fr auto;
+  }
+
+  .com-sinais #avaliacaoPapel {
+    min-height: 12.5rem;
   }
 }

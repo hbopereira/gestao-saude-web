@@ -61,12 +61,17 @@ describe('FichasComponent', () => {
     .forEach((r) => r.flush(pagina([{ id: 1, nome: 'Hemograma' }])));
   // O envio dos arquivos espera cada resposta
   const esperar = () => new Promise((pronto) => setTimeout(pronto));
-  const digitar = (dados: object = {}): DigitarFichaComponent => {
+  const digitar = (dados: object = {}, pendentes: object[] = []): DigitarFichaComponent => {
     tela.querySelector<HTMLButtonElement>('tbody .btn-primary')!.click();
     desenhar();
     http.expectOne('/api/pronto-atendimento/1/ficha').flush(ficha(dados));
     desenhar();
     responderTipos();
+    const anteriores = http.expectOne((r) => r.url === '/api/exames');
+    expect(anteriores.request.params.get('anterioresA')).toBe('1');
+    expect(anteriores.request.params.get('status')).toBe('PEDIDO,FEITO');
+    anteriores.flush(pagina(pendentes));
+    desenhar();
     return fixture.debugElement.query(By.directive(DigitarFichaComponent)).componentInstance;
   };
   const medico = (digitando: DigitarFichaComponent) => {
@@ -213,6 +218,25 @@ describe('FichasComponent', () => {
     await esperar();
     desenhar();
     responderFila([]);
+  });
+
+  it('mostra o exame pendente de outro atendimento, para informar o resultado nele', () => {
+    responderFila([item({ risco: 'VERDE' })]);
+    const titulo = 'Exames pendentes de atendimentos anteriores';
+    const bloco = () => [...tela.querySelectorAll('h6')].find((h) => h.textContent === titulo)!.parentElement!;
+    const digitando = digitar({ risco: 'VERDE' }, [{
+      id: 30, atendimentoId: 8, nome: 'Tomografia', pacienteNome: 'Maria da Silva', status: 'PEDIDO', pedidoEm: ontem(), pedidoPor: 'Dra. Ana',
+      fazerAte: '2099-01-01', ondeFazer: 'Ivaiporã', anexos: 0,
+    }]);
+    expect(bloco().hidden).toBe(false);
+    expect(bloco().textContent).toContain('Para depois da alta, em Ivaiporã');
+    // Não é da ficha: não impede registrar
+    medico(digitando);
+    expect(digitando.falta()).toBe('');
+    bloco().querySelector<HTMLButtonElement>('[aria-label^="Informar o resultado de Tomografia"]')!.click();
+    desenhar();
+    http.expectOne('/api/exames/30/anexos').flush([]);
+    expect(tela.textContent).toContain('Resultado do exame');
   });
 
   it('copia os exames e envia os arquivos depois de registrar', async () => {

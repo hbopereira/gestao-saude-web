@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, input, viewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, input, viewChild } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -6,17 +6,20 @@ import { textoTamanho } from '../../../../../util/arquivos';
 import { preenchido } from '../../../../../util/validacoes';
 import { ExameFicha, SituacaoExameFicha } from '../../../../model/exame';
 import { BuscaExameComponent } from '../../../exame/components/busca-exame/busca-exame.component';
+import { ListaExamesComponent } from '../../../exame/components/lista-exames/lista-exames.component';
 import { ANEXO_ACEITOS, ANEXO_MAXIMO_POR_EXAME } from '../../../exame/constantes/exame';
+import { FiltroExame } from '../../../exame/exame.service';
 import { prepararAnexo } from '../../../exame/util/anexo';
 import { SITUACOES_EXAME_FICHA } from '../../constantes/situacoes-exame-ficha';
 
 // Os exames anotados na ficha de papel. Os arquivos só são enviados depois de registrar o atendimento
 @Component({
   selector: 'app-exames-ficha',
-  imports: [BuscaExameComponent, FormsModule, NgFor, NgIf],
+  imports: [BuscaExameComponent, FormsModule, ListaExamesComponent, NgFor, NgIf],
   templateUrl: './exames-ficha.component.html',
 })
-export class ExamesFichaComponent {
+export class ExamesFichaComponent implements OnInit {
+  atendimentoId = input.required<number>();
   // A lista da ficha: incluir e remover alteram a própria
   itens = input.required<ExameFicha[]>();
 
@@ -27,6 +30,9 @@ export class ExamesFichaComponent {
   aceitos = ANEXO_ACEITOS.join(',');
   tamanho = textoTamanho;
 
+  pendentes: FiltroExame = {};
+  temPendentes = false;
+
   nome = '';
   situacao: SituacaoExameFicha | null = null;
   resultado = '';
@@ -34,6 +40,10 @@ export class ExamesFichaComponent {
   ondeFazer = '';
   preparando = false;
   erro = '';
+
+  ngOnInit(): void {
+    this.pendentes = { anterioresA: this.atendimentoId(), status: ['PEDIDO', 'FEITO'] };
+  }
 
   valido(): boolean {
     return preenchido(this.nome) && !!this.situacao && !this.preparando && this.itens().length < 20
