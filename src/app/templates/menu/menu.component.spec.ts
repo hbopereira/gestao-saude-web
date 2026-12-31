@@ -96,25 +96,26 @@ describe('MenuComponent', () => {
     fixture.detectChanges();
     const grupos = [...elemento.querySelectorAll<HTMLButtonElement>('.botao-grupo')];
     const nomes = grupos.map((g) => g.textContent?.trim());
+    const diretos = links(elemento);
     grupos.forEach((g) => g.click());
     fixture.detectChanges();
-    return { nomes, links: links(elemento) };
+    return { nomes, diretos, links: links(elemento) };
   };
 
   it('o hospital divide em grupos só para quem vê muitos itens', () => {
     const admin = abrirHospital(['ADMIN']);
-    expect(admin.nomes).toEqual(['Pronto atendimento', 'Internação', 'Exames e medicação', 'Pacientes e histórico',
-      'Gestão', 'Controle do hospital']);
+    expect(admin.nomes).toEqual(['Pronto atendimento', 'Internação', 'Histórico', 'Gestão', 'Controle do hospital']);
+    expect(admin.diretos).toEqual(['Exames', 'Medicação', 'Pacientes']);
     expect(admin.links.length).toBe(18);
     const enfermagem = abrirHospital(['ENFERMAGEM']);
-    expect(enfermagem.nomes).toEqual(['Pronto atendimento', 'Internação', 'Exames e medicação', 'Pacientes e histórico',
-      'Gestão']);
+    expect(enfermagem.nomes).toEqual(['Pronto atendimento', 'Internação']);
+    expect(enfermagem.diretos).toEqual(['Exames', 'Medicação', 'Pacientes', 'Histórico clínico', 'Indicadores']);
     expect(enfermagem.links.length).toBe(11);
   });
 
   it('quem vê poucos itens do hospital tem a lista direta', () => {
-    expect(abrirHospital(['RECEPCAO'])).toEqual({ nomes: [], links: ['Recepção', 'Visitas', 'Pacientes'] });
-    expect(abrirHospital(['MEDICO'])).toEqual({ nomes: [], links: ['Classificação de risco', 'Atendimento médico', 'Leitos', 'Visitas', 'Exames',
+    expect(abrirHospital(['RECEPCAO'])).toMatchObject({ nomes: [], links: ['Recepção', 'Visitas', 'Pacientes'] });
+    expect(abrirHospital(['MEDICO'])).toMatchObject({ nomes: [], links: ['Classificação de risco', 'Atendimento médico', 'Leitos', 'Visitas', 'Exames',
       'Histórico clínico', 'Indicadores'] });
     expect(abrirHospital(['POSTO']).links).toEqual(['Para acompanhar']);
   });

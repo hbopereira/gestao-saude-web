@@ -21,7 +21,8 @@ interface GrupoMenu {
   itens: ItemMenu[];
 }
 
-// Com muitas telas, o módulo as divide em grupos; com poucas, lista direto. O título do grupo não se repete entre os módulos
+// Com muitas telas, o módulo as divide em grupos; com poucas, lista direto. Grupo com um item só vira o próprio item.
+// O título do grupo não se repete entre os módulos
 interface ModuloMenu {
   titulo: string;
   icone: string;
@@ -143,18 +144,30 @@ export class MenuComponent {
           ],
         },
         {
-          titulo: 'Exames e medicação',
+          titulo: 'Exames',
           icone: 'bi-droplet',
           itens: [
             { titulo: 'Exames', icone: 'bi-droplet', rota: '/hospital/exames', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
+          ],
+        },
+        {
+          titulo: 'Medicação',
+          icone: 'bi-capsule',
+          itens: [
             { titulo: 'Medicação', icone: 'bi-capsule', rota: '/hospital/medicacao', perfis: [ADMIN, ENFERMAGEM] },
           ],
         },
         {
-          titulo: 'Pacientes e histórico',
+          titulo: 'Pacientes',
           icone: 'bi-person-vcard',
           itens: [
             { titulo: 'Pacientes', icone: 'bi-person-vcard', rota: '/pacientes', perfis: [ADMIN, RECEPCAO, ENFERMAGEM] },
+          ],
+        },
+        {
+          titulo: 'Histórico',
+          icone: 'bi-clock-history',
+          itens: [
             { titulo: 'Histórico clínico', icone: 'bi-clock-history', rota: '/hospital/anteriores', perfis: [ADMIN, ENFERMAGEM, MEDICO] },
             { titulo: 'Para acompanhar', icone: 'bi-person-check', rota: '/hospital/acompanhamento', perfis: [ADMIN, POSTO] },
           ],
@@ -220,6 +233,10 @@ export class MenuComponent {
 
   usaGrupos(modulo: ModuloMenu): boolean {
     return !!modulo.grupos && this.todosItens(modulo).filter((i) => this.podeVer(i)).length > MAXIMO_SEM_GRUPOS;
+  }
+
+  temUmItem(grupo: GrupoMenu): boolean {
+    return grupo.itens.filter((i) => this.podeVer(i)).length === 1;
   }
 
   alternar(titulo: string): void {

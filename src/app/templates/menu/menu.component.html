@@ -53,7 +53,11 @@
           </ng-container>
 
           <ng-container *ngFor="let grupo of usaGrupos(modulo) ? modulo.grupos : []">
-            <div *ngIf="podeVerAlgum(grupo)">
+            <ng-container *ngIf="temUmItem(grupo)">
+              <ng-container *ngTemplateOutlet="lista; context: { $implicit: grupo.itens }"></ng-container>
+            </ng-container>
+
+            <div *ngIf="podeVerAlgum(grupo) && !temUmItem(grupo)">
               <button type="button" class="botao-grupo w-100 d-flex align-items-center"
                 (click)="alternar(grupo.titulo)" [attr.aria-expanded]="abertos.has(grupo.titulo)">
                 <i class="bi" [class]="grupo.icone"></i>
