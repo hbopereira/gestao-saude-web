@@ -49,6 +49,26 @@ export interface PedidoExame {
   ondeFazer: string | null;
 }
 
+// O que o médico anotou na ficha de papel, como a tela guarda até registrar
+export type SituacaoExameFicha = 'RESULTADO' | 'ESPERANDO' | 'DEPOIS';
+
+export interface ExameFicha {
+  nome: string;
+  situacao: SituacaoExameFicha;
+  resultado: string | null;
+  ondeFazer: string | null;
+  arquivos: File[];
+}
+
+// Como vai para a API. comArquivo: o resultado é informado depois de o arquivo ser enviado
+export interface ExamePapel {
+  nome: string;
+  resultado: string | null;
+  comArquivo: boolean;
+  depoisDaAlta: boolean;
+  ondeFazer: string | null;
+}
+
 // O que ainda está sem resultado, para a tela da alta avisar
 export interface SituacaoExames {
   porFazer: Exame[];

@@ -5,12 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { concatMap, from } from 'rxjs';
 
 import { AuthService } from '../../../../../seguranca/auth.service';
-import { mostrarArquivo, reduzirFoto, textoTamanho } from '../../../../../util/arquivos';
+import { mostrarArquivo, textoTamanho } from '../../../../../util/arquivos';
 import { textoErro } from '../../../../../util/erros';
-import { ANEXO_ACEITOS, ANEXO_TAMANHO_MAXIMO } from '../../constantes/exame';
+import { ANEXO_ACEITOS } from '../../constantes/exame';
 import { AnexoExame } from '../../../../model/exame';
 import { horaOuDia } from '../../../../util/tempo';
 import { ExameService } from '../../exame.service';
+import { prepararAnexo } from '../../util/anexo';
 
 // O PDF ou a foto do resultado. Cada arquivo é guardado assim que a pessoa escolhe
 @Component({
@@ -100,14 +101,8 @@ export class AnexosExameComponent implements OnInit {
   }
 
   private async enviar(arquivo: File): Promise<void> {
-    if (!ANEXO_ACEITOS.includes(arquivo.type)) {
-      throw new Error(`${arquivo.name}: escolha um PDF ou uma foto (JPG ou PNG).`);
-    }
-    const reduzido = await reduzirFoto(arquivo);
-    if (reduzido.size > ANEXO_TAMANHO_MAXIMO) {
-      throw new Error(`${arquivo.name}: o arquivo passa de ${textoTamanho(ANEXO_TAMANHO_MAXIMO)}.`);
-    }
-    return new Promise((pronto, falhou) => this.exameService.anexar(this.exameId(), reduzido).subscribe({ next: pronto, error: falhou }));
+    const preparado = await prepararAnexo(arquivo);
+    return new Promise((pronto, falhou) => this.exameService.anexar(this.exameId(), preparado).subscribe({ next: pronto, error: falhou }));
   }
 
   private terminar(erro = ''): void {

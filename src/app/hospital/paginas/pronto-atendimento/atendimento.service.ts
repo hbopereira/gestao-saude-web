@@ -94,8 +94,9 @@ export class AtendimentoService {
     return this.http.get<Pagina<Medico>>(`${this.url}/medicos`, { params });
   }
 
-  registrarPapel(id: number, dados: AtendidoPapel): Observable<void> {
-    return this.http.post<void>(`${this.url}/${id}/papel`, dados);
+  // Devolve os ids dos exames, na mesma ordem, para enviar os arquivos deles
+  registrarPapel(id: number, dados: AtendidoPapel): Observable<number[]> {
+    return this.http.post<number[]>(`${this.url}/${id}/papel`, dados);
   }
 
   // Quem já tinha entrado no sistema vai ser atendido na folha

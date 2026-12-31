@@ -2,7 +2,7 @@ import { Component, OnInit, inject, input, output, viewChild } from '@angular/co
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 
 import { BuscaSelectComponent } from '../../../../../templates/busca-select/busca-select.component';
 import { ErroCampoDirective } from '../../../../../diretivas/erro-campo/erro-campo.directive';
@@ -12,28 +12,33 @@ import { CamposComErro, camposComErro, textoErro } from '../../../../../util/err
 import { hoje, preenchido } from '../../../../../util/validacoes';
 import { ENCAMINHAMENTOS_PAPEL } from '../../constantes/encaminhamentos-papel';
 import { Classificacao, Conduta, FichaAtendimento, ItemFila, Medico } from '../../../../model/atendimento';
+import { ExameFicha } from '../../../../model/exame';
 import { MedicamentoPapel } from '../../../../model/medicacao';
 import { novaTransferencia, transferenciaValida } from '../../../../util/conduta';
+import { ExameService } from '../../../exame/exame.service';
 import { AtendimentoService } from '../../atendimento.service';
 import { TransferenciaComponent } from '../../../../templates/transferencia/transferencia.component';
 import { classificacaoDaFicha, classificacaoValida } from '../../util/classificacao';
 import { CamposClassificacaoComponent } from '../campos-classificacao/campos-classificacao.component';
+import { ExamesFichaComponent } from '../exames-ficha/exames-ficha.component';
 import { FaixaPacienteComponent } from '../faixa-paciente/faixa-paciente.component';
 import { PrescricaoComponent } from '../prescricao/prescricao.component';
 
 // O médico atendeu na folha: a enfermagem copia a ficha, de uma vez ou primeiro só os sinais
 @Component({
   selector: 'app-digitar-ficha',
-  imports: [BuscaSelectComponent, CamposClassificacaoComponent, ErroCampoDirective, FaixaPacienteComponent, FormsModule, NgFor, NgIf,
+  imports: [BuscaSelectComponent, CamposClassificacaoComponent, ErroCampoDirective, ExamesFichaComponent, FaixaPacienteComponent, FormsModule, NgFor, NgIf,
     PrescricaoComponent, TransferenciaComponent],
   templateUrl: './digitar-ficha.component.html',
   styleUrls: ['../barra-concluir.css', './digitar-ficha.component.css'],
 })
 export class DigitarFichaComponent implements OnInit {
   private atendimentoService = inject(AtendimentoService);
+  private exameService = inject(ExameService);
   private toast = inject(ToastService);
 
   private prescricao = viewChild(PrescricaoComponent);
+  private examesDaFicha = viewChild(ExamesFichaComponent);
 
   item = input.required<ItemFila>();
   imprimir = output<void>();
@@ -52,10 +57,13 @@ export class DigitarFichaComponent implements OnInit {
   diagnostico = '';
   cid = '';
   medicamentos: MedicamentoPapel[] = [];
+  exames: ExameFicha[] = [];
   conduta: Conduta | null = null;
   transferencia = novaTransferencia();
   campos: CamposComErro = {};
   salvando = false;
+  // O atendimento já foi registrado
+  enviandoArquivos = false;
   erro = '';
 
   encaminhamentos = ENCAMINHAMENTOS_PAPEL;
@@ -69,7 +77,8 @@ export class DigitarFichaComponent implements OnInit {
   private originalMedico = '';
 
   constructor() {
-    avisarAoSair(() => !!this.ficha && !this.salvando && (this.sinaisDigitados() !== this.original || this.medicoComecado()));
+    avisarAoSair(() => this.enviandoArquivos
+      || !!this.ficha && !this.salvando && (this.sinaisDigitados() !== this.original || this.medicoComecado()));
   }
 
   ngOnInit(): void {
@@ -99,16 +108,20 @@ export class DigitarFichaComponent implements OnInit {
   }
 
   private parteDoMedico(): string {
-    return JSON.stringify([this.medicoId, this.dia, this.hora, this.avaliacao, this.diagnostico, this.cid, this.medicamentos, this.conduta,
+    return JSON.stringify([this.medicoId, this.dia, this.hora, this.avaliacao, this.diagnostico, this.cid, this.medicamentos, this.exames, this.conduta,
       this.transferencia]);
   }
 
   private medicoComecado(): boolean {
-    return this.parteDoMedico() !== this.originalMedico || !!this.prescricao()?.emEdicao();
+    return this.parteDoMedico() !== this.originalMedico || !!this.prescricao()?.emEdicao() || !!this.examesDaFicha()?.emEdicao();
   }
 
   get ajuda(): string {
     return this.encaminhamentos.find((e) => e.valor === this.conduta)?.ajuda ?? '';
+  }
+
+  examesSemResultado(): boolean {
+    return this.exames.some((e) => e.situacao !== 'RESULTADO');
   }
 
   corrigirSinais(): void {
@@ -132,6 +145,9 @@ export class DigitarFichaComponent implements OnInit {
     }
     if (this.prescricao()?.emEdicao()) {
       return 'Falta adicionar o medicamento que está nos campos.';
+    }
+    if (this.examesDaFicha()?.emEdicao()) {
+      return 'Falta adicionar o exame que está nos campos.';
     }
     if (!this.conduta) {
       return 'Escolha o encaminhamento.';
@@ -163,7 +179,35 @@ export class DigitarFichaComponent implements OnInit {
       diagnostico: this.diagnostico.trim(), cid: this.cid.trim() || null, conduta: this.conduta,
       transferencia: this.conduta === 'TRANSFERENCIA' ? this.transferencia : null,
       classificacao: this.sinais(), medicamentos: this.medicamentos,
-    }), `Atendimento da senha ${this.item().senha} registrado.`, () => this.fechada.emit());
+      exames: this.exames.map((e) => ({
+        nome: e.nome, resultado: e.arquivos.length ? null : e.resultado, comArquivo: e.arquivos.length > 0,
+        depoisDaAlta: e.situacao === 'DEPOIS', ondeFazer: e.ondeFazer,
+      })),
+    }), `Atendimento da senha ${this.item().senha} registrado.`, (ids) => this.enviarArquivos(ids));
+  }
+
+  // Cada exame só fica pronto com todos os arquivos dele. O que falhar continua na tela Exames, esperando o resultado
+  private async enviarArquivos(ids: number[]): Promise<void> {
+    this.enviandoArquivos = true;
+    const faltou: string[] = [];
+    for (const [i, exame] of this.exames.entries()) {
+      if (!exame.arquivos.length) {
+        continue;
+      }
+      try {
+        for (const arquivo of exame.arquivos) {
+          await firstValueFrom(this.exameService.anexar(ids[i], arquivo));
+        }
+        await firstValueFrom(this.exameService.informarResultado(ids[i], exame.resultado ?? '', `${this.dia}T${this.hora}`));
+      } catch {
+        faltou.push(exame.nome);
+      }
+    }
+    this.enviandoArquivos = false;
+    if (faltou.length) {
+      this.toast.erro(`O atendimento foi registrado, mas o resultado não foi enviado: ${faltou.join(', ')}. Informe em Cuidados ao paciente, Exames.`);
+    }
+    this.fechada.emit();
   }
 
   private sinais(): Classificacao | null {
@@ -172,14 +216,14 @@ export class DigitarFichaComponent implements OnInit {
     };
   }
 
-  private enviar(pedido: Observable<void>, mensagem: string, depois: () => void): void {
+  private enviar<T>(pedido: Observable<T>, mensagem: string, depois: (resposta: T) => void): void {
     this.salvando = true;
     this.campos = {};
     this.toast.limpar();
     pedido.subscribe({
-      next: () => {
+      next: (resposta) => {
         this.toast.sucesso(mensagem);
-        depois();
+        depois(resposta);
       },
       error: (e: HttpErrorResponse) => {
         this.toast.erro(textoErro(e));

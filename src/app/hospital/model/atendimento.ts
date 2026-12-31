@@ -1,4 +1,5 @@
 import { Alta } from './alta';
+import { ExamePapel } from './exame';
 import { MedicamentoPapel, Prescricao } from './medicacao';
 
 export type Risco = 'VERMELHO' | 'LARANJA' | 'AMARELO' | 'VERDE' | 'AZUL';
@@ -158,6 +159,7 @@ export interface AtendidoPapel {
   // Quando os sinais ainda não tinham sido digitados
   classificacao: Classificacao | null;
   medicamentos: MedicamentoPapel[];
+  exames: ExamePapel[];
 }
 
 export interface FichaAtendimento extends Sinais, DadosTriagem {

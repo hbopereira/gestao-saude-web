@@ -4,9 +4,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { SairSemSalvarService } from '../../../../templates/sair-sem-salvar/sair-sem-salvar.service';
+import { ToastService } from '../../../../templates/toast/toast.service';
 import { ItemFila } from '../../../model/atendimento';
 import { EscolherLoteComponent } from '../../medicacao/components/escolher-lote/escolher-lote.component';
 import { DigitarFichaComponent } from '../components/digitar-ficha/digitar-ficha.component';
+import { ExamesFichaComponent } from '../components/exames-ficha/exames-ficha.component';
 import { PrescricaoComponent } from '../components/prescricao/prescricao.component';
 import { FichasComponent } from './fichas.component';
 
@@ -55,11 +57,16 @@ describe('FichasComponent', () => {
     fila.flush(pagina(itens));
     desenhar();
   };
+  const responderTipos = () => http.match((r) => r.url === '/api/tipos-exame/resumos').filter((r) => !r.cancelled)
+    .forEach((r) => r.flush(pagina([{ id: 1, nome: 'Hemograma' }])));
+  // O envio dos arquivos espera cada resposta
+  const esperar = () => new Promise((pronto) => setTimeout(pronto));
   const digitar = (dados: object = {}): DigitarFichaComponent => {
     tela.querySelector<HTMLButtonElement>('tbody .btn-primary')!.click();
     desenhar();
     http.expectOne('/api/pronto-atendimento/1/ficha').flush(ficha(dados));
     desenhar();
+    responderTipos();
     return fixture.debugElement.query(By.directive(DigitarFichaComponent)).componentInstance;
   };
   const medico = (digitando: DigitarFichaComponent) => {
@@ -164,7 +171,7 @@ describe('FichasComponent', () => {
     expect(digitando.falta()).toBe('');
   });
 
-  it('digita tudo de uma vez, com o medicamento saindo do lote', () => {
+  it('digita tudo de uma vez, com o medicamento saindo do lote', async () => {
     responderFila([item({})]);
     const digitando = digitar();
     digitando.classificacao!.risco = 'AMARELO';
@@ -202,8 +209,63 @@ describe('FichasComponent', () => {
     envio.flush({ detail: 'x', campos: { 'classificacao.temperatura': 'inválida' } }, { status: 400, statusText: 'x' });
     expect(digitando.campos['temperatura']).toBe('inválida');
     digitando.salvar();
-    http.expectOne('/api/pronto-atendimento/1/papel').flush(null);
+    http.expectOne('/api/pronto-atendimento/1/papel').flush([]);
+    await esperar();
     desenhar();
+    responderFila([]);
+  });
+
+  it('copia os exames e envia os arquivos depois de registrar', async () => {
+    responderFila([item({ risco: 'VERDE' })]);
+    const digitando = digitar({ risco: 'VERDE' });
+    medico(digitando);
+    const exames: ExamesFichaComponent = fixture.debugElement.query(By.directive(ExamesFichaComponent)).componentInstance;
+    const incluir = (dados: Partial<ExamesFichaComponent>) => {
+      Object.assign(exames, dados);
+      desenhar();
+      expect(digitando.falta()).toContain('exame');
+      exames.adicionar();
+      responderTipos();
+    };
+    // Vale o nome da lista
+    incluir({ nome: 'hemograma', situacao: 'RESULTADO', resultado: ' Normal ' });
+    exames.nome = 'Raio-X';
+    exames.situacao = 'RESULTADO';
+    desenhar();
+    expect(exames.valido()).toBe(false);
+    await exames.escolherArquivos([new File(['x'], 'planilha.xlsx', { type: 'application/zip' })]);
+    expect(exames.erro).toContain('escolha um PDF ou uma foto');
+    await exames.escolherArquivos([new File(['%PDF-'], 'laudo.pdf', { type: 'application/pdf' })]);
+    incluir({});
+    incluir({ nome: 'Urina', situacao: 'RESULTADO', arquivos: [new File(['%PDF-'], 'urina.pdf', { type: 'application/pdf' })] });
+    incluir({ nome: 'Tomografia', situacao: 'DEPOIS', ondeFazer: 'Ivaiporã' });
+    desenhar();
+    expect(tela.textContent).toContain('Com resultado, 1 arquivo');
+    expect(tela.textContent).toContain('Para fazer depois da alta, em Ivaiporã');
+
+    expect(digitando.falta()).toBe('');
+    digitando.salvar();
+    const envio = http.expectOne('/api/pronto-atendimento/1/papel');
+    expect(envio.request.body.exames).toEqual([
+      { nome: 'Hemograma', resultado: 'Normal', comArquivo: false, depoisDaAlta: false, ondeFazer: null },
+      { nome: 'Raio-X', resultado: null, comArquivo: true, depoisDaAlta: false, ondeFazer: null },
+      { nome: 'Urina', resultado: null, comArquivo: true, depoisDaAlta: false, ondeFazer: null },
+      { nome: 'Tomografia', resultado: null, comArquivo: false, depoisDaAlta: true, ondeFazer: 'Ivaiporã' },
+    ]);
+    envio.flush([10, 11, 12, 13]);
+    expect(TestBed.inject(SairSemSalvarService).temAlteracao()).toBe(true);
+    http.expectOne('/api/exames/11/anexos').flush(null);
+    await esperar();
+    const resultado = http.expectOne('/api/exames/11/resultado');
+    expect(resultado.request.body).toEqual({ resultado: '', prontoEm: `${ontem().slice(0, 10)}T23:10` });
+    resultado.flush(null);
+    await esperar();
+    // Um arquivo que falha não segura os outros nem o atendimento
+    http.expectOne('/api/exames/12/anexos').flush(null, { status: 500, statusText: 'x' });
+    await esperar();
+    desenhar();
+    const mensagens = TestBed.inject(ToastService).mensagens();
+    expect(mensagens.find((m) => m.erro)!.texto).toContain('não foi enviado: Urina.');
     responderFila([]);
   });
 });

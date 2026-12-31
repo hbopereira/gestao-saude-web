@@ -1,22 +1,22 @@
-import { Component, ElementRef, Injector, OnDestroy, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
+import { Component, Injector, OnInit, afterNextRender, inject, input, output, viewChild } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Subject, Subscription, debounceTime } from 'rxjs';
 
 import { JanelaComponent } from '../../../../../templates/janela/janela.component';
 import { ToastService } from '../../../../../templates/toast/toast.service';
 import { textoErro } from '../../../../../util/erros';
 import { preenchido } from '../../../../../util/validacoes';
 import { ExameService } from '../../exame.service';
+import { BuscaExameComponent } from '../busca-exame/busca-exame.component';
 
 // Janela do médico: escolhe um ou mais exames da lista do hospital, ou digita outro
 @Component({
   selector: 'app-pedir-exame',
-  imports: [FormsModule, JanelaComponent, NgFor, NgIf],
+  imports: [BuscaExameComponent, FormsModule, JanelaComponent, NgFor, NgIf],
   templateUrl: './pedir-exame.component.html',
 })
-export class PedirExameComponent implements OnInit, OnDestroy {
+export class PedirExameComponent implements OnInit {
   private exameService = inject(ExameService);
   private toast = inject(ToastService);
   private injector = inject(Injector);
@@ -27,8 +27,6 @@ export class PedirExameComponent implements OnInit, OnDestroy {
   fechada = output<void>();
 
   texto = '';
-  sugestoes: string[] = [];
-  temMais = false;
   escolhidos: string[] = [];
   motivo = '';
   urgente = false;
@@ -38,28 +36,10 @@ export class PedirExameComponent implements OnInit, OnDestroy {
   salvando = false;
   erro = '';
 
-  private pagina = 0;
-  private digitacao = new Subject<void>();
-  private busca?: Subscription;
-  private assinatura = this.digitacao.pipe(debounceTime(300)).subscribe(() => this.buscar(0));
-  private campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
+  private busca = viewChild.required(BuscaExameComponent);
 
   ngOnInit(): void {
-    this.buscar(0);
-    afterNextRender(() => this.campo().nativeElement.focus(), { injector: this.injector });
-  }
-
-  ngOnDestroy(): void {
-    this.assinatura.unsubscribe();
-    this.busca?.unsubscribe();
-  }
-
-  digitou(): void {
-    this.digitacao.next();
-  }
-
-  maisSugestoes(): void {
-    this.buscar(this.pagina + 1);
+    afterNextRender(() => this.busca().focar(), { injector: this.injector });
   }
 
   escolhido(nome: string): boolean {
@@ -70,18 +50,16 @@ export class PedirExameComponent implements OnInit, OnDestroy {
     this.escolhidos = this.escolhido(nome) ? this.escolhidos.filter((e) => e !== nome) : [...this.escolhidos, nome];
   }
 
-  // Se o texto é de um exame da lista, vale o nome da lista
   adicionarTexto(): void {
     if (!preenchido(this.texto)) {
       return;
     }
-    const digitado = this.texto.trim();
-    const nome = this.sugestoes.find((s) => s.toLowerCase() === digitado.toLowerCase()) ?? digitado;
+    const nome = this.busca().nomeDaLista(this.texto);
     if (!this.escolhido(nome)) {
       this.escolhidos = [...this.escolhidos, nome];
     }
     this.texto = '';
-    this.buscar(0);
+    this.busca().limpar();
   }
 
   valido(): boolean {
@@ -114,18 +92,5 @@ export class PedirExameComponent implements OnInit, OnDestroy {
     if (!this.salvando) {
       this.fechada.emit();
     }
-  }
-
-  private buscar(pagina: number): void {
-    this.busca?.unsubscribe();
-    this.busca = this.exameService.buscarTipos(this.texto, pagina).subscribe({
-      next: (r) => {
-        const nomes = r.content.map((t) => t.nome);
-        this.sugestoes = pagina ? [...this.sugestoes, ...nomes] : nomes;
-        this.pagina = pagina;
-        this.temMais = pagina + 1 < r.page.totalPages;
-      },
-      error: (e: HttpErrorResponse) => (this.erro = textoErro(e)),
-    });
   }
 }

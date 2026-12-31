@@ -1,0 +1,12 @@
+<label class="form-label" for="buscaExame">Exame</label>
+<div class="input-group mb-2">
+  <input #campo id="buscaExame" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="Digite o nome"
+    [ngModel]="texto()" (ngModelChange)="digitou($event)" (keydown.enter)="confirmou.emit()">
+  <ng-content></ng-content>
+</div>
+<div class="d-flex flex-wrap gap-1 mb-2" *ngIf="sugestoes.length">
+  <button type="button" class="btn btn-sm" *ngFor="let s of sugestoes" [class.btn-primary]="marcado(s)" [class.btn-outline-secondary]="!marcado(s)"
+    [attr.aria-pressed]="marcado(s)" (click)="escolheu.emit(s)">{{ s }}</button>
+  <button type="button" class="btn btn-link btn-sm" *ngIf="temMais" (click)="maisSugestoes()">Ver mais</button>
+</div>
+<div class="alert alert-danger py-2 mb-2" role="alert" *ngIf="erro">{{ erro }}</div>
