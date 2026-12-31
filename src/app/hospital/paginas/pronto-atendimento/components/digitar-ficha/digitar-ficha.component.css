@@ -1,17 +1,19 @@
 .ficha,
-.medico {
+.medico,
+.saida {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
-/* Na tela larga, metade para os sinais e metade para o que o médico escreveu; os exames e o encaminhamento, na linha toda */
+/* Na tela larga, metade para os sinais e metade para o que o médico escreveu. Embaixo, exames e encaminhamento */
 @media (min-width: 1200px) {
-  .com-sinais {
+  .com-sinais,
+  .saida {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .com-sinais > .card:not(:first-child) {
+  .com-sinais > .saida {
     grid-column: 1 / -1;
   }
 
