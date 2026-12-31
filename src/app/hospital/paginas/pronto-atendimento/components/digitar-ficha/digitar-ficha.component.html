@@ -81,31 +81,29 @@
     </section>
   </div>
 
-  <div class="saida">
-    <section class="card">
-      <div class="card-body">
-        <h5 class="card-title">Exames <span class="opcional ms-1">(opcional)</span></h5>
-        <p class="text-muted small mb-0">O que o médico pediu nesta ficha, com o resultado ou o arquivo.</p>
-        <app-exames-ficha [atendimentoId]="f.id" [itens]="exames"></app-exames-ficha>
-      </div>
-    </section>
+  <section class="card">
+    <div class="card-body">
+      <h5 class="card-title">Exames <span class="opcional ms-1">(opcional)</span></h5>
+      <p class="text-muted small mb-0">O que o médico pediu nesta ficha, com o resultado ou o arquivo.</p>
+      <app-exames-ficha [atendimentoId]="f.id" [itens]="exames"></app-exames-ficha>
+    </div>
+  </section>
 
-    <section class="card">
-      <div class="card-body">
-        <h5 class="card-title" id="encaminhamento">Encaminhamento</h5>
-        <div class="d-flex flex-wrap gap-2" role="group" aria-labelledby="encaminhamento">
-          <button type="button" class="btn" *ngFor="let e of encaminhamentos" [class.btn-primary]="conduta === e.valor"
-            [class.btn-outline-secondary]="conduta !== e.valor" [attr.aria-pressed]="conduta === e.valor" (click)="conduta = e.valor">
-            <i class="bi" [class]="e.icone" aria-hidden="true"></i>
-            {{ e.descricao }}
-          </button>
-        </div>
-        <div class="form-text text-danger" *ngIf="conduta === 'OBITO' && examesSemResultado()">Com o óbito, os exames sem resultado serão cancelados.</div>
-        <div class="form-text">{{ ajuda || 'Se o paciente está em observação, registre só na saída.' }}</div>
-        <app-transferencia *ngIf="conduta === 'TRANSFERENCIA'" [dados]="transferencia"></app-transferencia>
+  <section class="card">
+    <div class="card-body">
+      <h5 class="card-title" id="encaminhamento">Encaminhamento</h5>
+      <div class="d-flex flex-wrap gap-2" role="group" aria-labelledby="encaminhamento">
+        <button type="button" class="btn" *ngFor="let e of encaminhamentos" [class.btn-primary]="conduta === e.valor"
+          [class.btn-outline-secondary]="conduta !== e.valor" [attr.aria-pressed]="conduta === e.valor" (click)="conduta = e.valor">
+          <i class="bi" [class]="e.icone" aria-hidden="true"></i>
+          {{ e.descricao }}
+        </button>
       </div>
-    </section>
-  </div>
+      <div class="form-text text-danger" *ngIf="conduta === 'OBITO' && examesSemResultado()">Com o óbito, os exames sem resultado serão cancelados.</div>
+      <div class="form-text">{{ ajuda || 'Se o paciente está em observação, registre só na saída.' }}</div>
+      <app-transferencia *ngIf="conduta === 'TRANSFERENCIA'" [dados]="transferencia"></app-transferencia>
+    </div>
+  </section>
 </div>
 
 <!-- Sempre à vista no fim da tela, com o que falta para registrar -->

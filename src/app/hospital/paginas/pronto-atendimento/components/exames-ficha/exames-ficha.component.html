@@ -16,11 +16,11 @@
   </ul>
 
   <div class="row g-3">
-    <div class="col-lg-6">
+    <div class="col-lg-7">
       <app-busca-exame [(texto)]="nome" [marcados]="[nome]" (escolheu)="nome = $event"></app-busca-exame>
     </div>
 
-    <fieldset class="col-lg-6">
+    <fieldset class="col-lg-5">
       <legend class="form-label fs-6">Situação</legend>
       <div class="form-check" *ngFor="let s of situacoes">
         <input [id]="'situacaoExame-' + s.valor" type="radio" class="form-check-input" name="situacaoExame" [value]="s.valor" [(ngModel)]="situacao">
@@ -29,11 +29,11 @@
     </fieldset>
 
     <ng-container *ngIf="situacao === 'RESULTADO'">
-      <div class="col-lg-6 col-xl-12 col-xxl-6">
+      <div class="col-lg-7">
         <label class="form-label" for="resultadoExame">Resultado <span class="opcional" *ngIf="arquivos.length">(opcional, já há arquivo)</span></label>
         <textarea id="resultadoExame" class="form-control" rows="3" maxlength="4000" [(ngModel)]="resultado"></textarea>
       </div>
-      <div class="col-lg-6 col-xl-12 col-xxl-6">
+      <div class="col-lg-5">
         <label class="form-label" for="arquivosExame">Arquivos <span class="opcional">(PDF ou foto)</span></label>
         <ul class="list-group mb-2" *ngIf="arquivos.length">
           <li class="list-group-item d-flex justify-content-between align-items-center gap-2 py-1" *ngFor="let a of arquivos; let i = index">
@@ -47,7 +47,7 @@
       </div>
     </ng-container>
 
-    <div class="col-lg-6 col-xl-12" *ngIf="situacao === 'DEPOIS'">
+    <div class="col-lg-7" *ngIf="situacao === 'DEPOIS'">
       <label class="form-label" for="ondeFazerExame">Onde vai fazer <span class="opcional">(opcional)</span></label>
       <input id="ondeFazerExame" type="text" class="form-control" maxlength="100" autocomplete="off" placeholder="Ivaiporã" [(ngModel)]="ondeFazer">
     </div>
