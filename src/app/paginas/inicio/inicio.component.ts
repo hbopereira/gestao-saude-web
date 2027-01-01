@@ -46,6 +46,6 @@ export class InicioComponent {
   }
 
   get veHospital(): boolean {
-    return this.auth.temPerfil(DO_HOSPITAL);
+    return this.auth.temPerfil([...DO_HOSPITAL, FATURAMENTO]);
   }
 }

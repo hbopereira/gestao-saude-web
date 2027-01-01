@@ -10,7 +10,7 @@
     <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="carregar()">Tentar de novo</button>
   </div>
 
-  <div class="row g-3" *ngIf="resumo as r">
+  <div class="row g-3 mb-3" *ngIf="resumo as r">
     <div class="col-6 col-lg-3 flex-lg-grow-1">
       <a class="card indicador" [routerLink]="telaClassificacao">
         <div class="card-body">
@@ -75,5 +75,7 @@
       </div>
     </div>
   </div>
+
+  <app-graficos-hospital *ngIf="veGraficos"></app-graficos-hospital>
 
 </section>

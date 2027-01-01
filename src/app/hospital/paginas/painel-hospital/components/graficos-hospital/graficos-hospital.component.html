@@ -1,0 +1,47 @@
+<div class="alert alert-danger" role="alert" *ngIf="erro">
+  {{ erro }}
+  <button type="button" class="btn btn-link btn-sm p-0 ms-2 align-baseline" (click)="carregar()">Tentar de novo</button>
+</div>
+
+<div *ngIf="!carregado && !erro" class="text-muted">Carregando gráficos...</div>
+
+<div class="row g-3" *ngIf="carregado">
+
+  <div class="col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <app-grafico titulo="Atendimentos por mês" unidade="atendimentos" [rotulos]="porMes.rotulos" [series]="porMes.series"></app-grafico>
+        <div class="form-text">Pelo dia da chegada. O mês atual ainda está em andamento</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <app-grafico titulo="Chegadas por hora do dia (últimos 30 dias)" unidade="chegadas" [rotulos]="porHora.rotulos" [series]="porHora.series"></app-grafico>
+        <div class="form-text">Soma dos 30 dias em cada hora</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <app-grafico titulo="Atendimentos por cor (últimos 30 dias)" [horizontal]="true" unidade="atendimentos" [rotulos]="porCor.rotulos" [series]="porCor.series"></app-grafico>
+        <div class="form-text">Sem classificação: foi direto ao médico, saiu antes ou está no papel sem a ficha digitada</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <app-grafico titulo="Exames pendentes por situação" [horizontal]="true" unidade="exames"
+          textoSemDados="Nenhum exame pendente" [rotulos]="exames.rotulos" [series]="exames.series"></app-grafico>
+        <div class="form-text">Situação de agora. Atrasado: o prazo venceu nos últimos 30 dias</div>
+      </div>
+    </div>
+  </div>
+
+</div>

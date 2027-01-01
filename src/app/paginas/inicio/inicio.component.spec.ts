@@ -57,6 +57,7 @@ describe('InicioComponent', () => {
     http.expectOne('/api/pronto-atendimento/resumo').flush({
       aguardandoClassificacao: 1, aguardandoMedico: 2, emAtendimento: 0, emObservacao: 0, encerradosHoje: 7,
     });
+    http.expectOne('/api/painel/hospital').flush({ atendimentosPorMes: [], chegadasPorHora: [], atendimentosPorCor: [], examesPendentes: [] });
     http.expectOne('/api/painel/transporte').flush(TRANSPORTE);
     fixture.detectChanges();
     expect(secoes(fixture.nativeElement)).toEqual(['Assistência Farmacêutica', 'Sistema Hospitalar', 'Transporte Sanitário']);

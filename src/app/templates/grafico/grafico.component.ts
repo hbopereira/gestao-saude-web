@@ -18,6 +18,8 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, L
 export interface SerieGrafico {
   nome: string;
   valores: number[];
+  // Uma cor por barra, quando a cor já tem significado, como na classificação de risco
+  cores?: string[];
 }
 
 // Gráfico de barras com opção de ver os mesmos dados em tabela
@@ -97,8 +99,8 @@ export class GraficoComponent implements AfterViewInit, OnChanges, OnDestroy {
         datasets: this.series.map((serie, i) => ({
           label: serie.nome,
           data: serie.valores,
-          backgroundColor: CORES_SERIES[i],
-          hoverBackgroundColor: CORES_SERIES[i],
+          backgroundColor: serie.cores ?? CORES_SERIES[i],
+          hoverBackgroundColor: serie.cores ?? CORES_SERIES[i],
           // Ponta arredondada só no fim da barra; base reta no eixo
           borderRadius: 4,
           borderSkipped: 'start',
