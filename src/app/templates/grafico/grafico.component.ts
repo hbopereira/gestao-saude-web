@@ -11,6 +11,7 @@ import {
 } from 'chart.js';
 
 import { COR_GRADE, COR_TEXTO_EIXO, CORES_SERIES } from './cores-graficos';
+import { quebrarRotulo } from './dados-grafico';
 
 // Registra só o que é usado, para o pacote ficar menor
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
@@ -91,6 +92,10 @@ export class GraficoComponent implements AfterViewInit, OnChanges, OnDestroy {
       ticks: { color: COR_TEXTO_EIXO, precision: 0, callback: (v: string | number) => Number(v).toLocaleString('pt-BR') },
     };
     const eixoCategoria = { grid: { display: false }, ticks: { color: COR_TEXTO_EIXO } };
+    const eixoNomes = {
+      ...eixoCategoria,
+      ticks: { color: COR_TEXTO_EIXO, callback: (i: string | number) => quebrarRotulo(this.rotulos[Number(i)]) },
+    };
 
     this.grafico = new Chart(canvas, {
       type: 'bar',
@@ -114,7 +119,7 @@ export class GraficoComponent implements AfterViewInit, OnChanges, OnDestroy {
         maintainAspectRatio: false,
         animation: { duration: 300 },
         interaction: { mode: 'index', intersect: false },
-        scales: this.horizontal ? { x: eixoValor, y: eixoCategoria } : { x: eixoCategoria, y: eixoValor },
+        scales: this.horizontal ? { x: eixoValor, y: eixoNomes } : { x: eixoCategoria, y: eixoValor },
         plugins: {
           // Legenda só com duas séries ou mais
           legend: {

@@ -2,6 +2,18 @@
   position: relative;
 }
 
+/* No papel a largura é outra: o desenho encolhe inteiro em vez de passar da margem */
+@media print {
+  .area {
+    height: auto !important;
+  }
+
+  .area canvas {
+    max-width: 100%;
+    height: auto !important;
+  }
+}
+
 .sem-dados {
   height: 160px;
   border: 1px dashed var(--bs-border-color);

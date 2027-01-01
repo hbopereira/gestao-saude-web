@@ -1,6 +1,6 @@
 <div class="d-flex justify-content-between align-items-start mb-2">
   <h6 class="mb-0">{{ titulo }}</h6>
-  <button *ngIf="!semDados" type="button" class="btn btn-link btn-sm p-0 text-decoration-none" (click)="alternarTabela()">
+  <button *ngIf="!semDados" type="button" class="btn btn-link btn-sm p-0 text-decoration-none nao-imprimir" (click)="alternarTabela()">
     <i class="bi" [class.bi-table]="!mostrarTabela" [class.bi-bar-chart]="mostrarTabela"></i>
     {{ mostrarTabela ? 'Ver gráfico' : 'Ver tabela' }}
   </button>

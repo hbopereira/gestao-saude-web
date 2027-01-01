@@ -54,6 +54,17 @@
     font-size: 12pt;
   }
 
+  .folha .card {
+    height: auto !important;
+    break-inside: avoid;
+  }
+
+  /* Um gráfico embaixo do outro: lado a lado, o navegador corta o cartão ao mudar de folha */
+  .folha .row:has(app-grafico) {
+    display: block;
+    margin-top: 0 !important;
+  }
+
   .folha .table-responsive {
     overflow: visible;
   }

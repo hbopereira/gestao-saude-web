@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { quebrarRotulo } from './dados-grafico';
 import { GraficoComponent } from './grafico.component';
 
 describe('GraficoComponent', () => {
@@ -14,6 +15,12 @@ describe('GraficoComponent', () => {
     fixture.componentRef.setInput('series', [{ nome: 'Qtd', valores: [0] }]);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Sem dados no período');
+  });
+
+  it('põe o nome comprido em duas linhas, sem cortar palavra', () => {
+    expect(quebrarRotulo('A90 Dengue')).toBe('A90 Dengue');
+    expect(quebrarRotulo('J06 Infecção respiratória alta')).toEqual(['J06 Infecção', 'respiratória alta']);
+    expect(quebrarRotulo('Hidroclorotiazidacomprimido')).toBe('Hidroclorotiazidacomprimido');
   });
 
   it('mostra os mesmos dados em tabela', () => {

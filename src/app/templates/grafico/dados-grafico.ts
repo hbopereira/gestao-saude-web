@@ -16,6 +16,14 @@ export function nomeMes(mes: string): string {
   return `${MESES[Number(numero) - 1]}/${ano.slice(2)}`;
 }
 
+const LARGURA_ROTULO = 22;
+
+// Nome comprido vai para a segunda linha; no celular, o começo saía cortado
+export function quebrarRotulo(texto: string): string | string[] {
+  const corte = texto.lastIndexOf(' ', LARGURA_ROTULO);
+  return texto.length <= LARGURA_ROTULO || corte <= 0 ? texto : [texto.slice(0, corte), texto.slice(corte + 1)];
+}
+
 export function graficoTotais(lista: TotalPainel[], serie = 'Quantidade'): DadosGrafico {
   return {
     rotulos: lista.map((t) => t.nome),

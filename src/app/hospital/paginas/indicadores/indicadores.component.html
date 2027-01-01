@@ -63,10 +63,50 @@
     </div>
   </div>
 
-  <div class="card mb-3">
-    <div class="card-body">
-      <app-grafico titulo="Para onde foram os pacientes" [rotulos]="rotulosDestino" [series]="seriesDestino" [horizontal]="true" unidade="pacientes"
-        textoSemDados="Nenhum atendimento no mês"></app-grafico>
+  <div class="row g-3 mb-3">
+    <div class="col-xl-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <app-grafico titulo="Para onde foram os pacientes" [horizontal]="true" unidade="pacientes" textoSemDados="Nenhum atendimento no mês"
+            [rotulos]="destinos.rotulos" [series]="destinos.series"></app-grafico>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <app-grafico titulo="Chegadas por dia da semana" unidade="chegadas por dia" textoSemDados="Nenhum atendimento no mês"
+            [rotulos]="porDia.rotulos" [series]="porDia.series"></app-grafico>
+          <div class="form-text">Média de cada dia da semana no mês<span *ngIf="mes === mesAtual">, contando até hoje</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <app-grafico titulo="Diagnósticos mais frequentes" [horizontal]="true" unidade="atendimentos" textoSemDados="Nenhum atendimento com CID no mês"
+            [rotulos]="diagnosticos.rotulos" [series]="diagnosticos.series"></app-grafico>
+          <div class="form-text">{{ d.comCid }} de {{ d.atendimentos }} atendimentos têm o CID preenchido. Com menos de 3 casos, entra em Outros</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <app-grafico titulo="Medicamentos mais aplicados" [horizontal]="true" unidade="aplicações" textoSemDados="Nenhum medicamento aplicado no mês"
+            [rotulos]="medicamentos.rotulos" [series]="medicamentos.series"></app-grafico>
+          <div class="form-text">Conta quantas vezes foi aplicado, e não a quantidade usada</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card h-100">
+        <div class="card-body">
+          <app-grafico titulo="Internações e saídas por mês" unidade="pacientes" textoSemDados="Nenhuma internação nos 6 meses"
+            [rotulos]="internacoes.rotulos" [series]="internacoes.series"></app-grafico>
+          <div class="form-text">O mês escolhido e os cinco anteriores. Saída é alta, transferência, óbito ou saída sem alta</div>
+        </div>
+      </div>
     </div>
   </div>
 
